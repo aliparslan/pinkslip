@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
   isFreshJobTiming,
-  jobOriginalTimingLabel,
   jobTimingLabel,
   type JobTimingInput,
 } from "../packages/core/src/job-timing";
@@ -49,25 +48,10 @@ describe("job timing labels", () => {
     }))).toBe("Evergreen · First posted 35d ago");
   });
 
-  test("does not mislabel Greenhouse's update timestamp as a posting date", () => {
+  test("calls Greenhouse's first published date a posting date", () => {
     expect(jobTimingLabel(job({
       posted_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
       source_type: "greenhouse",
-    }))).toBe("Updated 4d ago");
-  });
-
-  test("adds discovery context for a Greenhouse update on job detail", () => {
-    expect(jobOriginalTimingLabel(job({
-      posted_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-      first_seen_at: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-      source_type: "greenhouse",
-    }))).toBe("Discovered 10d ago");
-  });
-
-  test("does not duplicate timing for a source with a real post date", () => {
-    expect(jobOriginalTimingLabel(job({
-      posted_at: new Date().toISOString(),
-      source_type: "ashby",
-    }))).toBeNull();
+    }))).toBe("Posted 4d ago");
   });
 });

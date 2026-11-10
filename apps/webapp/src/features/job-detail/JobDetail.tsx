@@ -2,13 +2,13 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUUpLeft, ArrowSquareOut, BookmarkSimple, CheckCircle, ClockCounterClockwise,
+  ArrowUUpLeft, ArrowSquareOut, BookmarkSimple, CheckCircle,
   DotsThree, EnvelopeSimple, EyeSlash, Flag, MapPin, CurrencyCircleDollar, Prohibit, Export, Sparkle, ThumbsDown, type IconProps,
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
 import { parseJobDescription } from "@pinkslip/core/job-description";
 import { formatJobLocation, normalizeSalaryText } from "@pinkslip/core/job-format";
-import { jobOriginalTimingLabel, jobTimingLabel } from "@pinkslip/core/job-timing";
+import { jobTimingLabel } from "@pinkslip/core/job-timing";
 import {
   useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePublicJob, useSaveJob, useSession,
   useUnmarkApplied, useUnsaveJob,
@@ -162,7 +162,6 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
 
   const salary = normalizeSalaryText(job.salary?.trim() ? job.salary : null);
   const location = formatJobLocation(job.location);
-  const original = jobOriginalTimingLabel(job);
   const blocks = useMemo(() => parseJobDescription(job.description, { title: job.title, companyName: job.company_name }),
     [job.description, job.title, job.company_name]);
   // Announce when a pending posting arrives, or stops trying.
@@ -228,7 +227,6 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     <ul className={styles.meta}>
       {location && <li><MapPin size={15} aria-hidden /><span>{location}</span></li>}
       {salary && <li><CurrencyCircleDollar size={15} aria-hidden /><span>{salary}</span></li>}
-      {original && <li><ClockCounterClockwise size={15} aria-hidden /><span suppressHydrationWarning>{original}</span></li>}
     </ul>
 
     <section className={styles.about} aria-labelledby="about-role" aria-busy={pendingDescription || !full || undefined}>

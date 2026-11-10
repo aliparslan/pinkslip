@@ -67,8 +67,8 @@ describe("the ticket", () => {
     expect(rows[1][0]).toMatchObject({ label: "Locations", value: "New York, NY", matched: true, detail: "San Francisco, CA, Seattle, WA and 2 more" });
   });
 
-  test("the stub says Updated for Greenhouse and names the source", () => {
-    expect(ticketStub(job({ source_type: "greenhouse" }))).toMatch(/^Updated Oct \d+ · via Greenhouse$/);
+  test("the stub gives the posting date and names the source", () => {
+    expect(ticketStub(job({ source_type: "greenhouse" }))).toMatch(/^Posted Oct \d+ · via Greenhouse$/);
     expect(ticketStub(job({ source_type: "custom" }))).toMatch(/^Posted Oct \d+$/);
   });
 

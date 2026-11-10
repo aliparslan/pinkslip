@@ -64,17 +64,16 @@ export function isEvergreenPosting(
 }
 
 /**
- * Off until the owner turns it on (decided 2026-11-10; see
- * docs/age-filter-eval-2026-11-09.md). Set it to the moment it goes on.
+ * The moment the owner turned real posted dates on (decided 2026-11-10; see
+ * docs/age-filter-eval-2026-11-09.md). Null turns them off.
  *
- * Then Greenhouse postings carry the date they were first published instead of
+ * Greenhouse postings carry the date they were first published instead of
  * their last edit, so old roles stop passing as new. And a job the 30-day rule
  * had already hidden by that moment stays hidden: a real date would otherwise
  * count about 2,600 hidden Greenhouse jobs as old but still listed and bring
- * them back. Turning it on also means the apps stop calling a Greenhouse date
- * "Updated" (packages/core/src/job-timing.ts, apps/native's job-facts.ts).
+ * them back. With it on, the apps call a Greenhouse date "Posted" like any other.
  */
-export const REAL_POSTED_DATES_FROM: string | null = null;
+export const REAL_POSTED_DATES_FROM: string | null = "2026-11-10T22:38:00.000Z";
 
 /**
  * Whether a job its board still lists stays in the feed past the 30-day

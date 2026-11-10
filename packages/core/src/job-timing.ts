@@ -26,10 +26,7 @@ export function isFreshJobTiming(
 }
 
 function sourceTiming(job: JobTimingInput): string {
-  if (job.posted_at) {
-    const verb = job.source_type === "greenhouse" ? "Updated" : "Posted";
-    return `${verb} ${timeAgo(job.posted_at)}`;
-  }
+  if (job.posted_at) return `Posted ${timeAgo(job.posted_at)}`;
   if (job.first_seen_at) return `Discovered ${timeAgo(job.first_seen_at)}`;
   return "Post date unknown";
 }
@@ -41,13 +38,6 @@ export function jobTimingLabel(job: JobTimingInput): string {
     return `Evergreen · First ${timing.toLowerCase()}`;
   }
   return `Evergreen · ${timing}`;
-}
-
-/** Greenhouse exposes its latest update as `posted_at`, not the original post
- * date. The detail screen can pair that update with the factual date we do have. */
-export function jobOriginalTimingLabel(job: JobTimingInput): string | null {
-  if (job.source_type !== "greenhouse" || !job.posted_at || !job.first_seen_at) return null;
-  return `Discovered ${timeAgo(job.first_seen_at)}`;
 }
 
 /** A list row's age: "now", "4m", "3h", "2d", "5mo". Rows have no room for

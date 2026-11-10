@@ -11,6 +11,7 @@ const MOCK_RESPONSE = {
       departments: [{ name: "Engineering" }],
       absolute_url: "https://boards.greenhouse.io/anthropic/jobs/4567890",
       updated_at: "2026-05-01T12:00:00Z",
+      first_published: "2026-02-01T09:00:00Z",
     },
     {
       id: 9999999,
@@ -66,7 +67,7 @@ describe("GreenhouseAdapter", () => {
     expect(first.location).toBe("San Francisco, CA");
     expect(first.department).toBe("Engineering");
     expect(first.url).toBe("https://boards.greenhouse.io/anthropic/jobs/4567890");
-    expect(first.postedAt).toBe("2026-05-01T12:00:00Z");
+    expect(first.postedAt).toBe("2026-02-01T09:00:00Z");
   });
 
   it("maps null department when departments array is empty", async () => {
@@ -79,21 +80,17 @@ describe("GreenhouseAdapter", () => {
     expect(jobs[1].department).toBeNull();
   });
 
-  it("uses the first published date once real dates are on", async () => {
-    stubFetchResolved({
-      ok: true,
-      json: async () => ({
-        jobs: [
-          { ...MOCK_RESPONSE.jobs[0], first_published: "2026-02-01T09:00:00Z" },
-          MOCK_RESPONSE.jobs[1],
-        ],
-      }),
-    });
+  it("gives no date when the first published one is missing", async () => {
+    stubFetchResolved({ ok: true, json: async () => MOCK_RESPONSE });
 
-    const jobs = await new GreenhouseAdapter(true).fetchJobs("anthropic");
-    expect(jobs[0].postedAt).toBe("2026-02-01T09:00:00Z");
     // The last edit is never a posting date; without one the job reads "Found".
-    expect(jobs[1].postedAt).toBeNull();
+    expect((await adapter.fetchJobs("anthropic"))[1].postedAt).toBeNull();
+  });
+
+  it("falls back to the last edit only while real dates are off", async () => {
+    stubFetchResolved({ ok: true, json: async () => MOCK_RESPONSE });
+
+    expect((await new GreenhouseAdapter(false).fetchJobs("anthropic"))[0].postedAt).toBe("2026-05-01T12:00:00Z");
   });
 
   it("throws on non-ok HTTP response", async () => {

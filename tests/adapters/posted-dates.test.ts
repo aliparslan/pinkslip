@@ -5,7 +5,7 @@ const dir = new URL("../../worker/adapters/", import.meta.url).pathname;
 const UPDATED = /\b(?:t_update|updated_?(?:at|date|on|ts|time)|modified_?(?:at|date|on|ts)?|last_?(?:mod|modified|updated)\w*)\b/i;
 const POSTED = /\bposted(?:at|ts|_ts|on|_at)\b/i;
 
-// Greenhouse only publishes updated_at, and the apps label that date "Updated".
+// Greenhouse falls back to its last edit only while REAL_POSTED_DATES_FROM is off.
 const ALLOWED = new Set(["greenhouse.ts"]);
 
 function offendingLines(source: string): string[] {

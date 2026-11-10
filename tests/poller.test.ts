@@ -968,13 +968,13 @@ describe("pollCompany with real posted dates", () => {
          VALUES (?, 'gh', ?, 'Software Engineer', ?, 'Remote', ?, ?)`
       ).run(name, job.ext, `https://example.com/${job.ext}`, job.stored, job.evergreen);
     }
-    // The registry's adapter reads updated_at while the switch is off, so the
-    // listed date goes there; the adapter's own test covers first_published.
+    // The listed date goes in both fields, so the board reads the same whichever
+    // date the registry's adapter takes; the adapter's own test covers that.
     fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
       new Response(JSON.stringify({
         jobs: Object.values(jobs).map((job) => ({
           id: Number(job.ext), title: "Software Engineer", absolute_url: `https://example.com/${job.ext}`,
-          location: { name: "Remote" }, updated_at: job.listed, content: "", departments: [],
+          location: { name: "Remote" }, updated_at: job.listed, first_published: job.listed, content: "", departments: [],
         })),
       }), { headers: { "content-type": "application/json" } })
     ) as unknown as typeof fetch);

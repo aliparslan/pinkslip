@@ -191,12 +191,9 @@ function otherPlaces(places: string[]): string {
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-/** The stub under the perforation: "Posted Oct 9 · via Greenhouse". Greenhouse
- * reports its last update, not the posting date, so it says "Updated". */
+/** The stub under the perforation: "Posted Oct 9 · via Greenhouse". */
 export function ticketStub(job: FactsJob): string {
-  const date = job.posted_at
-    ? `${job.source_type === "greenhouse" ? "Updated" : "Posted"} ${shortDate(job.posted_at)}`
-    : `Found ${shortDate(job.first_seen_at)}`;
+  const date = job.posted_at ? `Posted ${shortDate(job.posted_at)}` : `Found ${shortDate(job.first_seen_at)}`;
   const source = job.source_type && job.source_type !== "custom" && isCompanySourceType(job.source_type)
     ? `via ${companySourceLabel(job.source_type)}` : null;
   return [date, source].filter(Boolean).join(" · ");
