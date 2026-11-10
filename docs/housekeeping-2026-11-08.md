@@ -513,3 +513,25 @@ Capital One returned a 500 once and worked on retry; the cause wasn't found. The
 search kept 102 people. 14 were opened by hand, all passed, and People now lists 148
 across 27 companies. 88 from this search are still unchecked, and Applied Intuition,
 Salesforce, Cloudflare and Nuro have nobody listed yet.
+
+## 13. Five more of Claude's picks (2026-11-10)
+
+The owner approved five more: Aledade, Marshall Wace's graduate and associate board,
+McMaster-Carr, SEP and Fermilab. 0126 adds the first four, disabled until they're
+backfilled.
+
+**What they bring today: almost nothing.** Read through Pinkslip's own reader, one
+posting passes, a McMaster-Carr maintenance supervisor that isn't software. Their
+software roles are all 30 or more days old (McMaster-Carr, Aledade, SEP) or outside
+the US (Marshall Wace's software graduate roles). They're polled for what comes next.
+
+**Two cohort titles the freshness rule misses.** SEP's "Software Engineer (2027
+start dates, in person)" and Marshall Wace's "Quant Developer - Quant Associate
+Programme - 2027" name a future start year, but neither uses a word the
+upcoming-cohort exception looks for (intern, new grad, graduate and so on), so both
+fail as too old. Not changed.
+
+**Held out.** Fermilab: its Workday board lists the main site only as "Batavia",
+which the US check can't place, so the reader keeps 10 of 63 postings (the South
+Dakota site) and drops a Summer 2027 computing internship among the rest. It needs
+the reader to accept a board the owner knows is all US. Come back to it.
