@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { availableRoles, feedParams, filterCount, withoutRefinements } from "../packages/core/src/feed-criteria";
+import { availableRoles, chosenRoles, feedParams, filterCount, withoutRefinements } from "../packages/core/src/feed-criteria";
 
 describe("the Role chip", () => {
   test("offers only the roles in the saved search, in display order", () => {
@@ -15,17 +15,27 @@ describe("the Role chip", () => {
     expect(availableRoles(undefined)).toEqual([]);
   });
 
-  test("asks the server for that one role, and for forward-deployed with SWE", () => {
-    expect(feedParams({ role: "backend" }, [], []).roles).toBe("backend");
-    expect(feedParams({ role: "software_engineering" }, [], []).roles).toBe("software_engineering,forward_deployed");
+  test("keeps several roles in the order they were picked, once each", () => {
+    expect(chosenRoles({ roles: "security,backend,security" })).toEqual(["security", "backend"]);
+  });
+
+  test("drops what isn't a role the chip offers", () => {
+    expect(chosenRoles({ roles: "backend,forward_deployed,nonsense," })).toEqual(["backend"]);
+    expect(chosenRoles({})).toEqual([]);
+  });
+
+  test("asks the server for every picked role, and for forward-deployed with SWE", () => {
+    expect(feedParams({ roles: "backend" }, [], []).roles).toBe("backend");
+    expect(feedParams({ roles: "backend,software_engineering" }, [], []).roles).toBe("backend,software_engineering,forward_deployed");
   });
 
   test("leaves the list alone until a role is picked", () => {
     expect(feedParams({}, [], [])).not.toHaveProperty("roles");
+    expect(feedParams({ roles: "" }, [], [])).not.toHaveProperty("roles");
   });
 
-  test("counts as a filter, and Clear filters drops it", () => {
-    expect(filterCount({ role: "backend" }, [], [])).toBe(1);
-    expect(withoutRefinements({ role: "backend" })).not.toHaveProperty("role");
+  test("counts as one filter however many are picked, and Clear filters drops it", () => {
+    expect(filterCount({ roles: "backend,security" }, [], [])).toBe(1);
+    expect(withoutRefinements({ roles: "backend" })).not.toHaveProperty("roles");
   });
 });

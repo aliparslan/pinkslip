@@ -1,4 +1,4 @@
-import { availableRoles, availableStages, filterCount, profileLocations, type FeedSearch } from "@pinkslip/core/feed-criteria";
+import { availableRoles, availableStages, chosenRoles, filterCount, profileLocations, type FeedSearch } from "@pinkslip/core/feed-criteria";
 import { usePreferences } from "@pinkslip/data";
 import { useMemo } from "react";
 import { useMotionTrial } from "../../ui/motion-trial";
@@ -14,9 +14,11 @@ export function useFeedCriteria() {
   const roles = useMemo(() => (roleChip ? availableRoles(profile?.roles) : []), [roleChip, profile?.roles]);
   // A role taken out of the search, or a chip switched off, stops narrowing it.
   const search = useMemo<FeedSearch>(() => {
-    if (!chosen.role || roles.includes(chosen.role)) return chosen;
-    const { role: _role, ...rest } = chosen;
-    return rest;
+    if (!chosen.roles) return chosen;
+    const kept = chosenRoles(chosen).filter((id) => roles.includes(id));
+    if (kept.join() === chosen.roles) return chosen;
+    const { roles: _roles, ...rest } = chosen;
+    return kept.length > 0 ? { ...rest, roles: kept.join(",") } : rest;
   }, [chosen, roles]);
   const defaults = useMemo(() => profileLocations(profile), [profile]);
   return { search, preferences, profile, available, roles, defaults, filters: filterCount(search, available, defaults) };

@@ -1,6 +1,6 @@
-import { feedParams, locationLabels, selectedStages, type FeedLocation, type FeedSearch } from "@pinkslip/core/feed-criteria";
+import { chosenRoles, feedParams, locationLabels, selectedStages, type FeedLocation, type FeedSearch } from "@pinkslip/core/feed-criteria";
 import { timeAgo } from "@pinkslip/core/utils";
-import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, roleLabel, type RoleId } from "@pinkslip/domain/search-profile";
+import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, ROLE_OPTIONS, roleLabel, type RoleId } from "@pinkslip/domain/search-profile";
 import { useFeed, usePrefetchFeed, useStats, useViewedJobs } from "@pinkslip/data";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { Link, useNavigation, useRoute } from "expo-router";
@@ -27,8 +27,7 @@ import { useJobPreview } from "./JobPreview";
 import { rowZoomId } from "../../platform/links";
 import { RowZoom, zoomParams } from "./RowZoom";
 import { arrivedAtTop, feedSections, plainText, rowAge, rowFacts, rowTopPay, sectionCount } from "./job-facts";
-import { LocationFilterSheet } from "./LocationFilterSheet";
-import { RoleFilterSheet, roleTitle } from "./RoleFilterSheet";
+import { FilterSheet } from "./FilterSheet";
 import { STAGES_IN_ORDER } from "./search-draft";
 
 // The poller runs every 15 minutes; past two hours it's clearly behind.
@@ -230,7 +229,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
     </View> : null}
   </View>;
 
-  const refined = Boolean(search.loc || search.min || search.max || search.stage || search.role || search.listing || search.saved);
+  const refined = Boolean(search.loc || search.min || search.max || search.stage || search.roles || search.listing || search.saved);
   return <>
   <ListMotionProvider value={listChange} fade={rowsFade}>
   <FlashList ref={list} {...tabBarScroll} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" data={shown} keyExtractor={(item) => item.key} getItemType={(item) => item.kind}
@@ -415,6 +414,7 @@ function swipeActions(job: RowJob, actions: JobActions, viewed: boolean, choices
 /** In Your search's order. */
 const stageRank = (id: string) => { const rank = (STAGES_IN_ORDER as readonly string[]).indexOf(id); return rank < 0 ? STAGES_IN_ORDER.length : rank; };
 const stageLabel = (id: string) => CAREER_STAGE_OPTIONS.find((option) => option.id === id)?.label.replace(/ \(.*\)$/, "") ?? id;
+const roleTitle = (id: RoleId) => ROLE_OPTIONS.find((option) => option.id === id)?.label ?? id;
 
 /** One tap each: Remote, $100K+, and a chip per stage when the search covers
  * more than one. Everything else is in Edit search. */
@@ -443,7 +443,7 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
   const levels = stages.length > 1 ? [...stages].sort((a, b) => stageRank(a) - stageRank(b)) : [];
   const roleOptions = roles.length > 1 ? roles : [];
   const rolesFitMenu = roleOptions.length + 1 <= MENU_CHOICES;
-  const plain = !search.loc && search.min === undefined && !search.stage && !search.role && !search.q;
+  const plain = !search.loc && search.min === undefined && !search.stage && !search.roles && !search.q;
   // A list takes the server a moment, so the likely ones are fetched before
   // they're picked, one at a time, from the plain list only.
   useEffect(() => {
@@ -451,7 +451,7 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
     let stopped = false;
     const timer = setTimeout(() => {
       void (async () => {
-        const nexts: FeedSearch[] = [{ ...search, loc: "remote" }, ...levels.map((stage) => ({ ...search, stage })), ...(rolesFitMenu ? roleOptions.map((role) => ({ ...search, role })) : []), ...PAY_FLOORS.map((min) => ({ ...search, min }))];
+        const nexts: FeedSearch[] = [{ ...search, loc: "remote" }, ...levels.map((stage) => ({ ...search, stage })), ...(rolesFitMenu ? roleOptions.map((roles) => ({ ...search, roles })) : []), ...PAY_FLOORS.map((min) => ({ ...search, min }))];
         for (const next of nexts) {
           if (stopped) return;
           await prefetch(listParams(next, stages, defaults)).catch(() => undefined);
@@ -462,7 +462,7 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per list asked for
   }, [ahead, ready, plain, levels.join(), roleOptions.join(), defaults]);
 
-  const update = (key: "stage" | "role" | "loc" | "min", value: string | number | undefined) => {
+  const update = (key: "stage" | "roles" | "loc" | "min", value: string | number | undefined) => {
     const next: FeedSearch = { ...search };
     if (value === undefined) delete next[key];
     else Object.assign(next, { [key]: value });
@@ -474,9 +474,17 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
   const choosePlaces = (next: readonly FeedLocation[]) => update("loc", next.length > 0 ? next.join(",") : undefined);
   const togglePlace = (id: FeedLocation) => choosePlaces(chosen.includes(id) ? chosen.filter((place) => place !== id) : [...chosen, id]);
   const placeLabel = chosen.length === 0 ? "Location" : `${locationLabels[chosen[0]!]}${chosen.length > 1 ? ` +${chosen.length - 1}` : ""}`;
-  const picked = Boolean(level) || Boolean(search.role) || chosen.length > 0 || search.min !== undefined;
+  // Role works as Location does: any number of them, a menu that stays open
+  // or a drawer with Done (owner, 2026-11-11: "why cant i select multiple").
+  const pickedRoles = chosenRoles(search);
+  const chooseRoles = (next: readonly RoleId[]) => update("roles", next.length > 0 ? next.join(",") : undefined);
+  const toggleRole = (id: RoleId) => chooseRoles(pickedRoles.includes(id) ? pickedRoles.filter((role) => role !== id) : [...pickedRoles, id]);
+  const roleChipLabel = pickedRoles.length === 0 ? "Role" : `${roleLabel(pickedRoles[0]!)}${pickedRoles.length > 1 ? ` +${pickedRoles.length - 1}` : ""}`;
+  // The drawer's ticks load their list while you choose, so Done lands on it.
+  const loadAhead = (next: FeedSearch) => void prefetch(listParams(next, stages, defaults)).catch(() => undefined);
+  const picked = Boolean(level) || pickedRoles.length > 0 || chosen.length > 0 || search.min !== undefined;
   const clear = () => {
-    const { stage: _stage, role: _role, loc: _loc, min: _min, ...rest } = search;
+    const { stage: _stage, roles: _roles, loc: _loc, min: _min, ...rest } = search;
     setFeedSearch(rest);
   };
   const chips: FilterChipSpec[] = [
@@ -489,13 +497,13 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
     }] : []),
     ...(roleOptions.length > 0 ? [rolesFitMenu
       ? {
-        id: "role", label: search.role ? roleLabel(search.role) : "Role", selected: Boolean(search.role),
+        id: "role", label: roleChipLabel, selected: pickedRoles.length > 0, keepOpen: true,
         choices: [
-          { id: "any", title: "Any", on: !search.role, onSelect: () => update("role", undefined) },
-          ...roleOptions.map((role) => ({ id: role, title: roleTitle(role), on: search.role === role, onSelect: () => update("role", role) })),
+          { id: "any", title: "Any", on: pickedRoles.length === 0, onSelect: () => chooseRoles([]) },
+          ...roleOptions.map((role) => ({ id: role, title: roleTitle(role), on: pickedRoles.includes(role), onSelect: () => toggleRole(role) })),
         ],
       }
-      : { id: "role", label: search.role ? roleLabel(search.role) : "Role", selected: Boolean(search.role), onPress: () => setRoleDrawer(true) }] : []),
+      : { id: "role", label: roleChipLabel, selected: pickedRoles.length > 0, onPress: () => setRoleDrawer(true) }] : []),
     places.length + 1 > MENU_CHOICES
       ? { id: "location", label: placeLabel, selected: chosen.length > 0, onPress: () => setDrawer(true) }
       : {
@@ -515,10 +523,10 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
   ];
   return <>
     <FilterChips chips={chips} onClear={picked ? clear : undefined} />
-    <LocationFilterSheet open={drawer} onClosed={() => setDrawer(false)} options={places} chosen={chosen}
-      onDone={(next) => { choosePlaces(next); setDrawer(false); }} />
-    <RoleFilterSheet open={roleDrawer} onClosed={() => setRoleDrawer(false)} options={roleOptions} chosen={search.role}
-      onChoose={(role) => { update("role", role); setRoleDrawer(false); }} />
+    <FilterSheet open={drawer} onClosed={() => setDrawer(false)} title="Location" options={places} label={(id) => locationLabels[id]} chosen={chosen}
+      onDone={choosePlaces} onDraft={(next) => loadAhead({ ...search, loc: next.length > 0 ? next.join(",") : undefined })} />
+    <FilterSheet open={roleDrawer} onClosed={() => setRoleDrawer(false)} title="Role" options={roleOptions} label={roleTitle} chosen={pickedRoles}
+      onDone={chooseRoles} onDraft={(next) => loadAhead({ ...search, roles: next.length > 0 ? next.join(",") : undefined })} />
   </>;
 }
 

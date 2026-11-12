@@ -12,7 +12,8 @@ import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, type CareerStage, type Location
  * - `loc`: comma-separated metro ids and/or `remote`, or `all` for anywhere;
  *   absent means the profile's own metros, as the current app preselected
  * - `stage`: comma-separated career stages (a subset of the profile's)
- * - `role`: one of the profile's roles (the app's chip; the web has no control for it)
+ * - `roles`: comma-separated roles, a subset of the profile's (the app's chip;
+ *   the web has no control for it)
  * - `min`, `max`: salary bounds in thousands of dollars
  * - `listing=evergreen`: only long-running listings
  * - `saved=1`: only saved jobs
@@ -21,7 +22,7 @@ export interface FeedSearch {
   q?: string;
   loc?: string;
   stage?: string;
-  role?: RoleId;
+  roles?: string;
   min?: number;
   max?: number;
   listing?: "evergreen";
@@ -116,6 +117,13 @@ export function availableRoles(profileRoles: readonly string[] | undefined): Rol
     .map((role) => role.id);
 }
 
+const roleIds = new Set<string>(visibleRoles.map((role) => role.id));
+
+/** The roles the chip has picked, in the order they were picked. */
+export function chosenRoles(search: FeedSearch): RoleId[] {
+  return [...new Set((search.roles?.split(",") ?? []).filter((id) => roleIds.has(id)))] as RoleId[];
+}
+
 /** The API query for one set of filters. Page size and offset are added by
  * the feed query. */
 export function feedParams(search: FeedSearch, available: readonly CareerStage[], defaults: readonly FeedLocation[]): JobsListParams {
@@ -125,7 +133,8 @@ export function feedParams(search: FeedSearch, available: readonly CareerStage[]
   if (chosen.length > 0) params.locations = chosen.map((id) => (id === "remote" ? "Remote" : id)).join(",");
   const stages = careerStageQuery(selectedStages(search, available), available);
   if (stages) params.stages = stages as CareerStageQuery;
-  if (search.role) params.roles = expandRoles([search.role]).join(",");
+  const roles = chosenRoles(search);
+  if (roles.length > 0) params.roles = expandRoles(roles).join(",");
   if (search.min) params.min_salary = String(search.min * 1000);
   if (search.max) params.max_salary = String(search.max * 1000);
   if (search.listing) params.posted = search.listing;
@@ -140,7 +149,7 @@ export function filterCount(search: FeedSearch, available: readonly CareerStage[
     locations(search, defaults).length > 0,
     search.min || search.max,
     careerStageQuery(selectedStages(search, available), available),
-    search.role,
+    chosenRoles(search).length > 0,
     search.listing,
     search.saved,
   ].filter(Boolean).length;

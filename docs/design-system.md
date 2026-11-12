@@ -916,9 +916,12 @@ part isn't there yet, draw it from the kit's values and add it to that page.
   Role (owner, 2026-11-10, no Paper round: "follow the pattern we already
   have"; behind Kit's switch for now) sits after Level. Chips narrow the saved
   search and never change it, so Level and Role only offer what's in it, and
-  each shows only with two or more to choose between. Role picks one: a system
-  dropdown up to six choices, the drawer past that, where a tap picks and
-  closes.
+  each shows only with two or more to choose between. Role picks several, as
+  Location does (owner, 2026-11-11), and shows "Data +1" the same way. The
+  drawers (`FilterSheet`) change nothing until Done, which slides the sheet
+  away as every sheet closes; the list and chip change once it has gone, as a
+  chip waits for its menu's glass. The ticks load their list while you choose,
+  so Done lands on it without the waiting dim.
   The same words and caret on the first section's name are the sort, Newest
   or Highest pay. Sorted by pay, the top of the range takes the age's slot
   and the age moves to line two. A job in the one place picked leaves it out.
