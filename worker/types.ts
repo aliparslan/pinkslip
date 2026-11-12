@@ -68,6 +68,10 @@ export interface Env {
   OUTREACH_FOLLOW_UP_MINUTES?: string;
   /** Serper (Google results) for recruiter sourcing; admin runs only. */
   SERPER_API_KEY?: string;
+  /** Secret. A Google service account's JSON key, an Owner of the Search
+   * Console property, for the Indexing API (worker/search-indexing.ts); unset
+   * turns job-page notices off. */
+  GOOGLE_INDEXING_KEY?: string;
   /** A GitHub token (public read only) for the address-format cross-check:
    * 5,000 requests an hour instead of 60. Optional. */
   GITHUB_TOKEN?: string;

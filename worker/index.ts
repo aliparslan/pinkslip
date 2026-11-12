@@ -42,6 +42,7 @@ import notificationRoutes from "./routes/notifications";
 import todayRoutes from "./routes/today";
 import eventRoutes from "./routes/events";
 import { alertNewErrors, describeThrown, recordError } from "./errors";
+import { runSearchIndexingStep } from "./search-indexing";
 import {
   HEALTH_CRON_SCHEDULE,
   loadHealthState,
@@ -590,6 +591,7 @@ async function runScheduledCycle(cycle: ScheduledCycle, env: Env, ctx: Execution
     const nudged = await nudgeStoppedForwarding(env);
     if (nudged > 0) console.log(`Forwarding stopped: ${nudged} emails sent`);
     await runClassificationShadow(env).catch(() => console.error("Classification shadow cycle failed"));
+    await runSearchIndexingStep(env);
     return;
   }
   const result = await runPollCycle(env, { sendNotifications: false });

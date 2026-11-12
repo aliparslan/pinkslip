@@ -88,16 +88,21 @@ publicJobs.get("/jobs/:id", async (c) => {
   return c.json({ ...summary(row), description: row.description } satisfies PublicJob);
 });
 
-/** Every public job page, newest first, for the web Worker's sitemap. The
- * same eligibility as the pages themselves, so the sitemap never lists a
- * URL that would 404. */
-publicJobs.get("/sitemap", async (c) => {
-  const { results } = await c.env.DB.prepare(`
+/** Every public job page, newest first, with the same eligibility as the
+ * pages themselves: the sitemap and the Indexing API never name a URL that
+ * would 404. */
+export async function listPublicJobs(db: D1Database): Promise<Array<{ id: string; lastmod: string | null }>> {
+  const { results } = await db.prepare(`
     SELECT ${fields} ${fromPublished}
     ORDER BY datetime(COALESCE(j.posted_at, j.first_seen_at)) DESC, j.id DESC
     LIMIT ${SITEMAP_SCAN_LIMIT}
   `).all<SummaryRow>();
-  const jobs = results.filter(eligible).map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+  return results.filter(eligible).map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+}
+
+/** The web Worker's sitemap. */
+publicJobs.get("/sitemap", async (c) => {
+  const jobs = await listPublicJobs(c.env.DB);
   return c.json({ jobs }, 200, { "cache-control": "public, max-age=3600" });
 });
 
