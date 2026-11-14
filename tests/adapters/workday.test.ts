@@ -207,6 +207,30 @@ describe("WorkdayAdapter", () => {
     expect(JSON.parse(fetchMock.mock.calls[2][1].body).offset).toBe(20);
   });
 
+  it("reads a page again when Workday leaves a posting without a title", async () => {
+    const whole = { title: "Software Engineer", externalPath: "/job/Test/Software-Engineer_R1", locationsText: "Remote", bulletFields: ["R1"] };
+    const fetchMock = mock()
+      .mockResolvedValueOnce(response({ total: 100, jobPostings: [], facets: US_COUNTRY_FACET }))
+      .mockResolvedValueOnce(response({ total: 1, jobPostings: [{ bulletFields: ["R1"], locationsText: "Remote" }], facets: [] }))
+      .mockResolvedValueOnce(response({ total: 1, jobPostings: [whole], facets: [] }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const jobs = await adapter.fetchJobs(SOURCE_URL);
+
+    expect(jobs.map((job) => job.title)).toEqual(["Software Engineer"]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("fails the poll plainly when the page stays incomplete", async () => {
+    const fetchMock = mock()
+      .mockResolvedValueOnce(response({ total: 100, jobPostings: [], facets: US_COUNTRY_FACET }))
+      .mockResolvedValue(response({ total: 1, jobPostings: [{ externalPath: "/job/Test/Untitled_R2" }], facets: [] }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    await expect(adapter.fetchJobs(SOURCE_URL)).rejects.toThrow("Workday returned 1 posting without a title or link");
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
   it("applies an explicit country facet before pagination", async () => {
     const fetchMock = mock()
       .mockResolvedValueOnce(response({

@@ -6,6 +6,14 @@ import { fetchWithTimeout } from "../http";
 const PAGE_SIZE = 20;
 const PAGE_CONCURRENCY = 6;
 const WORKDAY_RESULT_CAP = 2000;
+/** Workday now and then answers a page with postings that have no title or
+ * link, which crashed the poller's title cleanup ("Cannot read properties of
+ * undefined (reading 'replace')", 30 boards between 2026-11-09 and 11-13). A
+ * second read is normally whole, so such a page is read again before the poll
+ * gives up. Dropping the postings instead would count them as missing, and two
+ * misses close a job. */
+const INCOMPLETE_PAGE_ATTEMPTS = 3;
+const INCOMPLETE_PAGE_RETRY_MS = 250;
 
 interface WorkdaySource {
   origin: string;
@@ -185,7 +193,27 @@ function workdayApiUrl(source: WorkdaySource, suffix: string) {
   return `${source.origin}/wday/cxs/${encodeURIComponent(source.tenant)}/${encodeURIComponent(source.site)}${suffix}`;
 }
 
+function isWholePosting(posting: Partial<WorkdayPosting> | null | undefined): boolean {
+  return typeof posting?.title === "string" && typeof posting.externalPath === "string";
+}
+
 async function fetchPage(
+  source: WorkdaySource,
+  offset: number,
+  appliedFacets: Record<string, string[]>
+): Promise<WorkdayJobsResponse> {
+  for (let attempt = 1; ; attempt += 1) {
+    const page = await readPage(source, offset, appliedFacets);
+    const incomplete = (page.jobPostings ?? []).filter((posting) => !isWholePosting(posting)).length;
+    if (incomplete === 0) return page;
+    if (attempt >= INCOMPLETE_PAGE_ATTEMPTS) {
+      throw new Error(`Workday returned ${incomplete} posting${incomplete === 1 ? "" : "s"} without a title or link`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, INCOMPLETE_PAGE_RETRY_MS * attempt));
+  }
+}
+
+async function readPage(
   source: WorkdaySource,
   offset: number,
   appliedFacets: Record<string, string[]>
