@@ -611,6 +611,18 @@ export function cleanTitle(title: string): string {
   return title.replace(/\s+/g, " ").trim();
 }
 
+/** A board that lists one job twice in a snapshot would insert it twice and
+ * fail the whole poll on the jobs table's unique index (Rippling, 2026-11-11).
+ * The first listing wins; adapters that know better merge first. */
+export function firstListingPerJob(jobs: JobListing[]): JobListing[] {
+  const seen = new Set<string>();
+  return jobs.filter((job) => {
+    if (seen.has(job.externalId)) return false;
+    seen.add(job.externalId);
+    return true;
+  });
+}
+
 export async function fetchPollingSnapshot(
   adapter: ATSAdapter,
   slug: string,
@@ -653,9 +665,9 @@ export async function pollCompany(
         options.fullBackfill ? "complete" : "discovery"
       )
     : { jobs: [], complete: false };
-  const fetchedSnapshot = options.admitLocationRulings
+  const fetchedSnapshot = firstListingPerJob(options.admitLocationRulings
     ? applyLocationRulings(pollingSnapshot.jobs, await locationRulings(db, company.id))
-    : pollingSnapshot.jobs;
+    : pollingSnapshot.jobs);
   await options.recordDecisions?.(company.id, fetchedSnapshot, customTitles);
   // A complete detail backfill proves which manifest rows were inspected. Read
   // the live manifest once more afterward: IDs added during the long crawl stay

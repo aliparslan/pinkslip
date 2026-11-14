@@ -148,12 +148,25 @@ function detailDescription(detail: RipplingDetail | undefined) {
   return content.join("\n") || null;
 }
 
+/** Rippling lists a job once per city under the same ID (424 jobs in 717 rows
+ * on its own board, 2026-11-14). One job with every city, in board order;
+ * listed twice, a new job failed its poll on the jobs table's unique index. */
+function mergeRepeatedPostings(postings: RipplingPosting[]): RipplingPosting[] {
+  const merged = new Map<string, RipplingPosting>();
+  for (const posting of postings) {
+    const seen = merged.get(posting.id);
+    if (!seen) merged.set(posting.id, { ...posting, locations: [...(posting.locations ?? [])] });
+    else seen.locations!.push(...(posting.locations ?? []));
+  }
+  return [...merged.values()];
+}
+
 export class RipplingAdapter implements ATSAdapter {
   readonly name = "rippling";
 
   async fetchJobs(value: string): Promise<JobListing[]> {
     const slug = normalizeRipplingSource(value);
-    return (await fetchAllPostings(slug)).map((posting) => ({
+    return mergeRepeatedPostings(await fetchAllPostings(slug)).map((posting) => ({
       externalId: posting.id,
       title: posting.name,
       url: posting.url || `https://ats.rippling.com/${slug}/jobs/${posting.id}`,

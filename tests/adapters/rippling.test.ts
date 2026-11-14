@@ -69,6 +69,24 @@ describe("RipplingAdapter", () => {
     }));
   });
 
+  it("lists a job posted for several cities once, with every city", async () => {
+    const city = (name: string) => ({ ...posting("one"), locations: [{ name, country: "United States", countryCode: "US", workplaceType: "ONSITE" }] });
+    globalThis.fetch = mock().mockResolvedValueOnce(jsonResponse({
+      items: [city("San Francisco, CA"), posting("two"), city("New York, NY")],
+      page: 0,
+      pageSize: 1000,
+      totalItems: 3,
+      totalPages: 1,
+    })) as unknown as typeof fetch;
+
+    const jobs = await new RipplingAdapter().fetchJobs("acme");
+
+    expect(jobs.map((job) => [job.externalId, job.location])).toEqual([
+      ["one", "San Francisco, CA / New York, NY"],
+      ["two", "Remote, United States"],
+    ]);
+  });
+
   it("parses structured detail content from Next data", async () => {
     const payload = {
       props: {

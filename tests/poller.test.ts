@@ -1019,3 +1019,32 @@ describe("pollCompany with real posted dates", () => {
     expect(rows.hidden).toMatchObject({ evergreen: 1, visible: 1 });
   });
 });
+
+describe("pollCompany with a job listed twice", () => {
+  let fetchSpy: ReturnType<typeof spyOn> | null = null;
+  afterEach(() => fetchSpy?.mockRestore());
+
+  it("stores it once instead of failing the poll", async () => {
+    const { sqlite, db } = sqliteD1();
+    const dir = new URL("../migrations/", import.meta.url).pathname;
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".sql")).sort()) {
+      sqlite.run(await Bun.file(`${dir}${file}`).text());
+    }
+    sqlite.query(`INSERT INTO companies (id, name, ats_type, source_type, ats_slug) VALUES ('twice', 'Twice Co', 'greenhouse', 'greenhouse', 'twice-test')`).run();
+    const now = new Date().toISOString();
+    const listing = (location: string) => ({
+      id: 303, title: "Software Engineer", absolute_url: "https://example.com/303",
+      location: { name: location }, updated_at: now, first_published: now, departments: [],
+      content: "<p>Build backend services in TypeScript. 1+ years of experience. A bachelor's degree in computer science.</p>".repeat(3),
+    });
+    fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
+      new Response(JSON.stringify({ jobs: [listing("New York, NY"), listing("Seattle, WA")] }), { headers: { "content-type": "application/json" } })
+    ) as unknown as typeof fetch);
+    const company = sqlite.query("SELECT * FROM companies WHERE id = 'twice'").get() as CompanyRow;
+
+    await pollCompany(company, db);
+
+    expect(sqlite.query("SELECT external_id, location FROM jobs WHERE company_id = 'twice'").all())
+      .toEqual([{ external_id: "303", location: "New York, NY" }]);
+  });
+});
