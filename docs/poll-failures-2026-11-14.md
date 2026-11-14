@@ -94,3 +94,45 @@ five days to Nov 14, the other failures were:
 | YC "empty snapshot" | a few | By design: an emptied board is believed after a day |
 
 The User-Agent (option 4) and a separate per-tick cap for YC are still not done.
+
+## Still quarantined (2026-11-14, 19:10 UTC)
+
+633 sources are quarantined (the admin alert said 705 earlier; some came back).
+A quarantined source is retried once a day, 24 hours after its last poll.
+
+**Should come back by themselves (32):**
+
+| Sources | Why they failed | Retry |
+|---|---|---|
+| 26 Workday boards (Visa, Zoom, Red Hat, Micron, BlackRock…) | Workday answered 521 from 00:25 to 03:35 UTC on Nov 14 | Nov 15, 00:25 to 03:35 UTC. Other Workday boards poll cleanly now (148 polls since the deploy, 3 errors) |
+| CrowdStrike, Snap, Adobe, Blue Origin | The untitled-posting crash, fixed in Worker 352142f5 | Nov 14, 20:14 to 22:09 UTC |
+| The Home Depot, NVIDIA | Workday took over 15 s | Nov 14, 20:09 and 20:33 UTC. Workday still has a 15 s limit, so a repeat would need Lever's longer wait |
+
+**Won't come back by themselves:**
+
+| Sources | What's happening |
+|---|---|
+| YC: 594 quarantined, 175 more overdue | YC still refuses the Worker. After each hour's pause about five reads pass, then a 429, so the 769 YC companies would each be read about once a week. Their 447 open jobs stay listed, unchecked |
+| Rippling, Boom Supersonic, Prisma (Rippling) | Worked through 13:36 UTC with the fix, then 403 from 13:44 on |
+| Hugging Face (Workable) | 429 since Nov 10, even with a named User-Agent |
+| Netflix (Workday) | The board now lists no jobs. Pinkslip has none open for Netflix |
+| Shield AI (Lever) | The board is empty; 7 jobs are held open by the empty-board guard. New board not found yet |
+| Hilbert (Ashby) | The board is gone (404); no open jobs |
+
+YC, Rippling and Workable all answer normally from outside Cloudflare, even with
+no User-Agent, and all three sit behind Cloudflare. A Worker's request to another
+Cloudflare site carries a `CF-Worker: pinkslip.work` header that can't be
+removed, so these sites can limit Pinkslip's traffic on its own. That fits what's
+happening, but it isn't proven.
+
+Ways out for the refused group, for the owner to pick:
+
+1. **Read them from outside Cloudflare.** A small relay the Worker asks to fetch
+   those three hosts. Fixes all of them at once; one more thing to run and pay for.
+2. **Move YC companies to their own boards.** Only 9 of the 769 are already in
+   Pinkslip under Ashby or Greenhouse; the rest would need finding one by one.
+3. **Wait.** The blocks may lift; the daily retry would notice.
+
+A cheap first step: a throwaway Worker on `workers.dev` (a different
+`CF-Worker` value) reading a few YC pages would show whether the block is on
+Pinkslip's zone or on Workers in general.
