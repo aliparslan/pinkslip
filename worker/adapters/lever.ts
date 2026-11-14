@@ -16,13 +16,34 @@ interface LeverPosting {
   salaryRange?: { min: number; max: number; currency: string; interval: string };
 }
 
+/** Lever sometimes takes more than the usual 15 seconds to start answering a
+ * board from Cloudflare (331 timeouts on 58 boards, 2026-11-09 to 11-14), while
+ * the same board answers in about a second elsewhere. A board gets 30 seconds
+ * and one more try after a timeout or a 5xx. */
+const LIST_TIMEOUT_MS = 30_000;
+const LIST_ATTEMPTS = 2;
+
+async function fetchBoard(url: string): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    const last = attempt >= LIST_ATTEMPTS;
+    try {
+      const response = await fetchWithTimeout(url, {}, LIST_TIMEOUT_MS);
+      if (response.status >= 500 && !last) continue;
+      return response;
+    } catch (error) {
+      const timedOut = error instanceof Error && error.message.startsWith("Request timed out");
+      if (!timedOut || last) throw error;
+    }
+  }
+}
+
 export class LeverAdapter implements ATSAdapter {
   readonly name = "lever";
 
   async fetchJobs(slug: string): Promise<JobListing[]> {
     try {
       const url = `https://api.lever.co/v0/postings/${slug}?mode=json`;
-      const response = await fetchWithTimeout(url);
+      const response = await fetchBoard(url);
 
       if (!response.ok) {
         throw new Error(`Lever API ${response.status}`);

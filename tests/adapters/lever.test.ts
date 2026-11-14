@@ -91,6 +91,32 @@ describe("LeverAdapter", () => {
     await expect(adapter.fetchJobs("unknown")).rejects.toThrow("Lever API 403");
   });
 
+  it("tries a board once more after a timeout or a 5xx", async () => {
+    const timedOut = mock()
+      .mockRejectedValueOnce(new Error("Request timed out after 30000ms"))
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => MOCK_RESPONSE });
+    globalThis.fetch = timedOut as unknown as typeof fetch;
+    expect(await adapter.fetchJobs("robinhood")).toHaveLength(2);
+    expect(timedOut).toHaveBeenCalledTimes(2);
+
+    const busy = mock()
+      .mockResolvedValueOnce({ ok: false, status: 502 })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => MOCK_RESPONSE });
+    globalThis.fetch = busy as unknown as typeof fetch;
+    expect(await adapter.fetchJobs("robinhood")).toHaveLength(2);
+    expect(busy).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after the second try", async () => {
+    const fetchMock = stubFetchRejected(new Error("Request timed out after 30000ms"));
+    await expect(adapter.fetchJobs("robinhood")).rejects.toThrow("Request timed out");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const missing = stubFetchResolved({ ok: false, status: 404 });
+    await expect(adapter.fetchJobs("robinhood")).rejects.toThrow("Lever API 404");
+    expect(missing).toHaveBeenCalledTimes(1);
+  });
+
   it("throws on network error", async () => {
     stubFetchRejected(new Error("Network failure"));
 
