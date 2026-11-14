@@ -76,3 +76,21 @@ daily retry and clear on their first success.
 Not done: a User-Agent (option 4), and a separate per-tick cap for YC. The
 cron cycle still polls YC hourly if tier 2 is ever taken off the queue
 (`QUEUE_POLLING_TIERS`); production queues both tiers.
+
+## Finished (2026-11-14, later)
+
+At 07:00 UTC YC was still answering 429, about 100 times an hour and falling as
+more YC sources entered quarantine. Workday's 521s stopped at 04:00 UTC. Over the
+five days to Nov 14, the other failures were:
+
+| Failure | Count | What was done |
+|---|---|---|
+| Lever timeouts | 331 on 58 boards | Lever boards get 30 s and one more try after a timeout or 5xx (the same boards answer in about 1 s from outside Cloudflare) |
+| Workday `reading 'replace'` | 30 boards, intermittent | Workday sometimes sends postings with no title or link. Such a page is read up to three times, then the poll fails with a plain message |
+| Eightfold "did not stabilize" | PayPal 22, Autodesk 4 | Left as designed: it refuses a snapshot whose order shifted, which would otherwise close live jobs, and the next poll usually works |
+| Rippling unique constraint | 4 | Rippling lists a job once per city under one ID (424 jobs in 717 rows). The reader merges them with every city, and the poller keeps the first of any repeated ID |
+| Ashby 404 | Formation Bio, Tavily | Formation Bio moved to Ashby `formationbio`, Tavily to Greenhouse `tavily`. 0128 moves them, switched off until backfilled |
+| D1 overloaded | about 20, spread out | Left: brief and spread over many boards; the next poll works |
+| YC "empty snapshot" | a few | By design: an emptied board is believed after a day |
+
+The User-Agent (option 4) and a separate per-tick cap for YC are still not done.
