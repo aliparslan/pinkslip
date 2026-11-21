@@ -24,33 +24,60 @@ export const YC_POLL_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export const YC_RATE_LIMITED_ERROR = "YC jobs page 429";
 
 /**
- * After a 429 from YC, no YC page is fetched until this long after the latest
- * one, so we stop adding to the limit and it can lift. While the block holds,
- * each pause ends with one tick's worth of attempts and, if refused, another
- * pause.
+ * YC refuses requests from Cloudflare Workers in short bursts, whatever the
+ * zone or User-Agent. On 2026-11-21 a throwaway Worker got 2 of 12 pages back
+ * to back, 7 of 12 five seconds apart and 8 of 12 fifteen seconds apart, while
+ * a Mac got all 12. So YC pages go out one at a time, this far apart; a minute
+ * of them covers the 769 companies in about six hours.
  */
-export const YC_RATE_LIMIT_PAUSE_MS = 60 * 60 * 1000;
+export const YC_READ_SPACING_MS = 15 * 1000;
+
+/**
+ * A single refusal is noise from the addresses Workers share, so it isn't a
+ * failure and pauses nothing. This many refusals in a row means YC is turning
+ * everything away, and then no YC page is fetched until YC_RATE_LIMIT_PAUSE_MS
+ * after the latest. While a full block holds, each pause ends with a few
+ * attempts and, if they're refused, another pause.
+ */
+export const YC_REFUSALS_BEFORE_PAUSE = 5;
+export const YC_RATE_LIMIT_PAUSE_MS = 10 * 60 * 1000;
+
+/** How far back the pause looks for YC's latest answers. */
+const YC_PAUSE_LOOKBACK_MS = 3 * YC_RATE_LIMIT_PAUSE_MS;
 
 /** How often a source is due: its tier's cadence, or YC's own. */
 export function sourcePollIntervalMs(tier: PollTier, sourceType: string): number {
   return sourceType === YC_SOURCE_TYPE ? YC_POLL_INTERVAL_MS : SOURCE_POLL_INTERVAL_MS[tier];
 }
 
+/** Whether a poll's error is YC turning the page away rather than a fault. */
+export function isYcRefusal(sourceType: string, error: string | null): boolean {
+  return sourceType === YC_SOURCE_TYPE && error === YC_RATE_LIMITED_ERROR;
+}
+
 /**
- * Until when YC polls are paused, or null when they aren't. Read from the
- * poll history, so it needs no state of its own.
+ * Until when YC polls are paused, or null when they aren't: paused once the
+ * latest YC_REFUSALS_BEFORE_PAUSE YC polls were all refused. Read from the poll
+ * history, so it needs no state of its own.
  */
 export async function ycPausedUntil(db: D1Database, now: Date): Promise<Date | null> {
-  const row = await db.prepare(
-    `SELECT MAX(started_at) AS limited_at
-     FROM source_polls
-     WHERE started_at >= ? AND error = ?`
+  const rows = await db.prepare(
+    `SELECT sp.started_at, sp.error
+     FROM source_polls sp
+     JOIN companies c ON c.id = sp.company_id
+     WHERE sp.started_at >= ?
+       AND COALESCE(c.source_type, c.ats_type) = ?
+     ORDER BY sp.started_at DESC
+     LIMIT ?`
   ).bind(
-    new Date(now.getTime() - YC_RATE_LIMIT_PAUSE_MS).toISOString(),
-    YC_RATE_LIMITED_ERROR
-  ).first<{ limited_at: string | null }>();
-  if (!row?.limited_at) return null;
-  const until = new Date(Date.parse(row.limited_at) + YC_RATE_LIMIT_PAUSE_MS);
+    new Date(now.getTime() - YC_PAUSE_LOOKBACK_MS).toISOString(),
+    YC_SOURCE_TYPE,
+    YC_REFUSALS_BEFORE_PAUSE
+  ).all<{ started_at: string; error: string | null }>();
+  const latest = rows.results ?? [];
+  if (latest.length < YC_REFUSALS_BEFORE_PAUSE) return null;
+  if (!latest.every((poll) => poll.error === YC_RATE_LIMITED_ERROR)) return null;
+  const until = new Date(Date.parse(latest[0]!.started_at) + YC_RATE_LIMIT_PAUSE_MS);
   return until > now ? until : null;
 }
 

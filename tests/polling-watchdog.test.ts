@@ -28,7 +28,7 @@ function watchdogDb() {
     );
     CREATE TABLE notification_match_backlog (job_id TEXT PRIMARY KEY, queued_at TEXT NOT NULL);
     CREATE TABLE preferences (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    CREATE TABLE source_polls (id TEXT PRIMARY KEY, started_at TEXT, error TEXT);
+    CREATE TABLE source_polls (id TEXT PRIMARY KEY, company_id TEXT, started_at TEXT, error TEXT);
   `);
   return harness;
 }
@@ -93,7 +93,12 @@ describe("runPollingWatchdog", () => {
       { tier: 2, count: 1, names: ["Behind"] },
     ]);
 
-    sqlite.run(`INSERT INTO source_polls VALUES ('p', '${minutesAgo(10)}', 'YC jobs page 429')`);
+    // One refusal is noise; five in a row pause YC, and a paused YC isn't late.
+    sqlite.run(`INSERT INTO source_polls VALUES ('p0', 'a', '${minutesAgo(5)}', 'YC jobs page 429')`);
+    expect((await runPollingWatchdog(env, NOW, alert))?.overdue).toHaveLength(1);
+    for (let i = 1; i < 5; i++) {
+      sqlite.run(`INSERT INTO source_polls VALUES ('p${i}', 'a', '${minutesAgo(5 + i)}', 'YC jobs page 429')`);
+    }
     expect((await runPollingWatchdog(env, NOW, alert))?.overdue).toEqual([]);
   });
 

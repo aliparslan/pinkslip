@@ -1,16 +1,18 @@
 import { describe, expect, it } from "bun:test";
 import {
   claimDueSources,
+  claimDueYcSources,
   dispatchDueSources,
   dispatchLimitPerTick,
   handleSourcePollBatch,
   pollQueuedSource,
   SOURCE_DISPATCH_CRON_SCHEDULE,
   SOURCE_POLL_CLAIM_TTL_MS,
+  YC_READS_PER_TICK,
   type SourcePollDependencies,
   type SourcePollMessage,
 } from "@worker/source-polling";
-import { queuedPollingTiers } from "@worker/poll-schedule";
+import { queuedPollingTiers, YC_RATE_LIMITED_ERROR, YC_REFUSALS_BEFORE_PAUSE } from "@worker/poll-schedule";
 import { QUARANTINE_AFTER_FAILURES, type NewJobMeta } from "@worker/poller";
 import { scheduledCycle } from "@worker/index";
 import type { Env } from "@worker/types";
@@ -93,11 +95,23 @@ function recordPoll(
   ).run(crypto.randomUUID(), companyId, error ? "error" : "ok", startedAt, startedAt, error);
 }
 
+/** YC refusals for `companyId`, newest `minutesAgo(from)`, a minute apart. */
+function recordRefusals(
+  sqlite: ReturnType<typeof sqliteD1>["sqlite"],
+  companyId: string,
+  count: number,
+  from = 1
+) {
+  for (let i = 0; i < count; i++) recordPoll(sqlite, companyId, minutesAgo(from + i), YC_RATE_LIMITED_ERROR);
+}
+
 function fakeQueue() {
   const sent: SourcePollMessage[] = [];
+  const delays: Array<number | undefined> = [];
   let failNext = false;
   return {
     sent,
+    delays,
     failOnce() {
       failNext = true;
     },
@@ -107,7 +121,10 @@ function fakeQueue() {
           failNext = false;
           throw new Error("queue unavailable");
         }
-        for (const message of messages) sent.push(message.body);
+        for (const message of messages) {
+          sent.push(message.body);
+          delays.push(message.delaySeconds);
+        }
       },
     } as unknown as Queue<SourcePollMessage>,
   };
@@ -156,38 +173,66 @@ describe("claimDueSources", () => {
     expect(claimed.map((row) => row.id)).toEqual(["hour"]);
   });
 
-  it("polls YC every 6 hours, apart from the rest of tier 2", async () => {
+  it("polls YC every 6 hours, in its own claim apart from the rest of tier 2", async () => {
     const { sqlite, db } = pollingDb();
     addCompany(sqlite, "yc-hour", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(60) });
     addCompany(sqlite, "yc-due", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(6 * 60) });
     addCompany(sqlite, "yc-new", { tier: 2, sourceType: "yc", lastPolledAt: null });
     addCompany(sqlite, "ashby-hour", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
 
-    const claimed = await claimDueSources(db, 2, NOW);
-
-    expect(claimed.map((row) => row.id).sort()).toEqual(["ashby-hour", "yc-due", "yc-new"]);
+    expect((await claimDueSources(db, 2, NOW)).map((row) => row.id)).toEqual(["ashby-hour"]);
+    expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id).sort()).toEqual(["yc-due", "yc-new"]);
   });
 
-  it("holds every YC source for an hour after YC answers 429", async () => {
+  it("claims a few YC pages a tick, oldest first", async () => {
     const { sqlite, db } = pollingDb();
-    addCompany(sqlite, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(20) });
+    for (let i = 0; i < 10; i++) {
+      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60 + i) });
+    }
+
+    const claimed = await claimDueYcSources(db, 2, NOW);
+
+    expect(claimed.map((row) => row.id).sort()).toEqual(["yc-6", "yc-7", "yc-8", "yc-9"]);
+    expect(claimed).toHaveLength(YC_READS_PER_TICK);
+  });
+
+  it("lets a single refusal pass, and pauses YC for 10 minutes after five in a row", async () => {
+    const { sqlite, db } = pollingDb();
+    addCompany(sqlite, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
     addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
     addCompany(sqlite, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
-    recordPoll(sqlite, "limited", minutesAgo(20), "YC jobs page 429");
 
-    expect((await claimDueSources(db, 2, NOW)).map((row) => row.id)).toEqual(["ashby"]);
+    recordRefusals(sqlite, "limited", YC_REFUSALS_BEFORE_PAUSE - 1);
+    expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id).sort()).toEqual(["limited", "yc"]);
 
-    const later = new Date(NOW.getTime() + 41 * 60 * 1000);
-    // The pause ends an hour after the 429; the Ashby claim has expired by then too.
-    expect((await claimDueSources(db, 2, later)).map((row) => row.id).sort()).toEqual(["ashby", "yc"]);
+    const { sqlite: blocked, db: blockedDb } = pollingDb();
+    addCompany(blocked, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    addCompany(blocked, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
+    recordRefusals(blocked, "limited", YC_REFUSALS_BEFORE_PAUSE);
+    expect(await claimDueYcSources(blockedDb, 2, NOW)).toEqual([]);
+    // The rest of tier 2 carries on.
+    expect((await claimDueSources(blockedDb, 2, NOW)).map((row) => row.id)).toEqual(["ashby"]);
+    // Ten minutes after the latest refusal, YC is tried again.
+    const later = new Date(NOW.getTime() + 10 * 60 * 1000);
+    expect((await claimDueYcSources(blockedDb, 2, later)).map((row) => row.id)).toEqual(["limited"]);
+  });
+
+  it("doesn't pause YC when a success breaks the run of refusals", async () => {
+    const { sqlite, db } = pollingDb();
+    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    recordRefusals(sqlite, "yc", 2, 1);
+    recordPoll(sqlite, "yc", minutesAgo(3), null);
+    recordRefusals(sqlite, "yc", 4, 4);
+
+    expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id)).toEqual(["yc"]);
   });
 
   it("does not pause YC for other errors", async () => {
     const { sqlite, db } = pollingDb();
     addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
-    recordPoll(sqlite, "yc", minutesAgo(5), "YC jobs page 404");
+    for (let i = 0; i < YC_REFUSALS_BEFORE_PAUSE; i++) recordPoll(sqlite, "yc", minutesAgo(1 + i), "YC jobs page 404");
 
-    expect((await claimDueSources(db, 2, NOW)).map((row) => row.id)).toEqual(["yc"]);
+    expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id)).toEqual(["yc"]);
   });
 
   it("never hands the same source to two overlapping ticks", async () => {
@@ -272,6 +317,26 @@ describe("dispatchDueSources", () => {
     expect(tail.sent).toEqual([
       { companyId: "yc", tier: 2, claimedAt: NOW.toISOString() },
     ]);
+  });
+
+  it("spaces YC pages 15 seconds apart, a few a tick, after the rest of the tier", async () => {
+    const { sqlite, db } = pollingDb();
+    addCompany(sqlite, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(90) });
+    for (let i = 0; i < 6; i++) {
+      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60 - i) });
+    }
+    const tail = fakeQueue();
+
+    const result = await dispatchDueSources({
+      DB: db,
+      QUEUE_POLLING_TIERS: "2",
+      SOURCE_POLL_QUEUE: tail.queue,
+    } as Env, NOW);
+
+    expect(result).toEqual([{ tier: 2, dispatched: 1 + YC_READS_PER_TICK }]);
+    expect(tail.sent[0]!.companyId).toBe("ashby");
+    expect(tail.sent.slice(1).map((message) => message.companyId).sort()).toEqual(["yc-0", "yc-1", "yc-2", "yc-3"]);
+    expect(tail.delays).toEqual([undefined, undefined, 15, 30, 45]);
   });
 
   it("does nothing while every tier stays on the cron cycle", async () => {
@@ -476,7 +541,7 @@ describe("pollQueuedSource", () => {
       claimedAt: NOW.toISOString(),
     });
     addCompany(sqlite, "other", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(1) });
-    recordPoll(sqlite, "other", minutesAgo(1), "YC jobs page 429");
+    recordRefusals(sqlite, "other", YC_REFUSALS_BEFORE_PAUSE);
 
     const result = await pollQueuedSource(
       { DB: db, QUEUE_POLLING_TIERS: "2" } as Env,
@@ -491,6 +556,63 @@ describe("pollQueuedSource", () => {
     expect(sqlite.query(
       "SELECT poll_claimed_at, last_polled_at FROM companies WHERE id = 'yc'"
     ).get()).toEqual({ poll_claimed_at: null, last_polled_at: minutesAgo(7 * 60) });
+  });
+
+  it("logs a YC refusal without counting it as a failure, keeping the page first in line", async () => {
+    const { sqlite, db } = pollingDb();
+    addCompany(sqlite, "yc", {
+      tier: 2,
+      sourceType: "yc",
+      lastPolledAt: minutesAgo(7 * 60),
+      claimedAt: NOW.toISOString(),
+      failures: QUARANTINE_AFTER_FAILURES - 1,
+    });
+    const calls = { notified: [] as number[], quarantineAlerts: [] as string[] };
+
+    const result = await pollQueuedSource(
+      { DB: db, QUEUE_POLLING_TIERS: "2" } as Env,
+      { companyId: "yc", tier: 2, claimedAt: NOW.toISOString() },
+      dependencies(async () => {
+        throw new Error(YC_RATE_LIMITED_ERROR);
+      }, calls),
+      clock()
+    );
+
+    expect(result).toEqual({ status: "polled", newJobs: 0, error: YC_RATE_LIMITED_ERROR });
+    expect(calls.quarantineAlerts).toEqual([]);
+    expect(sqlite.query(
+      "SELECT last_polled_at, poll_failure_count, quarantined_at, poll_claimed_at FROM companies"
+    ).get()).toEqual({
+      last_polled_at: minutesAgo(7 * 60),
+      poll_failure_count: QUARANTINE_AFTER_FAILURES - 1,
+      quarantined_at: null,
+      poll_claimed_at: null,
+    });
+    expect(sqlite.query("SELECT status, error, previous_polled_at FROM source_polls").get()).toEqual({
+      status: "error",
+      error: YC_RATE_LIMITED_ERROR,
+      previous_polled_at: null,
+    });
+    expect((await claimDueYcSources(db, 2, new Date(NOW.getTime() + 60_000))).map((row) => row.id)).toEqual(["yc"]);
+  });
+
+  it("still counts a 429 from any other board as a failure", async () => {
+    const { sqlite, db } = pollingDb();
+    addCompany(sqlite, "a", { claimedAt: NOW.toISOString() });
+
+    await pollQueuedSource(
+      { DB: db, QUEUE_POLLING_TIERS: "1" } as Env,
+      { companyId: "a", tier: 1, claimedAt: NOW.toISOString() },
+      dependencies(async () => {
+        throw new Error(YC_RATE_LIMITED_ERROR);
+      }),
+      clock()
+    );
+
+    expect(sqlite.query("SELECT poll_failure_count, last_polled_at FROM companies").get()).toEqual({
+      poll_failure_count: 1,
+      last_polled_at: NOW.toISOString(),
+    });
   });
 
   it("releases the claim without polling once the tier moves back to cron", async () => {

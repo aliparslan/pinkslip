@@ -4,10 +4,12 @@ import { loadCustomTitles } from "./job-scope";
 import { requestNotificationRun } from "./notification-queue";
 import { companyPollOutcome, pollCompany, QUARANTINE_RETRY_MS } from "./poller";
 import {
+  isYcRefusal,
   queuedPollingTiers,
   SOURCE_POLL_INTERVAL_MS,
   sourcePollRecord,
   YC_POLL_INTERVAL_MS,
+  YC_READ_SPACING_MS,
   YC_SOURCE_TYPE,
   ycPausedUntil,
   type PollTier,
@@ -49,14 +51,17 @@ export function dispatchLimitPerTick(tier: PollTier, pollableSources: number): n
   );
 }
 
+/** YC pages per dispatcher tick, so one goes out every YC_READ_SPACING_MS. */
+export const YC_READS_PER_TICK = DISPATCH_TICK_MS / YC_READ_SPACING_MS;
+
 async function pollableSourceCount(db: D1Database, tier: PollTier): Promise<number> {
   const row = await db.prepare(
     `SELECT COUNT(*) AS count
      FROM companies
      WHERE enabled = 1
-       AND COALESCE(source_type, ats_type) != 'custom'
+       AND COALESCE(source_type, ats_type) NOT IN ('custom', ?)
        AND COALESCE(poll_tier, 1) = ?`
-  ).bind(tier).first<{ count: number }>();
+  ).bind(YC_SOURCE_TYPE, tier).first<{ count: number }>();
   return row?.count ?? 0;
 }
 
@@ -80,7 +85,8 @@ export interface SourcePollMessage {
 /**
  * Atomically claims up to `limit` due sources in one tier. The claim and the
  * due check happen in a single UPDATE so two overlapping dispatcher ticks can
- * never both enqueue the same source.
+ * never both enqueue the same source. YC is claimed separately, a few pages a
+ * tick (claimDueYcSources).
  */
 export async function claimDueSources(
   db: D1Database,
@@ -89,17 +95,47 @@ export async function claimDueSources(
   limit?: number
 ): Promise<Array<{ id: string; poll_claimed_at: string }>> {
   const tickLimit = limit ?? dispatchLimitPerTick(tier, await pollableSourceCount(db, tier));
-  const claimedAt = now.toISOString();
   const dueBefore = new Date(
     now.getTime() - SOURCE_POLL_INTERVAL_MS[tier] + DISPATCH_TICK_MS
   ).toISOString();
+  return claim(db, {
+    tier,
+    now,
+    sourceTest: "COALESCE(source_type, ats_type) NOT IN ('custom', ?)",
+    dueBefore,
+    limit: tickLimit,
+  });
+}
+
+/**
+ * Claims up to `limit` due YC pages in one tier, unless YC is paused. YC keeps
+ * its own six-hour cadence. A page YC refused keeps its old last_polled_at
+ * (pollQueuedSource), so it stays first in line for the next tick.
+ */
+export async function claimDueYcSources(
+  db: D1Database,
+  tier: PollTier,
+  now: Date,
+  limit = YC_READS_PER_TICK
+): Promise<Array<{ id: string; poll_claimed_at: string }>> {
+  if (limit <= 0 || (await ycPausedUntil(db, now)) !== null) return [];
+  return claim(db, {
+    tier,
+    now,
+    sourceTest: "COALESCE(source_type, ats_type) = ?",
+    dueBefore: new Date(now.getTime() - YC_POLL_INTERVAL_MS + DISPATCH_TICK_MS).toISOString(),
+    limit,
+  });
+}
+
+async function claim(
+  db: D1Database,
+  args: { tier: PollTier; now: Date; sourceTest: string; dueBefore: string; limit: number }
+): Promise<Array<{ id: string; poll_claimed_at: string }>> {
+  const { now } = args;
   // Quarantined sources keep the existing one-retry-a-day backoff.
   const quarantineRetryBefore = new Date(now.getTime() - QUARANTINE_RETRY_MS).toISOString();
   const claimExpiredBefore = new Date(now.getTime() - SOURCE_POLL_CLAIM_TTL_MS).toISOString();
-  // YC keeps its own slower cadence and sits out a rate-limit pause.
-  const ycDueBefore = new Date(now.getTime() - YC_POLL_INTERVAL_MS + DISPATCH_TICK_MS).toISOString();
-  const ycPaused = (await ycPausedUntil(db, now)) !== null;
-
   const result = await db.prepare(
     `UPDATE companies
      SET poll_claimed_at = ?
@@ -107,7 +143,7 @@ export async function claimDueSources(
        SELECT id
        FROM companies
        WHERE enabled = 1
-         AND COALESCE(source_type, ats_type) != 'custom'
+         AND ${args.sourceTest}
          AND COALESCE(poll_tier, 1) = ?
          AND (poll_claimed_at IS NULL OR poll_claimed_at < ?)
          AND (
@@ -115,24 +151,18 @@ export async function claimDueSources(
            OR (quarantined_at IS NULL AND last_polled_at < ?)
            OR (quarantined_at IS NOT NULL AND last_polled_at < ?)
          )
-         AND (
-           COALESCE(source_type, ats_type) != ?
-           OR (? = 0 AND (last_polled_at IS NULL OR last_polled_at < ?))
-         )
        ORDER BY datetime(COALESCE(last_polled_at, added_at)) ASC, added_at ASC
        LIMIT ?
      )
      RETURNING id, poll_claimed_at`
   ).bind(
-    claimedAt,
-    tier,
-    claimExpiredBefore,
-    dueBefore,
-    quarantineRetryBefore,
+    now.toISOString(),
     YC_SOURCE_TYPE,
-    ycPaused ? 1 : 0,
-    ycDueBefore,
-    tickLimit
+    args.tier,
+    claimExpiredBefore,
+    args.dueBefore,
+    quarantineRetryBefore,
+    args.limit
   ).all<{ id: string; poll_claimed_at: string }>();
   return result.results ?? [];
 }
@@ -147,26 +177,38 @@ export async function dispatchDueSources(
   now = new Date()
 ): Promise<SourceDispatchResult[]> {
   const results: SourceDispatchResult[] = [];
+  // One budget of YC pages per tick, whichever tiers they sit in.
+  let ycBudget = YC_READS_PER_TICK;
   for (const tier of queuedPollingTiers(env.QUEUE_POLLING_TIERS)) {
     const queue = tier === 1 ? env.SOURCE_POLL_PRIORITY_QUEUE : env.SOURCE_POLL_QUEUE;
     if (!queue) {
       throw new Error(`Polling tier ${tier} is queued but its queue binding is missing`);
     }
 
-    const claimed = await claimDueSources(env.DB, tier, now);
+    const sources = await claimDueSources(env.DB, tier, now);
+    const ycSent = YC_READS_PER_TICK - ycBudget;
+    const yc = await claimDueYcSources(env.DB, tier, now, ycBudget);
+    ycBudget -= yc.length;
+    const claimed = [...sources, ...yc];
     if (claimed.length === 0) {
       results.push({ tier, dispatched: 0 });
       continue;
     }
 
+    const message = (row: { id: string; poll_claimed_at: string }) => ({
+      companyId: row.id,
+      tier,
+      claimedAt: row.poll_claimed_at,
+    } satisfies SourcePollMessage);
     try {
-      await queue.sendBatch(claimed.map((row) => ({
-        body: {
-          companyId: row.id,
-          tier,
-          claimedAt: row.poll_claimed_at,
-        } satisfies SourcePollMessage,
-      })));
+      await queue.sendBatch([
+        ...sources.map((row) => ({ body: message(row) })),
+        // Spaced through the minute, so YC sees one page at a time.
+        ...yc.map((row, index) => {
+          const slot = ycSent + index;
+          return { body: message(row), ...(slot > 0 ? { delaySeconds: (slot * YC_READ_SPACING_MS) / 1000 } : {}) };
+        }),
+      ]);
     } catch (error) {
       // Release the claims so the next tick retries immediately instead of
       // waiting out the claim TTL.
@@ -275,6 +317,32 @@ export async function pollQueuedSource(
       ({ status: "rejected", reason })
   );
   const newJobs = result.status === "fulfilled" ? result.value.length : 0;
+
+  // YC turning a page away says nothing about the company. The poll is logged
+  // (the pause reads it), but the failure streak, status and last_polled_at
+  // stay as they were, so the page is first in line next tick and a refusal
+  // never quarantines anything. No previous_polled_at either: it isn't a gap.
+  const refusal = result.status === "rejected"
+    ? (result.reason instanceof Error ? result.reason.message : String(result.reason))
+    : null;
+  if (isYcRefusal(company.source_type ?? company.ats_type, refusal)) {
+    await db.batch([
+      db.prepare(
+        "UPDATE companies SET poll_claimed_at = NULL WHERE id = ? AND poll_claimed_at = ?"
+      ).bind(company.id, message.claimedAt),
+      sourcePollRecord(db, {
+        company: { id: company.id, last_polled_at: null },
+        tier,
+        mode: "queue",
+        startedAt,
+        finishedAt: now().toISOString(),
+        newJobs: 0,
+        error: refusal,
+      }),
+    ]);
+    return { status: "polled", newJobs: 0, error: refusal };
+  }
+
   // last_polled_at records when the poll started, so cadence is measured
   // start-to-start regardless of how long a large board takes.
   const outcome = companyPollOutcome(db, company, result, startedAt);
