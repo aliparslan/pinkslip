@@ -59,5 +59,12 @@ export interface ATSAdapter {
    */
   fetchDiscoveryJobs?(slug: string): Promise<JobListing[]>;
   fetchJobs(slug: string): Promise<JobListing[]>;
+  /**
+   * Optional: the list `fetchJobs` returns, but allowed to leave out a few
+   * postings the board sent broken, saying so with `complete: false`. Polls use
+   * it in place of `fetchJobs`; an incomplete snapshot adds and updates jobs but
+   * never closes an absent one.
+   */
+  fetchJobsSnapshot?(slug: string): Promise<{ jobs: JobListing[]; complete: boolean }>;
   fetchJobContent(slug: string, externalId: string, jobUrl?: string): Promise<JobContent>;
 }

@@ -635,6 +635,10 @@ export async function fetchPollingSnapshot(
       complete: false,
     };
   }
+  if (adapter.fetchJobsSnapshot) {
+    const snapshot = await adapter.fetchJobsSnapshot(slug);
+    return { jobs: tidy(snapshot.jobs), complete: snapshot.complete };
+  }
   return {
     jobs: tidy(await adapter.fetchJobs(slug)),
     complete: true,

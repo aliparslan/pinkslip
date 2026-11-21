@@ -231,6 +231,38 @@ describe("WorkdayAdapter", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it("leaves a lone broken posting out of a poll and marks the snapshot incomplete", async () => {
+    const whole = { title: "Software Engineer", externalPath: "/job/Test/Software-Engineer_R1", locationsText: "Remote", bulletFields: ["R1"] };
+    const fetchMock = mock()
+      .mockResolvedValueOnce(response({ total: 100, jobPostings: [], facets: US_COUNTRY_FACET }))
+      .mockResolvedValue(response({ total: 2, jobPostings: [whole, { externalPath: "/job/Test/Untitled_R2" }], facets: [] }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const snapshot = await adapter.fetchJobsSnapshot(SOURCE_URL);
+
+    expect(snapshot.complete).toBe(false);
+    expect(snapshot.jobs.map((job) => job.externalId)).toEqual(["R1"]);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("calls a whole board's snapshot complete", async () => {
+    const whole = { title: "Software Engineer", externalPath: "/job/Test/Software-Engineer_R1", locationsText: "Remote", bulletFields: ["R1"] };
+    globalThis.fetch = mock()
+      .mockResolvedValueOnce(response({ total: 100, jobPostings: [], facets: US_COUNTRY_FACET }))
+      .mockResolvedValueOnce(response({ total: 1, jobPostings: [whole], facets: [] })) as unknown as typeof fetch;
+
+    expect(await adapter.fetchJobsSnapshot(SOURCE_URL)).toEqual({ jobs: [expect.objectContaining({ externalId: "R1" })], complete: true });
+  });
+
+  it("still fails a poll when more than a few postings are broken", async () => {
+    const broken = Array.from({ length: 4 }, (_, i) => ({ externalPath: `/job/Test/Untitled_R${i}` }));
+    globalThis.fetch = mock()
+      .mockResolvedValueOnce(response({ total: 100, jobPostings: [], facets: US_COUNTRY_FACET }))
+      .mockResolvedValue(response({ total: 4, jobPostings: broken, facets: [] })) as unknown as typeof fetch;
+
+    await expect(adapter.fetchJobsSnapshot(SOURCE_URL)).rejects.toThrow("Workday returned 4 postings without a title or link");
+  });
+
   it("applies an explicit country facet before pagination", async () => {
     const fetchMock = mock()
       .mockResolvedValueOnce(response({

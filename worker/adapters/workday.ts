@@ -9,11 +9,16 @@ const WORKDAY_RESULT_CAP = 2000;
 /** Workday now and then answers a page with postings that have no title or
  * link, which crashed the poller's title cleanup ("Cannot read properties of
  * undefined (reading 'replace')", 30 boards between 2026-11-09 and 11-13). A
- * second read is normally whole, so such a page is read again before the poll
- * gives up. Dropping the postings instead would count them as missing, and two
- * misses close a job. */
+ * second read is normally whole, so such a page is read again. Some spells
+ * outlast the rereads: Snap, Adobe, Blue Origin and Barclays each had one for
+ * about 45 minutes between 11-16 and 11-20, and three failed polls in a row
+ * quarantined them for a day. So after the rereads the broken postings are
+ * left out and the snapshot is marked incomplete: new jobs still arrive, but
+ * no absent job is closed on it, since a broken posting may be a stored job. */
 const INCOMPLETE_PAGE_ATTEMPTS = 3;
 const INCOMPLETE_PAGE_RETRY_MS = 250;
+/** More broken postings than this is no blip, and the poll fails as before. */
+const MAX_BROKEN_POSTINGS = 3;
 
 interface WorkdaySource {
   origin: string;
@@ -197,17 +202,23 @@ function isWholePosting(posting: Partial<WorkdayPosting> | null | undefined): bo
   return typeof posting?.title === "string" && typeof posting.externalPath === "string";
 }
 
+function brokenPostingsError(count: number) {
+  return new Error(`Workday returned ${count} posting${count === 1 ? "" : "s"} without a title or link`);
+}
+
+/** A page with any broken postings left out, after up to three reads. */
 async function fetchPage(
   source: WorkdaySource,
   offset: number,
   appliedFacets: Record<string, string[]>
-): Promise<WorkdayJobsResponse> {
+): Promise<WorkdayJobsResponse & { broken: number }> {
   for (let attempt = 1; ; attempt += 1) {
     const page = await readPage(source, offset, appliedFacets);
-    const incomplete = (page.jobPostings ?? []).filter((posting) => !isWholePosting(posting)).length;
-    if (incomplete === 0) return page;
-    if (attempt >= INCOMPLETE_PAGE_ATTEMPTS) {
-      throw new Error(`Workday returned ${incomplete} posting${incomplete === 1 ? "" : "s"} without a title or link`);
+    const postings = page.jobPostings ?? [];
+    const whole = postings.filter((posting) => isWholePosting(posting));
+    const broken = postings.length - whole.length;
+    if (broken === 0 || attempt >= INCOMPLETE_PAGE_ATTEMPTS) {
+      return { ...page, jobPostings: whole, broken };
     }
     await new Promise((resolve) => setTimeout(resolve, INCOMPLETE_PAGE_RETRY_MS * attempt));
   }
@@ -249,14 +260,18 @@ async function fetchRemainingPages(
   for (let offset = PAGE_SIZE; offset < total; offset += PAGE_SIZE) offsets.push(offset);
 
   const postings: WorkdayPosting[] = [];
+  let broken = 0;
   for (let index = 0; index < offsets.length; index += PAGE_CONCURRENCY) {
     const batch = await Promise.all(
       offsets.slice(index, index + PAGE_CONCURRENCY)
         .map((offset) => fetchPage(source, offset, appliedFacets))
     );
-    for (const page of batch) postings.push(...(page.jobPostings ?? []));
+    for (const page of batch) {
+      postings.push(...(page.jobPostings ?? []));
+      broken += page.broken;
+    }
   }
-  return postings;
+  return { postings, broken };
 }
 
 function mapPosting(source: WorkdaySource, posting: WorkdayPosting): JobListing {
@@ -311,7 +326,21 @@ function startDateToIso(value: string | undefined) {
 export class WorkdayAdapter implements ATSAdapter {
   readonly name = "workday";
 
+  /** The whole board, refusing one with broken postings. */
   async fetchJobs(slug: string): Promise<JobListing[]> {
+    const snapshot = await this.readBoard(slug);
+    if (snapshot.broken > 0) throw brokenPostingsError(snapshot.broken);
+    return snapshot.jobs;
+  }
+
+  /** The board with a few broken postings left out, and marked incomplete. */
+  async fetchJobsSnapshot(slug: string): Promise<{ jobs: JobListing[]; complete: boolean }> {
+    const snapshot = await this.readBoard(slug);
+    if (snapshot.broken > MAX_BROKEN_POSTINGS) throw brokenPostingsError(snapshot.broken);
+    return { jobs: snapshot.jobs, complete: snapshot.broken === 0 };
+  }
+
+  private async readBoard(slug: string): Promise<{ jobs: JobListing[]; broken: number }> {
     const source = parseWorkdaySource(slug);
     let appliedFacets: Record<string, string[]> = {};
     let firstPage = await fetchPage(source, 0, appliedFacets);
@@ -319,7 +348,7 @@ export class WorkdayAdapter implements ATSAdapter {
     // A globally empty board may not include any facet metadata. The payload is
     // still a complete, schema-valid zero-job snapshot, so return it instead of
     // turning a legitimate closure into a permanent source failure.
-    if (firstPage.total === 0) return [];
+    if (firstPage.total === 0) return { jobs: [], broken: firstPage.broken };
 
     const facet = usFacet(firstPage);
     appliedFacets = { [facet.parameter]: facet.ids };
@@ -332,13 +361,12 @@ export class WorkdayAdapter implements ATSAdapter {
       );
     }
 
-    const postings = [
-      ...(firstPage.jobPostings ?? []),
-      ...await fetchRemainingPages(source, total, appliedFacets),
-    ];
+    const rest = await fetchRemainingPages(source, total, appliedFacets);
+    const postings = [...(firstPage.jobPostings ?? []), ...rest.postings];
+    const broken = firstPage.broken + rest.broken;
 
-    if (postings.length !== total) {
-      throw new Error(`Workday returned ${postings.length} of ${total} expected jobs`);
+    if (postings.length + broken !== total) {
+      throw new Error(`Workday returned ${postings.length + broken} of ${total} expected jobs`);
     }
 
     const unique = new Map<string, JobListing>();
@@ -346,7 +374,7 @@ export class WorkdayAdapter implements ATSAdapter {
       const listing = mapPosting(source, posting);
       unique.set(listing.externalId, listing);
     }
-    return [...unique.values()];
+    return { jobs: [...unique.values()], broken };
   }
 
   async fetchJobContent(

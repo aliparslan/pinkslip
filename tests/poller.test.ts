@@ -184,6 +184,25 @@ describe("fetchPollingSnapshot", () => {
     });
   });
 
+  it("passes on a reader's word that its snapshot left postings out", async () => {
+    let fullFetches = 0;
+    const snapshot = { jobs: [makeJob("whole")], complete: false };
+    const adapter: ATSAdapter = {
+      name: "patchy-board",
+      fetchJobs: async () => {
+        fullFetches += 1;
+        return [];
+      },
+      fetchJobsSnapshot: async () => snapshot,
+      fetchJobContent: content,
+    };
+
+    expect(await fetchPollingSnapshot(adapter, "board")).toEqual({ jobs: [makeJob("whole")], complete: false });
+    snapshot.complete = true;
+    expect(await fetchPollingSnapshot(adapter, "board", "complete")).toEqual({ jobs: [makeJob("whole")], complete: true });
+    expect(fullFetches).toBe(0);
+  });
+
   it("uses the authoritative full feed only when explicitly requested", async () => {
     let discoveryFetches = 0;
     const adapter: ATSAdapter = {
