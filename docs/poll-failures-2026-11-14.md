@@ -136,3 +136,53 @@ Ways out for the refused group, for the owner to pick:
 A cheap first step: a throwaway Worker on `workers.dev` (a different
 `CF-Worker` value) reading a few YC pages would show whether the block is on
 Pinkslip's zone or on Workers in general.
+
+## YC from a throwaway Worker (2026-11-21, 04:00 UTC)
+
+By now 302 sources are quarantined: 292 YC, 4 Workday, 4 Ashby, one each on Lever
+and Eightfold. Rippling's block lifted by its first daily retry (Nov 15, 14:15
+UTC) and Hugging Face's by Nov 17. YC still ends nearly every hourly window with a
+429, about 24 a day, so only 12 to 72 YC pages are read a day against the 769 it
+needs every 6 hours.
+
+A throwaway Worker on `workers.dev` (`pinkslip-fetch-probe`, deleted afterwards)
+read twelve YC company job pages the way the Pinkslip Worker does. Its requests
+carried `CF-Worker: <account>.workers.dev`, not `pinkslip.work`.
+
+| Pace | Reads that passed | Notes |
+|---|---|---|
+| Back to back | 2 of 12, then 3 of 12 thirty seconds later | Every 429 has an empty body, no `Retry-After`, answered in about 70 ms |
+| 2 s apart | 3 of 12 | |
+| 5 s apart | 7 of 12 | |
+| 15 s apart | 8 of 12 | Refusals scattered through the run, not at the end |
+| This Mac, back to back | 12 of 12 | Same pages, a minute later |
+
+A User-Agent made no difference: reads with and without one were refused alike.
+
+**What it means.** YC limits requests that come through Cloudflare Workers in
+general, not Pinkslip's zone, and not by User-Agent. The window is seconds long:
+it allows a short burst and then refuses, and even at one read every 15 seconds
+about a third are refused. That fits a limit on the shared addresses Workers send
+from, which other people's traffic also uses up.
+
+Production makes it worse. The dispatcher sends several YC reads in the same
+second, the fourth or fifth is refused, and that one refusal pauses all of YC for
+an hour. Each refusal also counts toward quarantine.
+
+**Options:**
+
+1. **Pace YC in the Worker.** One YC read at a time, about 20 s apart. A 429 sends
+   that company to the back of the line without counting as a failure, and the
+   pause drops from an hour to a couple of minutes. At the rate measured above that
+   is about 2 good reads a minute, so all 769 every 6 to 7 hours. Free, but it
+   depends on traffic Pinkslip can't see.
+2. **Read YC from outside Cloudflare.** A small relay; this Mac read all twelve at
+   full speed. Reliable, but it's a server to run and pay for.
+
+Option 1 first, then option 2 if it falls short.
+
+**Also stuck: Snap, Adobe, Blue Origin, Barclays (Workday).** Each poll finds the
+same one posting without a title or link, even after three reads, so the board
+now fails cleanly every time and none of its jobs are checked. Skipping a lone
+untitled posting would unstick them. The risk is a job that loses its title in
+Workday: it would look missing and could close after two polls.
