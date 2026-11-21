@@ -1,5 +1,4 @@
 const apiOwnedPaths = new Set([
-  "/auth/email/verify",
   "/apple-app-site-association",
   "/.well-known/apple-app-site-association",
 ]);

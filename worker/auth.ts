@@ -361,10 +361,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: Varia
       : null;
 
     if (!session) {
-      if (
-        !["GET", "HEAD", "OPTIONS"].includes(c.req.method)
-        || pathname === "/auth/email/verify"
-      ) {
+      if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
         // A visitor becomes a guest only on their first state-changing action.
         // Passive page loads, crawlers, previews, and health checks must not turn
         // into permanent users and sessions in D1.

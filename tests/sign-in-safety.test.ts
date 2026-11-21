@@ -30,7 +30,6 @@ function setup() {
   }), env, ctx);
   const newest = (to: string) => [...mail].reverse().find((message) => message.to === to);
   const code = (to: string) => newest(to)?.text?.match(/code is (\d{6})/)?.[1] ?? "";
-  const link = (to: string) => `${newest(to)?.text}${newest(to)?.html}`.match(/token=([A-Za-z0-9_-]+)/)?.[1] ?? "";
   const users = () => (sqlite.query("SELECT id FROM users").all() as Array<{ id: string }>).map((row) => row.id);
   const guest = async () => (await createGuestSession(db)).id;
   async function account(email: string) {
@@ -39,43 +38,20 @@ function setup() {
     const body = await (await call("/auth/email/code/verify", { email, code: code(email) })).json() as { native_token: string; user: { id: string } };
     return { token: body.native_token, userId: body.user.id };
   }
-  return { sqlite, env, ctx, as, code, link, users, guest, account };
+  return { sqlite, env, ctx, as, code, users, guest, account };
 }
 
 describe("signing in never costs anyone an account", () => {
-  it("a sign-in link only works for the session that asked for it", async () => {
+  it("sign-in links are gone: nothing starts one and an old one signs no one in", async () => {
     const s = setup();
     const owner = await s.account("owner@example.com");
-    const other = await s.account("other@example.com");
-    s.sqlite.exec("DELETE FROM email_login_tokens");
-    await s.as(other.token)("/auth/email/start", { email: "other@example.com" });
-    const token = s.link("other@example.com");
-    expect(token.length).toBeGreaterThan(20);
-
-    expect((await s.as(owner.token)("/auth/email/verify", { token })).status).toBe(401);
-    expect((await s.as(await s.guest())("/auth/email/verify", { token })).status).toBe(401);
-    expect(s.users()).toEqual(expect.arrayContaining([owner.userId, other.userId]));
-    expect(s.sqlite.query("SELECT COUNT(*) AS n FROM auth_identities WHERE user_id = ?").get(owner.userId)).toEqual({ n: 1 });
-  });
-
-  it("the same goes for a link opened in another signed-in browser", async () => {
-    const s = setup();
-    const owner = await s.account("owner@example.com");
-    const other = await s.account("other@example.com");
-    s.sqlite.exec("DELETE FROM email_login_tokens");
-    await s.as(other.token)("/auth/email/start", { email: "other@example.com" });
-    const opened = await worker.fetch(new Request(`${ORIGIN}/auth/email/verify?token=${s.link("other@example.com")}`, { headers: { cookie: `psid=${owner.token}` } }), s.env, s.ctx);
-    expect(opened.headers.get("location")).toContain("auth=email-expired");
-    expect(s.users()).toEqual(expect.arrayContaining([owner.userId, other.userId]));
-  });
-
-  it("a guest's own link still signs them in", async () => {
-    const s = setup();
-    const call = s.as(await s.guest());
-    await call("/auth/email/start", { email: "new@example.com" });
-    const done = await call("/auth/email/verify", { token: s.link("new@example.com") });
-    expect(done.status).toBe(200);
-    expect(await done.json()).toMatchObject({ session: { state: "authenticated" } });
+    const guest = await s.guest();
+    expect((await s.as(guest)("/auth/email/start", { email: "owner@example.com" })).status).toBe(404);
+    expect((await s.as(guest)("/auth/email/verify", { token: "an-old-link" })).status).toBe(404);
+    const opened = await worker.fetch(new Request(`${ORIGIN}/auth/email/verify?token=an-old-link`), s.env, s.ctx);
+    expect(opened.status).toBe(404);
+    expect(opened.headers.get("set-cookie")).toBeNull();
+    expect(s.sqlite.query("SELECT COUNT(*) AS n FROM auth_sessions WHERE user_id = ? AND revoked_at IS NULL").get(owner.userId)).toEqual({ n: 1 });
   });
 
   it("a signed-in account asks you to sign out rather than merging into another", async () => {

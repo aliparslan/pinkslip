@@ -6,12 +6,12 @@ import { baseSalary, employmentType, jobPostingJsonLd, postalAddress } from "../
 
 describe("React web Worker routing", () => {
   it("forwards the complete API and Worker-owned callback routes", () => {
-    for (const path of ["/api", "/api/v2/jobs", "/api/v1/jobs", "/auth/email/verify",
+    for (const path of ["/api", "/api/v2/jobs", "/api/v1/jobs",
       "/apple-app-site-association", "/.well-known/apple-app-site-association"]) {
       expect(isApiOwnedPath(path)).toBe(true);
     }
     // Legal pages render in the React app with the product's own styles.
-    for (const path of ["/", "/jobs/123", "/you", "/privacy", "/terms", "/support", "/legal.css", "/apiary", "/supporting", "/auth/email/verify/extra"]) {
+    for (const path of ["/", "/jobs/123", "/you", "/privacy", "/terms", "/support", "/legal.css", "/apiary", "/supporting", "/auth/email/verify"]) {
       expect(isApiOwnedPath(path)).toBe(false);
     }
   });

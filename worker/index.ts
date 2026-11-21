@@ -24,7 +24,7 @@ import statRoutes from "./routes/stats";
 import profileRoutes from "./routes/profile";
 import tailorRoutes from "./routes/tailor";
 import runRoutes from "./routes/runs";
-import authRoutes, { buildAccountState, completeEmailMagicLink } from "./routes/auth";
+import authRoutes, { buildAccountState } from "./routes/auth";
 import { appleWebConfig } from "./apple-web";
 import { googleConfig } from "./google";
 import resumeImportRoutes from "./routes/resume-import";
@@ -275,9 +275,8 @@ app.post("/api/v2/native/session", async (c) => {
 
 // Apple fetches this directly from /.well-known/ and does NOT follow redirects,
 // so both paths must serve the JSON body itself (no redirect). `paths` lists
-// what the iOS app can show: the magic-link route, job pages (a shared job
-// link opens in the app when it's installed) and where Stripe sends people
-// after a tip.
+// what the iOS app can show: job pages (a shared job link opens in the app
+// when it's installed) and where Stripe sends people after a tip.
 function appleAppSiteAssociation(env: Env) {
   const teamId = env.APPLE_TEAM_ID?.trim() || env.APNS_TEAM_ID?.trim();
   const appId = env.APPLE_APP_ID?.trim() || env.APNS_BUNDLE_ID?.trim() || "dev.alip.pinkslip";
@@ -387,7 +386,6 @@ app.get("/api/v2/logo/shape", async (c) => {
 // Apple's server notifications arrive without a session; ahead of auth.
 app.route("/api/v2/apple/notifications", appleNotificationRoutes);
 app.use("/api/v2/*", authMiddleware);
-app.use("/auth/email/verify", authMiddleware);
 
 // Ahead of the tailoring routes, whose "/api/v2/*" middleware would
 // otherwise run for every error report.
@@ -415,9 +413,6 @@ app.route("/api/v2/apply", applyRoutes);
 app.route("/api/v2/applications", applicationRoutes);
 app.route("/api/v2/inbox", inboxRoutes);
 app.route("/api/v2/auth", authRoutes);
-app.get("/auth/email/verify", async (c) =>
-  completeEmailMagicLink(c.req.raw, c.env, c.get("userId"), c.get("sessionId"), c.get("sessionState"))
-);
 app.get("/api/v2/health", (c) =>
   c.json({
     ok: true,

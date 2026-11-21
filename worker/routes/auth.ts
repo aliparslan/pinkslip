@@ -31,7 +31,7 @@ import {
   revokeOtherSessions,
 } from "../auth";
 import { randomOpaqueToken, sha256Hex } from "../crypto";
-import { sendMagicLinkEmail, sendSignInCodeEmail } from "../email";
+import { sendSignInCodeEmail } from "../email";
 import {
   allowedGoogleOrigin,
   consumeGoogleFlow,
@@ -318,41 +318,6 @@ async function signInWithIdentity(
   return nextSession;
 }
 
-/** A sign-in link's stored hash covers the session that asked for it, so the
- * link only works there. Sent to someone else, it's just an expired link. */
-const emailLinkHash = (rawToken: string, sessionId: string | null) => sha256Hex(`${sessionId ?? ""}:${rawToken}`);
-
-export async function consumeEmailLoginToken(db: D1Database, rawToken: string, sessionId: string | null) {
-  const tokenHash = await emailLinkHash(rawToken, sessionId);
-  const now = new Date().toISOString();
-  type EmailLoginTokenRow = { id: string; email: string };
-
-  // D1 batches are transactions: the lookup and conditional consume execute
-  // sequentially without another verification interleaving between them. The
-  // repeated predicates are intentional—the update's change count is the
-  // compare-and-set result that decides which concurrent request won.
-  const [selection, consumption] = await db.batch<EmailLoginTokenRow>([
-    db.prepare(
-      `SELECT id, email
-       FROM email_login_tokens
-       WHERE token_hash = ?
-         AND consumed_at IS NULL
-         AND datetime(expires_at) > datetime(?)
-       LIMIT 1`
-    ).bind(tokenHash, now),
-    db.prepare(
-      `UPDATE email_login_tokens
-       SET consumed_at = ?
-       WHERE token_hash = ?
-         AND consumed_at IS NULL
-         AND datetime(expires_at) > datetime(?)`
-    ).bind(now, tokenHash, now),
-  ]);
-
-  if ((consumption.meta.changes ?? 0) !== 1) return null;
-  return selection.results[0] ?? null;
-}
-
 auth.post("/token", requireAuthenticated, async (c) => {
   const userId = c.get("userId");
 
@@ -480,83 +445,8 @@ auth.post("/apple/exchange", async (c) => {
 // pay to send anything.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-auth.post("/email/start", async (c) => {
-  const body = await c.req.json<{ email?: string; redirect_uri?: string }>().catch(() => null);
-  const email = normalizeEmail(body?.email ?? "");
-  if (!email || email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    return c.json({ error: "Enter a valid email address" }, 400);
-  }
-
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  const requestIp = c.req.header("cf-connecting-ip")?.trim() || null;
-  // On limit, succeed silently: no other email, and no hint whether an account exists.
-  if (await emailSendLimited(c.env.DB, email, requestIp)) {
-    return c.json({ ok: true, expires_at: expiresAt });
-  }
-
-  const rawToken = randomOpaqueToken(32);
-  const tokenHash = await emailLinkHash(rawToken, c.get("sessionId"));
-
-  const tokenId = crypto.randomUUID();
-  await c.env.DB.prepare(
-    `INSERT INTO email_login_tokens (id, email, token_hash, expires_at, redirect_uri, request_ip, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).bind(
-    tokenId,
-    email,
-    tokenHash,
-    expiresAt,
-    body?.redirect_uri?.trim() || null,
-    requestIp,
-    new Date().toISOString()
-  ).run();
-
-  const verifyUrl = new URL("/auth/email/verify", c.req.url);
-  verifyUrl.searchParams.set("token", rawToken);
-
-  try {
-    await sendMagicLinkEmail(c.env, {
-      to: email,
-      verifyUrl: verifyUrl.toString(),
-    });
-  } catch (error) {
-    // An unsent link mustn't count toward the rate limit: otherwise the
-    // retry is silently "rate limited" and reports success with no email.
-    await c.env.DB.prepare("DELETE FROM email_login_tokens WHERE id = ?").bind(tokenId).run();
-    console.error("Sign-in email failed to send:", error instanceof Error ? `${error.name}: ${error.message}` : error);
-    return c.json({ error: "The email didn't send. Try again in a minute.", code: "email_unavailable" }, 503);
-  }
-
-  return c.json({ ok: true, expires_at: expiresAt });
-});
-
-auth.post("/email/verify", async (c) => {
-  const body = await c.req.json<{ token?: string }>().catch(() => null);
-  const token = body?.token?.trim();
-  if (!token) {
-    return c.json({ error: "Missing token" }, 400);
-  }
-
-  const consumed = await consumeEmailLoginToken(c.env.DB, token, c.get("sessionId"));
-  if (!consumed) {
-    return c.json({ error: "That sign-in link is invalid or expired", code: "invalid_email_token" }, 401);
-  }
-
-  const nextSession = await signInWithIdentity(c, {
-    provider: "email",
-    providerSubject: normalizeEmail(consumed.email),
-    email: consumed.email,
-    emailVerified: true,
-  });
-
-  return c.json({
-    ...await buildAccountState(c.env.DB, c.get("userId"), c.get("sessionState")),
-    ...(c.get("authTransport") === "native" ? { native_token: nextSession.id } : {}),
-  });
-});
-
-/** Per email (one a minute, five an hour) and per address (twenty an hour),
- * across links and codes. Over the limit, starts succeed without sending. */
+/** Per email (one a minute, five an hour) and per address (twenty an hour).
+ * Over the limit, starts succeed without sending. */
 async function emailSendLimited(db: D1Database, email: string, requestIp: string | null): Promise<boolean> {
   const oneMinuteAgo = new Date(Date.now() - 60 * 1000).toISOString();
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -933,69 +823,5 @@ auth.delete("/account", async (c) => {
     ...(c.get("authTransport") === "native" ? { native_token: guestSession.id } : {}),
   });
 });
-
-export async function completeEmailMagicLink(
-  request: Request,
-  env: Env,
-  currentUserId: string,
-  currentSessionId: string | null,
-  currentSessionState: string | null
-) {
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token")?.trim();
-  if (!token) {
-    return new Response("Missing email login token", { status: 400 });
-  }
-
-  const consumed = await consumeEmailLoginToken(env.DB, token, currentSessionId);
-  if (!consumed) {
-    return Response.redirect(new URL("/you/account?auth=email-expired", request.url).toString(), 302);
-  }
-
-  const identity = await findIdentityByProviderSubject(env.DB, "email", normalizeEmail(consumed.email))
-    ?? await findIdentityByEmail(env.DB, normalizeEmail(consumed.email));
-  const targetUserId = identity?.user_id ?? currentUserId;
-
-  if (identity && currentUserId !== targetUserId) {
-    // As in signInWithIdentity: a signed-in account is never merged away.
-    if (currentSessionState === "authenticated") {
-      return Response.redirect(new URL("/you/account?auth=email-expired", request.url).toString(), 302);
-    }
-    await mergeGuestDataIntoAccount(env.DB, {
-      sourceUserId: currentUserId,
-      targetUserId,
-      sourceLabel: `guest import ${new Date().toISOString()}`,
-    });
-  }
-
-  if (!identity) {
-    await env.DB.prepare(
-      `INSERT INTO auth_identities (
-         id, user_id, provider, provider_subject, email, email_verified, created_at, last_used_at
-       ) VALUES (?, ?, 'email', ?, ?, 1, ?, ?)`
-    ).bind(
-      crypto.randomUUID(),
-      targetUserId,
-      normalizeEmail(consumed.email),
-      consumed.email,
-      new Date().toISOString(),
-      new Date().toISOString()
-    ).run();
-  }
-
-  await revokeApiTokensForUser(env.DB, targetUserId);
-  const nextSession = await replaceSession(env.DB, currentSessionId, targetUserId, "authenticated");
-  // NB: Response.redirect() returns immutable headers in Workers, so appending
-  // Set-Cookie to it throws ("Can't modify immutable headers") → 500. Build the
-  // redirect manually so the session cookie can ride along.
-  const redirectUrl = new URL("/you/account?auth=email-success", request.url);
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: redirectUrl.toString(),
-      "Set-Cookie": buildCookie(COOKIE_NAMES.session, nextSession.id, request.url),
-    },
-  });
-}
 
 export default auth;

@@ -11,7 +11,8 @@ async function setup(send: () => Promise<void>) {
   const { db, sqlite } = sqliteD1();
   sqlite.exec(`CREATE TABLE email_login_tokens (
     id TEXT PRIMARY KEY, email TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL,
-    consumed_at TEXT, redirect_uri TEXT, request_ip TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+    consumed_at TEXT, redirect_uri TEXT, request_ip TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    kind TEXT NOT NULL DEFAULT 'link', attempts INTEGER NOT NULL DEFAULT 0)`);
   const sent: unknown[] = [];
   const env = {
     DB: db,
@@ -19,15 +20,15 @@ async function setup(send: () => Promise<void>) {
     EMAIL_FROM_ADDRESS: "login@pinkslip.work",
   };
   const app = new Hono().route("/api/v2/auth", authRoutes as unknown as Hono);
-  const start = () => app.fetch(new Request("https://pinkslip.work/api/v2/auth/email/start", {
+  const start = () => app.fetch(new Request("https://pinkslip.work/api/v2/auth/email/code/start", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "avery@example.com" }),
   }), env);
   const tokens = () => (sqlite.query("SELECT COUNT(*) AS count FROM email_login_tokens").get() as { count: number }).count;
   return { start, tokens, sent };
 }
 
-describe("email sign-in start", () => {
-  it("sends the link and keeps its token", async () => {
+describe("sign-in code start", () => {
+  it("sends the code and keeps its token", async () => {
     const { start, tokens, sent } = await setup(async () => undefined);
     const response = await start();
     expect(response.status).toBe(200);

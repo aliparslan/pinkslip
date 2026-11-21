@@ -10,7 +10,6 @@ import {
   requireAuthenticated,
   shouldRecordAuthActivity,
 } from "@worker/auth";
-import { consumeEmailLoginToken } from "@worker/routes/auth";
 import preferenceRoutes from "@worker/routes/preferences";
 import type { Env, Variables } from "@worker/types";
 import { DEFAULT_SEARCH_PROFILE, normalizeSearchProfile } from "../shared/search-profile";
@@ -52,78 +51,6 @@ describe("auth credential storage", () => {
     expect(shouldRecordAuthActivity(null, now)).toBe(true);
     expect(shouldRecordAuthActivity("2026-08-27T11:30:00.000Z", now)).toBe(false);
     expect(shouldRecordAuthActivity("2026-08-27T11:00:00.000Z", now)).toBe(true);
-  });
-});
-
-function fakeMagicLinkDb(expiresAt = new Date(Date.now() + 60_000).toISOString()) {
-  let consumed = false;
-  let consumeCount = 0;
-
-  type FakeStatement = {
-    sql: string;
-    bindings: unknown[];
-    bind(...values: unknown[]): FakeStatement;
-  };
-
-  const db = {
-    prepare(sql: string) {
-      const statement: FakeStatement = {
-        sql: sql.replace(/\s+/g, " ").trim(),
-        bindings: [],
-        bind(...values: unknown[]) {
-          statement.bindings = values;
-          return statement;
-        },
-      };
-      return statement;
-    },
-    async batch(statements: FakeStatement[]) {
-      const [selection, consumption] = statements;
-      const selectionNow = String(selection.bindings[1]);
-      const updateNow = String(consumption.bindings[2]);
-      const sameTokenHash = selection.bindings[0] === consumption.bindings[1];
-      const valid = !consumed
-        && sameTokenHash
-        && selectionNow === updateNow
-        && Date.parse(expiresAt) > Date.parse(selectionNow);
-      const selectedRows = valid
-        ? [{ id: "email-token-1", email: "person@example.com" }]
-        : [];
-
-      if (valid) {
-        consumed = true;
-        consumeCount += 1;
-      }
-
-      return [
-        { success: true, meta: { changes: 0 }, results: selectedRows },
-        { success: true, meta: { changes: valid ? 1 : 0 }, results: [] },
-      ];
-    },
-  } as unknown as D1Database;
-
-  return { db, getConsumeCount: () => consumeCount };
-}
-
-describe("consumeEmailLoginToken", () => {
-  it("allows exactly one winner when the same magic link is consumed concurrently", async () => {
-    const { db, getConsumeCount } = fakeMagicLinkDb();
-    const results = await Promise.all([
-      consumeEmailLoginToken(db, "same-magic-link", "session-1"),
-      consumeEmailLoginToken(db, "same-magic-link", "session-1"),
-    ]);
-
-    expect(results.filter(Boolean)).toEqual([
-      { id: "email-token-1", email: "person@example.com" },
-    ]);
-    expect(getConsumeCount()).toBe(1);
-    expect(await consumeEmailLoginToken(db, "same-magic-link", "session-1")).toBeNull();
-  });
-
-  it("does not consume an expired magic link", async () => {
-    const { db, getConsumeCount } = fakeMagicLinkDb("2020-01-01T00:00:00.000Z");
-    expect(await consumeEmailLoginToken(db, "expired-magic-link", "session-1")).toBeNull();
-    expect(getConsumeCount()).toBe(0);
   });
 });
 
