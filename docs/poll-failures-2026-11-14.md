@@ -229,3 +229,25 @@ readers away, so its new board isn't found. Oso's and Hilbert's Ashby boards are
 gone with nothing open. PayPal is in quarantine again on Eightfold's stability
 check. Ten companies are off waiting for a backfill: the four above, 0126's four
 (Aledade, Marshall Wace, McMaster-Carr, SEP), Formation Bio and Tavily.
+
+## Deployed and backfilled (2026-11-21)
+
+- 04:31 UTC: Worker 5e380722 from main d9cf168, applying 0129. D1 bookmark before
+  it: `00004783-00003198-0000512a-7c9377326b3b8a2972be75a2bbabe232`.
+- 04:36 to 04:37: the ten switched-off companies backfilled by a throwaway Worker
+  (`pinkslip-backfill-once`, deleted after) running the admin route's own code,
+  `pollCompany` with `fullBackfill` then `matchJobsForAllProfiles`, one company per
+  request, refusing any switched on. 45 jobs stored, every one with a
+  description, no alerts queued. Netflix brought 22 (19 senior, one intern, and
+  three Netflix level-5 roles the level reader calls early-career: it doesn't
+  know Netflix's numbered levels yet). Bookmark before:
+  `00004783-000032b9-0000512a-86f91717b937c6c68ff85c955333b5e4`.
+- 04:39: 0130 switched the ten on. Bookmark before:
+  `00004783-00003803-0000512a-d353f7c5790f31611f62b8de6168945a`. Jobs left from a
+  moved board's old board were counted missing once by the backfill and close on
+  the next poll.
+
+**YC, first quarter hour.** Reads went out about 15 seconds apart. 7 of the first 8
+went through, then six refusals in a row started the 10-minute pause (04:35).
+After it, 11 of 13 went through in three minutes, so YC's budget refills while
+Pinkslip waits. A second, longer budget sits behind the short one the probe saw.
