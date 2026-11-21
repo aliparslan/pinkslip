@@ -181,8 +181,51 @@ an hour. Each refusal also counts toward quarantine.
 
 Option 1 first, then option 2 if it falls short.
 
-**Also stuck: Snap, Adobe, Blue Origin, Barclays (Workday).** Each poll finds the
-same one posting without a title or link, even after three reads, so the board
-now fails cleanly every time and none of its jobs are checked. Skipping a lone
-untitled posting would unstick them. The risk is a job that loses its title in
-Workday: it would look missing and could close after two polls.
+**Also stuck: Snap, Adobe, Blue Origin, Barclays (Workday).** Not every poll, as
+first written here: 93 to 100% of their polls worked, but now and then Workday
+sent a posting without a title or link on every reread for about 45 minutes, and
+three failed polls in a row quarantined the board for a day.
+
+## Built (2026-11-21)
+
+The owner asked for both fixes and a look at what else was behind. Commits
+0c83381, 9a22c62 and b976291 on main; not deployed yet.
+
+**YC, one page at a time.** YC has its own claim of four pages a minute, queued 15
+seconds apart. A refusal is logged but isn't a failure: the company keeps its
+status, failure streak and last poll time, so it is first in line next minute and
+YC's limit can't quarantine it. YC pauses only after five refusals in a row, for
+10 minutes. At the 15-second rate measured above, about 160 pages get through an
+hour against the 128 a six-hour cycle needs. The 733 behind or quarantined should
+catch up within a day.
+
+**Workday, past a few broken postings.** After three reads, up to three postings
+without a title or link are left out, and the snapshot is marked incomplete (a new
+optional `fetchJobsSnapshot` on readers). New jobs still arrive and stored ones
+update, but an incomplete snapshot closes no absent job. More than three broken
+postings still fails the poll.
+
+**Everything else on the health pages**, as of 04:15 UTC:
+
+| Check | State |
+|---|---|
+| Polling, every reader but YC | On time; nothing overdue |
+| Cron runs | 96 in the last day, none failed |
+| Error list | Nothing new in 24 hours |
+| Alert backlog | Empty. 54 pending alerts belong to one person on the daily digest, due at their next digest |
+| Site checks (feed, sign-in, push) | All passing |
+
+**Boards that moved** (migration 0129, switched off until backfilled):
+
+| Company | Was | Now |
+|---|---|---|
+| Browserbase | Ashby, 404 since Nov 17 | Greenhouse `browserbaseinc`, 16 jobs |
+| Nectar Social | Ashby `nectar-social`, 404 | Ashby `nectar`, 25 jobs |
+| Tutor Intelligence | Lever, empty since Nov 20 | Ashby `tutor-intelligence`, 86 jobs |
+| Netflix | Workday, empty, settled to no jobs | Eightfold, 442 US jobs |
+
+**Left:** Shield AI's Lever board settled to empty and its site turns automated
+readers away, so its new board isn't found. Oso's and Hilbert's Ashby boards are
+gone with nothing open. PayPal is in quarantine again on Eightfold's stability
+check. Ten companies are off waiting for a backfill: the four above, 0126's four
+(Aledade, Marshall Wace, McMaster-Carr, SEP), Formation Bio and Tavily.
