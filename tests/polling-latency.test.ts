@@ -40,17 +40,22 @@ describe("loadPollingLatency", () => {
         id TEXT PRIMARY KEY, job_id TEXT NOT NULL, status TEXT NOT NULL, sent_at TEXT
       );
       CREATE TABLE source_polls (
-        id TEXT PRIMARY KEY, poll_tier INTEGER NOT NULL, previous_polled_at TEXT, started_at TEXT NOT NULL
+        id TEXT PRIMARY KEY, poll_tier INTEGER NOT NULL, previous_polled_at TEXT, started_at TEXT NOT NULL,
+        company_id TEXT NOT NULL
       );
     `);
     sqlite.run(`INSERT INTO companies (id, poll_tier, last_polled_at) VALUES
       ('big', 1, '${minutesAgo(5)}'),
       ('stale', 1, '${minutesAgo(45)}'),
       ('yc', 2, '${minutesAgo(30)}')`);
+    sqlite.run(`INSERT INTO companies (id, source_type, poll_tier, last_polled_at) VALUES
+      ('ycco', 'yc', 2, '${minutesAgo(60)}')`);
     sqlite.run(`INSERT INTO source_polls VALUES
-      ('p1', 1, '${minutesAgo(30)}', '${minutesAgo(15)}'),
-      ('p2', 1, '${minutesAgo(20)}', '${minutesAgo(5)}'),
-      ('p3', 2, '${minutesAgo(260)}', '${minutesAgo(60)}')`);
+      ('p1', 1, '${minutesAgo(30)}', '${minutesAgo(15)}', 'big'),
+      ('p2', 1, '${minutesAgo(20)}', '${minutesAgo(5)}', 'big'),
+      ('p3', 2, '${minutesAgo(260)}', '${minutesAgo(60)}', 'yc'),
+      -- YC's own twelve-hour gap stays out of the hourly tier's figure.
+      ('p4', 2, '${minutesAgo(780)}', '${minutesAgo(60)}', 'ycco')`);
     sqlite.run(`INSERT INTO jobs VALUES
       ('j1', 'big', '${minutesAgo(10)}'),
       ('j2', 'big', '2026-10-04 11:40:00'),
@@ -82,7 +87,7 @@ describe("loadPollingLatency", () => {
         tier: 2,
         mode: "queue",
         target_interval_minutes: 60,
-        sources: 1,
+        sources: 2,
         overdue_sources: 0,
         poll_gap: { p50_minutes: 200, p95_minutes: 200, samples: 1 },
         alert_delay: { p50_minutes: null, p95_minutes: null, samples: 0 },

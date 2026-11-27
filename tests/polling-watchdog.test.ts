@@ -81,11 +81,11 @@ describe("runPollingWatchdog", () => {
     }]);
   });
 
-  it("gives YC its 6-hour cadence and lets it sit out a rate-limit pause", async () => {
+  it("gives YC its 12-hour cadence and lets it sit out a rate-limit pause", async () => {
     const { sqlite, db } = watchdogDb();
     sqlite.run(`INSERT INTO companies (id, name, source_type, poll_tier, last_polled_at) VALUES
-      ('a', 'On Cadence', 'yc', 2, '${minutesAgo(6 * 60)}'),
-      ('b', 'Behind', 'yc', 2, '${minutesAgo(13 * 60)}')`);
+      ('a', 'On Cadence', 'yc', 2, '${minutesAgo(12 * 60)}'),
+      ('b', 'Behind', 'yc', 2, '${minutesAgo(25 * 60)}')`);
     const env = { DB: db, QUEUE_POLLING_TIERS: "2" } as Env;
     const { alert } = recorder();
 

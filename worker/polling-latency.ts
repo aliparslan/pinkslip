@@ -85,11 +85,16 @@ export async function loadPollingLatency(
   const delays = new Map<PollTier, number[]>(tiers.map((tier) => [tier, []]));
 
   if (await hasTable(db, "source_polls")) {
+    // YC keeps its own twelve-hour cadence, so its gaps would make the hourly
+    // tier it sits in read as twelve hours behind. YC that falls behind its own
+    // cadence still shows, as overdue sources below.
     const polls = await db.prepare(
-      `SELECT poll_tier, previous_polled_at, started_at
-       FROM source_polls
-       WHERE started_at >= ? AND previous_polled_at IS NOT NULL`
-    ).bind(new Date(now.getTime() - POLL_GAP_WINDOW_MS).toISOString())
+      `SELECT sp.poll_tier, sp.previous_polled_at, sp.started_at
+       FROM source_polls sp
+       JOIN companies c ON c.id = sp.company_id
+       WHERE sp.started_at >= ? AND sp.previous_polled_at IS NOT NULL
+         AND COALESCE(c.source_type, c.ats_type) != ?`
+    ).bind(new Date(now.getTime() - POLL_GAP_WINDOW_MS).toISOString(), YC_SOURCE_TYPE)
       .all<{ poll_tier: number; previous_polled_at: string; started_at: string }>();
     for (const poll of polls.results ?? []) {
       const gap = parseDbTimestamp(poll.started_at) - parseDbTimestamp(poll.previous_polled_at);

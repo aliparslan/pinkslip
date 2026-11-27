@@ -173,10 +173,10 @@ describe("claimDueSources", () => {
     expect(claimed.map((row) => row.id)).toEqual(["hour"]);
   });
 
-  it("polls YC every 6 hours, in its own claim apart from the rest of tier 2", async () => {
+  it("polls YC every 12 hours, in its own claim apart from the rest of tier 2", async () => {
     const { sqlite, db } = pollingDb();
-    addCompany(sqlite, "yc-hour", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(60) });
-    addCompany(sqlite, "yc-due", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(6 * 60) });
+    addCompany(sqlite, "yc-hour", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(6 * 60) });
+    addCompany(sqlite, "yc-due", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(12 * 60) });
     addCompany(sqlite, "yc-new", { tier: 2, sourceType: "yc", lastPolledAt: null });
     addCompany(sqlite, "ashby-hour", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
 
@@ -187,7 +187,7 @@ describe("claimDueSources", () => {
   it("claims a few YC pages a tick, oldest first", async () => {
     const { sqlite, db } = pollingDb();
     for (let i = 0; i < 10; i++) {
-      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60 + i) });
+      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60 + i) });
     }
 
     const claimed = await claimDueYcSources(db, 2, NOW);
@@ -198,15 +198,15 @@ describe("claimDueSources", () => {
 
   it("lets a single refusal pass, and pauses YC for 10 minutes after five in a row", async () => {
     const { sqlite, db } = pollingDb();
-    addCompany(sqlite, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
-    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    addCompany(sqlite, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60) });
+    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60) });
     addCompany(sqlite, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
 
     recordRefusals(sqlite, "limited", YC_REFUSALS_BEFORE_PAUSE - 1);
     expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id).sort()).toEqual(["limited", "yc"]);
 
     const { sqlite: blocked, db: blockedDb } = pollingDb();
-    addCompany(blocked, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    addCompany(blocked, "limited", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60) });
     addCompany(blocked, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
     recordRefusals(blocked, "limited", YC_REFUSALS_BEFORE_PAUSE);
     expect(await claimDueYcSources(blockedDb, 2, NOW)).toEqual([]);
@@ -219,7 +219,7 @@ describe("claimDueSources", () => {
 
   it("doesn't pause YC when a success breaks the run of refusals", async () => {
     const { sqlite, db } = pollingDb();
-    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60) });
     recordRefusals(sqlite, "yc", 2, 1);
     recordPoll(sqlite, "yc", minutesAgo(3), null);
     recordRefusals(sqlite, "yc", 4, 4);
@@ -229,7 +229,7 @@ describe("claimDueSources", () => {
 
   it("does not pause YC for other errors", async () => {
     const { sqlite, db } = pollingDb();
-    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60) });
+    addCompany(sqlite, "yc", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60) });
     for (let i = 0; i < YC_REFUSALS_BEFORE_PAUSE; i++) recordPoll(sqlite, "yc", minutesAgo(1 + i), "YC jobs page 404");
 
     expect((await claimDueYcSources(db, 2, NOW)).map((row) => row.id)).toEqual(["yc"]);
@@ -323,7 +323,7 @@ describe("dispatchDueSources", () => {
     const { sqlite, db } = pollingDb();
     addCompany(sqlite, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(90) });
     for (let i = 0; i < 6; i++) {
-      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(7 * 60 - i) });
+      addCompany(sqlite, `yc-${i}`, { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(13 * 60 - i) });
     }
     const tail = fakeQueue();
 
@@ -537,7 +537,7 @@ describe("pollQueuedSource", () => {
     addCompany(sqlite, "yc", {
       tier: 2,
       sourceType: "yc",
-      lastPolledAt: minutesAgo(7 * 60),
+      lastPolledAt: minutesAgo(13 * 60),
       claimedAt: NOW.toISOString(),
     });
     addCompany(sqlite, "other", { tier: 2, sourceType: "yc", lastPolledAt: minutesAgo(1) });
@@ -555,7 +555,7 @@ describe("pollQueuedSource", () => {
     expect(result).toEqual({ status: "skipped", reason: "rate_limited" });
     expect(sqlite.query(
       "SELECT poll_claimed_at, last_polled_at FROM companies WHERE id = 'yc'"
-    ).get()).toEqual({ poll_claimed_at: null, last_polled_at: minutesAgo(7 * 60) });
+    ).get()).toEqual({ poll_claimed_at: null, last_polled_at: minutesAgo(13 * 60) });
   });
 
   it("logs a YC refusal without counting it as a failure, keeping the page first in line", async () => {
@@ -563,7 +563,7 @@ describe("pollQueuedSource", () => {
     addCompany(sqlite, "yc", {
       tier: 2,
       sourceType: "yc",
-      lastPolledAt: minutesAgo(7 * 60),
+      lastPolledAt: minutesAgo(13 * 60),
       claimedAt: NOW.toISOString(),
       failures: QUARANTINE_AFTER_FAILURES - 1,
     });
@@ -583,7 +583,7 @@ describe("pollQueuedSource", () => {
     expect(sqlite.query(
       "SELECT last_polled_at, poll_failure_count, quarantined_at, poll_claimed_at FROM companies"
     ).get()).toEqual({
-      last_polled_at: minutesAgo(7 * 60),
+      last_polled_at: minutesAgo(13 * 60),
       poll_failure_count: QUARANTINE_AFTER_FAILURES - 1,
       quarantined_at: null,
       poll_claimed_at: null,

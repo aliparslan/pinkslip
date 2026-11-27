@@ -12,13 +12,15 @@ export const SOURCE_POLL_INTERVAL_MS: Record<PollTier, number> = {
 };
 
 /**
- * YC company pages are polled every 6 hours rather than with tier 2. Hourly
+ * YC company pages are polled every 12 hours rather than with tier 2. Hourly
  * was about 600 requests an hour to ycombinator.com, and on 2026-11-14 YC
- * began answering nearly all of them with 429. YC startups post rarely, so
- * little is lost (docs/poll-failures-2026-11-14.md).
+ * began answering nearly all of them with 429. Paced one page at a time, YC
+ * lets about 64 through an hour (2026-11-27), so six hours was never met;
+ * twelve is what it can carry. YC startups post rarely, and the ones with
+ * their own board are read from it instead (docs/poll-failures-2026-11-14.md).
  */
 export const YC_SOURCE_TYPE = "yc";
-export const YC_POLL_INTERVAL_MS = 6 * 60 * 60 * 1000;
+export const YC_POLL_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
 /** The error `YcAdapter` throws when YC rate limits a page. */
 export const YC_RATE_LIMITED_ERROR = "YC jobs page 429";
@@ -27,8 +29,7 @@ export const YC_RATE_LIMITED_ERROR = "YC jobs page 429";
  * YC refuses requests from Cloudflare Workers in short bursts, whatever the
  * zone or User-Agent. On 2026-11-21 a throwaway Worker got 2 of 12 pages back
  * to back, 7 of 12 five seconds apart and 8 of 12 fifteen seconds apart, while
- * a Mac got all 12. So YC pages go out one at a time, this far apart; a minute
- * of them covers the 769 companies in about six hours.
+ * a Mac got all 12. So YC pages go out one at a time, this far apart.
  */
 export const YC_READ_SPACING_MS = 15 * 1000;
 
