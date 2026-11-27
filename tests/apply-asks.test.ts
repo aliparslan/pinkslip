@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, setSystemTime } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { buildApnsBody } from "../worker/apns";
 import { answerAsk, askForStrongMatches, askTime, isStrongMatch, loadAutoApplySettings, saveAutoApplySettings, type AskDeps } from "../worker/apply/asks";
@@ -17,6 +17,11 @@ import { sqliteD1 } from "./sqlite-d1";
 const migrationsDir = new URL("../migrations/", import.meta.url).pathname;
 // A Tuesday, 3pm in Chicago.
 const NOW = new Date("2026-10-27T20:00:00Z");
+
+// Freshness reads the real clock (isFreshPostedAt), so the file runs on NOW's
+// day; otherwise its postings age past 30 days and stop being strong matches.
+beforeAll(() => { setSystemTime(NOW); });
+afterAll(() => { setSystemTime(); });
 const PROFILE = { version: SEARCH_PROFILE_VERSION, target_levels: ["new_grad", "early_career"], roles: ["software_engineering"] };
 
 const listing = (title: string, extra: Partial<JobListing> = {}): JobListing => ({
