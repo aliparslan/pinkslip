@@ -25,8 +25,12 @@ export type SentBy = "pinkslip" | "jev" | "site" | "page";
 
 export interface SentAnswer {
   label: string;
+  /** What the form showed when it was sent. */
   value: string;
   by: SentBy;
+  /** What Pinkslip put there, when the form shows something else
+   * (worker/apply/read-back.ts). */
+  wanted?: string;
 }
 
 /** A question a send stopped on. With a ref and options it can be answered

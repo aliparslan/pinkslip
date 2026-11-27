@@ -146,6 +146,12 @@ AUTO_APPLY = "on"
 # and Ashby applications (worker/apply/sends.ts). Admins only until the
 # owner's own test applications have gone through (Decisions: Auto-apply #6).
 AUTO_APPLY_SEND = "admin"
+# Reading every filled answer back before Submit (worker/apply/read-back.ts).
+# Empty: a send records what the form showed in place of its answer, and goes
+# on as before. "hold" fills those once more and stops the send if the form
+# still shows something else. Off until the records show it holds no good
+# sends (2026-11-27). Kept here empty because deploys use --keep-vars.
+AUTO_APPLY_READBACK = ""
 # Support Pinkslip (tips; docs/support-pinkslip-2026-10-22.md): on for
 # everyone since 2026-10-24 (owner: "turn tips on"); the iPhone app shows the
 # row on US devices only. The Stripe Payment Links are public, named

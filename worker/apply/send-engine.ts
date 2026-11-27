@@ -11,6 +11,7 @@ import {
   codeFallbackBody,
   peekOptionsBody,
 } from "./page-scripts";
+import { misreads, type Misread } from "./read-back";
 
 /**
  * One application in the server browser, step by step: decline the cookie
@@ -147,7 +148,18 @@ export interface Filled {
   open: FormControl[];
   /** The form's own validation messages on screen; the send stops for these too. */
   errors: string[];
+  /** Filled controls showing something other than what Pinkslip put there
+   * (worker/apply/read-back.ts). */
+  misread: Misread[];
 }
+
+/** With `again`, a control that shows the wrong thing is filled once more
+ * before the send decides (AUTO_APPLY_READBACK = "hold"). */
+export interface ReadBack { again?: boolean }
+
+/** Kinds that take a second fill cleanly: one value, set over the old one.
+ * A list of boxes or picks would add to what's there instead. */
+const refillable = (step: FillStep) => !Array.isArray(step.value) && !["file", "checkbox", "checkboxes"].includes(step.kind);
 
 export async function formErrors(page: FormPage): Promise<string[]> {
   return JSON.parse(await page.run(FORM_ERRORS_BODY).catch(() => "[]")) as string[];
@@ -171,7 +183,8 @@ async function checkedRead(page: FormPage): Promise<FormControl[]> {
  *   you hear about us?") is opened, read, and planned again with them;
  * - a required question that was on the form before the fill and can't be
  *   found after it counts as unanswered, so a form that changed under the
- *   fill is never taken as complete.
+ *   fill is never taken as complete;
+ * - every filled control is read back against what was put in it.
  */
 export async function fillPlan(
   page: FormPage,
@@ -180,6 +193,7 @@ export async function fillPlan(
   resume: ResumeUpload | null,
   replan?: Replan,
   progress?: FillProgress,
+  readBack: ReadBack = {},
 ): Promise<Filled> {
   const steps = plan.steps.filter((step) => !(step.kind === "file" && (step.ref === prepared.resumeRef || !resume)));
   // The resume went in while the form was prepared.
@@ -187,6 +201,8 @@ export async function fillPlan(
   const total = done + steps.length;
   await progress?.(done, total);
   const outcomes = await fillSteps(page, steps, resume, progress ? () => progress((done += 1), total) : undefined);
+  /** The step each control was last filled with, to read it back against. */
+  const latest = new Map(steps.map((step) => [step.ref, step]));
 
   if (replan) {
     const unpicked = steps.filter((step) => step.kind === "combobox" && outcomes[step.ref] === "no_match");
@@ -200,6 +216,7 @@ export async function fillPlan(
       const again = await replan(revealed);
       const picks = again.steps.filter((step) => revealed.some((control) => control.ref === step.ref));
       Object.assign(outcomes, await fillSteps(page, picks, resume));
+      for (const pick of picks) latest.set(pick.ref, pick);
     }
   }
 
@@ -210,6 +227,15 @@ export async function fillPlan(
     Object.assign(outcomes, await fillSteps(page, retry, resume));
     controls = await checkedRead(page);
   }
+  let misread = misreads([...latest.values()], controls);
+  if (readBack.again && misread.length > 0) {
+    const refill = misread.map((entry) => latest.get(entry.ref)!).filter(refillable);
+    if (refill.length > 0) {
+      Object.assign(outcomes, await fillSteps(page, refill, resume));
+      controls = await checkedRead(page);
+      misread = misreads([...latest.values()], controls);
+    }
+  }
   const present = new Set(controls.map((control) => `${control.kind}|${control.label}`));
   const vanished = prepared.controls.filter((control) => control.required && !present.has(`${control.kind}|${control.label}`));
   return {
@@ -217,16 +243,17 @@ export async function fillPlan(
     outcomes,
     open: [...controls.filter((control) => control.required && isEmpty(control)), ...vanished],
     errors: await formErrors(page),
+    misread,
   };
 }
 
 /** Ashby's own resume autofill can land after the fill. Right before the
  * picture and Submit, read once more and fill again if anything moved. */
-export async function recheck(page: FormPage, plan: Pick<ApplyPlan, "steps">, prepared: Extract<Prepared, { kind: "ready" }>, resume: ResumeUpload | null, filled: Filled, replan?: Replan): Promise<Filled> {
+export async function recheck(page: FormPage, plan: Pick<ApplyPlan, "steps">, prepared: Extract<Prepared, { kind: "ready" }>, resume: ResumeUpload | null, filled: Filled, replan?: Replan, readBack: ReadBack = {}): Promise<Filled> {
   await page.wait(1_500);
   const latest = await checkedRead(page);
   if (valuesOf(latest) === valuesOf(filled.controls)) return filled;
-  return fillPlan(page, plan, prepared, resume, replan);
+  return fillPlan(page, plan, prepared, resume, replan, undefined, readBack);
 }
 
 export type Submitted =

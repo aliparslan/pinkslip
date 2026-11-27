@@ -79,11 +79,16 @@ function fakePage(options: {
   errors?: () => string[];
   /** The site writes these once this many reads have happened (Ashby's late autofill). */
   late?: { afterReads: number; values: Record<string, string> };
+  /** What the site makes of a value as it's filled: a date box that rewrites the year. */
+  mangle?: Record<string, string>;
+  /** The same, on the first fill only. */
+  mangleOnce?: Record<string, string>;
 }) {
   const controls = options.controls.map((entry) => ({ ...entry }));
   const calls: string[] = [];
   const typed: string[] = [];
   const flaky = new Set(options.flaky ?? []);
+  const mangleOnce = { ...options.mangleOnce };
   const submits = [...(options.submits ?? ["submitted"])];
   let submitted = false;
   let asksForCode = false;
@@ -147,6 +152,11 @@ function fakePage(options: {
           } else if (options.unmatched?.includes(step.ref) && !(options.revealed ?? []).includes(String(step.value))) {
             outcomes[step.ref] = "no_match";
             continue;
+          } else if (options.mangle?.[step.ref] !== undefined) {
+            target.value = options.mangle[step.ref]!;
+          } else if (mangleOnce[step.ref] !== undefined) {
+            target.value = mangleOnce[step.ref]!;
+            delete mangleOnce[step.ref];
           } else {
             target.value = step.kind === "checkbox" ? "checked" : Array.isArray(step.value) ? step.value.join(", ") : step.value;
           }
@@ -312,6 +322,60 @@ describe("the send engine", () => {
   it("reports a captcha on Submit as it is", async () => {
     const page = fakePage({ controls: [control("p1", "text", "First Name", { value: "Ali" })], submits: ["captcha"] });
     expect(await submit(page)).toEqual({ status: "captcha", url: "https://acme.example/thanks" });
+  });
+});
+
+describe("reading the form back", () => {
+  const dated = () => [
+    control("p1", "text", "First Name"),
+    control("p3", "file", "Resume/CV"),
+    control("p6", "date", "Graduation date"),
+  ];
+  const datedSteps: ApplyPlan["steps"] = [
+    { ref: "p1", kind: "text", value: "Ali" },
+    { ref: "p3", kind: "file", value: "resume" },
+    { ref: "p6", kind: "date", value: "04/2027" },
+  ];
+
+  it("notes a box that shows something other than what went in, and leaves the rest", async () => {
+    const page = fakePage({ controls: dated(), mangle: { p6: "04/2072" } });
+    const prepared = await prepareForm(page, RESUME);
+    if (prepared.kind !== "ready") throw new Error("no form");
+    const filled = await fillPlan(page, { steps: datedSteps }, prepared, RESUME);
+    expect(filled.misread).toEqual([{ ref: "p6", label: "Graduation date", wanted: "04/2027", shown: "04/2072" }]);
+    // Recording only: nothing is filled a second time.
+    expect(page.calls.filter((call) => call === "fill p6")).toHaveLength(1);
+    expect(filled.open).toEqual([]);
+  });
+
+  it("fills a wrong box once more when holding, and keeps it noted if it's still wrong", async () => {
+    const once = fakePage({ controls: dated(), mangleOnce: { p6: "04/2072" } });
+    const prepared = await prepareForm(once, RESUME);
+    if (prepared.kind !== "ready") throw new Error("no form");
+    const fixed = await fillPlan(once, { steps: datedSteps }, prepared, RESUME, undefined, undefined, { again: true });
+    expect(once.calls.filter((call) => call === "fill p6")).toHaveLength(2);
+    expect(fixed.misread).toEqual([]);
+
+    const stuck = fakePage({ controls: dated(), mangle: { p6: "04/2072" } });
+    const preparedAgain = await prepareForm(stuck, RESUME);
+    if (preparedAgain.kind !== "ready") throw new Error("no form");
+    const still = await fillPlan(stuck, { steps: datedSteps }, preparedAgain, RESUME, undefined, undefined, { again: true });
+    expect(stuck.calls.filter((call) => call === "fill p6")).toHaveLength(2);
+    expect(still.misread.map((entry) => entry.ref)).toEqual(["p6"]);
+  });
+
+  it("reads a pick that came from the options the planner asked about again", async () => {
+    const page = fakePage({
+      controls: [control("p4", "combobox", "How did you hear about us?")],
+      unmatched: ["p4"],
+      revealed: ["LinkedIn", "Referral"],
+    });
+    const prepared = await prepareForm(page, null);
+    if (prepared.kind !== "ready") throw new Error("no form");
+    const filled = await fillPlan(page, { steps: [{ ref: "p4", kind: "combobox", value: "A job board" }] }, prepared, null,
+      async () => ({ steps: [{ ref: "p4", kind: "combobox", value: "LinkedIn" }] }));
+    expect(filled.controls.find((entry) => entry.ref === "p4")?.value).toBe("LinkedIn");
+    expect(filled.misread).toEqual([]);
   });
 });
 
@@ -707,6 +771,39 @@ describe("running a send", () => {
     expect(await runSend(context.env, send.id, deps(page, steps))).toEqual({ outcome: "needs_you" });
     expect(page.calls).not.toContain("submit");
     expect(JSON.parse(String(context.row(send.id).needs_json))).toEqual([{ label: "School is required to save this entry", kind: "error" }]);
+  });
+
+  it("sends as before while not holding, with what the form showed kept beside what went in", async () => {
+    const context = setup();
+    const send = await queued(context);
+    const page = fakePage({ controls: form(), mangle: { p1: "Alex" } });
+    expect(await runSend(context.env, send.id, deps(page, steps))).toEqual({ outcome: "submitted" });
+    expect(page.calls.filter((call) => call === "fill p1")).toHaveLength(1);
+    expect(JSON.parse(String(context.row(send.id).sent_json))[0]).toEqual({ label: "First Name", value: "Alex", by: "pinkslip", wanted: "Ali" });
+  });
+
+  it("holds a form that still shows the wrong answer when AUTO_APPLY_READBACK is hold", async () => {
+    const context = setup();
+    context.env.AUTO_APPLY_READBACK = "hold";
+    const send = await queued(context);
+    const page = fakePage({ controls: form(), mangle: { p1: "Alex" } });
+    // Not kept open: the person can't fix the site's box by answering a question.
+    expect(await runSend(context.env, send.id, deps(page, steps))).toEqual({ outcome: "needs_you" });
+    expect(page.calls).not.toContain("submit");
+    expect(page.calls.filter((call) => call === "fill p1")).toHaveLength(2);
+    expect(JSON.parse(String(context.row(send.id).needs_json))).toEqual([
+      { label: 'First Name: the form shows "Alex", not "Ali"', kind: "error" },
+    ]);
+    expect(context.ledger()[0]!.released_at).not.toBeNull();
+  });
+
+  it("sends when holding and the second fill takes", async () => {
+    const context = setup();
+    context.env.AUTO_APPLY_READBACK = "hold";
+    const send = await queued(context);
+    const page = fakePage({ controls: form(), mangleOnce: { p1: "Alex" } });
+    expect(await runSend(context.env, send.id, deps(page, steps))).toEqual({ outcome: "submitted" });
+    expect(JSON.parse(String(context.row(send.id).sent_json))[0]).toEqual({ label: "First Name", value: "Ali", by: "pinkslip" });
   });
 
   it("counts a Submit the form refused with messages as refused, not unconfirmed", async () => {

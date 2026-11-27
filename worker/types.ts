@@ -98,6 +98,9 @@ export interface Env {
   /** Server sends: Pinkslip's own browser applies (worker/apply/sends.ts).
    * "on", "admin", or unset. */
   AUTO_APPLY_SEND?: string;
+  /** "hold" stops a send whose form shows something other than what Pinkslip
+   * put in it, after one more fill. Anything else only records it. */
+  AUTO_APPLY_READBACK?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */
   BROWSER?: Fetcher;
   /** The send Workflow (worker/apply/send-workflow.ts). */

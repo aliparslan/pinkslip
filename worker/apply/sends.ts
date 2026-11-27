@@ -10,6 +10,7 @@ import { applicationUrl, fetchApplicationForm, type FormSource } from "./forms";
 import { learnAnswers, planApplication } from "./plan";
 import { openFormPage, reconnectFormPage, type OpenedPage } from "./browser";
 import { enterCode, fillPlan, isEmpty, keptForm, prepareForm, recheck, submit, type FillProgress, type Prepared } from "./send-engine";
+import type { Misread } from "./read-back";
 import { applyResumeKey, loadResume, shotKey } from "./send-files";
 import { concludeAskCheck } from "./ask-checks";
 import { WAIT_MS, answersBySend, canAnswerInSheet, parseNeeds, tellWaiting, waitingRows } from "./waiting";
@@ -370,14 +371,16 @@ async function saveShot(env: Env, row: SendRow, page: OpenedPage, which: "form" 
 
 /** Everything on the form, and who put it there. The resume is always
  * listed: Greenhouse swaps its file input for a chip once a file is in. */
-export function describeSent(controls: FormControl[], prepared: Extract<Prepared, { kind: "ready" }>, plan: Pick<ApplyPlan, "steps" | "inferred">, resumeName?: string): SentAnswer[] {
+export function describeSent(controls: FormControl[], prepared: Extract<Prepared, { kind: "ready" }>, plan: Pick<ApplyPlan, "steps" | "inferred">, resumeName?: string, misread: Misread[] = []): SentAnswer[] {
   const byPinkslip = new Set([...plan.steps.map((step) => step.ref), ...(prepared.resumeRef ? [prepared.resumeRef] : [])]);
   const byJev = new Set(plan.inferred.map((guess) => guess.ref));
   const bySite = new Set(prepared.siteFilled);
+  const wanted = new Map(misread.map((entry) => [entry.ref, entry.wanted]));
   const sent: SentAnswer[] = controls.filter((control) => !isEmpty(control)).slice(0, 150).map((control) => ({
     label: control.label.slice(0, 300),
     value: (Array.isArray(control.value) ? control.value.join(", ") : control.value ?? "").slice(0, 2_000),
     by: byJev.has(control.ref) ? "jev" : byPinkslip.has(control.ref) ? "pinkslip" : bySite.has(control.ref) ? "site" : "page",
+    ...(wanted.has(control.ref) ? { wanted: wanted.get(control.ref)! } : {}),
   }));
   const resumeLabel = prepared.controls.find((control) => control.ref === prepared.resumeRef)?.label;
   if (resumeLabel && resumeName && !sent.some((answer) => answer.value === resumeName)) {
@@ -458,14 +461,27 @@ export async function runSend(env: Env, sendId: string, deps: SendDeps = default
     const write = progressWriter(env.DB, sendId, deps.now);
     const base = kept ? before?.fill_done ?? 0 : 0;
     const progress: FillProgress = (done, total) => write(base + done, base + total);
-    const filled = await recheck(page, plan, prepared, resume, await fillPlan(page, plan, prepared, resume, replan, progress), replan);
-    const described = describeSent(filled.controls, prepared, plan, resume.name);
+    // Every answer is read back; while AUTO_APPLY_READBACK isn't "hold", one
+    // the form shows differently is only recorded, beside what it shows.
+    const holdMisreads = env.AUTO_APPLY_READBACK?.trim().toLowerCase() === "hold";
+    const readBack = { again: holdMisreads };
+    const filled = await recheck(page, plan, prepared, resume, await fillPlan(page, plan, prepared, resume, replan, progress, readBack), replan, readBack);
+    if (filled.misread.length > 0) {
+      // Labels only: the answers are the person's, and stay in the send's record.
+      console.warn("Auto-apply read-back:", JSON.stringify({ send: sendId, held: holdMisreads, fields: filled.misread.map((entry) => entry.label.slice(0, 80)) }));
+    }
+    const misread = holdMisreads ? filled.misread : [];
+    const described = describeSent(filled.controls, prepared, plan, resume.name, filled.misread);
     const sent = kept && before ? carrySources(described, parseList<SentAnswer>(before.sent_json)) : described;
     const formShot = await saveShot(env, row, page, "form");
-    if (filled.open.length > 0 || filled.errors.length > 0) {
-      const needs = [...needsOf(filled.open), ...filled.errors.map((error) => ({ label: error.slice(0, 300), kind: "error" }))];
+    if (filled.open.length > 0 || filled.errors.length > 0 || misread.length > 0) {
+      const needs = [
+        ...needsOf(filled.open),
+        ...filled.errors.map((error) => ({ label: error.slice(0, 300), kind: "error" })),
+        ...misread.map((entry) => ({ label: `${entry.label}: the form shows "${entry.shown}", not "${entry.wanted}"`.slice(0, 300), kind: "error" })),
+      ];
       // The person can answer these in the app, so the form waits for them.
-      const answerable = filled.errors.length === 0 && filled.open.every((control) => control.kind !== "file");
+      const answerable = filled.errors.length === 0 && misread.length === 0 && filled.open.every((control) => control.kind !== "file");
       return finish(env, row, "needs_you", {
         detail: `${needs.length === 1 ? "1 question needs" : `${needs.length} questions need`} you. Nothing was sent.`,
         // A check's form isn't held open: the ask may wait till morning.
