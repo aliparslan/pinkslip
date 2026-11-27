@@ -6,55 +6,100 @@ The owner's reports, on TestFlight 1.4.1:
    disappears and stays gone until the app is force quit.
 2. Coming back from some pages, the bar takes a split second to appear.
 
-No fix yet. The bar has had about a dozen patches since October, and the owner's
-rule is to stop stacking them and start from what the platform does, so this
-needs a reproduction first.
+Both were reproduced in the simulator and fixed. A third fault turned up on the
+way: after an alert opens the app, the bar could light Jobs with its oval still
+under Today.
 
 ## How the bar hides
 
 `apps/native/src/ui/TabBar.tsx`:
 
-- **Asides.** A page asks the bar to step aside (`useTabBarStepsAside`). Every
-  caller ties the ask to `useIsFocused()` (event page, sent page, Search), so an
-  ask can't outlive its page being in front. Ruled out by reading.
+- **Asides.** A page asks the bar to step aside (`useTabBarStepsAside`), tied
+  to `useIsFocused()`.
 - **Following.** A page that hides the bar (`TabBarFollowsTransition`: job,
-  application, event and send pages) reads, once, the native transition of the
-  list under it. The bar then moves with that list's slide (`followStyles`, all
-  on the native driver). With nothing to follow, the bar on such a page is
-  `null`, and it reappears only when the pathname changes after the page has
-  gone.
-- **At rest.** With no follower, the bar is drawn from `restingList()` and its
-  values are sent to the native side again (the Nov 7 fix for a bar left off to
-  the side).
+  application, event, send and person pages, and You pages with their own bar)
+  reads, once, the native transition of the list under it. The bar moves with
+  that list's slide. Pages opened above a hiding page keep the bar hidden, by
+  design.
+- **At rest.** With no follower, the bar is drawn from `restingList()`.
 
-## How an alert opens a page
+## 1. Gone until a force quit
 
-`apps/native/src/features/shell/AppProviders.tsx`, `open`: navigate to the home
-tab, then push the page after `TAB_MOUNT_MS` at launch or a 0 ms timer
-otherwise.
+**Cause.** React Navigation 7's `navigate` pushes a screen instead of going back
+to one already in the stack. `router.navigate("/")` (Browse jobs on Today and
+Tracker, Go to Jobs on job and event pages) and the alert's
+`router.navigate(tab)` pushed a second Jobs list on top of any job page left
+open in Jobs. That list sat above a hiding page, so the job page under it kept
+the bar hidden there. Taps where the bar should be went to the rows beneath, so
+no other tab could be reached. A swipe back was the only way out short of a
+force quit.
 
-## Leads
+Reproduced both ways, with the logged stacks:
 
-- **Late bar (report 2).** If the tab hasn't drawn its list yet (a tab not
-  opened since launch, with the page pushed on the next tick), the list's
-  transition isn't registered when the page reads it (`below` is null). The page
-  then has nothing to follow. Back from it, the bar waits for the pathname to
-  change at the end of the back animation, which reads as a split second late.
-  The same holds for a page above another hiding page, by design.
-- **Bar gone for good (report 1).** Not found by reading. Candidates: the tab
-  switch and the page push racing (the page landing in a stack other than the
-  selected tab's, so the bar follows the wrong tab), or a follower whose list
-  was reset leaving native-driven values off screen.
+- an alert with a job page open in Jobs gave `index, jobs/[jobId], index,
+  jobs/[jobId]`;
+- Browse jobs on Today with a job page left open in Jobs gave a Jobs list with
+  no bar.
 
-## Reproduction plan
+**Fix.** `goToTab(name)` in `TabBar.tsx` closes the tab's pages first (a
+`POP_TO_TOP` aimed at that tab's stack), then switches to it. When the tab isn't
+in front, nothing slides for the bar to follow, so it lets go of that tab's
+pages at once (`letGoOfTab`). The alert and every "Browse jobs" and "Go to Jobs"
+button use it. Before the bar is up (an alert as the app starts), it falls back
+to `router.navigate`.
 
-A debug build on a simulator from a clean worktree (Metro on 8082; peers share
-the 17 Pro on 8081). Send alerts with `xcrun simctl push` carrying a job URL:
+## 2. Late back from some pages
 
-- with the app on Today, the Jobs tab never opened;
-- with the app on Jobs, a job page already open;
-- from a cold launch.
+**Cause.** The outreach person page (`people/[threadId]`) was the one page that
+hid the bar by stepping aside only, with no follower. On a swipe back it stays
+focused until the swipe ends, so the bar popped in about a quarter of a second
+after the page had gone.
 
-Each time, go back by button and by swipe, then switch tabs. Record each case,
-note when the bar is missing, and read `followers`, `hidingPages` and `asides`
-at that moment.
+**Fix.** The route renders `TabBarFollowsTransition`, and `people` joins
+`HIDES_BAR`, so the bar slides back with Today's list like every other page.
+
+Measured with no late bar (frame timings from `simctl io recordVideo`): back by
+button, edge swipe and swipe down from a job page opened from its row, the same
+for a page an alert opened (warm and cold launch), and You's Help page. In each
+the bar was back within about 90 ms.
+
+## 3. Oval left on Today
+
+**Cause.** At launch `OpenOnToday` marks Today to be placed without a glide
+(`openTabInPlace`). If an alert opens the app just after that first look, the
+move to Today never comes, and the mark was a plain variable. Clearing it didn't
+redraw the bar, and the oval's position only updates when the selected tab
+changes. The bar lit Jobs with the oval under Today until you changed tabs.
+
+**Fix.** The mark is a store the bar subscribes to, `OpenOnToday` cancels it
+(`cancelTabInPlace`) when an alert is there, and the oval settles when the mark
+clears. A plain launch still opens on Today with no slide (checked frame by
+frame).
+
+## Seen, not changed
+
+- An alert's page never finds its row to zoom from: expo-router warns "No
+  source view found for identifier jobs-…" and opens it with the plain
+  transition. The bar follows it either way.
+- "Search everything" on Jobs uses `router.navigate` into Search the same way
+  and stacks a second Search screen over a page opened from Search. The bar is
+  unaffected (Search hides it itself). Worth `goToTab` plus params if it comes
+  up.
+
+## Testing rig
+
+The simulator can't show pushes for this build (it never had notification
+permission), so alerts were driven through the app's own handler:
+
+- A detached worktree of main, with Metro on its own port (`native-metro-tabbar`
+  in the local launch config), against the iPhone 17 Pro dev client.
+- Temporary hooks in that copy only: `globalThis.__openAlert(url)` calls the
+  alert-tap code with a fake response, `globalThis.__router` exposes the router,
+  and the tab bar logs its followers, asides and stacks.
+- The copy's `launchNotificationUrl()` faked a cold launch from an alert.
+- JavaScript runs through Metro's inspector proxy (`Runtime.evaluate`), which
+  needs `Origin: http://127.0.0.1:<port>`.
+- Fake alerts carried only a link, no job IDs, so nothing was recorded against
+  the account. Nothing was saved.
+
+Only a phone build can confirm the fixes; they ride the next OTA or build.
