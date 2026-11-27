@@ -11,7 +11,7 @@ import { useTodayNeedsYou } from "../../features/redesign/TodayScreen";
 import { WhatsNewOnLaunch } from "../../features/redesign/whats-new";
 import { appPathFor } from "../../platform/links";
 import { launchNotificationUrl } from "../../platform/push";
-import { openTabInPlace, TabBar } from "../../ui";
+import { cancelTabInPlace, openTabInPlace, TabBar } from "../../ui";
 import { tabTransition, useTabMotion } from "../../ui/tab-motion";
 
 /** Today, Jobs, Tracker, Search and You, each with its own stack, under our
@@ -69,8 +69,11 @@ function OpenOnToday() {
     return go;
   });
   useEffect(() => {
-    // Checked again here: an alert can reach the app just after the first look.
-    if (toToday && !launchNotificationUrl()) router.navigate("/today");
+    if (!toToday) return;
+    // Checked again here: an alert can reach the app just after the first
+    // look, and then the bar stays with the tab the alert opens.
+    if (launchNotificationUrl()) cancelTabInPlace();
+    else router.navigate("/today");
     // Only at launch: Jobs is "/" whenever you open it after.
   }, []);
   return null;

@@ -1,5 +1,5 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
-import { useNavigation, usePathname, useRoute, useScrollToTop, useSegments } from "expo-router";
+import { router, useNavigation, usePathname, useRoute, useScrollToTop, useSegments } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useContext, createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { Animated as RNAnimated, Pressable, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -66,9 +66,9 @@ export function useTabBarStepsAside(active: boolean) {
 }
 
 /** Routes whose page hides the bar: the ones with their own pinned bar (a
- * send's pages too, opened from the job), and Search, whose field sits at
- * the bottom. */
-const HIDES_BAR = /^(jobs|applications|events|sends)\/\[|^search$/;
+ * send's pages too, opened from the job, and a person you write to), and
+ * Search, whose field sits at the bottom. */
+const HIDES_BAR = /^(jobs|applications|events|sends|people)\/\[|^search$/;
 
 /** A stack screen's native transition: `progress` 0 to 1 as it comes or
  * goes, `closing` 1 when it's going. */
@@ -222,6 +222,16 @@ function unfollowOnceIn(follower: Follower) {
   const timeout = setTimeout(done, 1000);
 }
 
+/** A tab's pages were closed out of sight, where no slide comes for the bar
+ * to follow: it lets go of them at once. */
+function letGoOfTab(tab: string) {
+  const before = followers.length;
+  for (let at = followers.length - 1; at >= 0; at--) {
+    if (followers[at]!.tab === tab) followers.splice(at, 1);
+  }
+  if (followers.length !== before) followersChanged();
+}
+
 /** The newest page following in this tab, if any. */
 function useFollower(tab: string | undefined): Follower | null {
   return useSyncExternalStore(
@@ -319,10 +329,22 @@ export function useTabBarLine(size: number) {
  * rather than gliding over (owner, 2026-11-08: on every launch it slid
  * from Jobs to Today). */
 let placeAt: string | null = null;
-export function openTabInPlace(route: string) {
+const placeListeners = new Set<() => void>();
+function setPlaceAt(route: string | null) {
+  if (route === placeAt) return;
   placeAt = route;
+  for (const listener of placeListeners) listener();
+}
+export function openTabInPlace(route: string) {
+  setPlaceAt(route);
   // Should the move not come, the bar goes back to following the tabs.
-  setTimeout(() => { if (placeAt === route) placeAt = null; }, 2000);
+  setTimeout(() => { if (placeAt === route) setPlaceAt(null); }, 2000);
+}
+/** The app's own move isn't coming (an alert opened another tab as the app
+ * started): the bar goes to the tab you're on now. Left waiting, it kept its
+ * oval on Today over Jobs until you changed tabs (2026-11-27). */
+export function cancelTabInPlace() {
+  setPlaceAt(null);
 }
 
 /** Search is a quick lookup you leave with its X, back to the tab you were
@@ -344,6 +366,21 @@ export function useSearchTabPress(callback: () => void) {
     searchPressed.add(listener);
     return () => { searchPressed.delete(listener); };
   }, []);
+}
+
+/**
+ * Opens a tab at its own first screen, as its icon in the bar would: "Browse
+ * jobs", "Go to Jobs", and an alert's tab before its page. `router.navigate`
+ * to a tab's first screen pushes a second copy onto a tab with a page open
+ * (React Navigation 7's navigate no longer goes back), and the page under that
+ * copy kept the bar hidden on it with no way out but a force quit (owner,
+ * 2026-11-27). Here the tab's pages close first.
+ */
+let toTab: ((name: string) => boolean) | null = null;
+export function goToTab(name: string) {
+  if (toTab?.(name)) return;
+  // Before the bar is up (an alert as the app starts), every tab is new.
+  router.navigate(`/(tabs)/${name}` as never);
 }
 
 /** What rides above the pill (the live bar) and the gap under it. */
@@ -397,7 +434,8 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
 
   // At launch, until the app's own move to Today lands, the oval and the
   // lit icon are already on Today.
-  const launching = placeAt !== null && placeAt !== tabs[selected]?.name ? tabs.findIndex((route) => route.name === placeAt) : -1;
+  const place = useSyncExternalStore((listener) => { placeListeners.add(listener); return () => placeListeners.delete(listener); }, () => placeAt);
+  const launching = place !== null && place !== tabs[selected]?.name ? tabs.findIndex((route) => route.name === place) : -1;
   const shown = launching >= 0 ? launching : selected;
   // At rest the oval is at `x`. While dragging it's under the finger, plus an
   // offset that eases to nothing, so it slides over rather than jumping.
@@ -421,10 +459,10 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
     // after that it glides.
     const name = tabs[selected]?.name;
     const inPlace = !placed.current || placeAt === name;
-    if (placeAt === name) placeAt = null;
+    if (placeAt === name) setPlaceAt(null);
     x.value = inPlace ? slotX(selected) : withSpring(slotX(selected), GLIDE);
     placed.current = true;
-  }, [selected, x, current]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, launching, x, current]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Search's X goes back to the tab you were on before it.
   const previous = useRef("(jobs)");
@@ -435,6 +473,25 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
   useEffect(() => {
     backFromSearch = () => navigation.navigate(previous.current);
     return () => { backFromSearch = null; };
+  }, [navigation]);
+
+  const latestState = useRef(state);
+  latestState.current = state;
+  useEffect(() => {
+    toTab = (name) => {
+      const now = latestState.current;
+      const route = now.routes.find((entry) => entry.name === name);
+      if (!route) return false;
+      const inFront = now.routes[now.index]?.key === route.key;
+      const stack = route.state;
+      if (stack?.key && (stack.index ?? 0) > 0) {
+        navigation.dispatch({ type: "POP_TO_TOP", target: stack.key });
+        if (!inFront) letGoOfTab(name);
+      }
+      if (!inFront) navigation.navigate(name);
+      return true;
+    };
+    return () => { toTab = null; };
   }, [navigation]);
 
   // Switching tabs is silent: no tap, and no tick while sliding along the

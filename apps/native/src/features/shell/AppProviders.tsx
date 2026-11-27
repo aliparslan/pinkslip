@@ -11,6 +11,7 @@ import { persistOptions } from "../../platform/persistence";
 import { ASK_APPLY, ASK_DISMISS, isAlertButton, notificationTarget, refreshDevicePush } from "../../platform/push";
 import { initializeSession, onSessionRejected, type ApiClient } from "../../platform/session";
 import { watchAppearance } from "../../theme/appearance";
+import { goToTab } from "../../ui";
 import { loadUiFonts } from "../../ui/fonts";
 import { openSignIn } from "../account/sign-in-request";
 import { SignInHost } from "../account/SignInSheet";
@@ -127,8 +128,8 @@ function AppEffects({ api }: { api: ApiClient }) {
         return;
       }
       // A zoom needs its row under it, and only a page pushed from its own
-      // tab gets one: the tab first, then the page.
-      router.navigate(tab as never);
+      // tab gets one: the tab first, at its list, then the page.
+      goToTab(tab.slice(tab.lastIndexOf("/") + 1));
       setTimeout(() => router.push(inHomeTab(fromAlert(path)) as never), launching ? TAB_MOUNT_MS : 0);
     };
     const last = Notifications.getLastNotificationResponse();

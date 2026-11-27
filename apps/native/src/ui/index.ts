@@ -32,7 +32,7 @@ export type { StageGroup, StageMarkKind } from "./stage-group";
 export { StageMark, type StageMarkProps } from "./StageMark";
 export { StampedSlip, type StampedSlipProps } from "./StampedSlip";
 export {
-  leaveSearch, openTabInPlace, TabBar, useSearchTabPress, useTabBarLine, useTabBarScroll, useTabBarSpace, TabBarFollowsTransition, tabStackScreenLayout, useTabBarSteppedAside, useTabBarStepsAside,
+  cancelTabInPlace, goToTab, leaveSearch, openTabInPlace, TabBar, useSearchTabPress, useTabBarLine, useTabBarScroll, useTabBarSpace, TabBarFollowsTransition, tabStackScreenLayout, useTabBarSteppedAside, useTabBarStepsAside,
 } from "./TabBar";
 export { toast, ToastHost, UNDO_TOAST_DURATION, useToastLift, type ToastAction, type ToastInput, type ToastTone } from "./Toast";
 export { Text, typeset, type TextProps, type TextRole, type TextTone, type TextWeight } from "./Text";

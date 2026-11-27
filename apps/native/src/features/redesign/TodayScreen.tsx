@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { usePullToRefresh } from "../../kit";
-import { DateTile, EMPTY_TOP, EmptyState, Icon, JobRow, LastInSection, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
+import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, LastInSection, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
 import { logoUri } from "../jobs/CompanyLogo";
@@ -174,7 +174,7 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
     : nothing
     ? <View style={[styles.center, { paddingTop: height * EMPTY_TOP }]}>
       <EmptyState slips title="Nothing yet" message="Save a job or apply to one, and your day shows up here."
-        action={{ label: "Browse jobs", onPress: () => router.navigate("/") }}
+        action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }}
         secondary={{ label: "Track one from an email", onPress: () => setSetup(true) }} />
     </View>
     : allClear
@@ -259,7 +259,7 @@ function TodayRow({ item, needsYou, href, onPress }: { item: TodayItem; needsYou
 
 /** A quiet day's way into Jobs (T3): the count of today's new jobs. */
 function NewJobsRow({ count }: { count: string }) {
-  return <Pressable accessibilityRole="button" onPress={() => router.navigate("/")}
+  return <Pressable accessibilityRole="button" onPress={() => goToTab("(jobs)")}
     style={({ pressed }) => [styles.newJobs, pressed && styles.pressed]}>
     <View style={styles.newJobsTile}><Icon name="jobs" size={24} tone="ink-2" /></View>
     <View style={styles.flex}><Text weight="medium">{count === "1" ? "1 new job today" : `${count} new jobs today`}</Text></View>

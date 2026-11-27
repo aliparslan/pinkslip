@@ -8,7 +8,7 @@ import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
-  ApplyButton, Button, ChoiceLink, Choices, CompanyLogo, EmptyState, Floating, GlyphMenu, Icon, PAGE_BAR, PageBar, PageBarSlot, SheetHeader, SheetModal,
+  ApplyButton, Button, ChoiceLink, Choices, CompanyLogo, EmptyState, Floating, GlyphMenu, goToTab, Icon, PAGE_BAR, PageBar, PageBarSlot, SheetHeader, SheetModal,
   PageLoading, SheetScroll, SheetStep, StampedSlip, Text, TextPlaceholders,
   Ticket, useStubCatch, useToastLift,
   type GlyphMenuSpec,
@@ -42,7 +42,7 @@ export function JobPage({ jobId, outreachThread, sendOpening }: { jobId: string;
     return <ErrorPage>{status === "gone"
       ? <EmptyState art={<StampedSlip stamp="RETURN TO SENDER" detail="NO SUCH PAGE"><BrokenLink path={`pinkslip.alip.dev/jobs/${jobId.slice(0, 4)}…`} /></StampedSlip>}
         title="This link goes nowhere" message="It may be old, or cut short."
-        action={{ label: "Go to Jobs", onPress: () => router.navigate("/") }} />
+        action={{ label: "Go to Jobs", onPress: () => goToTab("(jobs)") }} />
       : <EmptyState title="This job didn't load" message="Check your connection and try again."
         action={{ label: "Try again", variant: "secondary", onPress: retry }} />}</ErrorPage>;
   }
@@ -213,7 +213,7 @@ function ClosedJob({ job }: { job: DetailJob }) {
       title="This job closed" message={`${company} stopped taking applications.`}
       action={companyId
         ? { label: `More jobs at ${company}`, onPress: () => router.push({ pathname: `/(tabs)/${tab}/companies/[companyId]` as "/(tabs)/(jobs)/companies/[companyId]", params: { companyId } }) }
-        : { label: "Go to Jobs", onPress: () => router.navigate("/") }} />
+        : { label: "Go to Jobs", onPress: () => goToTab("(jobs)") }} />
   </ErrorPage>;
 }
 

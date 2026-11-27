@@ -9,7 +9,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { enableDevicePush } from "../../platform/push";
 import { shareEvent } from "../../platform/share";
 import {
-  Button, DateTile, EmptyState, JobRow, PAGE_BAR, PageBar, PageBarButton, StampedSlip, Text, Ticket, toast, useTabBarSpace, useTabBarStepsAside,
+  Button, DateTile, EmptyState, goToTab, JobRow, PAGE_BAR, PageBar, PageBarButton, StampedSlip, Text, Ticket, toast, useTabBarSpace, useTabBarStepsAside,
   type TicketFact,
 } from "../../ui";
 import { eventStarted, toEventView, type EventView } from "./event-facts";
@@ -122,7 +122,7 @@ export function EventPage({ eventId }: { eventId: string }) {
     return <ErrorPage>{gone
       ? <EmptyState art={<StampedSlip stamp="RETURN TO SENDER" detail="NO SUCH EVENT"><BrokenLink path={`pinkslip.work/events/${eventId.slice(0, 4)}…`} /></StampedSlip>}
         title="This event is gone" message="It may have been called off."
-        action={{ label: "Go to Jobs", onPress: () => router.navigate("/") }} />
+        action={{ label: "Go to Jobs", onPress: () => goToTab("(jobs)") }} />
       : <EmptyState title="This event didn't load" message="Check your connection and try again."
         action={{ label: "Try again", variant: "secondary", onPress: () => void query.refetch() }} />}</ErrorPage>;
   }

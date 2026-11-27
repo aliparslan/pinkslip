@@ -14,7 +14,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { usePullToRefresh } from "../../kit";
 import { haptics } from "../../platform/haptics";
 import {
-  changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
+  changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, goToTab, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
   TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup, LastInSection } from "../../ui";
 import { useSampleEmailTracking } from "../kit/email-sample";
 import { logoUri } from "../jobs/CompanyLogo";
@@ -197,7 +197,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
           ? <EmptyState title="Tracker didn't load" message="Your applications are safe."
             action={{ label: "Try again", variant: "secondary", pending: applications.isFetching, onPress: () => void applications.refetch() }} />
           : <EmptyState slips title="Nothing yet" message="Jobs you save or apply to show up here."
-            action={{ label: "Browse jobs", onPress: () => router.navigate("/") }} />}
+            action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }} />}
       </View>} />
     </ListMotionProvider>
     <TopEdgeBlur under={edge.under} />

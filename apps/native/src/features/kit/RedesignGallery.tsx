@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
-  ApplyButton, Badge, Button, Chip, GlyphMenu, IconButton, JobRow, ListGroup, ListItem, PunchCard, SectionHeader, SheetModal, SheetStep, Text, Ticket,
+  ApplyButton, Badge, Button, Chip, GlyphMenu, goToTab, IconButton, JobRow, ListGroup, ListItem, PunchCard, SectionHeader, SheetModal, SheetStep, Text, Ticket,
   toast, useSheet, type ApplyState,
 } from "../../ui";
 import { KitPage } from "./KitPage";
@@ -70,8 +70,8 @@ export function RedesignGallery() {
 
     <Section title="Screens" flush>
       <ListGroup footer="Dev builds and the owner's phone build only.">
-        <ListItem title="Onboarding, from the start" accessory="chevron" onPress={() => { replayOnboarding(); router.navigate("/"); }} />
-        <ListItem title="Onboarding, saving to your search" accessory="chevron" onPress={() => { replayOnboarding(true); router.navigate("/"); }} />
+        <ListItem title="Onboarding, from the start" accessory="chevron" onPress={() => { replayOnboarding(); goToTab("(jobs)"); }} />
+        <ListItem title="Onboarding, saving to your search" accessory="chevron" onPress={() => { replayOnboarding(true); goToTab("(jobs)"); }} />
         <ListItem title="Sign in, every step (sends nothing)" accessory="chevron" onPress={() => openSignIn({ sample: true })} />
         <ListItem title="Sign in, a guest's first save" accessory="chevron"
           onPress={() => openSignIn({ title: "Keep your saved jobs", detail: "So they follow you to a new phone.", notNow: true, sample: true })} />
@@ -98,7 +98,7 @@ export function RedesignGallery() {
         <ListItem title="Tracker with sample data" accessory="chevron" onPress={() => router.push("/you/kit-tracker")} />
         <ListItem title="Tracker, a row moves to a new stage" accessory="chevron" onPress={() => router.push("/you/kit-tracker-moves")} />
         <ListItem title="Jobs, new postings arrive" accessory="chevron" onPress={() => router.push("/you/kit-new-jobs")} />
-        <ListItem title="Jobs, postings arrive on your real list" accessory="chevron" onPress={() => { showPostingsArriving(); router.navigate("/"); }} />
+        <ListItem title="Jobs, postings arrive on your real list" accessory="chevron" onPress={() => { showPostingsArriving(); goToTab("(jobs)"); }} />
         <ListItem title="Application page with sample data" accessory="chevron" onPress={() => router.push({ pathname: "/(tabs)/(library)/applications/[applicationId]", params: { applicationId: "sample-interview" } })} />
         <ListItem title="Application Pinkslip sent, confirmed" accessory="chevron" onPress={() => router.push({ pathname: "/(tabs)/(library)/applications/[applicationId]", params: { applicationId: "sample-confirmed" } })} />
         <ListItem title="Application Pinkslip sent, waiting" accessory="chevron" onPress={() => router.push({ pathname: "/(tabs)/(library)/applications/[applicationId]", params: { applicationId: "sample-sent" } })} />
