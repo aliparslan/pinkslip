@@ -45,8 +45,10 @@ final class AlertActions: NotificationDelegate {
     // intentional: the app's catalog images showed in the simulator but came up blank on a real phone (c88ceed).
     func symbol(_ name: String) -> UNNotificationActionIcon { UNNotificationActionIcon(systemImageName: name) }
     let save = button(.save, "Save", symbol("bookmark"))
-    // The robot as a loose image in the app (ios/Pinkslip/alert-bot@*.png), a
-    // try at what the catalog's menu-bot couldn't do on a real phone.
+    // The robot as plain PNGs in the catalog marked as a template
+    // (Images.xcassets/alert-bot), so iOS tints it like the symbols beside it.
+    // The catalog's SVG menu-bot came up blank on a real phone, and a loose PNG
+    // outside the catalog drew black on the dark menu (owner, 2026-11-27).
     let queue = button(.queue, "Queue", UNNotificationActionIcon(templateImageName: "alert-bot"))
     let hide = button(.hide, "Hide", symbol("eye.slash"))
     let sets = [
