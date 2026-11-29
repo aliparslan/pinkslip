@@ -72,6 +72,15 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
     getItemKey: (index) => jobs[index]?.id ?? index,
   });
 
+  // The job moved to by keys stays in view.
+  const selectedIndex = selectedId ? jobs.findIndex((job) => job.id === selectedId) : -1;
+  useEffect(() => {
+    if (selectedIndex < 0) return;
+    if (virtual) virtualizer.scrollToIndex(selectedIndex, { align: "auto" });
+    else listRef.current?.querySelector(`[data-index="${selectedIndex}"]`)?.scrollIntoView({ block: "nearest" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the selection moves
+  }, [selectedIndex]);
+
   const items = virtual
     ? virtualizer.getVirtualItems().map((item) => ({ index: item.index, start: item.start }))
     : jobs.map((_, index) => ({ index, start: 0 }));

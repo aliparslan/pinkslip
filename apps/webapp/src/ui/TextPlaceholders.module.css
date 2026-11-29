@@ -1,0 +1,30 @@
+/* The app's prose placeholders: 12-tall bars on the long-text line. */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.line {
+  display: flex;
+  height: var(--ui-type-long-text-line);
+  align-items: center;
+}
+
+.bar {
+  width: var(--_share);
+  height: 12px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prose {
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}

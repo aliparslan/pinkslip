@@ -1,5 +1,5 @@
 import { ArrowUUpLeft, BookmarkSimple, CheckCircle, DotsThree, EnvelopeSimpleOpen, EnvelopeSimple, EyeSlash, Prohibit, X } from "@phosphor-icons/react";
-import { Menu, MenuItem, MenuSeparator } from "../../kit";
+import { IconButton, Menu, MenuItem, MenuSeparator } from "../../ui";
 import type { JobRowActions, JobRowJob } from "./JobRow";
 
 /** Whether a row has anything to offer in its menu. */
@@ -23,7 +23,8 @@ export function RowMenu({ job, viewed, actions, leave }: RowMenuProps) {
   const { onSave, onUnsave, onMarkApplied, onUnmarkApplied, onToggleRead, onHide, onBlock } = actions;
   const saved = Boolean(job.saved);
   const applied = Boolean(job.applied);
-  return <Menu trigger={{ icon: DotsThree, label: `Actions for ${job.title} at ${job.company_name}`, size: "sm", iconSize: 18 }}>
+  const label = `Actions for ${job.title} at ${job.company_name}`;
+  return <Menu align="end" label={label} trigger={<IconButton icon={DotsThree} label={label} look="quiet" />}>
     {onSave && !saved && <MenuItem icon={BookmarkSimple} onSelect={() => onSave(job)}>Save</MenuItem>}
     {onUnsave && saved && <MenuItem icon={X} onSelect={() => leave(onUnsave)}>Remove from saved</MenuItem>}
     {onMarkApplied && !applied && <MenuItem icon={CheckCircle} onSelect={() => onMarkApplied(job)}>Mark as applied</MenuItem>}

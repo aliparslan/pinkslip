@@ -325,3 +325,18 @@ The job beside the list, drawn from the app's job page in the app kit:
 Also from the owner on Nov 29: the rail shows the app icon's drawing on the
 page at 40px, with no tile, and the tab you're on sits in the app's soft
 gray oval with its icon filled in ink, instead of pink.
+
+### Steps 3 and 4 as built (2026-11-29): task 1 done
+
+- **Filters:** the app's chips under the search, Level, Role, Location and
+  Pay, each a menu that shows its choice once picked; Role and Location
+  pick several; Clear at the end. Accounts with Apply for me get "Pinkslip
+  can send" (`sends=1` on the jobs API). The sort sits on the first
+  heading ("Newest" or "Highest pay"), as in the app. The Filters sheet is
+  gone, and with it the website-only "Saved jobs only" and "long-running
+  listings" options, which the app never had.
+- **Keys:** with no job open, J or the down arrow opens the first. With
+  one open: J and K or the arrows move, S saves, H hides and opens the
+  next, Enter applies, Escape closes. The row moved to stays in view.
+- **The rest of Jobs in the app's look:** the search field, both "…"
+  menus, the loading lines, and the stale-feed note.

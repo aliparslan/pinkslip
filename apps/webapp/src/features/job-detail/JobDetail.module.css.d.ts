@@ -7,7 +7,6 @@ declare const styles: {
   readonly "barStatus": string;
   readonly "body": string;
   readonly "description": string;
-  readonly "descriptionSkeleton": string;
   readonly "fits": string;
   readonly "heading": string;
   readonly "identity": string;

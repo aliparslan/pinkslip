@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, Funnel, MagnifyingGlass, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
@@ -9,6 +10,7 @@ import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
 import type { JobRowJob } from "../jobs/JobRow";
 import { useJobActions } from "../jobs/useJobActions";
+import { useSplit } from "../jobs/split";
 import { useTrack } from "../jobs/track";
 import { PageFailure } from "../states/LoadStates";
 import { availableRoles, availableStages, feedParams, filterCount, profileLocations, withoutRefinements, type FeedSearch } from "./criteria";
@@ -97,6 +99,26 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const waiting = reader && !showPersonal && (feed.isPending && Object.keys(search).length > 0);
 
   useEffect(() => { onOrderChange?.(jobs.map((job) => job.id)); }, [jobs, onOrderChange]);
+
+  // With no job open, J or the down arrow opens the first one; from there
+  // the job's own keys take over (JobDetail.tsx). Wide screens only, where
+  // the job opens beside the list.
+  const wide = useSplit();
+  const navigate = useNavigate();
+  const firstId = jobs[0]?.id;
+  useEffect(() => {
+    if (!wide || selectedId || !firstId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog]")) return;
+      if (event.key !== "j" && event.key !== "J" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      void navigate({ to: "/jobs/$jobId", params: { jobId: firstId }, search: {}, resetScroll: false });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [wide, selectedId, firstId, navigate]);
 
   // The wide list's headings: what's new since the last look, then by date.
   // Worked out in the browser only, since both need its clock.

@@ -154,6 +154,32 @@ test.describe("job page", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
   });
 
+  test("keys: J opens the first job, the arrows move, S saves, H hides and moves on, Escape closes", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const writes: { method: string; path: string; body: unknown }[] = [];
+    await installApiMocks(page, { jobs, onWrite: (write) => writes.push(write) });
+    await page.goto("/");
+    await expect(page.locator('[data-job-id="job-a"]')).toBeVisible();
+
+    await page.keyboard.press("j");
+    await expect(page).toHaveURL("/jobs/job-a");
+    await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(page).toHaveURL("/jobs/job-b");
+    await expect(page.getByRole("heading", { level: 1, name: "Platform Engineer" })).toBeVisible();
+
+    await page.keyboard.press("s");
+    await expect.poll(() => writes.some((write) => write.path.includes("job-b") && write.method !== "GET")).toBe(true);
+
+    await page.keyboard.press("h");
+    await expect(page).toHaveURL("/jobs/job-c");
+    await expect(page.getByRole("heading", { level: 1, name: "Data Analyst" })).toBeVisible();
+    await expect.poll(() => writes.some((write) => write.path === "/jobs/job-b" && JSON.stringify(write.body) === '{"dismissed":true}')).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+  });
+
   test("on phones the job replaces the list and Back returns to it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await installApiMocks(page, { jobs });

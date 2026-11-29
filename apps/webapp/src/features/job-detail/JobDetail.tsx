@@ -12,8 +12,8 @@ import {
   useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePreferences, usePublicJob, useSaveJob, useSession,
   useUnmarkApplied, useUnsaveJob,
 } from "@pinkslip/data";
-import { AlertDialog, Menu, MenuItem, MenuSeparator, Skeleton, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../kit";
-import { ApplyButton, Button, CompanyLogo, Text, Ticket, type ApplyState } from "../../ui";
+import { AlertDialog, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../kit";
+import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, type ApplyState } from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
@@ -137,22 +137,6 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   const [emailing, setEmailing] = useState(requestedThread !== null);
   useEffect(() => { if (requestedThread) setEmailing(true); }, [requestedThread]);
 
-  // j/k step through the list beside the job, as in mail and feed readers
-  // (keyboard only; the owner dropped the on-screen arrows).
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog]")) return;
-      const id = event.key === "j" ? next : event.key === "k" ? previous : undefined;
-      if (!id) return;
-      event.preventDefault();
-      navigateTo(id);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [next, previous, navigateTo]);
-
   const profile = usePreferences(access.personal).data?.search_profile;
   const rows = useMemo(() => ticketRows(job as Job, profile), [job, profile]);
   const fits = useMemo(() => fitsYourSearch(job as Job, profile), [job, profile]);
@@ -183,10 +167,13 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     },
     onError: () => toast.error("Couldn't update this job. Try again."),
   });
-  const notInterested = () => {
+  /** Hides the job; `moveOn` opens the one after it instead of closing (the H key). */
+  const notInterested = (moveOn = false) => {
+    const after = next ?? previous;
     hideJob(job.id).then((hidden) => {
       promote();
-      leave();
+      if (moveOn && after) navigateTo(after);
+      else leave();
       toast.show({ message: "Job hidden", duration: UNDO_TOAST_DURATION, action: { label: "Undo", run: () => hidden.undo().catch(() => { toast.error("Couldn't bring that job back."); }) } });
     }, () => toast.error("Couldn't hide this job. Try again."));
   };
@@ -197,6 +184,34 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
       toast.show({ message: `${job.company_name} hidden`, duration: UNDO_TOAST_DURATION, action: { label: "Undo", run: () => hidden.undo().catch(() => { toast.error("Couldn't bring that company back."); }) } });
     }, () => toast.error("Couldn't hide this company. Try again."));
   };
+
+  // Keys, one per decision (owner, 2026-11-13; task 1 of
+  // docs/web-people-and-tasks-2026-11-12.md): J and K or the arrows step
+  // through the list beside the job, as in mail and feed readers; S saves;
+  // H hides and moves on; Enter applies; Escape closes the job. Read through
+  // a ref so the listener isn't remade on every render.
+  const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  keys.current = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=alertdialog]")) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const act = (run: () => void) => { event.preventDefault(); run(); };
+    if (key === "j" || key === "ArrowDown") { if (next) act(() => navigateTo(next)); return; }
+    if (key === "k" || key === "ArrowUp") { if (previous) act(() => navigateTo(previous)); return; }
+    if (key === "s" && access.canRead) return act(toggleSave);
+    if (key === "h" && access.personal && !applied) return act(() => notInterested(true));
+    if (key === "Escape") return act(leave);
+    // Enter on a focused link or button is that control's own.
+    if (key === "Enter" && !target?.closest("a, button") && job.url && !closed && !applied) {
+      return act(() => (autoApply ? setPreparing(true) : apply(null)));
+    }
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keys.current(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const apply = (url: string | null) => {
     if (access.personal) track("apply_clicked", { type: "job", id: job.id, properties: autoApply ? { source: "prep" } : undefined });
@@ -232,9 +247,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
         {/* A posting that opens with its own heading leads with it, as in the app. */}
         {blocks[0]?.kind !== "heading" && <Text as="h2" weight="medium" id="about-role">About the role</Text>}
         <VisuallyHidden><span role="status" aria-live="polite">{descriptionNews}</span></VisuallyHidden>
-        {(!full || pendingDescription) && blocks.length === 0 ? <div className={styles.descriptionSkeleton}>
-          <Skeleton width="92%" /><Skeleton width="86%" /><Skeleton width="64%" />
-        </div>
+        {(!full || pendingDescription) && blocks.length === 0 ? <TextPlaceholders />
           : blocks.length > 0 ? <Description blocks={blocks} />
           : <div className={styles.missing}>
             <Text role="subhead" tone="ink-2">The full posting didn’t come through. The original may still have it.</Text>
@@ -252,11 +265,11 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
         {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button>}
       </p>}
       <div className={styles.actions}>
-        <Menu label="More job actions" trigger={{ icon: DotsThree, label: "More job actions" }}>
+        <Menu label="More job actions" trigger={<IconButton icon={DotsThree} label="More job actions" />}>
           {access.personal && (applied
             ? <MenuItem icon={ArrowUUpLeft} onSelect={() => setApplied(false)}>I didn't apply</MenuItem>
             : <MenuItem icon={CheckCircle} onSelect={() => setApplied(true)}>I applied</MenuItem>)}
-          {access.personal && !applied && <MenuItem icon={ThumbsDown} onSelect={notInterested}>Not interested</MenuItem>}
+          {access.personal && !applied && <MenuItem icon={ThumbsDown} onSelect={() => notInterested()}>Not interested</MenuItem>}
           {outreach && <MenuItem icon={EnvelopeSimple} onSelect={() => setEmailing(true)}>Email recruiter</MenuItem>}
           {tailoringShown && access.personal && <MenuItem icon={Sparkle} onSelect={() => void navigate({ to: "/tailor/$jobId", params: { jobId: job.id }, search: from ? { from } : {} })}>Tailor resume</MenuItem>}
           <MenuItem icon={Export} onSelect={() => void share(job)}>Share</MenuItem>
