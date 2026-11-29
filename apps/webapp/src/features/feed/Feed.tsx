@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowClockwise, Funnel, MagnifyingGlass, SlidersHorizontal, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowClockwise, Funnel, MagnifyingGlass, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
-import { Alert, Badge, Button, EmptyState, IconButton, SearchInput, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Text as UiText } from "../../ui";
+import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
+import { Button as UiButton, MenuChoice, SearchField, Text as UiText } from "../../ui";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
 import type { JobRowJob } from "../jobs/JobRow";
 import { useJobActions } from "../jobs/useJobActions";
 import { useTrack } from "../jobs/track";
 import { PageFailure } from "../states/LoadStates";
-import { availableStages, feedParams, filterCount, profileLocations, withoutRefinements, type FeedSearch } from "./criteria";
-import { FilterSheet } from "./FilterSheet";
+import { availableRoles, availableStages, feedParams, filterCount, profileLocations, withoutRefinements, type FeedSearch } from "./criteria";
+import { QuickFilters } from "./QuickFilters";
 import { useLastLook } from "./last-look";
 import { listSections } from "./sections";
 import styles from "./Feed.module.css";
@@ -65,7 +65,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   // The row's send mark shows to accounts that have Apply for me today.
   const features = useSession().data?.me?.features;
   const sendMark = personal && Boolean(features?.auto_apply_enabled);
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // The search box answers each keystroke; the URL and the request follow
   // once typing pauses (or at once on Enter).
@@ -169,10 +168,11 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     <UiText as="p" role="subhead" tone="ink-2">Early-career opportunities, straight from company career pages.</UiText>
 
     <div className={styles.toolbar} role="search">
-      <SearchInput
+      <SearchField
         aria-label="Search jobs or companies"
         placeholder="Search"
         value={text}
+        onClear={() => { setText(""); commitSearch(""); }}
         onChange={(event) => {
           const value = event.target.value;
           setText(value);
@@ -186,18 +186,19 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
           commitSearch(event.currentTarget.value);
         }}
       />
-      {reader && <Button variant="secondary" icon={SlidersHorizontal} onClick={() => setFiltersOpen(true)}
-        aria-label={filters > 0 ? `Filters, ${filters} active` : "Filters"}>
-        Filters{filters > 0 && <Badge>{filters}</Badge>}
-      </Button>}
     </div>
+    {/* The app's chips (owner, 2026-11-29: the website takes the app's filters). */}
+    {reader && <QuickFilters search={search} onSearchChange={onSearchChange} stages={available}
+      roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark} />}
 
     {reader && profile && (!profile.onboarding_completed_at || profile.onboarding_version < ONBOARDING_VERSION) && <SetupPrompt />}
 
-    {pollStale && lastPolled && <Alert tone="warning" size="compact" icon={WarningCircle}
-      action={<Button variant="secondary" size="compact" pending={feed.isRefetching} onClick={refresh}>Refresh</Button>}>
-      <span suppressHydrationWarning>Results may be stale · updated {timeAgo(lastPolled)}</span>
-    </Alert>}
+    {/* The app's note, quiet and boxless (JobsFeed.tsx): what's late and why it matters. */}
+    {pollStale && lastPolled && <p className={styles.stale}>
+      <WarningCircle size={16} aria-hidden />
+      <span suppressHydrationWarning>Updated {timeAgo(lastPolled)}. New jobs may be missing.</span>
+      <UiButton variant="text" onClick={refresh} disabled={feed.isRefetching}>Refresh</UiButton>
+    </p>}
 
     <VisuallyHidden><span role="status" aria-live="polite" aria-atomic="true">{announcement}</span></VisuallyHidden>
 
@@ -211,15 +212,17 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
           text={text} />
         : <>
           <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId}
-            onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark} />
+            onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark}
+            sortMenu={reader ? <>
+              <MenuChoice on={search.sort !== "pay"} onSelect={() => { const { sort: _sort, ...rest } = search; onSearchChange(rest); }}>Newest</MenuChoice>
+              <MenuChoice on={search.sort === "pay"} onSelect={() => onSearchChange({ ...search, sort: "pay" })}>Highest pay</MenuChoice>
+            </> : undefined} />
           {showPersonal && hasNextPage
             ? <div ref={sentinel} className={styles.more}>{isFetchingNextPage && <><Spinner label="Loading more jobs" /><span>Loading more jobs</span></>}</div>
             : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}
         </>}
     </div>
 
-    {reader && <FilterSheet open={filtersOpen} onOpenChange={setFiltersOpen} search={search} available={available}
-      defaults={defaults} personal={personal} onApply={onSearchChange} />}
     {dialog}
   </section>;
 }

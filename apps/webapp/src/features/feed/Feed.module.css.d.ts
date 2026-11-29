@@ -10,6 +10,7 @@ declare const styles: {
   readonly "sheetActions": string;
   readonly "skeletonCopy": string;
   readonly "skeletonRow": string;
+  readonly "stale": string;
   readonly "toggleRow": string;
   readonly "toolbar": string;
 };

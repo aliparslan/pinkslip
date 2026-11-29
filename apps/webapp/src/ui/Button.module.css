@@ -37,12 +37,23 @@
   color: var(--ui-ink-2);
 }
 
+/* A tappable word inside a line of text: no capsule, the line's own size. */
+.root[data-variant="text"] {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  font-size: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+}
+
 .root[data-full] {
   width: 100%;
   flex: 1;
 }
 
-.root:disabled {
+.root:disabled:not([data-variant="text"]) {
   background: var(--ui-fill);
   color: var(--ui-ink-3);
   cursor: default;
@@ -69,6 +80,11 @@
 
   .root[data-variant="plain"]:hover:not(:disabled) {
     background: var(--ui-fill);
+  }
+
+  .root[data-variant="text"]:hover:not(:disabled) {
+    background: transparent;
+    color: var(--ui-ink-2);
   }
 }
 

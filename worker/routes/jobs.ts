@@ -33,6 +33,7 @@ import {
   legacyUnsaveJob,
 } from "../applications";
 import type { PayRange } from "../../shared/pay-ranges";
+import { SENDABLE_ATS } from "../../shared/auto-apply";
 
 /**
  * Source timestamps arrive with mixed UTC representations and offsets, so the
@@ -386,6 +387,7 @@ jobs.get("/", async (c) => {
     stages,
     sort,
     count_cap,
+    sends,
   } = c.req.query();
   const everyJob = listsEveryJob(scope, q, company_id);
   const roleFilter = parseRoleFilter(roles);
@@ -502,6 +504,14 @@ jobs.get("/", async (c) => {
   if (company_id !== undefined) {
     conditions.push("j.company_id = ?");
     bindings.push(company_id);
+  }
+
+  // `sends=1`: only the forms Pinkslip's own sends can fill (the website's
+  // "Pinkslip can send" filter).
+  if (sends === "1") {
+    const sendable = [...SENDABLE_ATS];
+    conditions.push(`COALESCE(c.source_type, c.ats_type) IN (${sendable.map(() => "?").join(", ")})`);
+    bindings.push(...sendable);
   }
 
   if (roleFilter !== undefined) {

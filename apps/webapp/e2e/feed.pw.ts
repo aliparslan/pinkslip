@@ -25,29 +25,62 @@ test.describe("feed", () => {
     await expect(page.getByRole("searchbox", { name: "Search jobs or companies" })).toHaveValue("platform");
   });
 
-  test("filters apply from the sheet, count in the button and survive reload", async ({ page }) => {
+  test("the app's chips narrow the feed, show their choice, and survive reload", async ({ page }) => {
     const requests: URL[] = [];
     await installApiMocks(page, { jobs, onJobsRequest: (url) => requests.push(url) });
     await page.goto("/");
-    await page.getByRole("button", { name: "Filters" }).click();
-    const sheet = page.getByRole("dialog", { name: "Filters" });
-    await sheet.getByLabel("Min salary ($K)").fill("120");
-    await sheet.getByRole("button", { name: "Internships" }).click();
-    await sheet.getByRole("switch", { name: "Saved jobs only" }).click();
-    await sheet.getByRole("button", { name: "Apply" }).click();
-
-    await expect(page).toHaveURL(/min=120/);
-    await expect(page).toHaveURL(/saved=1/);
     const last = () => requests.at(-1)?.searchParams;
-    await expect.poll(() => last()?.get("min_salary")).toBe("120000");
-    expect(last()?.get("saved")).toBe("true");
-    expect(last()?.get("stages")).toBe("new_grad,early_career,mid_career");
-    // The profile's metros are preselected, as in the current app.
-    expect(last()?.get("locations")).toContain("chicago");
-    await expect(page.getByRole("button", { name: "Filters, 4 active" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Pay", exact: true }).click();
+    await page.getByRole("menuitemcheckbox", { name: "$150K+" }).click();
+    await expect(page).toHaveURL(/min=150/);
+    await expect.poll(() => last()?.get("min_salary")).toBe("150000");
+    await expect(page.getByRole("button", { name: "$150K+", exact: true })).toBeVisible();
+
+    // Location picks several, so its menu stays open.
+    await page.getByRole("button", { name: "Location", exact: true }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Remote" }).click();
+    await expect(page.getByRole("menuitemcheckbox", { name: "Remote" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/loc=remote/);
+    await expect.poll(() => last()?.get("locations")).toBe("Remote");
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "Filters, 4 active" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "$150K+", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await expect(page).not.toHaveURL(/min=|loc=/);
+  });
+
+  test("Pinkslip can send: only for Apply for me accounts, and the API is asked for it", async ({ page }) => {
+    const requests: URL[] = [];
+    await installApiMocks(page, { jobs, onJobsRequest: (url) => requests.push(url) });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Pay", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pinkslip can send" })).toHaveCount(0);
+
+    await page.route("**/api/v2/me", (route) => route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        user: { id: "u1", name: "Avery", role: "user", created_at: "2026-01-01" }, session: { state: "authenticated" },
+        account: { authenticated: true, email: "avery@example.com", provider: "email", providers: ["email"] }, is_admin: false,
+        features: { access_required: false, tailoring_enabled: false, tailoring_provider: null, tailoring_model: "", auto_apply_enabled: true },
+      }),
+    }));
+    await page.reload();
+    await page.getByRole("button", { name: "Pinkslip can send" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Only ones Pinkslip can send" }).click();
+    await expect(page).toHaveURL(/sends=1/);
+    await expect.poll(() => requests.at(-1)?.searchParams.get("sends")).toBe("1");
+  });
+
+  test("the sort sits on the first heading", async ({ page }) => {
+    const requests: URL[] = [];
+    await installApiMocks(page, { jobs, onJobsRequest: (url) => requests.push(url) });
+    await page.goto("/");
+    await page.getByRole("list", { name: "Jobs" }).getByRole("heading", { level: 2 }).first().getByRole("button").click();
+    await page.getByRole("menuitemcheckbox", { name: "Highest pay" }).click();
+    await expect(page).toHaveURL(/sort=pay/);
+    await expect.poll(() => requests.at(-1)?.searchParams.get("sort")).toBe("pay");
   });
 
   test("an empty filtered feed offers to clear the filters", async ({ page }) => {
@@ -83,10 +116,8 @@ test.describe("feed", () => {
     await page.goto("/");
     await expect(page.locator('[data-job-id="job-b"]')).toBeVisible();
     expect(requests.length).toBeGreaterThan(0);
-    await page.getByRole("button", { name: /Filters/ }).click();
-    const sheet = page.getByRole("dialog", { name: "Filters" });
-    await expect(sheet.getByRole("switch", { name: "Saved jobs only" })).toHaveCount(0);
-    await sheet.getByRole("button", { name: "Close filters" }).click();
+    await expect(page.getByRole("button", { name: "Location", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pinkslip can send" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Actions for Platform Engineer at Northstar Labs" }).click();
     await expect(page.getByRole("menuitem", { name: "Save" })).toBeVisible();

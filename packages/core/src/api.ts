@@ -675,6 +675,8 @@ export interface JobsListParams {
   sort?: "pay";
   /** "1": stop counting `matching` at the cap, for a client that can show it. */
   count_cap?: "1";
+  /** "1": only jobs whose form Pinkslip's own sends can fill. */
+  sends?: "1";
 }
 
 export interface MeResponse {

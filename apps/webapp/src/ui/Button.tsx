@@ -2,7 +2,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import styles from "./Button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "plain";
+export type ButtonVariant = "primary" | "secondary" | "plain" | "text";
 export type ButtonSize = "large" | "small";
 
 export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "disabled" | "aria-label" | "aria-pressed" | "aria-describedby" | "title"> {
@@ -24,7 +24,8 @@ export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement
  * `Button` from the app's kit (apps/native/src/ui/Button.tsx): a capsule.
  * `primary` is the pink with white words, the one action a view exists for;
  * `secondary` the gray fill for everything else; `plain` the quiet way out in
- * ink-2. A disabled button turns gray, never faded pink. Large is Apple's 50;
+ * ink-2; `text` a tappable word in ink, inside a line of text. A disabled
+ * button turns gray, never faded pink. Large is Apple's 50;
  * small is 36.
  */
 export function Button({ variant = "secondary", size = "large", icon: Glyph, iconAfter, iconFilled, fullWidth, type = "button", ref, children, ...rest }: ButtonProps) {

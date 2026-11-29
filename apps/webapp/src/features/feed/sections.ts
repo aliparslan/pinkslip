@@ -48,7 +48,7 @@ export interface SectionInput {
  */
 export function listSections(jobs: readonly DatedJob[], { since, more, total, byPay, now = new Date() }: SectionInput): ListSection[] {
   if (jobs.length === 0) return [];
-  if (byPay) return [{ title: "Highest pay first", start: 0, count: total ?? (more ? `${jobs.length}+` : jobs.length) }];
+  if (byPay) return [{ title: "Highest pay", start: 0, count: total ?? (more ? `${jobs.length}+` : jobs.length) }];
 
   const sections: ListSection[] = [];
   let fresh = 0;

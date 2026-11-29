@@ -1,5 +1,5 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SectionHeader, type JobRowDensity } from "../../ui";
 import { FeedRow } from "./FeedRow";
 import { JobRow, type JobOrigin, type JobRowActions, type JobRowJob } from "./JobRow";
@@ -28,6 +28,8 @@ export interface JobListProps {
   sendMark?: boolean;
   /** How the app kit's row lays out in a wide list. */
   density?: JobRowDensity;
+  /** The first heading's menu: Jobs' sort. */
+  sortMenu?: ReactNode;
 }
 
 const estimatedRowHeight = 76;
@@ -40,7 +42,7 @@ const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44 };
  * focusing into the list mounts every row again so keyboard and screen-reader
  * users can move through all of them. Both modes render the same tree, keyed
  * by job, so switching never remounts a row (or closes its open menu). */
-export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel, sections, sendMark, density = "line" }: JobListProps) {
+export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel, sections, sendMark, density = "line", sortMenu }: JobListProps) {
   // One line only where the list is wide; a narrow list gets the app's two-line row.
   const wide = useSplit();
   const estimate = sections === undefined ? estimatedRowHeight : estimatedHeights[wide ? density : "app"];
@@ -93,7 +95,8 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
           role="listitem" aria-posinset={index + 1} aria-setsize={setSize}>
           {/* A heading sits in its first row's item, so the list stays a list of jobs. */}
           {sections?.filter((section) => section.start === index).map((section, position) => <SectionHeader key={section.title}
-            title={section.title} count={section.count} first={index === 0 && position === 0} />)}
+            title={section.title} count={section.count} first={index === 0 && position === 0}
+            menu={index === 0 && position === 0 ? sortMenu : undefined} menuLabel="Sort" />)}
           {sections
             ? <FeedRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId} onOpen={onOpen} actions={actions}
               sendMark={sendMark} density={density}

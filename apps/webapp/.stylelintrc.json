@@ -140,7 +140,7 @@
             "/\\ball\\b/"
           ],
           "/.+/": [
-            "/var\\(--(?!ui-|_)/"
+            "/var\\(--(?!ui-|_|available-|transform-origin|anchor-)/"
           ]
         }
       }

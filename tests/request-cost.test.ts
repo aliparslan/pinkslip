@@ -49,3 +49,17 @@ describe("what a request costs", () => {
     expect(checksJobs(statements)).toBe(true);
   });
 });
+
+describe("the jobs list's filters", () => {
+  it("narrows to the forms Pinkslip can send with sends=1", async () => {
+    const { db, statements, get } = setup();
+    const token = (await createGuestSession(db)).id;
+    statements.length = 0;
+    const response = await get("/api/v2/jobs?limit=5&sends=1", token);
+    expect(response.status).toBe(200);
+    expect(statements.some((sql) => sql.includes("COALESCE(c.source_type, c.ats_type) IN (?, ?)"))).toBe(true);
+    statements.length = 0;
+    await get("/api/v2/jobs?limit=5", token);
+    expect(statements.some((sql) => sql.includes("COALESCE(c.source_type, c.ats_type) IN ("))).toBe(false);
+  });
+});

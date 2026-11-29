@@ -12,11 +12,11 @@ import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, type CareerStage, type Location
  * - `loc`: comma-separated metro ids and/or `remote`, or `all` for anywhere;
  *   absent means the profile's own metros, as the current app preselected
  * - `stage`: comma-separated career stages (a subset of the profile's)
- * - `roles`: comma-separated roles, a subset of the profile's (the app's chip;
- *   the web has no control for it)
+ * - `roles`: comma-separated roles, a subset of the profile's (the Role chip)
  * - `min`, `max`: salary bounds in thousands of dollars
  * - `listing=evergreen`: only long-running listings
  * - `saved=1`: only saved jobs
+ * - `sends=1`: only jobs whose form Pinkslip can send (the website's chip)
  */
 export interface FeedSearch {
   q?: string;
@@ -27,6 +27,7 @@ export interface FeedSearch {
   max?: number;
   listing?: "evergreen";
   saved?: 1;
+  sends?: 1;
   /** Highest pay first. Newest first when it's left out. */
   sort?: "pay";
 }
@@ -57,12 +58,15 @@ export function validateFeedSearch(search: Record<string, unknown>): FeedSearch 
   if (loc) result.loc = loc;
   const stage = list(search.stage, stageIds);
   if (stage) result.stage = stage;
+  const roles = list(search.roles, new Set(visibleRoles.map((role) => role.id)));
+  if (roles) result.roles = roles;
   const min = thousands(search.min);
   if (min) result.min = min;
   const max = thousands(search.max);
   if (max) result.max = max;
   if (search.listing === "evergreen") result.listing = "evergreen";
   if (search.saved === 1 || search.saved === "1" || search.saved === true) result.saved = 1;
+  if (search.sends === 1 || search.sends === "1" || search.sends === true) result.sends = 1;
   if (search.sort === "pay") result.sort = "pay";
   return result;
 }
@@ -139,6 +143,7 @@ export function feedParams(search: FeedSearch, available: readonly CareerStage[]
   if (search.max) params.max_salary = String(search.max * 1000);
   if (search.listing) params.posted = search.listing;
   if (search.saved) params.saved = "true";
+  if (search.sends) params.sends = "1";
   if (search.sort) params.sort = search.sort;
   return params;
 }
@@ -152,6 +157,7 @@ export function filterCount(search: FeedSearch, available: readonly CareerStage[
     chosenRoles(search).length > 0,
     search.listing,
     search.saved,
+    search.sends,
   ].filter(Boolean).length;
 }
 

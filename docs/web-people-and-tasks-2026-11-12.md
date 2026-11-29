@@ -263,7 +263,7 @@ What the Jobs list does, at 1100px and wider:
   by. A job found since the last look but posted before it stays in its
   dated group. A visit ends after 30 minutes away.
 - **Three headings the app doesn't have:** "Earlier today" after a "New
-  since" group, "Nothing new since…", and "Highest pay first" when sorted
+  since" group, "Nothing new since…", and "Highest pay" when sorted
   by pay.
 - **The job still opens in today's pane**, docked at 40% of the window. Its
   contents are step 2 and are still in the old look, as are the search box,

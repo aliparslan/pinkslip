@@ -9,7 +9,10 @@ export { ApplyButton, type ApplyButtonProps, type ApplyState } from "./ApplyButt
 export { BotMark } from "./BotMark";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { CompanyLogo, type CompanyLogoSize } from "./CompanyLogo";
+export { FilterChip, FilterChips, type FilterChipProps } from "./FilterChip";
 export { JobRow, type JobRowDensity, type JobRowElementProps, type JobRowProps } from "./JobRow";
+export { Menu, MenuChoice, MenuItem, MenuSeparator, type MenuChoiceProps, type MenuItemProps, type MenuProps } from "./Menu";
+export { SearchField, type SearchFieldProps } from "./SearchField";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { Ticket, type TicketFact, type TicketProps } from "./Ticket";
 export { Text, typeset, type TextProps, type TextRole, type TextTone } from "./Text";

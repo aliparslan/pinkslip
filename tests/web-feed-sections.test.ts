@@ -50,7 +50,7 @@ describe("the wide Jobs list's headings", () => {
 
   test("sorted by pay there are no dates to group by", () => {
     expect(listSections(jobs, { since: now.getTime() - 3 * HOUR, more: true, total: 40, byPay: true, now }))
-      .toEqual([{ title: "Highest pay first", start: 0, count: 40 }]);
+      .toEqual([{ title: "Highest pay", start: 0, count: 40 }]);
   });
 
   test("no jobs, no headings", () => {
