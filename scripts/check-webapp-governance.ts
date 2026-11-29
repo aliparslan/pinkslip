@@ -34,9 +34,6 @@ const RAW_CONTROLS_BEFORE_THE_RULE = new Set([
   // The kit catalog shows raw controls beside the kit's on purpose.
   "routes/[_]kit.tsx",
 ]);
-/** The throwaway desktop layout sketches (`/_desk`), deleted when task 1 of
- * docs/web-people-and-tasks-2026-11-12.md lands. */
-const SKETCHES = "features/desk/";
 const RAW_CONTROL = /<(button|input|select|textarea)(?=[\s>/])/g;
 
 const TAILWIND_IMPORT = /(?:from\s+["']|import\(\s*["']|import\s+["'])((?:tailwindcss|@tailwindcss\/|nativewind)[^"']*)["']/;
@@ -187,7 +184,7 @@ export function checkWebappSource(path: string, source: string): string[] {
 
   if (path.endsWith(".tsx") && !inKit(path)) {
     const file = relative(sourceRoot, path);
-    if (!RAW_CONTROLS_BEFORE_THE_RULE.has(file) && !file.startsWith(SKETCHES)) {
+    if (!RAW_CONTROLS_BEFORE_THE_RULE.has(file)) {
       for (const match of source.matchAll(RAW_CONTROL)) {
         violations.push(`${label}: writes a raw <${match[1]}>; use the kit's control, or add the one it lacks to src/ui`);
       }
