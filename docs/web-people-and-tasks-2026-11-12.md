@@ -300,3 +300,28 @@ Screenshot baselines of the one-line list at 1440, light and dark, are in
 The `/_desk` prototypes stay uncommitted as a reference and are deleted when
 task 1 lands. `routeTree.gen.ts` lists their route while the dev server has
 seen it, so it stays out of any commit until they are gone.
+
+### Step 2 as built (2026-11-29, waiting for the owner's look)
+
+The job beside the list, drawn from the app's job page in the app kit:
+
+- The logo, company and title (Title 2); the facts as the app's ticket
+  (Level and Experience, Location, Pay and Visa sponsorship), with its
+  perforated stub ("Posted Sep 10 · via Greenhouse") and the paper grain;
+  "Fits your search" when the profile says why; the posting in the app's
+  long-text style.
+- Save and Apply pinned at the bottom as in the app. The Apply button says
+  where it goes, "Apply on OpenAI's site", since it leaves Pinkslip; it is
+  gray when the listing is closed or the link is missing, and says "Applied
+  Oct 10" or the stage once applied. The "…" menu holds everything else, as
+  before.
+- The job-fact rules (`ticketRows`, `fitsYourSearch`, `applyButtonState`)
+  moved to `packages/core/src/job-facts.ts`; the app re-exports them, so both
+  read one copy.
+- Not yet: the app's tear when you apply (comes with Apply for me, task 2),
+  the Locations sheet behind "and 3 more", and the menu, search box and
+  skeleton lines, which are still in the old look.
+
+Also from the owner on Nov 29: the rail shows the app icon's drawing on the
+page at 40px, with no tile, and the tab you're on sits in the app's soft
+gray oval with its icon filled in ink, instead of pink.

@@ -83,7 +83,8 @@
     {
       "files": [
         "src/ui/**/*.css",
-        "src/features/jobs/FeedRow.module.css"
+        "src/features/jobs/FeedRow.module.css",
+        "src/features/job-detail/JobDetail.module.css"
       ],
       "rules": {
         "declaration-property-value-allowed-list": {

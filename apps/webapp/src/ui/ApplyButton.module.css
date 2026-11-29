@@ -1,0 +1,5 @@
+/* The app's Save and Apply row. */
+.row {
+  display: flex;
+  gap: var(--ui-space-3);
+}

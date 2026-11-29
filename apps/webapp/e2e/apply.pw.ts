@@ -47,7 +47,7 @@ test("with auto-apply, Apply opens the prep sheet; answers save and the applicat
   });
 
   await page.goto(`/jobs/${smokeJob.id}`);
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Apply to Acme Corporation" });
   await expect(sheet.getByText("Needs you")).toBeVisible();
   await sheet.getByRole("button", { name: "No" }).click();
@@ -65,7 +65,7 @@ test("without auto-apply, Apply opens the posting directly", async ({ page }) =>
     window.open = ((url: string) => { (window as unknown as { opened: string[] }).opened.push(url); return null; }) as typeof window.open;
   });
   await page.goto(`/jobs/${smokeJob.id}`);
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual([smokeJob.url]);
   await page.getByRole("button", { name: "More job actions" }).click();

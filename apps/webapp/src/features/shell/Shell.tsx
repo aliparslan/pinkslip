@@ -58,7 +58,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <a href="#main" className={styles.skip}>Skip to content</a>
     <nav aria-label="Main navigation" className={styles.navigation}>
       <Link to="/" className={styles.brand} aria-label="Pinkslip home">
-        <BrandMark />
+        {/* The app icon's drawing without its tile, sitting on the page; at 40
+            it's the full mark, ruled lines and all (owner, 2026-11-29). */}
+        <BrandMark size={40} />
       </Link>
       <ul className={styles.destinations}>
         {destinations.map((destination) => {

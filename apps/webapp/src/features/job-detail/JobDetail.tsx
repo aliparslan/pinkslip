@@ -1,25 +1,21 @@
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUUpLeft, ArrowSquareOut, BookmarkSimple, CheckCircle,
-  DotsThree, EnvelopeSimple, EyeSlash, Flag, MapPin, CurrencyCircleDollar, Prohibit, Export, Sparkle, ThumbsDown, type IconProps,
+  ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CheckCircle,
+  DotsThree, EnvelopeSimple, EyeSlash, Flag, Prohibit, Export, Sparkle, ThumbsDown,
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
 import { parseJobDescription } from "@pinkslip/core/job-description";
-import { formatJobLocation, normalizeSalaryText } from "@pinkslip/core/job-format";
-import { jobTimingLabel } from "@pinkslip/core/job-timing";
+import { applyButtonState, fitsYourSearch, plainText, ticketRows, ticketStub } from "@pinkslip/core/job-facts";
 import {
-  useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePublicJob, useSaveJob, useSession,
+  useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePreferences, usePublicJob, useSaveJob, useSession,
   useUnmarkApplied, useUnsaveJob,
 } from "@pinkslip/data";
-import {
-  AlertDialog, Badge, Button, Heading, Menu, MenuItem, MenuSeparator, Skeleton, Text, toast,
-  UNDO_TOAST_DURATION, VisuallyHidden,
-} from "../../kit";
+import { AlertDialog, Menu, MenuItem, MenuSeparator, Skeleton, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../kit";
+import { ApplyButton, Button, CompanyLogo, Text, Ticket, type ApplyState } from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
-import { CompanyLogo } from "../jobs/CompanyLogo";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
 import type { JobOrigin } from "../jobs/JobRow";
@@ -37,10 +33,6 @@ import styles from "./JobDetail.module.css";
 
 type DetailJob = AnyJob & Partial<Job>;
 
-/** The Save button's icon once saved: the same bookmark, filled. */
-const SavedBookmark = forwardRef<SVGSVGElement, IconProps>((props, ref) => <BookmarkSimple ref={ref} {...props} weight="fill" />);
-SavedBookmark.displayName = "SavedBookmark";
-
 async function share(job: DetailJob) {
   const url = `${window.location.origin}/jobs/${encodeURIComponent(job.id)}`;
   const data = { title: `${job.title} · ${job.company_name}`, text: `${job.title} at ${job.company_name}`, url };
@@ -57,11 +49,12 @@ async function share(job: DetailJob) {
 }
 
 /**
- * `JobDetail.svelte` for the web, with its actions in one place (D17): the
- * company and title, location, salary and dates, the posting,
- * and one action bar (a menu with everything else, Save, and Apply) pinned
- * to the bottom. Anyone can read it: the server renders the public listing,
- * and a session adds saved/applied state and the match reason.
+ * A job's page, drawn from the app's (apps/native/src/features/redesign/
+ * JobPage.tsx; owner, 2026-11-29): the logo, company and title; the facts as
+ * a ticket with its stub; why it fits your search; the posting; and Save and
+ * Apply pinned at the bottom, with a menu for everything else. Anyone can
+ * read it: the server renders the public listing, and a session adds saved
+ * and applied state and why it fits.
  */
 export function JobDetail() {
   const { jobId } = useParams({ strict: false }) as { jobId: string };
@@ -160,8 +153,9 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     return () => window.removeEventListener("keydown", onKey);
   }, [next, previous, navigateTo]);
 
-  const salary = normalizeSalaryText(job.salary?.trim() ? job.salary : null);
-  const location = formatJobLocation(job.location);
+  const profile = usePreferences(access.personal).data?.search_profile;
+  const rows = useMemo(() => ticketRows(job as Job, profile), [job, profile]);
+  const fits = useMemo(() => fitsYourSearch(job as Job, profile), [job, profile]);
   const blocks = useMemo(() => parseJobDescription(job.description, { title: job.title, companyName: job.company_name }),
     [job.description, job.title, job.company_name]);
   // Announce when a pending posting arrives, or stops trying.
@@ -210,44 +204,50 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     openApplication({ id: job.id, title: job.title, company_name: job.company_name, url: url ?? job.url }, access.personal);
   };
 
+  const company = plainText(job.company_name);
+  const status = applyButtonState(asJob, applied, closed);
+  const applyState: ApplyState = status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
+    : status.kind === "applied" ? { kind: "applied", date: status.date }
+    : { kind: "stage", label: status.label };
+
   return <article className={styles.root} aria-labelledby="job-title">
-    <header className={styles.identity}>
-      <CompanyLogo name={job.company_name} domain={job.company_domain} size={44} />
-      <div className={styles.heading}>
-        <div className={styles.companyLine}>
-          <Text as="span" size="sm" weight="medium" tone="ink-2" truncate>
-            {job.company_name} · <span suppressHydrationWarning>{jobTimingLabel(job)}</span>
-          </Text>
-          {closed && <Badge>Closed</Badge>}
+    <div className={styles.body}>
+      <header className={styles.identity}>
+        <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
+        <div className={styles.heading}>
+          <Text role="subhead" weight="medium" tone="ink-2">{company}{closed ? " · Closed" : ""}</Text>
+          <Text as="h1" role="title2" id="job-title">{plainText(job.title)}</Text>
         </div>
-        <Heading level={1} variant="display-md" id="job-title">{job.title}</Heading>
-      </div>
-    </header>
+      </header>
 
-    <ul className={styles.meta}>
-      {location && <li><MapPin size={15} aria-hidden /><span>{location}</span></li>}
-      {salary && <li><CurrencyCircleDollar size={15} aria-hidden /><span>{salary}</span></li>}
-    </ul>
+      <div className={styles.ticket}><Ticket rows={rows} stub={ticketStub(asJob)} /></div>
 
-    <section className={styles.about} aria-labelledby="about-role" aria-busy={pendingDescription || !full || undefined}>
-      <Heading level={2} variant="section" id="about-role">About the role</Heading>
-      <VisuallyHidden><span role="status" aria-live="polite">{descriptionNews}</span></VisuallyHidden>
-      {!full ? <div className={styles.descriptionSkeleton}>
-        <Skeleton width="92%" /><Skeleton width="86%" /><Skeleton width="64%" />
-      </div>
-        : pendingDescription ? <Text tone="ink-2">Pulling the full posting now. This usually lands in a second or two.</Text>
-        : blocks.length > 0 ? <Description blocks={blocks} />
-        : <div className={styles.missing}>
-          <Text tone="ink-2">We couldn’t pull the full job description yet. The original posting may still have it.</Text>
-          <Button variant="secondary" size="compact" icon={ArrowUUpLeft} onClick={onRetryDescription}>Try again</Button>
-        </div>}
-      {full && job.url && <a className={styles.original} href={job.url} target="_blank" rel="noopener noreferrer">
-        Read the original posting <ArrowSquareOut size={13} aria-hidden />
-      </a>}
-    </section>
+      {fits.length > 0 && <p className={styles.fits}>
+        <CheckCircle size={18} aria-hidden />
+        <span>Fits your search: {fits.join(", ")}</span>
+      </p>}
 
-    <div className={styles.actionBar}>
-      {(closed || !job.url) && !applied && <p className={styles.actionStatus} id="application-status">
+      <section className={styles.about} aria-labelledby={blocks[0]?.kind === "heading" ? undefined : "about-role"} aria-label={blocks[0]?.kind === "heading" ? "About the role" : undefined}
+        aria-busy={pendingDescription || !full || undefined}>
+        {/* A posting that opens with its own heading leads with it, as in the app. */}
+        {blocks[0]?.kind !== "heading" && <Text as="h2" weight="medium" id="about-role">About the role</Text>}
+        <VisuallyHidden><span role="status" aria-live="polite">{descriptionNews}</span></VisuallyHidden>
+        {(!full || pendingDescription) && blocks.length === 0 ? <div className={styles.descriptionSkeleton}>
+          <Skeleton width="92%" /><Skeleton width="86%" /><Skeleton width="64%" />
+        </div>
+          : blocks.length > 0 ? <Description blocks={blocks} />
+          : <div className={styles.missing}>
+            <Text role="subhead" tone="ink-2">The full posting didn’t come through. The original may still have it.</Text>
+            <Button size="small" icon={ArrowClockwise} onClick={onRetryDescription}>Try again</Button>
+          </div>}
+        {full && job.url && <a className={styles.original} href={job.url} target="_blank" rel="noopener noreferrer">
+          Read the original posting <ArrowSquareOut size={14} aria-hidden />
+        </a>}
+      </section>
+    </div>
+
+    <div className={styles.bar}>
+      {(closed || !job.url) && !applied && <p className={styles.barStatus} id="application-status">
         {closed ? "This listing is closed." : "Application link unavailable."}
         {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button>}
       </p>}
@@ -267,17 +267,11 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
             <MenuItem icon={Prohibit} tone="danger" onSelect={() => setConfirmBlock(true)}>Block for everyone</MenuItem>
           </>}
         </Menu>
-        {access.canRead && <Button variant="secondary" icon={saved ? SavedBookmark : BookmarkSimple} aria-pressed={saved} onClick={toggleSave}
-          aria-label={saved ? "Remove from saved jobs" : "Save job"}>
-          {saved ? "Saved" : "Save"}
-        </Button>}
-        {applied
-          ? <Button variant="secondary" icon={CheckCircle} disabled>Applied</Button>
-          : <Button variant="primary" icon={ArrowSquareOut} disabled={closed || !job.url}
-            aria-describedby={closed || !job.url ? "application-status" : undefined}
-            onClick={() => (autoApply ? setPreparing(true) : apply(null))}>
-            {closed ? "Listing closed" : job.url ? "Apply" : "Link unavailable"}
-          </Button>}
+        <div className={styles.apply}>
+          <ApplyButton state={applyState} saved={saved} onSave={access.canRead ? toggleSave : undefined}
+            onPress={() => (autoApply ? setPreparing(true) : apply(null))}
+            describedBy={closed || !job.url ? "application-status" : undefined} />
+        </div>
       </div>
     </div>
 

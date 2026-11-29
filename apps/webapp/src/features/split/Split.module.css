@@ -57,6 +57,13 @@
     background: var(--ui-bg);
     container: joblines / inline-size;
   }
+
+  /* The job beside it is on the app's page colour too: its ticket's holes
+     show the page behind. */
+  .root[data-lines] > .detail {
+    border-inline-start: 0.5px solid var(--ui-separator);
+    background: var(--ui-bg);
+  }
 }
 
 /* "Select a job". */

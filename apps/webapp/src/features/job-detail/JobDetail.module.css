@@ -1,79 +1,86 @@
-/* `JobDetail.svelte`: identity, meta strip, quick facts, the posting, and a
-   pinned action bar. */
+/* A job's page in the app's look (apps/native/src/features/redesign/JobPage.tsx):
+   identity, the ticket, why it fits, the posting, and Save and Apply pinned
+   at the bottom. 16 margins; 24 between the parts, as in the app. */
 .root {
   display: flex;
+  min-height: 100%;
   flex-direction: column;
-  gap: var(--space-5);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
 }
 
+.body {
+  display: flex;
+  max-width: 720px;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--ui-space-6) var(--ui-size-gutter) var(--ui-space-8);
+  gap: var(--ui-space-6);
+}
 
+/* The logo tops with the company name, so a title on two lines grows down. */
 .identity {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
 }
 
 .heading {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
   min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  /* The app's 2 between the company and the title: half a grid step. */
+  gap: calc(var(--ui-space-1) / 2);
 }
 
-.companyLine {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-width: 0;
+.ticket {
+  position: relative;
 }
 
-.meta {
+.fits {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  align-items: flex-start;
   margin: 0;
-  padding: 0;
-  color: var(--color-ink-2);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  list-style: none;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-type-subhead-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-type-subhead-line);
 }
 
-.meta li {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-.meta svg {
+.fits svg {
   flex: none;
-  color: var(--color-ink-3);
+  color: var(--ui-ink-3);
 }
-
 
 .about {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--ui-space-2);
 }
 
+/* The posting in the app's long-text style (17/24). */
 .description {
-  color: var(--color-ink);
-  font-size: var(--fs-md);
-  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  color: var(--ui-ink);
+  font-size: var(--ui-type-long-text-size);
+  gap: var(--ui-space-3);
+  letter-spacing: var(--ui-type-long-text-tracking);
+  line-height: var(--ui-type-long-text-line);
   overflow-wrap: anywhere;
 }
 
 .description > * {
-  margin: 0 0 var(--space-3);
+  margin: 0;
 }
 
 .description h3 {
-  margin-block-start: var(--space-5);
-  color: var(--color-ink);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  line-height: 1.3;
+  margin-block-start: var(--ui-space-3);
+  font-size: var(--ui-type-body-size);
+  font-weight: 500;
+  line-height: var(--ui-type-body-line);
 }
 
 .description > h3:first-child {
@@ -82,116 +89,104 @@
 
 .description ul,
 .description ol {
-  display: grid;
-  gap: var(--space-2);
-  padding-inline-start: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--ui-space-5);
+  gap: var(--ui-space-1);
+}
+
+.description li::marker {
+  color: var(--ui-ink-3);
+}
+
+.description strong {
+  font-weight: 500;
 }
 
 .description a {
-  color: var(--color-accent);
+  color: var(--ui-ink);
+  text-decoration: underline;
 }
 
 .descriptionSkeleton {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
 }
 
 .missing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   align-items: flex-start;
+  gap: var(--ui-space-3);
 }
 
 .original {
   display: inline-flex;
-  gap: var(--space-1);
   align-items: center;
   align-self: flex-start;
-  color: var(--color-accent);
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  margin-block-start: var(--ui-space-2);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-type-subhead-size);
+  gap: var(--ui-space-1);
+  line-height: var(--ui-type-subhead-line);
   text-decoration: none;
+}
+
+.original:focus-visible {
+  border-radius: var(--ui-radius-sm);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .original:hover {
+    color: var(--ui-ink);
     text-decoration: underline;
   }
 }
 
-/* Pinned to the bottom of the page (above the phone tab bar) or of the
-   job's pane beside the list. It bleeds to the column's edges. */
-.actionBar {
+/* Save and Apply pinned at the bottom, over the page's own colour. */
+.bar {
   position: sticky;
-  inset-block-end: calc(var(--mobile-tab-bar-height) + var(--safe-bottom));
-  z-index: var(--z-navigation);
-  display: grid;
-  gap: var(--space-2);
-  margin: auto calc(-1 * var(--screen-gutter)) 0;
-  padding: var(--space-3) var(--screen-gutter);
-  border-block-start: 0.5px solid var(--color-line);
-  background: color-mix(in oklch, var(--color-bg) 94%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-
-.actions {
+  z-index: 2;
+  bottom: 0;
   display: flex;
-  gap: var(--space-2);
-  align-items: center;
+  flex-direction: column;
+  padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-4);
+  background: var(--ui-bg);
+  border-block-start: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-2);
 }
 
-/* The menu, Save, then Apply on the right, where the confirming action goes,
-   taking the rest of the row. */
-.actions > :last-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.actionStatus {
+.barStatus {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  justify-content: center;
   margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--fs-sm);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-type-footnote-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-type-footnote-line);
 }
 
 .textButton {
   padding: 0;
   border: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-weight: 500;
+  background: transparent;
+  color: var(--ui-ink-2);
   cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }
 
-.textButton:focus-visible {
-  border-radius: var(--radius-xs);
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.actions {
+  display: flex;
+  max-width: 720px;
+  align-items: center;
+  gap: var(--ui-space-2);
 }
 
-@media (min-width: 900px) {
-  .actionBar {
-    inset-block-end: 0;
-    margin-inline: calc(-1 * var(--space-8));
-    padding-inline: var(--space-8);
-  }
-}
-
-/* Beside the list: the pane has its own padding and a sunken background. */
-@media (min-width: 1100px) {
-  .root {
-    min-height: 100%;
-    padding: var(--space-8) var(--space-10) 0;
-  }
-
-  .actionBar {
-    margin-inline: calc(-1 * var(--space-10));
-    padding-inline: var(--space-10);
-    background: color-mix(in oklch, var(--color-bg-sunken) 94%, transparent);
-  }
+.apply {
+  min-width: 0;
+  flex: 1;
 }

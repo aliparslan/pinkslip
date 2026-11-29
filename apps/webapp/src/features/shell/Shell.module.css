@@ -146,8 +146,9 @@
   transform: scale(0.96);
 }
 
+/* The tab you're on is the app's: its icon in ink, filled (Shell.tsx). */
 .destination[data-active] {
-  color: var(--color-accent);
+  color: var(--ui-ink);
 }
 
 .mark {
@@ -178,8 +179,8 @@
     overflow-y: auto;
     padding: var(--space-6) var(--space-3);
     border-block-start: 0;
-    border-inline-end: 1px solid var(--color-line);
-    background: var(--color-bg);
+    border-inline-end: 0.5px solid var(--ui-separator);
+    background: var(--ui-bg);
     backdrop-filter: none;
   }
 
@@ -200,24 +201,28 @@
     padding: 0;
   }
 
+  /* The app's tab bar, standing up: icons in ink-2 at rest; the tab you're
+     on sits in the app's soft oval (`--ui-pill`), its icon filled in ink. */
   .destination {
     justify-content: center;
     width: var(--control-height);
     height: var(--control-height);
     padding: 0;
-    color: var(--color-ink-2);
+    border-radius: var(--radius-full);
+    color: var(--ui-ink-2);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .destination:hover {
-      background: var(--color-bg-elev);
-      color: var(--color-ink);
+      background: var(--ui-fill);
+      color: var(--ui-ink);
     }
   }
 
-  .destination[data-active] {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-soft-ink);
+  .destination[data-active],
+  .destination[data-active]:hover {
+    background: var(--ui-pill);
+    color: var(--ui-ink);
   }
 
   .label {
