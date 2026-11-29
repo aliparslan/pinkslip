@@ -1,7 +1,13 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { SectionHeader, type JobRowDensity } from "../../ui";
+import { FeedRow } from "./FeedRow";
 import { JobRow, type JobOrigin, type JobRowActions, type JobRowJob } from "./JobRow";
+import type { ListSection } from "./list-section";
+import { useSplit } from "./split";
 import styles from "./JobList.module.css";
+
+export type { ListSection } from "./list-section";
 
 export interface JobListProps {
   jobs: readonly JobRowJob[];
@@ -15,9 +21,18 @@ export interface JobListProps {
   actions?: JobRowActions;
   /** Replaces a row's timing label, e.g. "Applied 3d ago". */
   contextLabel?: (job: JobRowJob) => string | undefined;
+  /** The Jobs list: its headings. With them the rows are the app kit's
+   * (`FeedRow`); without, the port's row (Tracker, until its own task). */
+  sections?: readonly ListSection[];
+  /** Mark the jobs Pinkslip can send, for accounts that have Apply for me. */
+  sendMark?: boolean;
+  /** How the app kit's row lays out in a wide list. */
+  density?: JobRowDensity;
 }
 
 const estimatedRowHeight = 76;
+/** The app kit's rows: two lines (`jobRow` less a line), and `listRow`. */
+const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44 };
 
 /** `VirtualJobList.svelte` on TanStack Virtual: only rows near the viewport
  * are mounted, measured as they render. The server and the first browser
@@ -25,7 +40,10 @@ const estimatedRowHeight = 76;
  * focusing into the list mounts every row again so keyboard and screen-reader
  * users can move through all of them. Both modes render the same tree, keyed
  * by job, so switching never remounts a row (or closes its open menu). */
-export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel }: JobListProps) {
+export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel, sections, sendMark, density = "line" }: JobListProps) {
+  // One line only where the list is wide; a narrow list gets the app's two-line row.
+  const wide = useSplit();
+  const estimate = sections === undefined ? estimatedRowHeight : estimatedHeights[wide ? density : "app"];
   const [mounted, setMounted] = useState(false);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -45,7 +63,7 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
 
   const virtualizer = useWindowVirtualizer({
     count: jobs.length,
-    estimateSize: () => estimatedRowHeight,
+    estimateSize: () => estimate,
     overscan: 8,
     scrollMargin,
     enabled: virtual,
@@ -73,8 +91,15 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
         if (!job) return null;
         return <div key={job.id} ref={virtual ? virtualizer.measureElement : undefined} data-index={index}
           role="listitem" aria-posinset={index + 1} aria-setsize={setSize}>
-          <JobRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId}
-            from={from} onOpen={onOpen} actions={actions} contextLabel={contextLabel?.(job)} />
+          {/* A heading sits in its first row's item, so the list stays a list of jobs. */}
+          {sections?.filter((section) => section.start === index).map((section, position) => <SectionHeader key={section.title}
+            title={section.title} count={section.count} first={index === 0 && position === 0} />)}
+          {sections
+            ? <FeedRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId} onOpen={onOpen} actions={actions}
+              sendMark={sendMark} density={density}
+              last={index === jobs.length - 1 || sections.some((section) => section.start === index + 1)} />
+            : <JobRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId}
+              from={from} onOpen={onOpen} actions={actions} contextLabel={contextLabel?.(job)} />}
         </div>;
       })}
     </div>

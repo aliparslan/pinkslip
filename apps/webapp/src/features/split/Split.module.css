@@ -34,6 +34,29 @@
     overscroll-behavior: contain;
     background: var(--color-bg-sunken);
   }
+
+  /* Jobs (owner, 2026-11-13): the list has the window to itself until a job
+     is picked, then the job docks beside it. The list is a container so its
+     rows can lay out by its own width (JobRow.module.css): one line each,
+     with place and pay while there is room. Tracker keeps the two columns
+     above until its own task. */
+  .root[data-lines] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root[data-lines][data-detail] {
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 40%);
+  }
+
+  .root[data-lines]:not([data-detail]) > .detail {
+    display: none;
+  }
+
+  /* The app's page colour under the app kit's rows. */
+  .root[data-lines] > .list {
+    background: var(--ui-bg);
+    container: joblines / inline-size;
+  }
 }
 
 /* "Select a job". */

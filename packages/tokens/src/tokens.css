@@ -199,4 +199,187 @@
       --duration-standard: 1ms;
     }
   }
+
+  /* The app's kit (apps/native/src/ui), for the website's redesign. The
+     modes cascade as the port set's do. */
+  :root {
+    --ui-font-display: var(--font-heading);
+    --ui-font-text: var(--font-sans);
+    --ui-type-large-title-size: 2.125rem;
+    --ui-type-large-title-line: 2.5625rem;
+    --ui-type-large-title-tracking: -0.01em;
+    --ui-type-title-1-size: 1.75rem;
+    --ui-type-title-1-line: 2.125rem;
+    --ui-type-title-1-tracking: -0.01em;
+    --ui-type-title-2-size: 1.375rem;
+    --ui-type-title-2-line: 1.75rem;
+    --ui-type-title-2-tracking: 0;
+    --ui-type-section-size: 1.125rem;
+    --ui-type-section-line: 1.5rem;
+    --ui-type-section-tracking: 0;
+    --ui-type-body-size: 1.0625rem;
+    --ui-type-body-line: 1.375rem;
+    --ui-type-body-tracking: 0;
+    --ui-type-long-text-size: 1.0625rem;
+    --ui-type-long-text-line: 1.5rem;
+    --ui-type-long-text-tracking: 0;
+    --ui-type-subhead-size: 0.9375rem;
+    --ui-type-subhead-line: 1.25rem;
+    --ui-type-subhead-tracking: 0;
+    --ui-type-footnote-size: 0.8125rem;
+    --ui-type-footnote-line: 1.125rem;
+    --ui-type-footnote-tracking: 0;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-5: 20px;
+    --ui-space-6: 24px;
+    --ui-space-8: 32px;
+    --ui-space-10: 40px;
+    --ui-radius-sm: 8px;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 16px;
+    --ui-radius-full: 999px;
+    --ui-size-gutter: 16px;
+    --ui-size-keyline: 68px;
+    --ui-size-job-row: 84px;
+    --ui-size-list-row: 44px;
+    --ui-size-button: 50px;
+    --ui-size-chip: 32px;
+    --ui-size-icon-button: 44px;
+    --ui-size-logo: 40px;
+    --ui-size-logo-large: 48px;
+    --ui-size-hole: 24px;
+    --ui-bg: oklch(0.165 0.005 285);
+    --ui-bg-grouped: oklch(0.215 0.006 285);
+    --ui-screen-grouped: oklch(0.125 0.004 285);
+    --ui-bg-elev: oklch(0.205 0.006 285);
+    --ui-ink: oklch(0.965 0.003 285);
+    --ui-ink-2: oklch(0.82 0.005 285);
+    --ui-ink-3: oklch(0.68 0.006 285);
+    --ui-ink-4: oklch(0.5 0.006 285);
+    --ui-separator: oklch(0.29 0.006 285);
+    --ui-fill: oklch(0.26 0.006 285);
+    --ui-accent: oklch(0.69 0.193 350);
+    --ui-accent-fill: oklch(0.69 0.193 350);
+    --ui-accent-ink: oklch(1 0 0);
+    --ui-accent-soft: oklch(0.3 0.07 350);
+    --ui-good: oklch(0.73 0.14 150);
+    --ui-stage-assessment: oklch(0.78 0.14 70);
+    --ui-stage-interview: oklch(0.7 0.13 250);
+    --ui-bad: oklch(0.72 0.17 25);
+    --ui-tile-find: oklch(0.245 0.02 260);
+    --ui-tile-find-ink: oklch(0.6 0.08 259);
+    --ui-tile-apply: oklch(0.245 0.018 155);
+    --ui-tile-apply-ink: oklch(0.6 0.07 153);
+    --ui-tile-pro: oklch(0.25 0.025 350);
+    --ui-tile-pro-ink: oklch(0.58 0.13 350);
+    --ui-tile-app: oklch(0.245 0.003 285);
+    --ui-tile-app-ink: oklch(0.58 0.006 285);
+    --ui-glyph-find: oklch(0.74 0.12 259);
+    --ui-glyph-apply: oklch(0.75 0.12 153);
+    --ui-glyph-pro: oklch(0.72 0.17 350);
+    --ui-swipe-read: oklch(0.624 0.203 255.5);
+    --ui-swipe-applied: oklch(0.756 0.205 147);
+    --ui-swipe-queue: oklch(0.656 0.224 312.4);
+    --ui-swipe-neutral: oklch(0.648 0.007 286);
+    --ui-pill: oklch(1 0 0 / 0.12);
+    --ui-seg-on: oklch(0.38 0.006 285);
+    --ui-outline: oklch(1 0 0 / 0.18);
+    --ui-paper: oklch(0.215 0.006 285);
+    --ui-sheet: oklch(0.205 0.006 285);
+    --ui-sheet-group: oklch(0.26 0.006 285);
+    --ui-scrim: oklch(0 0 0 / 0.55);
+    --ui-logo-tile: oklch(1 0 0);
+    --ui-image-outline: oklch(1 0 0 / 0.14);
+    --ui-grain: oklch(0.36 0.04 60 / 0.26);
+    --ui-shadow-card: 0px 0px 0px 1px oklch(0.29 0.006 285);
+    --ui-shadow-hole: inset 0px 2px 2.5px oklch(0 0 0 / 0.6);
+    --ui-shadow-pill: 0px 0px 0px 0.5px oklch(1 0 0 / 0.12), 0px 12px 28px -6px oklch(0 0 0 / 0.7);
+  }
+
+  [data-mode="light"] {
+    --ui-bg: oklch(0.979 0.001 285);
+    --ui-bg-grouped: oklch(1 0 0);
+    --ui-screen-grouped: oklch(0.979 0.001 285);
+    --ui-bg-elev: oklch(1 0 0);
+    --ui-ink: oklch(0.18 0.006 285);
+    --ui-ink-2: oklch(0.4 0.006 285);
+    --ui-ink-3: oklch(0.51 0.006 285);
+    --ui-ink-4: oklch(0.78 0.004 285);
+    --ui-separator: oklch(0.18 0.006 285 / 0.1);
+    --ui-fill: oklch(0.18 0.006 285 / 0.055);
+    --ui-accent: oklch(0.57 0.205 350);
+    --ui-accent-soft: oklch(0.935 0.038 350);
+    --ui-good: oklch(0.48 0.132 150);
+    --ui-stage-assessment: oklch(0.65 0.145 64);
+    --ui-stage-interview: oklch(0.58 0.14 250);
+    --ui-bad: oklch(0.5 0.18 25);
+    --ui-tile-find: oklch(0.979 0.009 265);
+    --ui-tile-find-ink: oklch(0.56 0.141 259);
+    --ui-tile-apply: oklch(0.976 0.008 157);
+    --ui-tile-apply-ink: oklch(0.57 0.111 153);
+    --ui-tile-pro: oklch(0.976 0.012 351);
+    --ui-tile-pro-ink: oklch(0.57 0.205 350);
+    --ui-tile-app: oklch(0.985 0 0);
+    --ui-tile-app-ink: oklch(0.51 0.006 285);
+    --ui-glyph-find: oklch(0.52 0.17 259);
+    --ui-glyph-apply: oklch(0.52 0.13 153);
+    --ui-glyph-pro: oklch(0.55 0.21 350);
+    --ui-swipe-read: oklch(0.603 0.215 257.4);
+    --ui-swipe-applied: oklch(0.73 0.191 147.4);
+    --ui-swipe-queue: oklch(0.615 0.21 312.4);
+    --ui-swipe-neutral: oklch(0.648 0.007 286);
+    --ui-pill: oklch(0 0 0 / 0.06);
+    --ui-seg-on: oklch(1 0 0);
+    --ui-outline: oklch(0.18 0.006 285 / 0.16);
+    --ui-paper: oklch(0.962 0.003 80);
+    --ui-sheet: oklch(0.979 0.001 285);
+    --ui-sheet-group: oklch(1 0 0);
+    --ui-scrim: oklch(0.18 0.006 285 / 0.32);
+    --ui-image-outline: oklch(0 0 0 / 0.1);
+    --ui-grain: oklch(0.36 0.04 60 / 0.26);
+    --ui-shadow-card: 0px 1px 1px oklch(0.33 0.025 50 / 0.06), 0px 10px 18px -12px oklch(0.33 0.025 50 / 0.28);
+    --ui-shadow-hole: inset 0px 2px 2.5px oklch(0.25 0.03 40 / 0.28);
+    --ui-shadow-pill: 0px 0px 0px 0.5px oklch(0 0 0 / 0.08), 0px 2px 4px oklch(0.33 0.025 50 / 0.08), 0px 12px 28px -6px oklch(0.33 0.025 50 / 0.18);
+  }
+
+  :root[data-ios-contrast="more"] {
+    --ui-accent-fill: oklch(0.57 0.205 350);
+    --ui-ink-2: oklch(0.88 0.005 285);
+    --ui-ink-3: oklch(0.76 0.006 285);
+    --ui-ink-4: oklch(0.62 0.006 285);
+    --ui-separator: oklch(0.38 0.006 285);
+    --ui-outline: oklch(1 0 0 / 0.3);
+  }
+
+  :root[data-mode="light"][data-ios-contrast="more"] {
+    --ui-accent-fill: oklch(0.57 0.205 350);
+    --ui-ink-2: oklch(0.3 0.006 285);
+    --ui-ink-3: oklch(0.42 0.006 285);
+    --ui-ink-4: oklch(0.68 0.004 285);
+    --ui-separator: oklch(0.18 0.006 285 / 0.2);
+    --ui-outline: oklch(0.18 0.006 285 / 0.3);
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --ui-accent-fill: oklch(0.57 0.205 350);
+      --ui-ink-2: oklch(0.88 0.005 285);
+      --ui-ink-3: oklch(0.76 0.006 285);
+      --ui-ink-4: oklch(0.62 0.006 285);
+      --ui-separator: oklch(0.38 0.006 285);
+      --ui-outline: oklch(1 0 0 / 0.3);
+    }
+
+    :root[data-mode="light"] {
+      --ui-accent-fill: oklch(0.57 0.205 350);
+      --ui-ink-2: oklch(0.3 0.006 285);
+      --ui-ink-3: oklch(0.42 0.006 285);
+      --ui-ink-4: oklch(0.68 0.004 285);
+      --ui-separator: oklch(0.18 0.006 285 / 0.2);
+      --ui-outline: oklch(0.18 0.006 285 / 0.3);
+    }
+  }
 }

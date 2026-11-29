@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowUUpLeft, BookmarkSimple, CheckCircle, DotsThree, EnvelopeSimpleOpen, EnvelopeSimple, EyeSlash, Prohibit, X } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
 import { formatCompactSalaryText, formatJobLocation } from "@pinkslip/core/job-format";
 import { isFreshJobTiming, jobTimingLabel } from "@pinkslip/core/job-timing";
-import { Menu, MenuItem, MenuSeparator } from "../../kit";
 import { CompanyLogo } from "./CompanyLogo";
 import { useSplit } from "./split";
 import { extractSalaryFromHtml } from "./job-content";
+import { hasRowMenu, RowMenu } from "./RowMenu";
 import styles from "./JobRow.module.css";
 
 /** What a row needs. Public catalog summaries fit, and personal feed jobs add
@@ -59,11 +58,7 @@ export function JobRow({ job, viewed = false, selected, contextLabel, from, onOp
   const location = formatJobLocation(job.location);
   const salary = formatCompactSalaryText(job.salary?.trim() ? job.salary : extractSalaryFromHtml(job.description ?? null));
   const fresh = !contextLabel && !viewed && isFreshJobTiming(job);
-  const saved = Boolean(job.saved);
-  const { onSave, onUnsave, onMarkApplied, onUnmarkApplied, onToggleRead, onHide, onBlock } = actions;
-  const applied = Boolean(job.applied);
-  const hasMenu = Boolean((onSave && !saved) || (onUnsave && saved) || (onMarkApplied && !applied)
-    || (onUnmarkApplied && applied) || onToggleRead || onHide || onBlock);
+  const hasMenu = hasRowMenu(job, actions);
 
   // Removing actions slide the row out first, unless motion is reduced.
   const leave = (action: (job: JobRowJob) => void) => {
@@ -107,21 +102,6 @@ export function JobRow({ job, viewed = false, selected, contextLabel, from, onOp
         </span>}
       </span>
     </Link>
-    {hasMenu && <div className={styles.accessory}>
-      <Menu trigger={{ icon: DotsThree, label: `Actions for ${job.title} at ${job.company_name}`, size: "sm", iconSize: 18 }}>
-        {onSave && !saved && <MenuItem icon={BookmarkSimple} onSelect={() => onSave(job)}>Save</MenuItem>}
-        {onUnsave && saved && <MenuItem icon={X} onSelect={() => leave(onUnsave)}>Remove from saved</MenuItem>}
-        {onMarkApplied && !applied && <MenuItem icon={CheckCircle} onSelect={() => onMarkApplied(job)}>Mark as applied</MenuItem>}
-        {onUnmarkApplied && applied && <MenuItem icon={ArrowUUpLeft} onSelect={() => leave(onUnmarkApplied)}>I didn't apply</MenuItem>}
-        {onToggleRead && <MenuItem icon={viewed ? EnvelopeSimple : EnvelopeSimpleOpen} onSelect={() => onToggleRead(job, !viewed)}>
-          {viewed ? "Mark as unread" : "Mark as read"}
-        </MenuItem>}
-        {onHide && <MenuItem icon={EyeSlash} onSelect={() => leave(onHide)}>Hide</MenuItem>}
-        {onBlock && <>
-          <MenuSeparator />
-          <MenuItem icon={Prohibit} tone="danger" onSelect={() => onBlock(job)}>Block for everyone</MenuItem>
-        </>}
-      </Menu>
-    </div>}
+    {hasMenu && <div className={styles.accessory}><RowMenu job={job} viewed={viewed} actions={actions} leave={leave} /></div>}
   </div>;
 }

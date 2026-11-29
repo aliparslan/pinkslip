@@ -30,6 +30,18 @@ describe("webapp governance", () => {
     expect(checkWebappSource(routeFile, `<div style={placementStyle} />`)).toEqual([]);
   });
 
+  test("keeps form controls in the kit", () => {
+    expect(checkWebappSource(routeFile, `<button type="button">Save</button>`)).toHaveLength(1);
+    expect(checkWebappSource(routeFile, `<form><input /><select></select><textarea /></form>`)).toHaveLength(3);
+    expect(checkWebappSource(kitFile, `<button type="button" />`)).toEqual([]);
+    // The app's kit for the web is a kit too.
+    expect(checkWebappSource(join(sourceRoot, "ui/Chip.tsx"), `<button type="button" />`)).toEqual([]);
+    expect(checkWebappSource(join(sourceRoot, "ui/Sheet.tsx"), `import { Dialog } from "@base-ui/react/dialog";`)).toEqual([]);
+    expect(checkWebappSource(routeFile, `<Button variant="primary">Save</Button>`)).toEqual([]);
+    // A screen that wrote its own before the rule keeps it until it moves.
+    expect(checkWebappSource(join(sourceRoot, "features/resume/Resume.tsx"), `<input />`)).toEqual([]);
+  });
+
   test("rejects Tailwind dependencies and imports", () => {
     expect(checkWebappDependencies("package.json", JSON.stringify({ dependencies: { tailwindcss: "1" } }))).toHaveLength(1);
     expect(checkWebappDependencies("package.json", JSON.stringify({ devDependencies: { "@tailwindcss/vite": "1" } }))).toHaveLength(1);

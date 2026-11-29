@@ -2,6 +2,7 @@
 declare const styles: {
   readonly "bleed": string;
   readonly "control": string;
+  readonly "lines": string;
   readonly "narrow": string;
   readonly "row": string;
 };

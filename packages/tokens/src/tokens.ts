@@ -309,10 +309,12 @@ export type CssTokenName = keyof typeof base | keyof typeof dark;
 
 /**
  * The redesign's palette, iOS first. The generator emits it as `ui` in
- * `native.ts` and never into `tokens.css`, so the live web keeps the port
- * design until it gets its own redesign. Native screens move to it one at a
- * time through `apps/native/src/ui`; when the last one has moved, the port
- * palette above retires on iOS. Modes cascade like the port set: `uiLight`,
+ * `native.ts` and, since the website's own redesign began (owner,
+ * 2026-11-13: the site takes its look from the app's kit, not the port
+ * design), as `--ui-*` in `tokens.css` beside the port set. Screens move to
+ * it one at a time, through `apps/native/src/ui` on iOS and
+ * `apps/webapp/src/ui` on the web; when the last one has moved, the port
+ * palette above retires. Modes cascade like the port set: `uiLight`,
  * `uiContrast` and `uiContrastLight` override `uiDark`.
  *
  * `ink-4` is for strokes and disabled marks only, never text. Shadows are

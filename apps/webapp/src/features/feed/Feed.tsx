@@ -2,17 +2,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, Funnel, MagnifyingGlass, SlidersHorizontal, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
-import { useFeed, usePreferences, usePublicJobs, useStats, useViewedJobs } from "@pinkslip/data";
-import { Alert, Badge, Button, EmptyState, Heading, IconButton, SearchInput, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
+import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
+import { Alert, Badge, Button, EmptyState, IconButton, SearchInput, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
+import { Text as UiText } from "../../ui";
 import { LinkButton } from "../navigation/LinkButton";
-import { JobList } from "../jobs/JobList";
+import { JobList, type ListSection } from "../jobs/JobList";
 import type { JobRowJob } from "../jobs/JobRow";
 import { useJobActions } from "../jobs/useJobActions";
 import { useTrack } from "../jobs/track";
 import { PageFailure } from "../states/LoadStates";
 import { availableStages, feedParams, filterCount, profileLocations, withoutRefinements, type FeedSearch } from "./criteria";
 import { FilterSheet } from "./FilterSheet";
+import { useLastLook } from "./last-look";
+import { listSections } from "./sections";
 import styles from "./Feed.module.css";
+
+/** Until the browser has the local date and the last look, the wide list
+ * holds its first heading's space, so the rows don't drop when it arrives. */
+const HEADING_HELD: readonly ListSection[] = [{ title: "", start: 0 }];
 
 // The poller runs every 15 minutes; past two hours it's clearly behind.
 const POLL_STALE_AFTER_MS = 2 * 60 * 60 * 1000;
@@ -55,6 +62,9 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const preview = usePublicJobs();
   const stats = useStats(reader);
   const viewed = useViewedJobs(personal);
+  // The row's send mark shows to accounts that have Apply for me today.
+  const features = useSession().data?.me?.features;
+  const sendMark = personal && Boolean(features?.auto_apply_enabled);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // The search box answers each keystroke; the URL and the request follow
@@ -88,6 +98,18 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const waiting = reader && !showPersonal && (feed.isPending && Object.keys(search).length > 0);
 
   useEffect(() => { onOrderChange?.(jobs.map((job) => job.id)); }, [jobs, onOrderChange]);
+
+  // The wide list's headings: what's new since the last look, then by date.
+  // Worked out in the browser only, since both need its clock.
+  const since = useLastLook();
+  const [inBrowser, setInBrowser] = useState(false);
+  useEffect(() => setInBrowser(true), []);
+  const more = showPersonal && Boolean(feed.hasNextPage);
+  const matching = showPersonal ? feed.data?.pages[0]?.meta.matching : undefined;
+  const sections = useMemo(
+    () => (inBrowser ? listSections(jobs, { since, more, total: matching, byPay: search.sort === "pay" }) : HEADING_HELD),
+    [inBrowser, jobs, since, more, matching, search.sort],
+  );
 
   // Screen readers hear the result count after each change of criteria.
   const [announcement, setAnnouncement] = useState("");
@@ -143,8 +165,8 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const refinements = filters - (search.saved ? 1 : 0);
 
   return <section className={styles.root} aria-labelledby="feed-title">
-    <Heading level={1} variant="root" id="feed-title">Jobs</Heading>
-    <p className={styles.intro}>Early-career opportunities, straight from company career pages.</p>
+    <UiText as="h1" role="largeTitle" id="feed-title">Jobs</UiText>
+    <UiText as="p" role="subhead" tone="ink-2">Early-career opportunities, straight from company career pages.</UiText>
 
     <div className={styles.toolbar} role="search">
       <SearchInput
@@ -189,7 +211,7 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
           text={text} />
         : <>
           <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId}
-            onOpen={onOpen} actions={actions} />
+            onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark} />
           {showPersonal && hasNextPage
             ? <div ref={sentinel} className={styles.more}>{isFetchingNextPage && <><Spinner label="Loading more jobs" /><span>Loading more jobs</span></>}</div>
             : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}

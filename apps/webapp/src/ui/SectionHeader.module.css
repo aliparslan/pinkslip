@@ -1,0 +1,22 @@
+/* The app's section header (apps/native/src/ui/List.tsx, `section`). */
+.root {
+  display: flex;
+  gap: var(--ui-space-1);
+  align-items: baseline;
+  margin: 0;
+  /* 36 above, as in the app: a section and one step of the grid. */
+  padding: calc(var(--ui-space-8) + var(--ui-space-1)) var(--ui-space-4) var(--ui-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.root[data-first] {
+  padding-block-start: var(--ui-space-4);
+}
+
+.title {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

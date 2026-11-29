@@ -18,7 +18,9 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
  * Jobs, Library and a job share this layout, so the list stays mounted while
  * jobs open beside it (the current app's shell kept the collection the same
  * way). Wide screens show the list and the job side by side, with "Select a
- * job" until one is open; phones show one at a time.
+ * job" until one is open; phones show one at a time. Jobs differs on wide
+ * screens (owner, 2026-11-13): its list has the window until a job is picked,
+ * then the job docks beside it (`data-lines` in Split.module.css).
  *
  * The feed's filters live in the Jobs URL. While a job is open they're kept
  * here (and in memory for the Jobs tab), so the list beside it doesn't change.
@@ -75,7 +77,7 @@ export function SplitLayout() {
   }
 
   return <SplitContext.Provider value={wide}>
-    <div className={styles.root} data-detail={detail || undefined}>
+    <div className={styles.root} data-detail={detail || undefined} data-lines={collection === "feed" || undefined}>
       {list && <div className={styles.list}>{list}</div>}
       <div ref={detailPane} className={styles.detail}
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>

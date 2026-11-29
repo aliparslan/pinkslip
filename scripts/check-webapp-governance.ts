@@ -1,17 +1,43 @@
 /**
- * Governance for the React webapp. Four rules from the port plan's styling
+ * Governance for the React webapp. Five rules from the port plan's styling
  * contract are mechanical enough to enforce:
- *   1. `@base-ui/react` is imported only under `src/kit/`.
+ *   1. `@base-ui/react` is imported only under `src/kit/` and `src/ui/`.
  *   2. `className` is never a string literal.
  *   3. Inline `style` carries dynamic custom properties only.
  *   4. No Tailwind/NativeWind dependency or import.
+ *   5. Form controls (`<button>`, `<input>`, `<select>`, `<textarea>`) are
+ *      written only under `src/kit/` and `src/ui/`; screens use the kit's
+ *      (owner, 2026-11-11: guards that keep the website on the kit).
+ *
+ * `src/ui/` is the app's kit for the web (owner, 2026-11-13); `src/kit/` is
+ * the port's, retiring screen by screen. `apps/webapp/.stylelintrc.json`
+ * holds the styling half: parts under `src/ui/` read only `--ui-*` tokens.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "..");
 const sourceRoot = resolve(repoRoot, "apps/webapp/src");
-const kitRoot = resolve(sourceRoot, "kit");
+const kitRoots = [resolve(sourceRoot, "kit"), resolve(sourceRoot, "ui")];
+const inKit = (path: string) => kitRoots.some((root) => path.startsWith(`${root}/`));
+
+/** Screens that wrote their own controls before rule 5 (2026-11-13). The
+ * list only shrinks: move a control into the kit and take its file out. */
+const RAW_CONTROLS_BEFORE_THE_RULE = new Set([
+  "features/admin/Inbox.tsx",
+  "features/answers/Answers.tsx",
+  "features/apply/OutreachDialog.tsx",
+  "features/companies/Companies.tsx",
+  "features/job-detail/JobDetail.tsx",
+  "features/onboarding/Onboarding.tsx",
+  "features/resume/Resume.tsx",
+  // The kit catalog shows raw controls beside the kit's on purpose.
+  "routes/[_]kit.tsx",
+]);
+/** The throwaway desktop layout sketches (`/_desk`), deleted when task 1 of
+ * docs/web-people-and-tasks-2026-11-12.md lands. */
+const SKETCHES = "features/desk/";
+const RAW_CONTROL = /<(button|input|select|textarea)(?=[\s>/])/g;
 
 const TAILWIND_IMPORT = /(?:from\s+["']|import\(\s*["']|import\s+["'])((?:tailwindcss|@tailwindcss\/|nativewind)[^"']*)["']/;
 
@@ -137,9 +163,9 @@ export function checkWebappSource(path: string, source: string): string[] {
   const label = relative(repoRoot, path);
   const violations: string[] = [];
 
-  if (!path.startsWith(`${kitRoot}/`)) {
+  if (!inKit(path)) {
     for (const match of source.matchAll(/from\s+["'](@base-ui\/react[^"']*)["']|import\(\s*["'](@base-ui\/react[^"']*)["']|import\s+["'](@base-ui\/react[^"']*)["']/g)) {
-      violations.push(`${label}: imports ${match[1] ?? match[2] ?? match[3]} outside src/kit/`);
+      violations.push(`${label}: imports ${match[1] ?? match[2] ?? match[3]} outside src/kit/ and src/ui/`);
     }
   }
 
@@ -156,6 +182,15 @@ export function checkWebappSource(path: string, source: string): string[] {
     const inner = expression.trim().slice(1, -1);
     for (const key of topLevelKeys(inner)) {
       if (!key.startsWith("--")) violations.push(`${label}: inline style property ${JSON.stringify(key)} is not a custom property`);
+    }
+  }
+
+  if (path.endsWith(".tsx") && !inKit(path)) {
+    const file = relative(sourceRoot, path);
+    if (!RAW_CONTROLS_BEFORE_THE_RULE.has(file) && !file.startsWith(SKETCHES)) {
+      for (const match of source.matchAll(RAW_CONTROL)) {
+        violations.push(`${label}: writes a raw <${match[1]}>; use the kit's control, or add the one it lacks to src/ui`);
+      }
     }
   }
 
@@ -191,5 +226,5 @@ if (import.meta.main) {
     console.error(`Webapp governance failed:\n- ${failures.join("\n- ")}`);
     process.exit(1);
   }
-  console.log("Webapp governance passed: kit-only Base UI imports, module class names, custom-property styles, no Tailwind.");
+  console.log("Webapp governance passed: kit-only Base UI imports and form controls, module class names, custom-property styles, no Tailwind.");
 }

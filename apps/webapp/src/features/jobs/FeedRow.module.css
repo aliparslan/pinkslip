@@ -1,0 +1,57 @@
+/* A job in the Jobs list: the app kit's row with the row's menu beside it. */
+.root {
+  position: relative;
+  transition:
+    opacity 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.root[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-1 * var(--ui-space-6)));
+}
+
+/* Touch: the menu is always in view, so the row leaves room for it. */
+.root[data-menu] {
+  --_row-end: var(--ui-space-8);
+}
+
+.accessory {
+  position: absolute;
+  inset-block-start: var(--ui-space-1);
+  inset-inline-end: var(--ui-space-1);
+}
+
+/* On one line the menu is centred on the row. */
+@container joblines (min-width: 560px) {
+  .root:not([data-density="app"]) > .accessory {
+    inset-block: 0;
+    display: grid;
+    align-items: center;
+  }
+}
+
+/* With a mouse the menu takes the age's place while the row is hovered or
+   focused (Superhuman's rule), so no row keeps empty room for it and the
+   age ends on the same edge as a section's count. */
+@media (hover: hover) and (pointer: fine) {
+  /* Unset, so the row's own fallback (none) applies. */
+  .root[data-menu] {
+    --_row-end: initial;
+  }
+
+  .accessory {
+    opacity: 0;
+  }
+
+  .root:hover > .accessory,
+  .root:focus-within > .accessory,
+  .accessory:has([data-popup-open]) {
+    opacity: 1;
+  }
+
+  .root[data-menu]:is(:hover, :focus-within, :has([data-popup-open])) [data-row-end] {
+    visibility: hidden;
+  }
+}

@@ -60,6 +60,31 @@ const uiShadowNames = Object.keys(uiDark).filter((name) => name.startsWith(UI_SH
 // ---------------------------------------------------------------------------
 // Web stylesheet
 
+const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/([a-z])(\d)/g, "$1-$2");
+const rem = (points: number) => `${Math.round((points / REM_BASE) * 10000) / 10000}rem`;
+
+/**
+ * The app kit's sizes for the web (`uiType`, `uiSpace`, `uiRadius`,
+ * `uiSize`). A point is a CSS pixel. Type is in rem, so it follows the
+ * browser's text size as the app follows the iPhone's; tracking is in em.
+ * `display` and `text` are the faces the site already loads; `system` is
+ * the tab label's and has no use on the web.
+ */
+function uiScalars(): TokenMap {
+  const map: TokenMap = { "--ui-font-display": "var(--font-heading)", "--ui-font-text": "var(--font-sans)" };
+  for (const [role, type] of Object.entries(uiType)) {
+    if (type.face === "system") continue;
+    const name = `--ui-type-${kebab(role)}`;
+    map[`${name}-size`] = rem(type.size);
+    map[`${name}-line`] = rem(type.line);
+    map[`${name}-tracking`] = type.tracking === 0 ? "0" : `${round(type.tracking / type.size)}em`;
+  }
+  for (const [step, points] of Object.entries(uiSpace)) map[`--ui-space-${step}`] = `${points}px`;
+  for (const [name, points] of Object.entries(uiRadius)) map[`--ui-radius-${name}`] = `${points}px`;
+  for (const [name, points] of Object.entries(uiSize)) map[`--ui-size-${kebab(name)}`] = `${points}px`;
+  return map;
+}
+
 function declarations(map: TokenMap, indent: string): string {
   return Object.entries(map)
     .map(([name, value]) => `${indent}${name}: ${value};`)
@@ -105,6 +130,22 @@ ${rule(':root[data-mode="light"]', contrastLight, "    ")}
 
   @media (prefers-reduced-motion: reduce) {
 ${rule(":root", reducedMotion, "    ")}
+  }
+
+  /* The app's kit (apps/native/src/ui), for the website's redesign. The
+     modes cascade as the port set's do. */
+${rule(":root", { ...uiScalars(), ...uiDark })}
+
+${rule('[data-mode="light"]', uiLight)}
+
+${rule(':root[data-ios-contrast="more"]', uiContrast)}
+
+${rule(':root[data-mode="light"][data-ios-contrast="more"]', uiContrastLight)}
+
+  @media (prefers-contrast: more) {
+${rule(":root", uiContrast, "    ")}
+
+${rule(':root[data-mode="light"]', uiContrastLight, "    ")}
   }
 }
 `;

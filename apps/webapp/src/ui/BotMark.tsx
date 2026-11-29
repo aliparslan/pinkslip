@@ -1,0 +1,14 @@
+/** Pinkslip's own bot mark for Apply for me, drawn on Phosphor's 256 grid
+ * (B2, owner 2026-10-14). The same drawing as the app's
+ * (apps/native/src/ui/Icon.tsx, `BotMark`), at Phosphor's regular weight, in
+ * the surrounding text's colour. */
+export function BotMark({ size = 16, label }: { size?: number; label?: string }) {
+  return <svg width={size} height={size} viewBox="0 0 256 256" fill="none" stroke="currentColor" strokeWidth={16}
+    role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
+    <path d="M128 46V70" strokeLinecap="round" />
+    <circle cx={128} cy={28} r={16} fill="currentColor" stroke="none" />
+    <rect x={36} y={74} width={184} height={140} rx={50} />
+    <rect x={80} y={118} width={30} height={50} rx={15} fill="currentColor" stroke="none" />
+    <rect x={146} y={118} width={30} height={50} rx={15} fill="currentColor" stroke="none" />
+  </svg>;
+}

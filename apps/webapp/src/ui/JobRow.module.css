@@ -1,0 +1,219 @@
+/* Jobs' row from the app's kit (apps/native/src/ui/JobRow.tsx). Everything
+   is Subhead; the logo sits on the 16 margin and the text starts on the 68
+   line, with the separator under the text only. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  /* Two lines or three: a logo's height plus the padding (84 less a line). */
+  min-height: calc(var(--ui-size-job-row) - var(--ui-type-subhead-line));
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-subhead-size);
+  font-weight: 400;
+  letter-spacing: var(--ui-type-subhead-tracking);
+  line-height: var(--ui-type-subhead-line);
+  text-decoration: none;
+}
+
+/* Pressed, and open beside the list: the app's fill. */
+.row:active,
+.row[aria-current] {
+  background: var(--ui-fill);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+
+/* A pointer has a hover the phone doesn't: half the fill. */
+@media (hover: hover) and (pointer: fine) {
+  .row:hover:not([aria-current], :active) {
+    background: color-mix(in oklch, var(--ui-fill) 50%, var(--ui-bg));
+  }
+}
+
+.logo {
+  width: var(--ui-size-keyline);
+  flex: none;
+  padding: var(--ui-space-3) 0 0 var(--ui-size-gutter);
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  /* `--_row-end`: room a screen asks for at the row's end (its menu on touch). */
+  padding: var(--ui-space-3) calc(var(--ui-space-4) + var(--_row-end, 0px)) var(--ui-space-3) 0;
+  border-block-end: 0.5px solid var(--ui-separator);
+}
+
+.row[data-last] .text {
+  border-block-end-color: transparent;
+}
+
+.lead {
+  display: flex;
+  gap: var(--ui-space-2);
+  align-items: baseline;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.row[data-unread] .title {
+  font-weight: 500;
+}
+
+/* The age and, beside it, the bot mark: one cluster at the row's end, as
+   the app keeps its dot by the age. */
+.end {
+  display: flex;
+  flex: none;
+  gap: var(--ui-space-1);
+  align-items: center;
+  align-self: flex-start;
+  justify-content: flex-end;
+  color: var(--ui-ink-3);
+}
+
+/* As wide as the widest age ("11mo"), so the bot marks in front of the
+   ages stand in one column. */
+.age {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.bot {
+  display: grid;
+  color: var(--ui-ink-3);
+}
+
+.facts {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--ui-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place::before,
+.pay::before {
+  content: " · ";
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A wide list (the screen names it `joblines`): the same parts on one line,
+   at the kit's list-row height, in columns. Every column has a fixed width
+   but the title's, so each one's edge lines up down the list; the end
+   cluster is right-aligned on the row's 16 margin, the same edge as a
+   section's count. The wrappers step aside so every part sits on the row's
+   own grid. The separator still starts where the text does. */
+@container joblines (min-width: 560px) {
+  .row:not([data-density="app"]) {
+    --_logo: 28px;
+
+    display: grid;
+    align-items: center;
+    min-height: var(--ui-size-list-row);
+    padding: 0 calc(var(--ui-space-4) + var(--_row-end, 0px)) 0 var(--ui-space-4);
+    column-gap: var(--ui-space-3);
+    grid-template-areas: "logo title company end";
+    grid-template-columns: var(--_logo) minmax(0, 1fr) 160px 64px;
+  }
+
+
+  .row:not([data-density="app"]) :is(.logo, .text, .lead, .facts) {
+    display: contents;
+  }
+
+  .row:not([data-density="app"])::after {
+    position: absolute;
+    height: 0.5px;
+    background: var(--ui-separator);
+    content: "";
+    inset: auto 0 0 calc(var(--ui-space-4) + var(--_logo) + var(--ui-space-3));
+  }
+
+  .row:not([data-density="app"])[data-last]::after {
+    content: none;
+  }
+
+  .row:not([data-density="app"]) :is(.title, .company, .place, .pay) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row:not([data-density="app"]) .logo > * {
+    grid-area: logo;
+  }
+
+
+  .row:not([data-density="app"]) .title {
+    grid-area: title;
+  }
+
+  .row:not([data-density="app"]) .company {
+    color: var(--ui-ink-2);
+    grid-area: company;
+  }
+
+  .row:not([data-density="app"]) .end {
+    align-self: center;
+    grid-area: end;
+  }
+
+  .row:not([data-density="app"]) :is(.place, .pay) {
+    display: none;
+  }
+}
+
+/* With the window to itself the list has room for place and pay. */
+@container joblines (min-width: 900px) {
+  .row:not([data-density="app"]) {
+    grid-template-areas: "logo title company place pay end";
+    grid-template-columns: var(--_logo) minmax(0, 1fr) 160px 168px 96px 64px;
+  }
+
+
+  .row:not([data-density="app"]) :is(.place, .pay) {
+    display: block;
+    color: var(--ui-ink-2);
+  }
+
+  .row:not([data-density="app"]) :is(.place, .pay)::before {
+    content: none;
+  }
+
+  .row:not([data-density="app"]) .place {
+    grid-area: place;
+  }
+
+  .row:not([data-density="app"]) .pay {
+    font-variant-numeric: tabular-nums;
+    grid-area: pay;
+    text-align: end;
+  }
+}

@@ -1,0 +1,55 @@
+/* The app's logo tile (apps/native/src/ui/CompanyLogo.tsx). */
+.tile {
+  --_size: var(--_logo, var(--ui-size-logo));
+
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: var(--_size);
+  height: var(--_size);
+  flex: none;
+  /* intentional: the app's logo corner is a quarter of its size, whatever the size */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: calc(var(--_size) / 4);
+  background: var(--ui-logo-tile);
+  place-items: center;
+}
+
+.tile[data-size="page"] {
+  --_size: var(--_logo, var(--ui-size-logo-large));
+}
+
+.tile[data-size="card"] {
+  --_size: var(--_logo, 32px);
+}
+
+.tile[data-size="stack"] {
+  --_size: var(--_logo, 28px);
+}
+
+/* The outline sits over the image, so a dark logo keeps its edge on graphite. */
+.tile::after {
+  position: absolute;
+  border: 0.5px solid var(--ui-image-outline);
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.letter {
+  color: var(--ui-ink-3);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-footnote-size);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.tile:is([data-size="row"], [data-size="page"]) > .letter {
+  font-size: var(--ui-type-body-size);
+}

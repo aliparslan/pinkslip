@@ -1,0 +1,93 @@
+import type { ReactElement, ReactNode } from "react";
+import { BotMark } from "./BotMark";
+import { CompanyLogo } from "./CompanyLogo";
+import styles from "./JobRow.module.css";
+
+/**
+ * How the row lays out in a wide list (the `joblines` container, set by the
+ * screen): `app` is always the app's own row; `line` is one line at the
+ * kit's list-row height once the list is wide enough (owner, 2026-11-29,
+ * over the app's row and a tighter 36). A narrow list always gets the app's
+ * row.
+ */
+export type JobRowDensity = "app" | "line";
+
+/** What the row's own element gets, so a screen can make it a link. */
+export interface JobRowElementProps {
+  className: string;
+  "data-density": JobRowDensity;
+  "data-unread"?: true;
+  "data-last"?: true;
+  "aria-current"?: "page";
+  children: ReactNode;
+}
+
+export interface JobRowProps {
+  title: string;
+  company: string;
+  domain?: string | null;
+  place?: string | null;
+  pay?: string | null;
+  /** How old the posting is: 2h, 3d. */
+  age?: string | null;
+  /** The age said in full for screen readers: "Posted 2h ago". */
+  ageLabel?: string;
+  /** You haven't opened it yet: the title is Medium, and nothing else changes. */
+  unread?: boolean;
+  /** Open beside the list. */
+  selected?: boolean;
+  /** Pinkslip can send this one: the bot mark, named for screen readers and on hover. */
+  sends?: string;
+  /** The last row of its section has no line under it. */
+  last?: boolean;
+  density?: JobRowDensity;
+  render: (props: JobRowElementProps) => ReactElement;
+}
+
+/**
+ * Jobs' row from the app's kit (apps/native/src/ui/JobRow.tsx): the title
+ * first, in Subhead, Medium while unread; then the company with the place
+ * and pay in ink-2; the age at the right in ink-3. The 40pt logo sits on the
+ * 16 margin, and text and separators start on the 68 line.
+ *
+ * A computer has room the phone doesn't, so in a wide list the same parts
+ * sit on one line, in columns of fixed widths with only the title stretching,
+ * so each column's edge lines up down the list (owner, 2026-11-20). The age
+ * ends on the same edge as a section's count. The roles, tones and colours
+ * don't change.
+ *
+ * The bot mark sits in front of the age, as the app keeps its dot by the age
+ * (owner, 2026-11-20, over a column before the title). The two are one
+ * cluster (`data-row-end`), so a screen can put the row's actions in its
+ * place on hover.
+ */
+export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, sends, last, density = "line", render }: JobRowProps) {
+  const bot = sends ? <span className={styles.bot} title={sends}><BotMark size={16} label={sends} /></span> : null;
+  return render({
+    className: styles.row,
+    "data-density": density,
+    "data-unread": unread || undefined,
+    "data-last": last || undefined,
+    "aria-current": selected ? "page" : undefined,
+    children: <>
+      <span className={styles.logo}><CompanyLogo name={company} domain={domain} /></span>
+      <span className={styles.text}>
+        <span className={styles.lead}>
+          <span className={styles.title}>{unread && <span className={styles.hidden}>Unread, </span>}{title}</span>
+          <span className={styles.end} data-row-end="">
+            {bot}
+            {age && <span className={styles.age}>
+              <span aria-hidden={ageLabel ? true : undefined}>{age}</span>
+              {ageLabel && <span className={styles.hidden}>{ageLabel}</span>}
+            </span>}
+          </span>
+        </span>
+        <span className={styles.facts}>
+          <span className={styles.company}>{company}</span>
+          {place && <span className={styles.place}>{place}</span>}
+          {pay && <span className={styles.pay}>{pay}</span>}
+        </span>
+      </span>
+    </>,
+  });
+}

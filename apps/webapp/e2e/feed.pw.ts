@@ -100,12 +100,19 @@ test.describe("job page", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await installApiMocks(page, { jobs });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Select a job" })).toBeVisible();
-    await page.locator('[data-job-id="job-b"]').click();
+    // Jobs has the window until a job is picked: no empty pane, one line per job.
+    await expect(page.getByRole("heading", { name: "Select a job" })).toBeHidden();
+    const row = page.locator('[data-job-id="job-b"]');
+    const alone = (await row.boundingBox())?.width ?? 0;
+    expect((await row.boundingBox())?.height).toBe(44);
+    await expect(page.getByRole("list", { name: "Jobs" }).getByRole("heading", { level: 2 }).first()).toBeVisible();
+    await row.click();
     await expect(page).toHaveURL("/jobs/job-b");
     await expect(page.getByRole("heading", { level: 1, name: "Platform Engineer" })).toBeVisible();
     await expect(page.locator('[data-job-id="job-b"]')).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("link", { name: "Back", exact: true })).toBeHidden();
+    // The job docks beside the list, which gives up part of its width.
+    expect((await row.boundingBox())?.width).toBeLessThan(alone);
 
     // j/k step through the list.
     await page.keyboard.press("j");

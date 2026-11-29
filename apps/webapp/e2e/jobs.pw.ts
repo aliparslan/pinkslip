@@ -28,7 +28,7 @@ test("a row shows its company, timing, title, location and salary", async ({ pag
   const first = page.locator('[data-job-id="demo-1"]');
   await expect(first).toHaveAttribute("href", "/jobs/demo-1");
   await expect(first).toContainText("Acme Corporation");
-  await expect(first).toContainText(/Updated 2h ago/);
+  await expect(first).toContainText("Posted 2h ago");
   await expect(first).toContainText("Frontend Engineer");
   await expect(first).toContainText("Chicago, IL");
   await expect(first).toContainText("$120K–$145K");

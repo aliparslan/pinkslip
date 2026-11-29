@@ -20,3 +20,11 @@
 .bleed {
   margin-inline: calc(-1 * var(--screen-gutter));
 }
+
+/* /_kit-list, the app kit's rows: stands in for the wide Jobs list's
+   container (Split.module.css), so the rows lay out as they do there. */
+.lines {
+  margin-inline: calc(-1 * var(--screen-gutter));
+  background: var(--ui-bg);
+  container: joblines / inline-size;
+}

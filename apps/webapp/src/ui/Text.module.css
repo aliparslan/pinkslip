@@ -1,0 +1,103 @@
+/* The app kit's text (apps/native/src/ui/Text.tsx). Display roles are
+   Founders Grotesk Semibold; text roles are Untitled Sans, regular or medium. */
+.root {
+  margin: 0;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-body-size);
+  font-weight: 400;
+  letter-spacing: var(--ui-type-body-tracking);
+  line-height: var(--ui-type-body-line);
+}
+
+.root[data-weight="medium"] {
+  font-weight: 500;
+}
+
+.root[data-role="largeTitle"] {
+  font-size: var(--ui-type-large-title-size);
+  letter-spacing: var(--ui-type-large-title-tracking);
+  line-height: var(--ui-type-large-title-line);
+}
+
+.root[data-role="title1"] {
+  font-size: var(--ui-type-title-1-size);
+  letter-spacing: var(--ui-type-title-1-tracking);
+  line-height: var(--ui-type-title-1-line);
+}
+
+.root[data-role="title2"] {
+  font-size: var(--ui-type-title-2-size);
+  letter-spacing: var(--ui-type-title-2-tracking);
+  line-height: var(--ui-type-title-2-line);
+}
+
+.root[data-role="section"] {
+  font-size: var(--ui-type-section-size);
+  letter-spacing: var(--ui-type-section-tracking);
+  line-height: var(--ui-type-section-line);
+}
+
+.root:is([data-role="largeTitle"], [data-role="title1"], [data-role="title2"], [data-role="section"]) {
+  font-family: var(--ui-font-display);
+  font-weight: 600;
+}
+
+.root[data-role="longText"] {
+  font-size: var(--ui-type-long-text-size);
+  letter-spacing: var(--ui-type-long-text-tracking);
+  line-height: var(--ui-type-long-text-line);
+}
+
+.root[data-role="subhead"] {
+  font-size: var(--ui-type-subhead-size);
+  letter-spacing: var(--ui-type-subhead-tracking);
+  line-height: var(--ui-type-subhead-line);
+}
+
+.root[data-role="footnote"] {
+  font-size: var(--ui-type-footnote-size);
+  letter-spacing: var(--ui-type-footnote-tracking);
+  line-height: var(--ui-type-footnote-line);
+}
+
+.root[data-tone="ink-2"] {
+  color: var(--ui-ink-2);
+}
+
+.root[data-tone="ink-3"] {
+  color: var(--ui-ink-3);
+}
+
+.root[data-tone="accent"] {
+  color: var(--ui-accent);
+}
+
+.root[data-tone="accent-ink"] {
+  color: var(--ui-accent-ink);
+}
+
+.root[data-tone="good"] {
+  color: var(--ui-good);
+}
+
+.root[data-tone="bad"] {
+  color: var(--ui-bad);
+}
+
+.root[data-tone="bg"] {
+  color: var(--ui-bg);
+}
+
+.root[data-lines="1"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root[data-lines="2"] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

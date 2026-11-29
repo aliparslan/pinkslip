@@ -2,17 +2,56 @@
   "rules": {
     "declaration-no-important": true,
     "declaration-property-value-allowed-list": {
-      "color": ["/^var\\(--|^color-mix\\(.*var\\(--/", "inherit", "currentColor", "transparent"],
-      "background-color": ["/^var\\(--|^color-mix\\(.*var\\(--/", "transparent", "none"],
-      "background": ["/^var\\(--|^color-mix\\(.*var\\(--/", "transparent", "none"],
-      "border-color": ["/^var\\(--|^color-mix\\(.*var\\(--/", "transparent", "currentColor"],
-      "font-size": ["/^var\\(--/", "inherit"],
-      "border-radius": ["/^var\\(--/", "50%", "0"],
-      "font-weight": ["400", "500", "600", "inherit"]
+      "color": [
+        "/^var\\(--|^color-mix\\(.*var\\(--/",
+        "inherit",
+        "currentColor",
+        "transparent"
+      ],
+      "background-color": [
+        "/^var\\(--|^color-mix\\(.*var\\(--/",
+        "transparent",
+        "none"
+      ],
+      "background": [
+        "/^var\\(--|^color-mix\\(.*var\\(--/",
+        "transparent",
+        "none"
+      ],
+      "border-color": [
+        "/^var\\(--|^color-mix\\(.*var\\(--/",
+        "transparent",
+        "currentColor"
+      ],
+      "font-size": [
+        "/^var\\(--/",
+        "inherit"
+      ],
+      "border-radius": [
+        "/^var\\(--/",
+        "50%",
+        "0"
+      ],
+      "font-weight": [
+        "400",
+        "500",
+        "600",
+        "inherit"
+      ],
+      "/^(padding|margin)(-|$)/": [
+        "/^(?:(?:0|auto|inherit|initial|unset|-?\\d+(?:\\.\\d+)?%|var\\(--[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+      ],
+      "/^(row-|column-)?gap$/": [
+        "/^(?:(?:0|auto|inherit|initial|unset|-?\\d+(?:\\.\\d+)?%|var\\(--[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+      ]
     },
     "declaration-property-value-disallowed-list": {
-      "transition": ["/\\ball\\b/"],
-      "transition-property": ["/\\ball\\b/"]
+      "transition": [
+        "/\\ball\\b/"
+      ],
+      "transition-property": [
+        "/\\ball\\b/"
+      ]
     },
     "max-nesting-depth": 2,
     "selector-max-id": 0,
@@ -21,6 +60,89 @@
     "no-duplicate-selectors": true,
     "declaration-block-no-redundant-longhand-properties": true,
     "declaration-property-value-keyword-no-deprecated": true,
-    "length-zero-no-unit": true
-  }
+    "length-zero-no-unit": true,
+    "media-feature-name-value-allowed-list": {
+      "min-width": [
+        "600px",
+        "700px",
+        "800px",
+        "900px",
+        "1100px"
+      ],
+      "max-width": [
+        "56.249rem",
+        "40rem",
+        "33.75rem"
+      ],
+      "width": [
+        "360px"
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/ui/**/*.css",
+        "src/features/jobs/FeedRow.module.css"
+      ],
+      "rules": {
+        "declaration-property-value-allowed-list": {
+          "color": [
+            "/^var\\(--ui-|^color-mix\\(.*var\\(--ui-/",
+            "inherit",
+            "currentColor",
+            "transparent"
+          ],
+          "background-color": [
+            "/^var\\(--ui-|^color-mix\\(.*var\\(--ui-/",
+            "transparent",
+            "none"
+          ],
+          "background": [
+            "/^var\\(--ui-|^color-mix\\(.*var\\(--ui-/",
+            "transparent",
+            "none"
+          ],
+          "border-color": [
+            "/^var\\(--ui-|^color-mix\\(.*var\\(--ui-/",
+            "transparent",
+            "currentColor"
+          ],
+          "font-size": [
+            "/^var\\(--ui-type-/",
+            "inherit"
+          ],
+          "border-radius": [
+            "/^var\\(--ui-radius-/",
+            "50%",
+            "0",
+            "inherit"
+          ],
+          "font-weight": [
+            "400",
+            "500",
+            "600",
+            "inherit"
+          ],
+          "/^(padding|margin)(-|$)/": [
+            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--ui-(?:space|size)-[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+          ],
+          "/^(row-|column-)?gap$/": [
+            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--ui-(?:space|size)-[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+          ]
+        },
+        "declaration-property-value-disallowed-list": {
+          "transition": [
+            "/\\ball\\b/"
+          ],
+          "transition-property": [
+            "/\\ball\\b/"
+          ],
+          "/.+/": [
+            "/var\\(--(?!ui-|_)/"
+          ]
+        }
+      }
+    }
+  ]
 }

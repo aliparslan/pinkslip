@@ -192,7 +192,8 @@ export function compareEquivalence(): EquivalenceResult {
     for (const name of names) {
       const expected = reference.get(name);
       const actual = generated.get(name);
-      if (expected === actual || name in intentionalDivergences) continue;
+      // The app's kit (`--ui-*`) was never in the Svelte design: there is nothing to compare it with.
+      if (expected === actual || name in intentionalDivergences || name.startsWith("--ui-")) continue;
       if (expected === undefined) problems.push(`${label}: ${name} only exists in the generated stylesheet`);
       else if (actual === undefined) problems.push(`${label}: ${name} is missing from the generated stylesheet`);
       else problems.push(`${label}: ${name} is ${actual}, expected ${expected}`);
