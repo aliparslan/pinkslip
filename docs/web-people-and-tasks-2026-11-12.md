@@ -341,7 +341,7 @@ gray oval with its icon filled in ink, instead of pink.
 - **The rest of Jobs in the app's look:** the search field, both "…"
   menus, the loading lines, and the stale-feed note.
 
-## Task 2: Apply for me from the computer (for approval)
+## Task 2: Apply for me from the computer (approved with all three picks, owner, 2026-11-29)
 
 For the person sitting down to apply, steps 4 and 5 of their path. Built
 from the app's send flow (`apps/native/src/features/redesign/sends`); the
