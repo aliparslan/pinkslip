@@ -340,3 +340,31 @@ gray oval with its icon filled in ink, instead of pink.
   next, Enter applies, Escape closes. The row moved to stays in view.
 - **The rest of Jobs in the app's look:** the search field, both "…"
   menus, the loading lines, and the stale-feed note.
+
+## Task 2: Apply for me from the computer (for approval)
+
+For the person sitting down to apply, steps 4 and 5 of their path. Built
+from the app's send flow (`apps/native/src/features/redesign/sends`); the
+data hooks (start, answer, stop, the list of sends) are already shared in
+`packages/data`. Only Greenhouse and Ashby forms (43% of open jobs); the
+rest keep "Apply on X's site". Testing uses dry runs only.
+
+| | What it does | From the app |
+| --- | --- | --- |
+| The button | On a job Pinkslip can send, the pink button says "Apply for me". Its caret holds "Check first" (fills everything, stops before Submit) and "Apply myself" | ApplyButton |
+| While it runs | The same button turns gray and fills as the form does: "Applying · 4 of 9 filled", then "Sent · waiting for Stripe". The ticket's stub tears off when it goes out | ApplyButton states, the stub tear |
+| Questions | A send that stops on questions shows them in the job pane, answered once and remembered, then Send | Waiting sends sheet |
+| Several at once | Tick rows in the list (the tick that appears on hover), then "Apply for me to 3" in the bar. One application per company at a time, as in the app | The queue |
+| Progress | A line at the foot of the list: "Applying to Stripe · 2 of 3", click to open it | The live bar |
+| Proof | "What it sent": the answers and the form's screenshots, from the job once sent | The sent page |
+| Limits | Free accounts: 3 sends a week. Said only where it bites ("1 left this week" on the button's caret menu) | Plan limits |
+| No resume yet | The first send asks for the resume PDF; if there is none, it opens Resume | Resume upload |
+
+Three choices inside it:
+
+1. **Send straight away, as the app does**, with Check first in the caret.
+   Recommended, so both behave the same.
+2. **Queueing several is in task 2**, not later. Recommended: it is the
+   thing a computer does better than the phone.
+3. **The stub tears on the web too**, as a CSS animation, still when
+   reduced motion is on. Recommended.
