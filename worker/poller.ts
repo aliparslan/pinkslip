@@ -37,6 +37,7 @@ import {
   type QuarantinedSource,
 } from "./admin-alerts";
 import { hasTable } from "./db-schema";
+import { movedRoles } from "./moved-roles";
 import { applyLocationRulings, locationRulings, sourceDecisionRecorder } from "./classification-shadow";
 import { queuedPollingTiers, sourcePollRecord } from "./poll-schedule";
 import type { PayRange } from "../shared/pay-ranges";
@@ -454,6 +455,8 @@ interface ResolvedJobReferenceRow {
 
 interface ExistingJobStateRow {
   external_id: string;
+  title: string;
+  url: string;
   closed_at: string | null;
   missed_polls: number;
   posted_at: string | null;
@@ -696,7 +699,7 @@ export async function pollCompany(
   const [existing, blocked] = await Promise.all([
     db
       .prepare(
-        "SELECT external_id, closed_at, missed_polls, posted_at, evergreen FROM jobs WHERE company_id = ?"
+        "SELECT external_id, title, url, closed_at, missed_polls, posted_at, evergreen FROM jobs WHERE company_id = ?"
       )
       .bind(company.id)
       .all<ExistingJobStateRow>(),
@@ -943,6 +946,24 @@ export async function pollCompany(
   const realPostedDatesFrom = options.realPostedDatesFrom === undefined
     ? REAL_POSTED_DATES_FROM
     : options.realPostedDatesFrom;
+
+  // Roles from the board a company moved off take their new postings' IDs
+  // first, so the loop below sees them as listed (worker/moved-roles.ts).
+  const moved = responseLooksComplete ? movedRoles(existingRows, fetchedSnapshot, CLOSE_AFTER_MISSES, new Date(now)) : [];
+  if (moved.length > 0) {
+    // The new board's real posting date comes along, so an old role stays in
+    // people's saves without reading as new in the feed.
+    await db.batch(moved.map(({ from, to }) => db.prepare(
+      "UPDATE jobs SET external_id = ?, url = ?, posted_at = COALESCE(?, posted_at) WHERE company_id = ? AND external_id = ?"
+    ).bind(to.externalId, to.url, to.postedAt, company.id, from)));
+    for (const { from, to } of moved) {
+      const row = storedById.get(from)!;
+      storedById.delete(from);
+      storedById.set(to.externalId, { ...row, external_id: to.externalId, url: to.url, posted_at: to.postedAt ?? row.posted_at });
+      existingIds.delete(from);
+      existingIds.add(to.externalId);
+    }
+  }
 
   const updateStmts = [];
   for (const extId of existingIds) {

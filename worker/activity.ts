@@ -418,8 +418,11 @@ export async function buildToday(db: D1Database, userId: string, now = new Date(
             ie.status AS email_status
      FROM activity act
      LEFT JOIN inbound_emails ie ON ie.id = act.inbound_email_id
+     LEFT JOIN jobs closed_job ON closed_job.id = act.job_id
      WHERE act.user_id = ? AND act.occurred_at > ?
-       AND ((act.kind = 'stage_moved' AND act.source IN ('email', 'auto_apply')) OR act.kind = 'saved_job_closed')
+       -- A saved job that reopened (a board move matched it back) isn't news.
+       AND ((act.kind = 'stage_moved' AND act.source IN ('email', 'auto_apply'))
+         OR (act.kind = 'saved_job_closed' AND closed_job.closed_at IS NOT NULL))
      ORDER BY act.occurred_at DESC, act.rowid DESC
      LIMIT 200`
   ).bind(userId, new Date(now.getTime() - CHANGED_DAYS * DAY_MS).toISOString()).all<ChangedRow>();

@@ -198,6 +198,16 @@ describe("Today", () => {
     expect(log()).toEqual([expect.objectContaining({ kind: "saved_job_closed", title: "Zephyr Labs" })]);
   });
 
+  it("drops a closed saved job from What changed once it's open again", async () => {
+    const { sqlite, db, env } = await setup();
+    await trackJob(db, "u1", "z3", "saved");
+    sqlite.run("UPDATE jobs SET closed_at = ?, missed_polls = 2 WHERE id = 'z3'", [new Date(Date.now() - 3_600_000).toISOString()]);
+    await queueSavedJobClosings(env);
+    // A board move matched it back to its posting.
+    sqlite.run("UPDATE jobs SET closed_at = NULL, missed_polls = 0 WHERE id = 'z3'");
+    expect((await buildToday(db, "u1")).changed).toEqual([]);
+  });
+
   it("records a follow-up coming due and starts N10 from it", async () => {
     const { sqlite, env, log, activity } = await busyDay();
     expect(await remindDueFollowUps(env)).toEqual({ reminded: 1, queued: 1 });

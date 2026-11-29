@@ -887,6 +887,37 @@ describe("pollCompany with an empty board", () => {
   });
 });
 
+describe("pollCompany after a company moves boards", () => {
+  let fetchSpy: ReturnType<typeof spyOn> | undefined;
+  afterEach(() => { fetchSpy?.mockRestore(); fetchSpy = undefined; });
+
+  it("keeps a saved role from the old board as the same job when the new board lists it", async () => {
+    const { sqlite, db } = sqliteD1();
+    const dir = new URL("../migrations/", import.meta.url).pathname;
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".sql")).sort()) {
+      sqlite.run(await Bun.file(`${dir}${file}`).text());
+    }
+    sqlite.run(`INSERT INTO companies (id, name, ats_type, source_type, ats_slug)
+      VALUES ('acme', 'Acme', 'greenhouse', 'greenhouse', 'acme-moved-test')`);
+    // Read from YC until the move; the move's first reads closed it.
+    const closed = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    sqlite.run(`INSERT INTO jobs (id, company_id, external_id, title, url, location, closed_at, missed_polls)
+      VALUES ('j1', 'acme', '101758', 'Software Engineer, Data', 'https://www.ycombinator.com/companies/acme/jobs/2C7MiL1', 'New York, NY', ?, 2)`, [closed]);
+    // Listed on the new board since July: past the window for new jobs, but still up.
+    fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () => new Response(JSON.stringify({ jobs: [{
+      id: 555, title: "Software Engineer, Data", absolute_url: "https://job-boards.greenhouse.io/acme/jobs/555",
+      location: { name: "New York, NY" }, updated_at: "2026-07-27T00:00:00Z", first_published: "2026-07-27T00:00:00Z",
+      content: "", departments: [],
+    }] }), { headers: { "content-type": "application/json" } })) as unknown as typeof fetch);
+
+    await pollCompany(sqlite.query("SELECT * FROM companies WHERE id = 'acme'").get() as CompanyRow, db);
+
+    expect(sqlite.query("SELECT id, external_id, url, closed_at, missed_polls FROM jobs").all()).toEqual([{
+      id: "j1", external_id: "555", url: "https://job-boards.greenhouse.io/acme/jobs/555", closed_at: null, missed_polls: 0,
+    }]);
+  });
+});
+
 describe("pollCompany with a location Jev has ruled on", () => {
   let fetchSpy: ReturnType<typeof spyOn> | null = null;
   afterEach(() => fetchSpy?.mockRestore());
