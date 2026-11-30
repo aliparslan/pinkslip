@@ -1,0 +1,87 @@
+/* The sample sent record, after the job pane's "What Pinkslip sent"
+   (features/apply/SentSection.module.css). */
+.root {
+  display: block;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-4);
+  gap: var(--ui-space-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.proof,
+.answers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  min-height: var(--ui-size-list-row);
+  align-items: center;
+  color: var(--ui-ink-2);
+  gap: var(--ui-space-3);
+}
+
+.step[data-now] {
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+
+.dot {
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  flex: none;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-ink-4);
+}
+
+.step[data-now] .dot {
+  background: var(--ui-ink);
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+}
+
+.when {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-type-subhead-size);
+  font-weight: 400;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: var(--ui-space-3);
+}
+
+.file svg {
+  flex: none;
+  color: var(--ui-ink-2);
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-3) 0;
+  border-block-end: 0.5px solid var(--ui-separator);
+  gap: calc(var(--ui-space-1) / 2);
+}

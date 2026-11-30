@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as KitRouteImport } from './routes/[_]kit'
 import { Route as KitErrorRouteImport } from './routes/[_]kit-error'
 import { Route as KitListRouteImport } from './routes/[_]kit-list'
+import { Route as LandingRouteImport } from './routes/[_]landing'
 import { Route as SplitRouteImport } from './routes/_split'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -74,6 +75,11 @@ const KitErrorRoute = KitErrorRouteImport.update({
 const KitListRoute = KitListRouteImport.update({
   id: '/_kit-list',
   path: '/_kit-list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/_landing',
+  path: '/_landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SplitRoute = SplitRouteImport.update({
@@ -321,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
+  '/_landing': typeof LandingRoute
   '/': typeof SplitIndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
@@ -373,6 +380,7 @@ export interface FileRoutesByTo {
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
+  '/_landing': typeof LandingRoute
   '/about': typeof AboutRoute
   '/companies': typeof CompaniesRoute
   '/library': typeof LibraryRoute
@@ -422,6 +430,7 @@ export interface FileRoutesById {
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
+  '/_landing': typeof LandingRoute
   '/_split': typeof SplitRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
@@ -477,6 +486,7 @@ export interface FileRouteTypes {
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
+    | '/_landing'
     | '/'
     | '/about'
     | '/admin'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
+    | '/_landing'
     | '/about'
     | '/companies'
     | '/library'
@@ -577,6 +588,7 @@ export interface FileRouteTypes {
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
+    | '/_landing'
     | '/_split'
     | '/about'
     | '/admin'
@@ -631,6 +643,7 @@ export interface RootRouteChildren {
   KitRoute: typeof KitRoute
   KitErrorRoute: typeof KitErrorRoute
   KitListRoute: typeof KitListRoute
+  LandingRoute: typeof LandingRoute
   SplitRoute: typeof SplitRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -673,6 +686,13 @@ declare module '@tanstack/react-router' {
       path: '/_kit-list'
       fullPath: '/_kit-list'
       preLoaderRoute: typeof KitListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_landing': {
+      id: '/_landing'
+      path: '/_landing'
+      fullPath: '/_landing'
+      preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_split': {
@@ -1119,6 +1139,7 @@ const rootRouteChildren: RootRouteChildren = {
   KitRoute: KitRoute,
   KitErrorRoute: KitErrorRoute,
   KitListRoute: KitListRoute,
+  LandingRoute: LandingRoute,
   SplitRoute: SplitRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,

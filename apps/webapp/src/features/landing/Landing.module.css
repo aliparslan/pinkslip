@@ -1,0 +1,313 @@
+/* The landing page for people arriving signed out. Matter's restraint:
+   one centred reading column, product panels beside short plain text, hairlines
+   for rules. Reads only the app kit's `--ui-*` tokens. */
+.page {
+  min-height: 100dvh;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
+  --_gutter: var(--ui-size-gutter);
+  --_section: calc(var(--ui-space-10) * 1.5);
+}
+
+/* Every block shares one width and gutter. */
+.bar,
+.main > section,
+.legal {
+  width: 100%;
+  max-width: 68.75rem;
+  margin-inline: auto;
+  padding-inline: var(--_gutter);
+}
+
+.header {
+  padding-block: var(--ui-space-2);
+}
+
+.bar {
+  display: flex;
+  min-height: var(--ui-desk-size-toolbar);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  padding: var(--ui-space-2);
+  margin-inline-start: calc(-1 * var(--ui-space-2));
+  border-radius: var(--ui-desk-radius-control);
+  color: var(--ui-ink);
+}
+
+.brand:focus-visible,
+.link:focus-visible,
+.footLink:focus-visible,
+.question:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
+
+.main {
+  display: block;
+}
+
+/* The hero: a headline, one fact, two ways in. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: calc(var(--ui-space-10) * 1.5) var(--ui-space-8);
+  text-align: center;
+  --_hero-size: var(--ui-type-large-title-size);
+  --_hero-line: var(--ui-type-large-title-line);
+}
+
+.hero > * {
+  max-width: 44rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: var(--_hero-size);
+  font-weight: 500;
+  letter-spacing: var(--ui-type-large-title-tracking);
+  line-height: var(--_hero-line);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: var(--ui-space-4) 0 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: var(--ui-space-8);
+  gap: var(--ui-space-3);
+}
+
+/* A section of text beside a product panel. Stacked on a phone; the jobs
+   panel is capped under the list's one-line width (560) so its rows keep
+   Matter's two-line look. */
+.split {
+  display: grid;
+  padding-block: var(--_section) 0;
+  gap: var(--ui-space-8);
+}
+
+.copy {
+  max-width: 28rem;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-desk-type-heading-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-heading-line);
+  text-wrap: balance;
+}
+
+.body {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
+  text-wrap: pretty;
+}
+
+/* The framed panel, as the product draws a pane: rounded, raised, a thin
+   toolbar line. */
+.panel {
+  overflow: hidden;
+  width: 100%;
+  max-width: 34rem;
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-bg-grouped);
+  box-shadow: var(--ui-shadow-card);
+}
+
+.toolbar {
+  display: flex;
+  min-height: var(--ui-desk-size-toolbar);
+  align-items: center;
+  padding-inline: var(--ui-desk-space-14);
+  border-block-end: 0.5px solid var(--ui-separator);
+}
+
+/* One reading column for the plain sections. */
+.column {
+  padding-block: var(--_section) 0;
+}
+
+/* :is() lifts this over the single-class margins below. */
+.column > :is(h2, p, ul, div) {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.column > h2.heading {
+  margin-block-end: var(--ui-space-4);
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain li {
+  padding-block: var(--ui-space-3);
+  border-block-end: 0.5px solid var(--ui-separator);
+}
+
+.plain li:first-child {
+  border-block-start: 0.5px solid var(--ui-separator);
+}
+
+.note {
+  margin-block: var(--ui-space-4) 0;
+}
+
+.link {
+  color: var(--ui-ink);
+  text-decoration: underline;
+  text-underline-offset: var(--ui-space-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover,
+  .footLink:hover {
+    color: var(--ui-ink-2);
+  }
+}
+
+/* The questions: native disclosures, hairlines between. */
+.faq {
+  border-block-start: 0.5px solid var(--ui-separator);
+}
+
+.item {
+  border-block-end: 0.5px solid var(--ui-separator);
+}
+
+.question {
+  display: flex;
+  min-height: var(--ui-size-list-row);
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--ui-desk-radius-row);
+  cursor: pointer;
+  font-weight: 500;
+  gap: var(--ui-space-4);
+  list-style: none;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.caret {
+  flex: none;
+  color: var(--ui-ink-3);
+  transition: transform var(--ui-desk-motion-hover) ease-out;
+}
+
+.item[open] .caret {
+  transform: rotate(180deg);
+}
+
+.answer {
+  margin: 0;
+  padding-block-end: var(--ui-space-4);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
+  text-wrap: pretty;
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--_section);
+  text-align: center;
+}
+
+.closing > .heading {
+  max-width: 44rem;
+}
+
+.closing > .actions {
+  margin-block-start: var(--ui-space-6);
+}
+
+.footer {
+  padding-block: var(--ui-space-6);
+  border-block-start: 0.5px solid var(--ui-separator);
+}
+
+.legal {
+  display: flex;
+  gap: var(--ui-space-5);
+}
+
+.footLink {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  text-decoration: none;
+}
+
+@media (min-width: 700px) {
+  .page {
+    --_gutter: var(--ui-space-8);
+  }
+
+  .hero {
+    --_hero-size: calc(var(--ui-type-large-title-size) * 1.4);
+    --_hero-line: calc(var(--ui-type-large-title-line) * 1.3);
+  }
+}
+
+@media (min-width: 900px) {
+  .split {
+    align-items: center;
+    padding-block-start: calc(var(--_section) * 1.5);
+    gap: calc(var(--ui-space-10) * 2);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+  }
+
+  /* Text after its panel, so the page alternates as Matter's does. */
+  .split[data-flip] {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  }
+
+  .split[data-flip] > .copy {
+    order: 2;
+  }
+
+  .split[data-flip] > .panel {
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    transition: none;
+  }
+}

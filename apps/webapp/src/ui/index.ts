@@ -25,3 +25,4 @@ export { Tooltip, type TooltipProps } from "./Tooltip";
 export { Segmented, type SegmentedProps } from "./Segmented";
 export { Kbd, type KbdProps } from "./Kbd";
 export { CommandPalette, type CommandPaletteProps, type PaletteGroup, type PaletteItem } from "./CommandPalette";
+export { ButtonLink, type ButtonLinkElementProps, type ButtonLinkProps } from "./ButtonLink";
