@@ -372,8 +372,15 @@ export async function planApplication(
 
     const field = prepared.get(control.ref);
     if (field && field.answer !== null) {
-      const pick = (control.kind === "combobox" && control.searchable) || field.type === "location";
-      steps.push({ ref: control.ref, kind: control.kind, value: asValue(control, field.answer), ...(pick ? { pick: true } : {}) });
+      const place = field.type === "location";
+      const pick = (control.kind === "combobox" && control.searchable) || place;
+      steps.push({
+        ref: control.ref,
+        kind: control.kind,
+        value: asValue(control, field.answer),
+        ...(pick ? { pick: true } : {}),
+        ...(place ? { place: true } : {}),
+      });
       continue;
     }
 
@@ -410,7 +417,14 @@ export async function planApplication(
     const fact = resumeKey ? knownAnswer(profile.data, saved, resumeKey) : "";
     if (fact) {
       if (control.searchable || control.options.length === 0) {
-        steps.push({ ref: control.ref, kind: control.kind, value: fact, pick: control.kind === "combobox" || field?.type === "location" });
+        const place = field?.type === "location";
+        steps.push({
+          ref: control.ref,
+          kind: control.kind,
+          value: fact,
+          pick: control.kind === "combobox" || place,
+          ...(place ? { place: true } : {}),
+        });
         continue;
       }
       const option = factOption(control.options, resumeKey!, fact, place);

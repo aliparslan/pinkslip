@@ -59,9 +59,25 @@ describe("reading an answer back", () => {
   });
 
   it("lets a typed search show the longer suggestion it picked, but not another place", () => {
-    expect(shows("combobox", "New York, NY", "New York, New York, United States", [], { pick: true })).toBe(true);
-    expect(shows("combobox", "New York, NY", "Newark, New Jersey", [], { pick: true })).toBe(false);
-    expect(shows("text", "Austin, TX", "Austin, Texas, United States", [], { pick: true })).toBe(true);
+    expect(shows("combobox", "New York, NY", "New York, New York, United States", [], { pick: true, place: true })).toBe(true);
+    expect(shows("combobox", "New York, NY", "Newark, New Jersey", [], { pick: true, place: true })).toBe(false);
+    expect(shows("text", "Austin, TX", "Austin, Texas, United States", [], { pick: true, place: true })).toBe(true);
+  });
+
+  it("reads a place short form as the place it names, never a town with the same start", () => {
+    // The three towns a bare "NYC" prefix settled on in production.
+    for (const kind of ["text", "combobox"] as const) {
+      expect(shows(kind, "NYC", "Nycklebyn, Vastra Gotaland, Sweden", [], { pick: true, place: true })).toBe(false);
+      expect(shows(kind, "NYC", "Nychum, Queensland, Australia", [], { pick: true, place: true })).toBe(false);
+      expect(shows(kind, "NYC", "Nychalakh, Sakha, Russia", [], { pick: true, place: true })).toBe(false);
+      expect(shows(kind, "NYC", "New York, New York, United States", [], { pick: true, place: true })).toBe(true);
+    }
+    // The state or country after the city has to agree with the one given.
+    expect(shows("text", "Austin, TX", "Austin, Minnesota, United States", [], { pick: true, place: true })).toBe(false);
+    expect(shows("text", "San Francisco, CA", "San Francisco, California, United States", [], { pick: true, place: true })).toBe(true);
+    expect(shows("text", "Toronto, Canada", "Toronto, Ontario, Canada", [], { pick: true, place: true })).toBe(true);
+    // A pick that isn't a place keeps the looser rule, so schools still pass.
+    expect(shows("combobox", "Stanford", "Stanford University", [], { pick: true })).toBe(true);
   });
 
   it("wants every chosen box among those ticked", () => {

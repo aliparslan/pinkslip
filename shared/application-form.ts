@@ -103,6 +103,8 @@ export interface FillStep {
   value: string | string[];
   /** Type the value, then pick the matching suggestion. */
   pick?: boolean;
+  /** The pick is a place: match the city, not a prefix of it. */
+  place?: boolean;
 }
 
 /** What the server worked out for a page: how to fill it, and what it couldn't. */
