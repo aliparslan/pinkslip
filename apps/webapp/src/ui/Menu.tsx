@@ -1,6 +1,6 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import { Check, type Icon as PhosphorIcon } from "@phosphor-icons/react";
-import type { ReactElement, ReactNode } from "react";
+import { Check } from "@phosphor-icons/react";
+import type { ComponentType, ReactElement, ReactNode } from "react";
 import styles from "./Menu.module.css";
 
 export interface MenuProps {
@@ -28,8 +28,11 @@ export function Menu({ trigger, align = "start", label, children }: MenuProps) {
   </BaseMenu.Root>;
 }
 
+/** A Phosphor icon, or Pinkslip's own drawn mark (BotMark) wrapped to fit. */
+export type MenuGlyph = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
+
 export interface MenuItemProps {
-  icon?: PhosphorIcon;
+  icon?: MenuGlyph;
   tone?: "default" | "danger";
   disabled?: boolean;
   onSelect: () => void;

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { installApiMocks, smokeJob } from "./api-mocks";
+import { installApiMocks, mockJob, smokeJob, type MockJob } from "./api-mocks";
 
 // Port plan 4.13: the application prep sheet and recruiter email, each
 // behind its feature flag.
@@ -24,7 +24,8 @@ const field = (id: string, label: string, answer: string | null, extra: Record<s
 
 test("with auto-apply, Apply opens the prep sheet; answers save and the application opens", async ({ page }) => {
   const writes: Write[] = [];
-  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  // A form Pinkslip can't send (not Greenhouse or Ashby) keeps the prep sheet.
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: [mockJob(smokeJob.id, { source_type: "lever" } as unknown as Partial<MockJob>)] });
   await withFeatures(page, { auto_apply_enabled: true });
   const form = (sponsorship: string | null) => ({
     job_id: smokeJob.id, supported: true, ats: "greenhouse", apply_url: "https://boards.example.com/apply/1",
@@ -95,4 +96,174 @@ test("a follow-up reminder link opens the recruiter email; They replied stops fo
   await dialog.getByRole("button", { name: "They replied" }).click();
   await expect(dialog.getByText("They replied")).toBeVisible();
   expect(writes.some((write) => write.path === "/outreach/threads/t1/replied")).toBe(true);
+});
+
+// Task 2, part A (docs/web-people-and-tasks-2026-11-12.md): Apply for me from
+// the job pane, ported from the app's send flow. The sends API is mocked;
+// nothing here reaches a real form.
+
+const aSend = (patch: Record<string, unknown> = {}) => ({
+  id: "s1", job_id: smokeJob.id, company: "Acme Corporation", title: "Frontend Engineer", ats: "greenhouse",
+  url: "https://boards.example.com/apply/1", dry_run: false, status: "running", detail: null, needs: [], sent: [],
+  form_shot: false, proof_shot: false, confirmation_text: null, confirmation_url: null, progress: { filled: 4, of: 9 },
+  created_at: "2026-11-29T12:00:00.000Z", finished_at: null, ...patch,
+});
+
+/** The sends API for one job, newest first; `onWrite` sees every POST. */
+async function mockSends(page: Page, { sends = [], resume = true, writes }: { sends?: ReturnType<typeof aSend>[]; resume?: boolean; writes: Write[] }) {
+  const list = [...sends];
+  const json = (route: Parameters<Parameters<Page["route"]>[1]>[0], body: unknown, status = 200) =>
+    route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+  await page.route("**/api/v2/apply/**", (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/api\/v2/, "");
+    const write = (body: unknown) => writes.push({ method: request.method(), path, body });
+    if (path === "/apply/sends" && request.method() === "GET") return json(route, { sends: list });
+    if (path === "/apply/resume") {
+      return resume ? json(route, { name: "resume.pdf", size: 1000, uploaded_at: "2026-11-01T12:00:00.000Z" }) : json(route, { error: "none" }, 404);
+    }
+    if (path === "/apply/sends" && request.method() === "POST") {
+      const body = request.postDataJSON() as { dry_run: boolean };
+      write(body);
+      const created = aSend({ id: `s${list.length + 1}`, dry_run: body.dry_run, status: "queued", progress: null });
+      list.unshift(created);
+      return json(route, created);
+    }
+    const answers = /^\/apply\/sends\/([^/]+)\/answers$/.exec(path);
+    if (answers) {
+      write(request.postDataJSON());
+      const going = aSend({ id: answers[1], needs: [], progress: { filled: 6, of: 9 } });
+      list.splice(0, list.length, going);
+      return json(route, { saved: 2, send: going });
+    }
+    const stop = /^\/apply\/sends\/([^/]+)\/stop$/.exec(path);
+    if (stop) {
+      write(null);
+      const stopped = aSend({ id: stop[1], stopped: true });
+      list.splice(0, list.length, stopped);
+      return json(route, stopped);
+    }
+    return route.fallback();
+  });
+  return list;
+}
+
+const withSends = async (page: Page, writes: Write[]) => {
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await withFeatures(page, { auto_apply_enabled: true });
+};
+
+test("a Greenhouse job says Apply for me; pressing it starts a send that fills the button", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, { writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Apply for me", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved. Remove from saved jobs" })).toBeVisible();
+  await page.getByRole("button", { name: "Apply for me", exact: true }).click();
+  await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });
+  await expect(page.getByRole("button", { name: /^Applying · / })).toBeVisible();
+  // Save goes once the job is in a send, as in the app.
+  await expect(page.getByRole("button", { name: "Saved. Remove from saved jobs" })).toHaveCount(0);
+  // The fill grows with the form.
+  await expect(page.getByRole("button", { name: /^Applying/ })).toBeDisabled();
+});
+
+test("a running send shows how much of the form is filled, and can be stopped from the menu", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, { sends: [aSend()], writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Applying · 4 of 9 filled", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "More ways to apply" })).toHaveCount(0);
+  await page.getByRole("button", { name: "More job actions" }).click();
+  await page.getByRole("menuitem", { name: "Stop applying" }).click();
+  await expect.poll(() => writes.some((write) => write.path === "/apply/sends/s1/stop")).toBe(true);
+  await expect(page.getByRole("button", { name: "Apply for me", exact: true })).toBeVisible();
+});
+
+test("a send that needs you asks its questions in the pane; answering posts them", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, {
+    writes,
+    sends: [aSend({
+      status: "needs_you", progress: null,
+      needs: [
+        { ref: "q1", label: "Will you need sponsorship?", kind: "select", options: ["Yes", "No"], required: true },
+        { ref: "q2", label: "Why Acme?", kind: "textarea", required: true },
+      ],
+    })],
+  });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Answer 2 questions to finish", exact: true })).toBeVisible();
+  const asks = page.getByRole("region", { name: "2 questions for Acme Corporation’s form" });
+  const send = asks.getByRole("button", { name: "Send to Acme Corporation" });
+  await expect(send).toBeDisabled();
+  await asks.getByRole("radio", { name: "No" }).click();
+  await asks.getByRole("textbox", { name: "Why Acme?" }).fill("I like the work.");
+  await send.click();
+  await expect.poll(() => writes.find((write) => write.path === "/apply/sends/s1/answers")?.body)
+    .toEqual({ answers: { q1: "No", q2: "I like the work." }, resend: true });
+  await expect(page.getByRole("button", { name: "Applying · 6 of 9 filled", exact: true })).toBeVisible();
+  await expect(asks).toHaveCount(0);
+});
+
+test("Check first, in the caret, starts a dry run", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, { writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await page.getByRole("button", { name: "More ways to apply" }).click();
+  await expect(page.getByRole("menuitem", { name: "Apply for me" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Apply myself" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Check first" }).click();
+  await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: true });
+});
+
+test("Apply myself, in the caret, opens the employer's site", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, { writes });
+  await page.addInitScript(() => {
+    (window as unknown as { opened: string[] }).opened = [];
+    window.open = ((url: string) => { (window as unknown as { opened: string[] }).opened.push(url); return null; }) as typeof window.open;
+  });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await page.getByRole("button", { name: "More ways to apply" }).click();
+  await page.getByRole("menuitem", { name: "Apply myself" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual([smokeJob.url]);
+  expect(writes.some((write) => write.path === "/apply/sends")).toBe(false);
+});
+
+test("with no resume for sends, Apply for me says so and opens Resume", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, { writes, resume: false });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await page.getByRole("button", { name: "Apply for me", exact: true }).click();
+  await expect(page.getByText("Add your resume to send applications")).toBeVisible();
+  await expect(page).toHaveURL(/\/you\/resume/);
+  expect(writes.some((write) => write.path === "/apply/sends")).toBe(false);
+});
+
+test("an account without auto-apply still sees Apply on the employer's site", async ({ page }) => {
+  await installApiMocks(page);
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply for me" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "More ways to apply" })).toHaveCount(0);
+});
+
+test("when the send goes out, the ticket's stub tears off (and just goes with reduced motion)", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  const list = await mockSends(page, { sends: [aSend()], writes });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toBeVisible();
+  list.splice(0, list.length, aSend({ status: "submitted", finished_at: "2026-11-29T12:05:00.000Z" }));
+  await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toHaveCount(0);
+  await expect(page.locator("[data-torn]")).toHaveCount(1);
 });

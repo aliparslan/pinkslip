@@ -1,0 +1,25 @@
+/* What a stopped send asks, in the job pane above the posting. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  scroll-margin-block: var(--ui-space-6);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+
+.need {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}

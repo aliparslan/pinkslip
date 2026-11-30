@@ -1,0 +1,63 @@
+/* The app's Choice rows, grouped. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-fill);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  min-height: var(--ui-size-list-row);
+  align-items: center;
+  padding: 0 var(--ui-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  cursor: pointer;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-body-size);
+  gap: var(--ui-space-3);
+  letter-spacing: var(--ui-type-body-tracking);
+  line-height: var(--ui-type-body-line);
+  text-align: start;
+}
+
+.row + .row {
+  border-block-start: 0.5px solid var(--ui-separator);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+
+.row[aria-checked="true"] {
+  font-weight: 500;
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+}
+
+.tick {
+  display: grid;
+  width: var(--ui-space-5);
+  flex: none;
+  color: var(--ui-accent);
+  place-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: color-mix(in oklch, var(--ui-fill) 70%, var(--ui-ink-4));
+  }
+}

@@ -10,7 +10,8 @@
     "check": "tsc --noEmit --project tsconfig.json"
   },
   "dependencies": {
-    "@pinkslip/domain": "workspace:*"
+    "@pinkslip/domain": "workspace:*",
+    "@pinkslip/tokens": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

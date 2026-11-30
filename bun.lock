@@ -119,6 +119,7 @@
       "name": "@pinkslip/core",
       "dependencies": {
         "@pinkslip/domain": "workspace:*",
+        "@pinkslip/tokens": "workspace:*",
       },
       "devDependencies": {
         "typescript": "^6.0.3",

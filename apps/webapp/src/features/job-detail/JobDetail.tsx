@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CheckCircle,
-  DotsThree, EnvelopeSimple, EyeSlash, Flag, Prohibit, Export, Sparkle, ThumbsDown,
+  DotsThree, EnvelopeSimple, EyeSlash, Flag, Prohibit, Export, Sparkle, ThumbsDown, X,
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
 import { parseJobDescription } from "@pinkslip/core/job-description";
@@ -16,6 +16,8 @@ import { AlertDialog, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../k
 import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, type ApplyState } from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
+import { SendQuestions } from "../apply/SendQuestions";
+import { useSendFlow } from "../apply/useSendFlow";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
 import type { JobOrigin } from "../jobs/JobRow";
@@ -204,7 +206,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     if (key === "Escape") return act(leave);
     // Enter on a focused link or button is that control's own.
     if (key === "Enter" && !target?.closest("a, button") && job.url && !closed && !applied) {
-      return act(() => (autoApply ? setPreparing(true) : apply(null)));
+      return act(() => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)));
     }
   };
   useEffect(() => {
@@ -220,10 +222,18 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   };
 
   const company = plainText(job.company_name);
+  // Greenhouse and Ashby forms Pinkslip can send, for accounts with Apply
+  // for me: the one button follows the job's send. Anything else keeps
+  // today's Apply on the employer's site.
+  const flow = useSendFlow(job, {
+    enabled: autoApply, applied, closed, company, applyMyself: () => apply(null),
+    reveal: () => document.getElementById("send-questions")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+  });
   const status = applyButtonState(asJob, applied, closed);
-  const applyState: ApplyState = status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
+  const applyState: ApplyState = flow.state ? (flow.state.kind === "apply" ? { ...flow.state, company, noLink: !job.url } : flow.state)
+    : status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
     : status.kind === "applied" ? { kind: "applied", date: status.date }
-    : { kind: "stage", label: status.label };
+    : { kind: "stage", stage: status.stage, label: status.label };
 
   return <article className={styles.root} aria-labelledby="job-title">
     <div className={styles.body}>
@@ -235,12 +245,15 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
         </div>
       </header>
 
-      <div className={styles.ticket}><Ticket rows={rows} stub={ticketStub(asJob)} /></div>
+      <div className={styles.ticket}><Ticket rows={rows} stub={ticketStub(asJob)} torn={applied || flow.wentOut} /></div>
 
       {fits.length > 0 && <p className={styles.fits}>
         <CheckCircle size={18} aria-hidden />
         <span>Fits your search: {fits.join(", ")}</span>
       </p>}
+
+      {flow.ask && <SendQuestions ask={flow.ask} company={company} dryRun={flow.ask.send.dry_run} pending={flow.answering}
+        codePending={flow.codePending} codeFailed={flow.codeFailed} onAnswer={flow.answer} onCode={flow.sendCode} onDontSend={flow.stop} />}
 
       <section className={styles.about} aria-labelledby={blocks[0]?.kind === "heading" ? undefined : "about-role"} aria-label={blocks[0]?.kind === "heading" ? "About the role" : undefined}
         aria-busy={pendingDescription || !full || undefined}>
@@ -266,6 +279,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
       </p>}
       <div className={styles.actions}>
         <Menu label="More job actions" trigger={<IconButton icon={DotsThree} label="More job actions" />}>
+          {flow.stop && <MenuItem icon={X} onSelect={flow.stop}>Stop applying</MenuItem>}
           {access.personal && (applied
             ? <MenuItem icon={ArrowUUpLeft} onSelect={() => setApplied(false)}>I didn't apply</MenuItem>
             : <MenuItem icon={CheckCircle} onSelect={() => setApplied(true)}>I applied</MenuItem>)}
@@ -282,7 +296,8 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
         </Menu>
         <div className={styles.apply}>
           <ApplyButton state={applyState} saved={saved} onSave={access.canRead ? toggleSave : undefined}
-            onPress={() => (autoApply ? setPreparing(true) : apply(null))}
+            onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
+            onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
             describedBy={closed || !job.url ? "application-status" : undefined} />
         </div>
       </div>

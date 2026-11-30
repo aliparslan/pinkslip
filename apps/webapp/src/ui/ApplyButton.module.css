@@ -1,5 +1,118 @@
-/* The app's Save and Apply row. */
+/* The app's Save and Apply row (apps/native/src/ui/ApplyButton.tsx). */
 .row {
   display: flex;
   gap: var(--ui-space-3);
+}
+
+/* The one capsule: gray while Pinkslip works or it's done, pink when the
+   next move is yours. */
+.capsule {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: var(--ui-size-button);
+  flex: 1;
+  align-items: center;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+  color: var(--ui-ink);
+  overflow: hidden;
+  transition: background-color 200ms ease-out;
+}
+
+.capsule[data-pink] {
+  background: var(--ui-accent-fill);
+  color: var(--ui-accent-ink);
+}
+
+.capsule[data-quiet] {
+  color: var(--ui-ink-3);
+}
+
+/* A deeper gray over the gray, as the live bar fills; it grows with
+   the form. */
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--_fill, 0) * 100%);
+  background: var(--ui-pill);
+  pointer-events: none;
+  transition: width 300ms ease-out;
+}
+
+.main,
+.caret {
+  position: relative;
+  display: inline-flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-body-size);
+  font-weight: 500;
+  letter-spacing: var(--ui-type-body-tracking);
+  line-height: var(--ui-type-body-line);
+}
+
+.main {
+  min-width: 0;
+  flex: 1;
+  padding: 0 var(--ui-space-4);
+  gap: var(--ui-space-2);
+}
+
+.main:disabled {
+  cursor: default;
+}
+
+.label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.good {
+  color: var(--ui-good);
+}
+
+/* Paper: a faint rule between Apply for me and its caret. */
+.divider {
+  width: 1px;
+  height: var(--ui-space-6);
+  flex: none;
+  background: var(--ui-accent-ink);
+  opacity: 0.35;
+}
+
+.caret {
+  width: var(--ui-size-button);
+  flex: none;
+}
+
+.main:focus-visible,
+.caret:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main:hover:not(:disabled),
+  .caret:hover,
+  .caret[data-popup-open] {
+    background: var(--ui-pill);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capsule,
+  .fill {
+    transition: none;
+  }
 }

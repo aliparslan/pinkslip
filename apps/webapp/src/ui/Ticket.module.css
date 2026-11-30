@@ -10,7 +10,8 @@
 }
 
 /* The grain: the app's cotton texture, tinted by mode, under the words. */
-.ticket::before {
+.ticket::before,
+.piece::before {
   position: absolute;
   z-index: -1;
   background: var(--ui-grain);
@@ -136,4 +137,92 @@ button.detail:focus-visible {
   color: var(--ui-ink-3);
   font-size: var(--ui-type-footnote-size);
   line-height: var(--ui-type-footnote-line);
+}
+
+/* Torn: the stub has gone into Tracker. The body's corners go square and a
+   sliver of paper torn along the perforation hangs below it (TEAR_STRIP). */
+.ticket[data-torn] {
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+  /* intentional: room for the 3 point torn strip, as the app's tornSpace */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  margin-block-end: 3px;
+}
+
+.tear,
+.pieceTear {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tear {
+  bottom: -3px;
+}
+
+/* The ticket's tear, upside down: the paper above the falling stub. */
+.pieceTear {
+  top: -3px;
+  transform: scaleY(-1);
+}
+
+.paperFill {
+  fill: var(--ui-paper);
+}
+
+/* The tile's average alpha, for the sliver the grain tile can't reach. */
+.grainFill {
+  fill: var(--ui-grain);
+  opacity: 0.16;
+}
+
+/* What's left of each side notch: its top half on the ticket, its bottom
+   half on the stub, both down to the tear 2 below the body. */
+.halfNotch,
+.pieceNotch {
+  position: absolute;
+  width: 16px;
+  height: 8px;
+  background: var(--ui-bg);
+  pointer-events: none;
+}
+
+.halfNotch {
+  bottom: -2px;
+  /* intentional: half of a round notch, as the app's halfNotch */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.pieceNotch {
+  top: -2px;
+  /* intentional: half of a round notch, as the app's halfNotch */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.notchLeft {
+  left: -8px;
+}
+
+.notchRight {
+  right: -8px;
+}
+
+/* The stub on its way out: paper of its own, since it has left the ticket's. */
+.piece {
+  position: absolute;
+  z-index: 1;
+  top: var(--_top);
+  height: var(--_height);
+  right: 0;
+  left: 0;
+  isolation: isolate;
+  padding: 0 var(--ui-space-4);
+  border-end-end-radius: var(--ui-radius-lg);
+  border-end-start-radius: var(--ui-radius-lg);
+  background: var(--ui-paper);
+  box-shadow: var(--ui-shadow-card);
+  pointer-events: none;
 }
