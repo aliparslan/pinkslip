@@ -17,6 +17,18 @@
   backdrop-filter: blur(5px);
 }
 
+/* Reduced transparency: no blur, and a near-solid page-coloured backdrop
+   instead of the see-through scrim. */
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    background: color-mix(in oklch, var(--color-bg) 92%, transparent);
+  }
+
+  .backdrop[data-variant="dialog"] {
+    backdrop-filter: none;
+  }
+}
+
 .backdrop[data-starting-style],
 .backdrop[data-ending-style] {
   opacity: 0;
@@ -107,8 +119,16 @@
   inset-inline-end: var(--space-3);
 }
 
-/* Confirmation dialogs: equal-width Cancel and confirm buttons. */
+/* Confirmation dialogs: equal-width Cancel and confirm buttons. The row
+   sticks to the bottom of the scrolling card so both buttons stay in reach
+   on short screens; the negative margins cancel the card padding it
+   covers. */
 .actions {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--space-6));
+  margin-block: calc(-1 * var(--space-3)) calc(-1 * var(--space-6));
+  padding-block: var(--space-3) var(--space-6);
+  background: var(--color-bg-elev);
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -129,6 +149,12 @@
     border-block-end: 0;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     box-shadow: var(--shadow-sheet);
+  }
+
+  .actions {
+    inset-block-end: calc(-1 * (var(--safe-bottom) + var(--space-5)));
+    margin-block-end: calc(-1 * (var(--safe-bottom) + var(--space-5)));
+    padding-block-end: calc(var(--safe-bottom) + var(--space-5));
   }
 
   .card[data-starting-style],
