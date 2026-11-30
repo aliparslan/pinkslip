@@ -219,38 +219,63 @@
   }
 }
 
-/* The narrow list beside a job (two panes, owner 2026-11-29, after
-   Matter): rows sit inset with rounded corners and no rules between them,
-   the open one on the app's fill. The title keeps to one line and fades
-   out at its end rather than stopping on an ellipsis, so every row is the
-   same height; the job beside it has the whole title. */
+/* The narrow list beside a job, after Matter's rows (owner, 2026-11-30;
+   docs/web-matter-audit-2026-11-30.md): inset 12 with a 1 gap under each,
+   so the open row and a hovered neighbour never touch; radius 8; padding
+   and gap 14; the title over company, place and pay beside a logo the
+   height of both lines, 54 high.
+   Hover eases in over 150ms; the open row's fill lands at once. Titles
+   fade out over their last 54 rather than ending on an ellipsis. */
 @container joblines (max-width: 559px) {
-  .row {
-    min-height: 0;
-    margin-inline: var(--ui-space-2);
+  .row[data-density="two"] {
+    /* The logo is as tall as the two lines beside it (20 + 18), so its
+       edges meet the title's top and the meta line's foot; the row is
+       that plus 8 above and below. */
+    --_logo: calc(var(--ui-type-subhead-line) + var(--ui-type-footnote-line));
+
+    min-height: calc(var(--_logo) + 2 * var(--ui-space-2));
+    align-items: center;
+    margin: 0 var(--ui-space-3) calc(var(--ui-space-1) / 4);
+    padding: 0 calc(var(--ui-space-3) + var(--ui-space-1) / 2);
     border-radius: var(--ui-radius-sm);
     background: transparent;
+    gap: calc(var(--ui-space-3) + var(--ui-space-1) / 2);
+    transition: background-color 150ms ease-out;
   }
 
-  .logo {
-    width: calc(var(--ui-size-keyline) - var(--ui-space-2));
-    padding: var(--ui-space-3) 0 var(--ui-space-3) var(--ui-space-2);
+  .row[data-density="two"][aria-current] {
+    background: var(--ui-fill);
+    transition: none;
   }
 
-  .text {
-    padding-inline-end: calc(var(--ui-space-2) + var(--_row-end, 0px));
-    border-block-end: 0;
+  .row[data-density="two"] :is(.logo, .text) {
+    width: auto;
+    padding: 0;
+    border: 0;
   }
 
-  .title {
+  .row[data-density="two"] .title {
     display: block;
     overflow: hidden;
-    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-8)), transparent);
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - 54px), transparent calc(100% - 14px));
     white-space: nowrap;
   }
 
-  .facts {
+  .row[data-density="two"] :is(.facts, .end) {
+    font-size: var(--ui-type-footnote-size);
+    line-height: var(--ui-type-footnote-line);
+  }
+
+  .row[data-density="two"] .facts {
     mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-8)), transparent);
     text-overflow: clip;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @container joblines (max-width: 559px) {
+    .row[data-density="two"]:hover:not([aria-current]) {
+      background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
+    }
   }
 }

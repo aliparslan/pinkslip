@@ -22,3 +22,4 @@ export { TextPlaceholders } from "./TextPlaceholders";
 export { Ticket, type TicketFact, type TicketProps } from "./Ticket";
 export { Text, typeset, type TextProps, type TextRole, type TextTone } from "./Text";
 export { Tooltip, type TooltipProps } from "./Tooltip";
+export { Segmented, type SegmentedProps } from "./Segmented";

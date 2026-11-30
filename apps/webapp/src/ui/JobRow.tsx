@@ -8,9 +8,11 @@ import styles from "./JobRow.module.css";
  * screen): `app` is always the app's own row; `line` is one line at the
  * kit's list-row height once the list is wide enough (owner, 2026-11-29,
  * over the app's row and a tighter 36). A narrow list always gets the app's
- * row.
+ * row. Beside an open job the list is narrow and takes Matter's desktop
+ * row, `two` (owner, 2026-11-30, over a single line): the title over
+ * company, place and pay, 54 high, beside a logo as tall as both lines.
  */
-export type JobRowDensity = "app" | "line";
+export type JobRowDensity = "app" | "line" | "two";
 
 /** What the row's own element gets, so a screen can make it a link. */
 export interface JobRowElementProps {

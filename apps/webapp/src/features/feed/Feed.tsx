@@ -268,7 +268,7 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
           onClearSearch={() => { setText(""); onSearchChange({ ...search, q: undefined }); }}
           text={text} />
         : <>
-          <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId}
+          <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId} density={wide ? "two" : undefined}
             onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark}
             sortMenu={reader ? <>
               <MenuChoice on={search.sort !== "pay"} onSelect={() => { const { sort: _sort, ...rest } = search; onSearchChange(rest); }}>Newest</MenuChoice>

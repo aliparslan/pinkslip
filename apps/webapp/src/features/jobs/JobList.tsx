@@ -34,7 +34,7 @@ export interface JobListProps {
 
 const estimatedRowHeight = 76;
 /** The app kit's rows: two lines (`jobRow` less a line), and `listRow`. */
-const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44 };
+const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44, two: 55 };
 
 /** `VirtualJobList.svelte` on TanStack Virtual: only rows near the viewport
  * are mounted, measured as they render. The server and the first browser

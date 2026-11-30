@@ -32,6 +32,17 @@
   }
 }
 
+/* Matter's inset rows beside a job: the menu centred on the row, inside
+   its 12 inset. */
+@container joblines (max-width: 559px) {
+  .root[data-density="two"] > .accessory {
+    inset-block: 0 calc(var(--ui-space-1) / 4);
+    inset-inline-end: calc(var(--ui-space-3) + var(--ui-space-1));
+    display: grid;
+    align-items: center;
+  }
+}
+
 /* With a mouse the menu takes the age's place while the row is hovered or
    focused (Superhuman's rule), so no row keeps empty room for it and the
    age ends on the same edge as a section's count. */
