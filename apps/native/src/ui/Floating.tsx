@@ -132,6 +132,20 @@ export function TopEdgeBlur({ under }: { under: boolean }) {
   </>;
 }
 
+/** A light blur behind and under the tab bar, gone a little above its top
+ * (Kit: "Blur under the tab bar"). Fill the bar's own area with it: the
+ * blur never reaches the rows above the bar. */
+export function BottomEdgeBlur({ height }: { height: number }) {
+  return <Host pointerEvents="none" ignoreSafeArea="all" style={[styles.bottomBlur, { height }]}>
+    <Mask>
+      <Rectangle modifiers={[foregroundStyle({ type: "material", material: "ultraThin" })]} />
+      <Mask.Content>
+        <Rectangle modifiers={[foregroundStyle({ type: "linearGradient", colors: maskColors(0.45), startPoint: { x: 0.5, y: 1 }, endPoint: { x: 0.5, y: 0 } })]} />
+      </Mask.Content>
+    </Mask>
+  </Host>;
+}
+
 const styles = StyleSheet.create((theme) => ({
   root: { borderRadius: theme.ui.radius.full, overflow: "hidden" },
   paper: { backgroundColor: theme.ui.color["bg-elev"], boxShadow: theme.ui.shadow.pill, overflow: "visible" },
@@ -141,4 +155,5 @@ const styles = StyleSheet.create((theme) => ({
   coverBase: { backgroundColor: theme.ui.color["bg-elev"] },
   coverTint: { backgroundColor: theme.ui.color.fill },
   blur: { position: "absolute", top: -BLUR_BLEED, left: -BLUR_BLEED, right: -BLUR_BLEED },
+  bottomBlur: { position: "absolute", left: 0, right: 0, bottom: 0 },
 }));

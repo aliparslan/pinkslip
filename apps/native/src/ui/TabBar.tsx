@@ -12,9 +12,10 @@ import { useTransitionProgress } from "react-native-screens";
 import { StyleSheet } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { Badge } from "./Badge";
-import { GlassThemeCover } from "./Floating";
+import { BottomEdgeBlur, GlassThemeCover } from "./Floating";
 import { TabIcon, type TabIconName } from "./Icon";
 import { motion, project, rubberBand, spring } from "./motion";
+import { useMotionTrial } from "./motion-trial";
 import { useToastLift } from "./Toast";
 
 /** A tab is a 56 slot with its 24 icon in the middle (Paper "C · Closer
@@ -585,6 +586,7 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
 
   // The pill is centred; scrolling down shrinks it towards the bottom edge.
   const pillWidth = count * PITCH + PAD_X * 2;
+  const blurred = useMotionTrial("tabBarBlur");
   const pillFrame = useAnimatedStyle(() => ({
     transform: [{ scale: 1 - (1 - COMPACT_SCALE) * compact.value }],
   }));
@@ -597,6 +599,7 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
   // Over a page it's off to the side, behind the page's edge: out of reach.
   return <RNAnimated.View pointerEvents={onJobPage ? "none" : "box-none"} accessibilityElementsHidden={onJobPage}
     style={[styles.bar, { height: bottom + PILL + room }, follow.clip]}>
+    {blurred ? <BottomEdgeBlur height={bottom + PILL + room} /> : null}
     <RNAnimated.View pointerEvents="box-none" style={[styles.fill, follow.content]}>
     {above ? <View pointerEvents="box-none" style={[styles.above, { bottom: bottom + PILL + ABOVE_GAP, height: aboveHeight }]}>{above}</View> : null}
     <GestureDetector gesture={drag}>

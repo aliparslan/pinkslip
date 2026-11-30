@@ -3,6 +3,7 @@ import { Children, createContext, Fragment, useContext, type ReactNode } from "r
 import { Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon } from "./Icon";
+import { RollingCount } from "./RollingCount";
 import { Text } from "./Text";
 
 /** The slot for a row's leading icon, so titles line up down the card. */
@@ -158,7 +159,7 @@ export function SectionHeader({ title, count, needsYou, leading, onPress, first,
           </View>
         </Menu>
       </View> : <Text role="section" tone={tone} flex>{title}</Text>}
-      {count !== undefined ? <Text role="section" tone={tone}>{String(count)}</Text> : null}
+      {count !== undefined ? <RollingCount value={String(count)} role="section" tone={tone} /> : null}
       {onPress ? <View style={styles.sectionChevron}><Icon name="disclosure" size={13} tone="ink-3" /></View> : null}
     </View>
   </>;

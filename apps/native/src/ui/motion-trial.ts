@@ -15,7 +15,7 @@ import { storage } from "../platform/storage";
  */
 export type MotionTrial = "undo" | "sheetFade" | "wheel" | "trackerLoad" | "pdfSettle"
   | "zoom" | "stampBar" | "stampOffer" | "trackerMove" | "jobsArrive" | "todayZoom" | "zoomLanding"
-  | "themeFade" | "chipFade" | "chipSlide" | "roleChip";
+  | "themeFade" | "chipFade" | "chipSlide" | "roleChip" | "tabBarBlur" | "countRoll";
 
 export const MOTION_TRIALS: { id: MotionTrial; title: string; today: string; proposed: string }[] = [
   { id: "undo", title: "Undo brings the job back", today: "It appears in one frame", proposed: "Hide played backwards" },
@@ -37,12 +37,14 @@ export const MOTION_TRIALS: { id: MotionTrial; title: string; today: string; pro
   { id: "chipFade", title: "A chip changes the list", today: "The rows cut over, late on Jobs", proposed: "Rows change at once, and only a slow wait dims them" },
   { id: "chipSlide", title: "A chip slides the rows", today: "Rows dim and come up", proposed: "Rows that stay slide, the rest fade" },
   // Not motion, but it's judged the same way (owner, Nov 10).
+  { id: "tabBarBlur", title: "Blur under the tab bar", today: "Rows run under the bar", proposed: "A light blur behind and under the bar" },
+  { id: "countRoll", title: "Counts roll", today: "A count changes in one frame", proposed: "Only the changed digits roll" },
   { id: "roleChip", title: "A Role chip on Jobs", today: "Level, Location, Pay", proposed: "Level, Role, Location, Pay" },
 ];
 
 const key = (id: MotionTrial) => `kit-motion-${id}`;
 /** Still being judged: off until switched on here, unlike the rest. */
-const OFF_UNTIL_ON: ReadonlySet<MotionTrial> = new Set(["chipSlide", "themeFade", "roleChip"]);
+const OFF_UNTIL_ON: ReadonlySet<MotionTrial> = new Set(["chipSlide", "themeFade", "roleChip", "tabBarBlur", "countRoll"]);
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 

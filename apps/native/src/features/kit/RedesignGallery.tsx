@@ -23,6 +23,19 @@ import { setTabMotion, TAB_MOTIONS, useTabMotion } from "../../ui/tab-motion";
 import { MotionTrialList } from "./MotionTrials";
 import { setWorkdayPages, useWorkdayPages } from "../apply/workday-pages";
 
+/** Kit: a section header whose count changes on a tap, to feel "Counts roll". */
+function CountsRollDemo() {
+  const [count, setCount] = useState(14);
+  return <View>
+    <SectionHeader title="Applied" count={count} first />
+    <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 8 }}>
+      <Button size="small" onPress={() => setCount((n) => Math.max(0, n - 1))}>One less</Button>
+      <Button size="small" onPress={() => setCount((n) => n + 1)}>One more</Button>
+      <Button size="small" onPress={() => setCount((n) => n + 9)}>Nine more</Button>
+    </View>
+  </View>;
+}
+
 const facts = [
   [{ label: "Level", value: "New grad" }, { label: "Pay", value: "$145K–$175K" }],
   [{ label: "Location", value: "Remote (US)" }],
@@ -59,6 +72,10 @@ export function RedesignGallery() {
 
     <Section title="Motion fixes" flush>
       <MotionTrialList />
+    </Section>
+
+    <Section title="Counts roll">
+      <CountsRollDemo />
     </Section>
 
     <Section title="Applying" flush>
