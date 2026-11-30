@@ -13,8 +13,10 @@ declare const styles: {
   readonly "missing": string;
   readonly "original": string;
   readonly "root": string;
+  readonly "spacer": string;
   readonly "textButton": string;
   readonly "ticket": string;
+  readonly "toolbar": string;
 };
 
 export default styles;

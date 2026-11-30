@@ -16,6 +16,7 @@
 .root[data-look="quiet"] {
   width: var(--ui-size-chip);
   height: var(--ui-size-chip);
+  border-radius: var(--ui-radius-sm);
   background: transparent;
   color: var(--ui-ink-2);
 }

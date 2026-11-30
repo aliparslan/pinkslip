@@ -11,6 +11,7 @@ declare const styles: {
   readonly "navigation": string;
   readonly "screenNav": string;
   readonly "screenTitle": string;
+  readonly "searchItem": string;
   readonly "sectionLink": string;
   readonly "sectionNav": string;
   readonly "sections": string;

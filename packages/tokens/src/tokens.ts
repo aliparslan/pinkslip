@@ -19,6 +19,7 @@
  * The equivalence check skips these names. See docs/kit-design-review.md.
  */
 export const intentionalDivergences: Record<string, string> = {
+  "--font-heading": "Untitled Sans for now (owner, 2026-11-29): Founders Grotesk's semibold headings pulled too hard on the website",
   "--radius-sm": "8px at every width; Svelte used 6px on desktop (a duplicate of radius-xs) and 8px on phones",
   "--radius-xl": "20px at every width; Svelte jumped from 14px to 20px below 900px",
   "--color-accent-fill": "new: filled controls use the pastel pink in both modes with dark text (9.1:1)",
@@ -76,7 +77,9 @@ export const base = {
   "--fs-2xl": "min(1.5rem, 36px)",
   "--fs-4xl": "min(2rem, 48px)",
   "--fs-root-title": "min(2.5rem, 56px)",
-  "--font-heading": '"Pinkslip Founders Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif',
+  // Owner, 2026-11-29: Untitled Sans everywhere on the website for now;
+  // Founders Grotesk's semibold pulled too hard. The face stays in fonts.css.
+  "--font-heading": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
   "--font-display": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
   "--font-sans": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
   "--font-mono": 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace',

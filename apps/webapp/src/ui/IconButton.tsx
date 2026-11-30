@@ -6,7 +6,7 @@ export interface IconButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonEle
   icon: PhosphorIcon;
   /** Required: the button has no words. */
   label: string;
-  /** `filled` is the app's: a 44 circle on the gray fill. `quiet` has no fill until hovered, for a row's menu. */
+  /** `filled` is the app's: a 44 circle on the gray fill. `quiet` is a toolbar's: a thin icon in a rounded square with no fill until hovered or open (owner, 2026-11-29: no circles, after Matter). */
   look?: "filled" | "quiet";
   ref?: Ref<HTMLButtonElement>;
 }
@@ -15,6 +15,6 @@ export interface IconButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonEle
  * round button with one icon. Menus pass their own props through it. */
 export function IconButton({ icon: Glyph, label, look = "filled", ref, ...rest }: IconButtonProps) {
   return <button ref={ref} type="button" className={styles.root} data-look={look} aria-label={label} {...rest}>
-    <Glyph size={20} weight="bold" aria-hidden />
+    <Glyph size={look === "quiet" ? 18 : 20} weight={look === "quiet" ? "regular" : "bold"} aria-hidden />
   </button>;
 }

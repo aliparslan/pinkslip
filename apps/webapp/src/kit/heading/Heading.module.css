@@ -3,7 +3,9 @@
 .root {
   margin: 0;
   color: var(--color-ink);
-  font-weight: 600;
+  /* Medium, as the app kit's display roles on the website (owner,
+     2026-11-29: Untitled Sans headings that lead by size, not weight). */
+  font-weight: 500;
   text-wrap: balance;
 }
 

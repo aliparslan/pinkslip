@@ -78,6 +78,29 @@
   white-space: nowrap;
 }
 
+/* In a toolbar: the small Button's height and type, sized to its words. */
+.row[data-size="small"] {
+  gap: var(--ui-space-2);
+}
+
+.row[data-size="small"] .capsule {
+  height: 36px;
+  flex: none;
+}
+
+.row[data-size="small"] :is(.main, .caret) {
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
+}
+
+.row[data-size="small"] .caret {
+  width: 36px;
+}
+
+.row[data-size="small"] .divider {
+  height: var(--ui-space-4);
+}
+
 .good {
   color: var(--ui-good);
 }

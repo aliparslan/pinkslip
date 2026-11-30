@@ -338,7 +338,7 @@ export const fontSize = {
 } as const;
 
 export const fontFamily = {
-  heading: "\"Pinkslip Founders Grotesk\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  heading: "\"Pinkslip Untitled Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
   display: "\"Pinkslip Untitled Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
   sans: "\"Pinkslip Untitled Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
   mono: "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, monospace",

@@ -151,6 +151,11 @@
   color: var(--ui-ink);
 }
 
+/* Search is a rail item only: the phone's tab bar keeps its three tabs. */
+.searchItem {
+  display: none;
+}
+
 .mark {
   display: block;
   flex: none;
@@ -174,10 +179,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--ui-space-2);
     height: 100dvh;
     overflow-y: auto;
-    padding: var(--space-6) var(--space-3);
+    padding: 0 var(--space-3) var(--space-6);
     border-block-start: 0;
     border-inline-end: 0.5px solid var(--ui-separator);
     background: var(--ui-bg);
@@ -186,12 +191,14 @@
 
   /* Mark only, like most apps' rails; the name is in the page title and the
      app icon's label. */
+  /* In a slot the toolbars' height, so the mark sits on their line. */
   .brand {
     display: grid;
     place-items: center;
-    width: var(--control-height);
-    height: var(--control-height);
-    border-radius: var(--radius-md);
+    width: var(--ui-size-icon-button);
+    height: var(--ui-size-icon-button);
+    flex: none;
+    border-radius: var(--ui-radius-sm);
   }
 
   .destinations {
@@ -202,14 +209,22 @@
   }
 
   /* The app's tab bar, standing up: icons in ink-2 at rest; the tab you're
-     on sits in the app's soft oval (`--ui-pill`), its icon filled in ink. */
+     on is filled in ink on the app's soft gray (`--ui-pill`), in a rounded
+     square as Matter's rail has it (owner, 2026-11-29: no circles). */
   .destination {
     justify-content: center;
-    width: var(--control-height);
-    height: var(--control-height);
+    width: calc(var(--ui-size-chip) + var(--ui-space-1));
+    height: calc(var(--ui-size-chip) + var(--ui-space-1));
     padding: 0;
-    border-radius: var(--radius-full);
+    border-radius: var(--ui-radius-sm);
     color: var(--ui-ink-2);
+  }
+
+  /* Search stands apart from the places, over a hairline. */
+  .searchItem {
+    display: block;
+    padding-block-end: var(--ui-space-2);
+    border-block-end: 0.5px solid var(--ui-separator);
   }
 
   @media (hover: hover) and (pointer: fine) {

@@ -35,25 +35,19 @@
     background: var(--color-bg-sunken);
   }
 
-  /* Jobs (owner, 2026-11-13): the list has the window to itself until a job
-     is picked, then the job docks beside it. The list is a container so its
-     rows can lay out by its own width (JobRow.module.css): one line each,
-     with place and pay while there is room. Tracker keeps the two columns
-     above until its own task. */
+  /* Jobs (owner, 2026-11-29, after Matter): two panes from the start, the
+     list in a narrow column and the job beside it, with "Select a job"
+     until one is open. The list is a container so its rows lay out by its
+     own width (JobRow.module.css): narrower than 560, the app's two-line
+     row. Each pane has its own toolbar along the top. Tracker keeps the two
+     columns above until its own task. */
   .root[data-lines] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .root[data-lines][data-detail] {
-    grid-template-columns: minmax(0, 1fr) minmax(440px, 40%);
-  }
-
-  .root[data-lines]:not([data-detail]) > .detail {
-    display: none;
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
   }
 
   /* The app's page colour under the app kit's rows. */
   .root[data-lines] > .list {
+    padding: 0;
     background: var(--ui-bg);
     container: joblines / inline-size;
   }
@@ -66,33 +60,11 @@
   }
 }
 
-/* "Select a job". */
+/* "Select a job": one quiet line in the middle of the pane. */
 .placeholder {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-3);
   min-height: 100%;
-  padding: var(--space-8);
+  padding: var(--ui-space-8);
+  place-content: center;
   text-align: center;
-}
-
-.placeholderMark {
-  display: grid;
-  place-items: center;
-  width: var(--control-height);
-  height: var(--control-height);
-  margin-block-end: var(--space-2);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elev);
-  box-shadow: var(--shadow-control-active);
-}
-
-.placeholderMessage {
-  max-width: 34ch;
-  margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--fs-md);
-  line-height: 1.5;
 }

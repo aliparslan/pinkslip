@@ -5,7 +5,8 @@ import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, MenuChoice, SearchField, Text as UiText } from "../../ui";
+import { Button as UiButton, IconButton as UiIconButton, MenuChoice, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
+import { setSearching, useSearching } from "./search-mode";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
 import type { JobRowJob } from "../jobs/JobRow";
@@ -86,6 +87,24 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     if ((next.q ?? "") !== (search.q ?? "")) onSearchChange(next);
   };
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
+  const searchOpen = useSearching();
+  const searching = searchOpen || Boolean(search.q);
+  const closeSearch = () => {
+    setText("");
+    commitSearch("");
+    setSearching(false);
+  };
+  // "/" opens search, as in most mail and feed readers.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if ((event.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      event.preventDefault();
+      setSearching(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const personalJobs = useMemo(() => feed.data?.pages.flatMap((page) => page.jobs), [feed.data]);
   const previewJobs = useMemo(
@@ -185,42 +204,57 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const filters = filterCount(search, available, defaults);
   const refinements = filters - (search.saved ? 1 : 0);
 
-  return <section className={styles.root} aria-labelledby="feed-title">
-    <UiText as="h1" role="largeTitle" id="feed-title">Jobs</UiText>
-    <UiText as="p" role="subhead" tone="ink-2">Early-career opportunities, straight from company career pages.</UiText>
-
-    <div className={styles.toolbar} role="search">
-      <SearchField
-        aria-label="Search jobs or companies"
-        placeholder="Search"
-        value={text}
-        onClear={() => { setText(""); commitSearch(""); }}
-        onChange={(event) => {
-          const value = event.target.value;
-          setText(value);
-          if (!reader) return;
-          if (timer.current !== null) window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => commitSearch(value), SEARCH_DEBOUNCE_MS);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || !reader) return;
-          event.preventDefault();
-          commitSearch(event.currentTarget.value);
-        }}
-      />
+  return <section className={styles.root} aria-labelledby="feed-title" data-pane={wide || undefined}>
+    {/* One toolbar line, as each of Matter's panes has (owner, 2026-11-29):
+        the title and a search button. Search is its own mode, from here,
+        the rail or "/": the line becomes the field until it's closed. */}
+    <div className={styles.bar} role={searching ? "search" : undefined}>
+      {searching ? <>
+        <VisuallyHidden><h1 id="feed-title">Jobs</h1></VisuallyHidden>
+        <div className={styles.search}>
+          <SearchField
+            aria-label="Search jobs or companies"
+            placeholder="Search jobs or companies"
+            look="bare"
+            autoFocus
+            value={text}
+            onChange={(event) => {
+              const value = event.target.value;
+              setText(value);
+              if (!reader) return;
+              if (timer.current !== null) window.clearTimeout(timer.current);
+              timer.current = window.setTimeout(() => commitSearch(value), SEARCH_DEBOUNCE_MS);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") { event.preventDefault(); closeSearch(); return; }
+              if (event.key !== "Enter" || !reader) return;
+              event.preventDefault();
+              commitSearch(event.currentTarget.value);
+            }}
+          />
+        </div>
+        <UiTooltip content="Close search" shortcut="Esc"><UiIconButton icon={X} label="Close search" look="quiet" onClick={closeSearch} /></UiTooltip>
+      </> : <>
+        <UiText as="h1" role="section" id="feed-title">Jobs</UiText>
+        <span className={styles.spacer} />
+        <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet" onClick={() => setSearching(true)} /></UiTooltip>
+      </>}
     </div>
-    {/* The app's chips (owner, 2026-11-29: the website takes the app's filters). */}
-    {reader && <QuickFilters search={search} onSearchChange={onSearchChange} stages={available}
-      roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark} />}
 
-    {reader && profile && (!profile.onboarding_completed_at || profile.onboarding_version < ONBOARDING_VERSION) && <SetupPrompt />}
+    <div className={styles.head}>
+      {/* The app's chips (owner, 2026-11-29: the website takes the app's filters). */}
+      {reader && <QuickFilters search={search} onSearchChange={onSearchChange} stages={available}
+        roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark} />}
 
-    {/* The app's note, quiet and boxless (JobsFeed.tsx): what's late and why it matters. */}
-    {pollStale && lastPolled && <p className={styles.stale}>
-      <WarningCircle size={16} aria-hidden />
-      <span suppressHydrationWarning>Updated {timeAgo(lastPolled)}. New jobs may be missing.</span>
-      <UiButton variant="text" onClick={refresh} disabled={feed.isRefetching}>Refresh</UiButton>
-    </p>}
+      {reader && profile && (!profile.onboarding_completed_at || profile.onboarding_version < ONBOARDING_VERSION) && <SetupPrompt />}
+
+      {/* The app's note, quiet and boxless (JobsFeed.tsx): what's late and why it matters. */}
+      {pollStale && lastPolled && <p className={styles.stale}>
+        <WarningCircle size={16} aria-hidden />
+        <span suppressHydrationWarning>Updated {timeAgo(lastPolled)}. New jobs may be missing.</span>
+        <UiButton variant="text" onClick={refresh} disabled={feed.isRefetching}>Refresh</UiButton>
+      </p>}
+    </div>
 
     <VisuallyHidden><span role="status" aria-live="polite" aria-atomic="true">{announcement}</span></VisuallyHidden>
 

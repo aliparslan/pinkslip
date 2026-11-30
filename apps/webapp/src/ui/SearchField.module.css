@@ -16,6 +16,18 @@
   outline-offset: 2px;
 }
 
+/* In a toolbar: the line is the field, so no capsule and no ring of its
+   own; the caret shows where you are. */
+.root[data-look="bare"] {
+  height: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+.root[data-look="bare"]:focus-within {
+  outline: 0;
+}
+
 .icon {
   flex: none;
   color: var(--ui-ink-3);

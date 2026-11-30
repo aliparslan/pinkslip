@@ -19,6 +19,9 @@ export interface ApplyButtonProps {
   /** Apply for me's caret: fill everything but stop short of Submit. */
   onCheckFirst?: () => void;
   describedBy?: string;
+  /** `small` for a toolbar: the capsule sizes to its words, 36 high, as the
+   * small Button. `large` fills its row at the app's 50. */
+  size?: "large" | "small";
 }
 
 /** Pink when the next move is yours; gray while Pinkslip is doing it or it's done. */
@@ -86,14 +89,14 @@ const BotGlyph = ({ size }: { size?: number }) => <BotMark size={size} />;
  * Check first and Apply myself. On the website plain Apply says where it
  * goes, since it leaves Pinkslip for the employer's site (owner, 2026-11-13).
  */
-export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy }: ApplyButtonProps) {
+export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy, size = "large" }: ApplyButtonProps) {
   const pink = isPink(state);
   const label = words(state);
   const share = filledShare(state);
   const live = state.kind === "apply" ? pink && Boolean(onPress) : Boolean(onPress);
   const caret = state.kind === "applyForMe" && onApplyMyself;
-  return <div className={styles.row}>
-    {hasSave(state) && onSave && <Button icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
+  return <div className={styles.row} data-size={size}>
+    {hasSave(state) && onSave && <Button size={size} icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
       aria-label={saved ? "Saved. Remove from saved jobs" : "Save job"} onClick={onSave}>{saved ? "Saved" : "Save"}</Button>}
     <div className={styles.capsule} data-pink={pink || undefined} data-quiet={state.kind === "apply" && !pink || undefined}
       style={share === null ? undefined : { "--_fill": share } as CSSProperties}>

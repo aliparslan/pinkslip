@@ -13,9 +13,11 @@ export interface MenuProps {
 }
 
 /**
- * The app's menus are iOS's own: a rounded sheet of rows grown out of what
- * opened it. This is that look for the web: the sheet colour, a 12 corner, a
- * lift, rows at the list-row height in Body, a check before what's chosen.
+ * A menu grown out of what opened it, on the app's sheet colour with its
+ * lift. The app's are iOS's own, big rows with the icon at the end; on a
+ * computer it takes Matter's desktop menu instead (owner, 2026-11-29):
+ * compact rows in Subhead, each with its icon first and any key at the end,
+ * in groups split by a hairline, the pointed-at row on a rounded fill.
  */
 export function Menu({ trigger, align = "start", label, children }: MenuProps) {
   return <BaseMenu.Root>
@@ -35,15 +37,18 @@ export interface MenuItemProps {
   icon?: MenuGlyph;
   tone?: "default" | "danger";
   disabled?: boolean;
+  /** The key that does the same from the page ("H"), shown at the end. */
+  shortcut?: string;
   onSelect: () => void;
   children: ReactNode;
 }
 
-/** An action. Its icon sits at the row's end, as iOS draws it. */
-export function MenuItem({ icon: Glyph, tone = "default", disabled, onSelect, children }: MenuItemProps) {
+/** An action: its icon, its words, and its key if it has one. */
+export function MenuItem({ icon: Glyph, tone = "default", disabled, shortcut, onSelect, children }: MenuItemProps) {
   return <BaseMenu.Item className={styles.item} data-tone={tone} disabled={disabled} onClick={onSelect}>
+    {Glyph && <span className={styles.icon}><Glyph size={16} aria-hidden /></span>}
     <span className={styles.label}>{children}</span>
-    {Glyph && <Glyph size={18} aria-hidden />}
+    {shortcut && <kbd className={styles.shortcut}>{shortcut}</kbd>}
   </BaseMenu.Item>;
 }
 

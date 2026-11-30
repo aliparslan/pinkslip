@@ -184,3 +184,35 @@
   min-width: 0;
   flex: 1;
 }
+
+/* Beside the list (owner, 2026-11-29, after Matter): the actions in a
+   toolbar along the top at the list toolbar's height, over the same
+   hairline, and the job in a centred reading column. */
+.toolbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  height: var(--ui-size-icon-button);
+  flex: none;
+  align-items: center;
+  padding: 0 var(--ui-space-2);
+  background: var(--ui-bg);
+  border-block-end: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-1);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.toolbar > :last-child {
+  margin-inline-start: var(--ui-space-2);
+}
+
+.root[data-pane] .body {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: var(--ui-space-8) var(--ui-size-gutter) var(--ui-space-10);
+}

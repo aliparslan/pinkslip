@@ -2,7 +2,7 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CheckCircle,
+  ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CaretDown, CaretUp, CheckCircle,
   DotsThree, EnvelopeSimple, EyeSlash, Flag, Prohibit, Export, Sparkle, ThumbsDown, X,
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
@@ -13,7 +13,7 @@ import {
   useUnmarkApplied, useUnsaveJob,
 } from "@pinkslip/data";
 import { AlertDialog, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../kit";
-import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, type ApplyState } from "../../ui";
+import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, Tooltip, type ApplyState } from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
 import { SendQuestions } from "../apply/SendQuestions";
@@ -24,6 +24,7 @@ import type { JobOrigin } from "../jobs/JobRow";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { jobRoot } from "../navigation/back-target";
 import { useNeighbours } from "../split/neighbours";
+import { useSplit } from "../jobs/split";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { JobNotFoundPage } from "../states/PageStates";
 import { openApplication } from "./application-return";
@@ -140,7 +141,17 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   useEffect(() => { if (requestedThread) setEmailing(true); }, [requestedThread]);
 
   const profile = usePreferences(access.personal).data?.search_profile;
-  const rows = useMemo(() => ticketRows(job as Job, profile), [job, profile]);
+  // Beside the list (owner, 2026-11-29) the ticket is as wide as the
+  // reading column, so its facts sit in one row of four with the places
+  // under them; alone on a phone it keeps the app's rows.
+  const wide = useSplit();
+  const rows = useMemo(() => {
+    const app = ticketRows(job as Job, profile);
+    if (!wide) return app;
+    const facts = app.flat();
+    const places = facts.filter((fact) => fact.label.startsWith("Location"));
+    return [facts.filter((fact) => !places.includes(fact)), places].filter((row) => row.length > 0);
+  }, [job, profile, wide]);
   const fits = useMemo(() => fitsYourSearch(job as Job, profile), [job, profile]);
   const blocks = useMemo(() => parseJobDescription(job.description, { title: job.title, companyName: job.company_name }),
     [job.description, job.title, job.company_name]);
@@ -235,7 +246,52 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     : status.kind === "applied" ? { kind: "applied", date: status.date }
     : { kind: "stage", stage: status.stage, label: status.label };
 
-  return <article className={styles.root} aria-labelledby="job-title">
+  const statusLine = (closed || !job.url) && !applied ? <p className={styles.barStatus} id="application-status">
+    {closed ? "This listing is closed." : "Application link unavailable."}
+    {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button>}
+  </p> : null;
+  // Grouped as Matter groups its menu (owner, 2026-11-29), with the page's
+  // own key beside what has one.
+  const moreMenu = (look: "filled" | "quiet") => <Menu align="end" label="More job actions" trigger={<IconButton icon={DotsThree} label="More job actions" look={look} />}>
+    {flow.stop && <><MenuItem icon={X} onSelect={flow.stop}>Stop applying</MenuItem><MenuSeparator /></>}
+    {access.personal && <>
+      {applied
+        ? <MenuItem icon={ArrowUUpLeft} onSelect={() => setApplied(false)}>I didn't apply</MenuItem>
+        : <MenuItem icon={CheckCircle} onSelect={() => setApplied(true)}>I applied</MenuItem>}
+      {!applied && <MenuItem icon={ThumbsDown} shortcut="H" onSelect={() => notInterested()}>Not interested</MenuItem>}
+      <MenuSeparator />
+    </>}
+    {(outreach || (tailoringShown && access.personal)) && <>
+      {outreach && <MenuItem icon={EnvelopeSimple} onSelect={() => setEmailing(true)}>Email recruiter</MenuItem>}
+      {tailoringShown && access.personal && <MenuItem icon={Sparkle} onSelect={() => void navigate({ to: "/tailor/$jobId", params: { jobId: job.id }, search: from ? { from } : {} })}>Tailor resume</MenuItem>}
+      <MenuSeparator />
+    </>}
+    <MenuItem icon={Export} onSelect={() => void share(job)}>Share</MenuItem>
+    {access.personal && <>
+      <MenuSeparator />
+      {job.company_id && <MenuItem icon={EyeSlash} onSelect={hideTheCompany}>Hide {job.company_name}</MenuItem>}
+      <MenuItem icon={Flag} onSelect={() => setReporting(true)}>Report listing</MenuItem>
+    </>}
+    {access.admin && <>
+      <MenuSeparator />
+      <MenuItem icon={Prohibit} tone="danger" onSelect={() => setConfirmBlock(true)}>Block for everyone</MenuItem>
+    </>}
+  </Menu>;
+  const applyButton = (size: "large" | "small") => <ApplyButton size={size} state={applyState} saved={saved} onSave={access.canRead ? toggleSave : undefined}
+            onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
+            onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
+            describedBy={closed || !job.url ? "application-status" : undefined} />;
+
+  return <article className={styles.root} aria-labelledby="job-title" data-pane={wide || undefined}>
+    {/* Beside the list, Matter's way (owner, 2026-11-29): the job's actions
+        in a toolbar along the top, the list's neighbours on the left. */}
+    {wide && <div className={styles.toolbar}>
+      <Tooltip content="Previous job" shortcut="K"><IconButton icon={CaretUp} label="Previous job" look="quiet" disabled={!previous} onClick={() => previous && navigateTo(previous)} /></Tooltip>
+      <Tooltip content="Next job" shortcut="J"><IconButton icon={CaretDown} label="Next job" look="quiet" disabled={!next} onClick={() => next && navigateTo(next)} /></Tooltip>
+      <span className={styles.spacer} />
+      {moreMenu("quiet")}
+      {applyButton("small")}
+    </div>}
     <div className={styles.body}>
       <header className={styles.identity}>
         <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
@@ -244,6 +300,8 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
           <Text as="h1" role="title2" id="job-title">{plainText(job.title)}</Text>
         </div>
       </header>
+
+      {wide && statusLine}
 
       <div className={styles.ticket}><Ticket rows={rows} stub={ticketStub(asJob)} torn={applied || flow.wentOut} /></div>
 
@@ -272,36 +330,13 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
       </section>
     </div>
 
-    <div className={styles.bar}>
-      {(closed || !job.url) && !applied && <p className={styles.barStatus} id="application-status">
-        {closed ? "This listing is closed." : "Application link unavailable."}
-        {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button>}
-      </p>}
+    {!wide && <div className={styles.bar}>
+      {statusLine}
       <div className={styles.actions}>
-        <Menu label="More job actions" trigger={<IconButton icon={DotsThree} label="More job actions" />}>
-          {flow.stop && <MenuItem icon={X} onSelect={flow.stop}>Stop applying</MenuItem>}
-          {access.personal && (applied
-            ? <MenuItem icon={ArrowUUpLeft} onSelect={() => setApplied(false)}>I didn't apply</MenuItem>
-            : <MenuItem icon={CheckCircle} onSelect={() => setApplied(true)}>I applied</MenuItem>)}
-          {access.personal && !applied && <MenuItem icon={ThumbsDown} onSelect={() => notInterested()}>Not interested</MenuItem>}
-          {outreach && <MenuItem icon={EnvelopeSimple} onSelect={() => setEmailing(true)}>Email recruiter</MenuItem>}
-          {tailoringShown && access.personal && <MenuItem icon={Sparkle} onSelect={() => void navigate({ to: "/tailor/$jobId", params: { jobId: job.id }, search: from ? { from } : {} })}>Tailor resume</MenuItem>}
-          <MenuItem icon={Export} onSelect={() => void share(job)}>Share</MenuItem>
-          {access.personal && job.company_id && <MenuItem icon={EyeSlash} onSelect={hideTheCompany}>Hide {job.company_name}</MenuItem>}
-          {access.personal && <MenuItem icon={Flag} onSelect={() => setReporting(true)}>Report listing</MenuItem>}
-          {access.admin && <>
-            <MenuSeparator />
-            <MenuItem icon={Prohibit} tone="danger" onSelect={() => setConfirmBlock(true)}>Block for everyone</MenuItem>
-          </>}
-        </Menu>
-        <div className={styles.apply}>
-          <ApplyButton state={applyState} saved={saved} onSave={access.canRead ? toggleSave : undefined}
-            onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
-            onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
-            describedBy={closed || !job.url ? "application-status" : undefined} />
-        </div>
+        {moreMenu("filled")}
+        <div className={styles.apply}>{applyButton("large")}</div>
       </div>
-    </div>
+    </div>}
 
     {autoApply && <ApplicationPrepSheet jobId={job.id} companyName={job.company_name} open={preparing} onOpenChange={setPreparing} onOpenApplication={apply} />}
     {outreach && <OutreachDialog jobId={job.id} companyName={job.company_name} threadId={requestedThread} open={emailing} onOpenChange={setEmailing} />}

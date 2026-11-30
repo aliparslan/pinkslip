@@ -1,11 +1,13 @@
 import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { BookmarkSimple, Briefcase, CaretLeft, UserCircle, type Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { IconButtonAnchor, Tooltip } from "../../kit";
+import { BookmarkSimple, Briefcase, CaretLeft, MagnifyingGlass, UserCircle, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { IconButtonAnchor } from "../../kit";
+import { Tooltip } from "../../ui";
 import { adminPages, pages, type SectionPath } from "../navigation/pages";
 import { backTarget, jobRoot } from "../navigation/back-target";
 import { OfflineBanner } from "../states/OfflineBanner";
 import { rememberedFeedSearch } from "../feed/criteria";
+import { setSearching, useSearching } from "../feed/search-mode";
 import { BrandMark } from "./BrandMark";
 import styles from "./Shell.module.css";
 
@@ -46,6 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const page = useMatches({ select: (matches) => matches.at(-1)?.staticData.page });
   const root = page?.root === "jobs" && page.depth > 0 && jobRoot(location.search) !== "/" ? "library" : page?.root;
   const admin = page?.shell === "admin";
+  const searching = useSearching();
   const goBack = () => {
     if (canGoBack) router.history.back();
     else if (page) void router.navigate({ href: backTarget(page, location.pathname, location.search), replace: true });
@@ -58,13 +61,26 @@ export function Shell({ children }: { children: ReactNode }) {
     <a href="#main" className={styles.skip}>Skip to content</a>
     <nav aria-label="Main navigation" className={styles.navigation}>
       <Link to="/" className={styles.brand} aria-label="Pinkslip home">
-        {/* The app icon's drawing without its tile, sitting on the page; at 40
-            it's the full mark, ruled lines and all (owner, 2026-11-29). */}
-        <BrandMark size={40} />
+        {/* The app icon's drawing without its tile, sitting on the page
+            (owner, 2026-11-29), small enough to sit in the toolbars' line
+            beside it, as Matter's does. */}
+        <BrandMark size={28} />
       </Link>
       <ul className={styles.destinations}>
+        {/* Search first, as Matter's rail has it (owner, 2026-11-29): it
+            opens Jobs' list as a search. Wide screens only. */}
+        <li className={styles.searchItem}>
+          <Tooltip content="Search" shortcut="/" side="right">
+            <Link to="/" search={rememberedFeedSearch()} className={styles.destination}
+              data-active={searching && root === "jobs" || undefined}
+              onClick={() => setSearching(true)}>
+              <MagnifyingGlass size={20} aria-hidden />
+              <span className={styles.label}>Search</span>
+            </Link>
+          </Tooltip>
+        </li>
         {destinations.map((destination) => {
-          const active = root === destination.root;
+          const active = root === destination.root && !(searching && destination.root === "jobs");
           const Glyph = destination.icon;
           return <li key={destination.to}>
             <Tooltip content={destination.label} side="right">
@@ -76,7 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 data-active={active || undefined}
                 aria-current={active ? "page" : undefined}
               >
-                <Glyph size={22} weight={active ? "fill" : "regular"} aria-hidden />
+                <Glyph size={20} weight={active ? "fill" : "regular"} aria-hidden />
                 <span className={styles.label}>{destination.label}</span>
               </Link>
             </Tooltip>

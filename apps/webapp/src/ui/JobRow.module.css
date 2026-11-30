@@ -217,3 +217,39 @@
     text-align: end;
   }
 }
+
+/* The narrow list beside a job (two panes, owner 2026-11-29, after
+   Matter): rows sit inset with rounded corners and no rules between them,
+   the open one on the app's fill. The title keeps to one line and fades
+   out at its end rather than stopping on an ellipsis, so every row is the
+   same height; the job beside it has the whole title. */
+@container joblines (max-width: 559px) {
+  .row {
+    min-height: 0;
+    margin-inline: var(--ui-space-2);
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+  }
+
+  .logo {
+    width: calc(var(--ui-size-keyline) - var(--ui-space-2));
+    padding: var(--ui-space-3) 0 var(--ui-space-3) var(--ui-space-2);
+  }
+
+  .text {
+    padding-inline-end: calc(var(--ui-space-2) + var(--_row-end, 0px));
+    border-block-end: 0;
+  }
+
+  .title {
+    display: block;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-8)), transparent);
+    white-space: nowrap;
+  }
+
+  .facts {
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-8)), transparent);
+    text-overflow: clip;
+  }
+}

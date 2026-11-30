@@ -3,8 +3,6 @@ declare const styles: {
   readonly "detail": string;
   readonly "list": string;
   readonly "placeholder": string;
-  readonly "placeholderMark": string;
-  readonly "placeholderMessage": string;
   readonly "root": string;
 };
 

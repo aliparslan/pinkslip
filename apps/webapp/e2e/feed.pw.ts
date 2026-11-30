@@ -17,6 +17,9 @@ test.describe("feed", () => {
     await page.goto("/");
     await expect(page.locator('[data-job-id="job-b"]')).toBeVisible();
 
+    // Search is its own mode: "/" turns the list's toolbar into the field.
+    await expect(page.getByRole("searchbox", { name: "Search jobs or companies" })).toHaveCount(0);
+    await page.keyboard.press("/");
     await page.getByRole("searchbox", { name: "Search jobs or companies" }).fill("platform");
     await expect(page).toHaveURL(/[?&]q=platform/);
     await expect.poll(() => requests.at(-1)?.searchParams.get("q")).toBe("platform");
@@ -131,19 +134,20 @@ test.describe("job page", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await installApiMocks(page, { jobs });
     await page.goto("/");
-    // Jobs has the window until a job is picked: no empty pane, one line per job.
-    await expect(page.getByRole("heading", { name: "Select a job" })).toBeHidden();
+    // Two panes from the start (owner, 2026-11-29): the list in a narrow
+    // column of the app's rows, and the empty side says how to begin.
+    await expect(page.getByText("Pick a job to read it here, or press J for the first.")).toBeVisible();
     const row = page.locator('[data-job-id="job-b"]');
-    const alone = (await row.boundingBox())?.width ?? 0;
-    expect((await row.boundingBox())?.height).toBe(44);
+    const width = (await row.boundingBox())?.width ?? 0;
+    expect(width).toBeLessThan(440);
     await expect(page.getByRole("list", { name: "Jobs" }).getByRole("heading", { level: 2 }).first()).toBeVisible();
     await row.click();
     await expect(page).toHaveURL("/jobs/job-b");
     await expect(page.getByRole("heading", { level: 1, name: "Platform Engineer" })).toBeVisible();
     await expect(page.locator('[data-job-id="job-b"]')).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("link", { name: "Back", exact: true })).toBeHidden();
-    // The job docks beside the list, which gives up part of its width.
-    expect((await row.boundingBox())?.width).toBeLessThan(alone);
+    // The list keeps its width with the job open.
+    expect((await row.boundingBox())?.width).toBe(width);
 
     // j/k step through the list.
     await page.keyboard.press("j");
@@ -249,7 +253,7 @@ test.describe("library", () => {
 
     await page.getByRole("tab", { name: /Applied/ }).click();
     await expect(page).toHaveURL("/library/applied");
-    await expect(page.locator('[data-job-id="applied-1"]')).toContainText(/Applied \d+d ago/);
+    await expect(page.locator('[data-job-id="applied-1"]')).toContainText(/Applied \d+(d|mo) ago/);
     await expect(page.locator('[data-job-id="applied-1"]')).toHaveAttribute("href", "/jobs/applied-1?from=library-applied");
   });
 });
