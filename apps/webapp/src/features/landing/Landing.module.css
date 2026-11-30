@@ -60,32 +60,40 @@
 }
 
 /* The hero: a headline, one fact, two ways in. */
+/* The hero: a big, plain statement on the left and the hand of real job
+   tickets on the right (owner, 2026-11-30: the first version had no
+   character). The headline is deskType's display size, tight, Medium, so the page leads with words that sound sure.
+   Stacked and centred on a phone. */
 .hero {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   align-items: center;
-  padding-block: calc(var(--ui-space-10) * 1.5) var(--ui-space-8);
-  text-align: center;
-  --_hero-size: var(--ui-type-large-title-size);
-  --_hero-line: var(--ui-type-large-title-line);
+  padding-block: var(--ui-space-10) var(--ui-space-8);
+  gap: var(--ui-space-10);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.hero > * {
-  max-width: 44rem;
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .title {
+  max-width: 13ch;
   margin: 0;
   font-family: var(--ui-font-display);
-  font-size: var(--_hero-size);
+  font-size: var(--ui-desk-type-display-size);
   font-weight: 500;
-  letter-spacing: var(--ui-type-large-title-tracking);
-  line-height: var(--_hero-line);
+  /* intentional: display type this large needs tighter tracking than any token */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  letter-spacing: -0.03em;
+  line-height: var(--ui-desk-type-display-line);
   text-wrap: balance;
 }
 
 .lede {
-  margin: var(--ui-space-4) 0 0;
+  max-width: 34rem;
+  margin: var(--ui-space-5) 0 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-type-long-text-size);
   line-height: var(--ui-type-long-text-line);
@@ -95,9 +103,28 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   margin-block-start: var(--ui-space-8);
   gap: var(--ui-space-3);
+}
+
+/* The closing keeps its buttons centred under its line. */
+.closing .actions {
+  justify-content: center;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    min-height: calc(100dvh - var(--ui-desk-size-toolbar) - var(--ui-space-4));
+    max-height: 56rem;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .title {
+    font-size: var(--ui-desk-type-display-compact-size);
+    line-height: var(--ui-desk-type-display-compact-line);
+  }
 }
 
 /* A section of text beside a product panel. Stacked on a phone; the jobs
@@ -116,10 +143,33 @@
 .heading {
   margin: 0;
   font-family: var(--ui-font-display);
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--ui-type-title-1-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-heading-line);
+  line-height: var(--ui-type-title-1-line);
   text-wrap: balance;
+}
+
+/* Between sections, a ticket's perforation: the page is cut from the same
+   paper as the hero's tickets. Centred in the gap between sections. */
+.split::before,
+.column::before,
+.closing::before {
+  display: block;
+  height: 3px;
+  align-self: stretch;
+  margin-block-end: var(--_section);
+  /* intentional: punched holes, a gradient per hole, as ui/Ticket draws them */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  background: radial-gradient(circle at 3px 1.5px, var(--ui-ink-4) 1.5px, transparent 1.6px) repeat-x;
+  background-size: 8px 3px;
+  content: "";
+  grid-column: 1 / -1;
+}
+
+/* The record of what was sent, on the carbon copy's pink paper: the
+   logo's own slip. */
+.panel[data-carbon] {
+  background: color-mix(in oklch, var(--ui-accent) 12%, var(--ui-paper));
 }
 
 .body {
@@ -310,4 +360,10 @@
   .caret {
     transition: none;
   }
+}
+
+/* The price, printed as a ticket of its own. */
+.priceTicket {
+  max-width: 26rem;
+  margin-block-start: var(--ui-space-5);
 }

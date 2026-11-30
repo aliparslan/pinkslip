@@ -15,6 +15,7 @@ declare const styles: {
   readonly "header": string;
   readonly "heading": string;
   readonly "hero": string;
+  readonly "heroCopy": string;
   readonly "item": string;
   readonly "lede": string;
   readonly "legal": string;
@@ -25,6 +26,7 @@ declare const styles: {
   readonly "page": string;
   readonly "panel": string;
   readonly "plain": string;
+  readonly "priceTicket": string;
   readonly "question": string;
   readonly "split": string;
   readonly "title": string;

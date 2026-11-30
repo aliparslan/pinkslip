@@ -315,6 +315,10 @@
     --ui-desk-type-heading-line: 2rem;
     --ui-desk-type-reading-size: 1rem;
     --ui-desk-type-reading-line: 1.625rem;
+    --ui-desk-type-display-size: 3.75rem;
+    --ui-desk-type-display-line: 3.875rem;
+    --ui-desk-type-display-compact-size: 2.5rem;
+    --ui-desk-type-display-compact-line: 2.75rem;
     --ui-desk-size-rail: 64px;
     --ui-desk-size-rail-button-width: 44px;
     --ui-desk-size-rail-button-height: 40px;

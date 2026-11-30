@@ -5,6 +5,7 @@ declare const styles: {
   readonly "fact": string;
   readonly "grainFill": string;
   readonly "halfNotch": string;
+  readonly "head": string;
   readonly "label": string;
   readonly "matched": string;
   readonly "notchLeft": string;

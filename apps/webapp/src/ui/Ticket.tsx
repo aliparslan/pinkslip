@@ -1,7 +1,7 @@
 import { CaretRight, CheckCircle } from "@phosphor-icons/react";
 import { fallTime, stubPose } from "@pinkslip/core/stub-motion";
 import { TEAR_STRIP, tornEdge } from "@pinkslip/core/torn-edge";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import styles from "./Ticket.module.css";
 
 export interface TicketFact {
@@ -23,6 +23,9 @@ export interface TicketProps {
   /** After Apply the stub has torn off into Tracker; the ticket keeps a torn
    * edge. Turning true while the ticket is on screen tears the stub off. */
   torn?: boolean;
+  /** Printed above the facts, on the same paper: the landing page's tickets
+   * carry their company and title here. */
+  head?: ReactNode;
 }
 
 /** How far the stub drops: the app's fall with nothing to catch it. */
@@ -38,7 +41,7 @@ const SHORT_DROP = 56;
  * just goes. The page behind shows through the holes, so it belongs on
  * `--ui-bg`.
  */
-export function Ticket({ rows, stub, torn = false }: TicketProps) {
+export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
   const root = useRef<HTMLDivElement>(null);
   const width = useWidth(root);
   const held = useRef<HTMLDivElement>(null);
@@ -83,6 +86,7 @@ export function Ticket({ rows, stub, torn = false }: TicketProps) {
 
   const cut = torn || flight !== null;
   return <div ref={root} className={styles.ticket} data-torn={cut || undefined}>
+    {head && <div className={styles.head}>{head}</div>}
     {rows.map((row, index) => <dl key={index} className={styles.row}>
       {row.map((fact) => <div key={fact.label} className={styles.fact}>
         <dt className={styles.label}>{fact.label}</dt>

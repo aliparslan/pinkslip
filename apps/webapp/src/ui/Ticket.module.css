@@ -22,6 +22,14 @@
   pointer-events: none;
 }
 
+.head {
+  padding: var(--ui-space-3) 0;
+}
+
+.head + .row {
+  border-block-start: 1px solid var(--ui-separator);
+}
+
 .row {
   display: flex;
   margin: 0;

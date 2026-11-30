@@ -55,9 +55,9 @@ export function SentSample() {
           <Text role="footnote" weight="medium" tone="ink-2">Answers</Text>
           <ul className={styles.answers}>
             {ANSWERS.map((answer) => <li key={answer.label} className={styles.answer}>
-              <Text role="footnote" tone="ink-3">{answer.label}</Text>
+              <Text role="footnote" tone="ink-2">{answer.label}</Text>
               <Text role="subhead">{answer.value}</Text>
-              {answer.source && <Text role="footnote" tone="ink-3">{answer.source}</Text>}
+              {answer.source && <Text role="footnote" tone="ink-2">{answer.source}</Text>}
             </li>)}
           </ul>
         </div>

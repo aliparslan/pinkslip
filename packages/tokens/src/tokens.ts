@@ -551,6 +551,10 @@ export const deskType = {
   heading: { size: 26, line: 32 },
   /** A posting's text. */
   reading: { size: 16, line: 26 },
+  /** The landing page's headline (owner, 2026-11-30: lead with words that
+   * sound sure), and the same on a phone. */
+  display: { size: 60, line: 62 },
+  displayCompact: { size: 40, line: 44 },
 } as const;
 
 /** Matter's fixed sizes, and Pinkslip's two-line row built from them. */

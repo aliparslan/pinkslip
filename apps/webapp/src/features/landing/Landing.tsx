@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { CaretDown } from "@phosphor-icons/react";
-import { Text, ButtonLink } from "../../ui";
+import { ButtonLink, Text, Ticket } from "../../ui";
 import { BrandMark } from "../shell/BrandMark";
+import { HeroTickets } from "./HeroTickets";
 import { LandingJobs } from "./LandingJobs";
 import { SentSample } from "./SentSample";
 import styles from "./Landing.module.css";
@@ -84,11 +85,14 @@ export function Landing() {
 
     <main id="main" className={styles.main}>
       <section className={styles.hero} aria-labelledby="landing-title">
-        <h1 id="landing-title" className={styles.title}>One place for your whole job search.</h1>
-        <p className={styles.lede}>
-          Jobs are read from companies’ own careers pages, and Apply for me keeps a copy of everything it sent.
-        </p>
-        <Actions />
+        <div className={styles.heroCopy}>
+          <h1 id="landing-title" className={styles.title}>One place for your whole job search.</h1>
+          <p className={styles.lede}>
+            Jobs are read from companies’ own careers pages, and Apply for me keeps a copy of everything it sent.
+          </p>
+          <Actions />
+        </div>
+        <HeroTickets />
       </section>
 
       <LandingJobs />
@@ -100,7 +104,7 @@ export function Landing() {
             Apply for me fills in the company’s form with your resume and saved answers. Afterwards the answers, the file and the confirmation page stay on the job.
           </p>
         </div>
-        <div className={styles.panel}>
+        <div className={styles.panel} data-carbon="">
           <SentSample />
         </div>
       </section>
@@ -117,7 +121,12 @@ export function Landing() {
 
       <section className={styles.column} aria-labelledby="landing-price">
         <h2 id="landing-price" className={styles.heading}>Price</h2>
-        <p className={styles.body}>Free: 3 applications a week.</p>
+        <div className={styles.priceTicket}>
+          <Ticket rows={[
+            [{ label: "Plan", value: "Free" }, { label: "Apply for me", value: "3 a week" }],
+            [{ label: "Searching, saving and tracking", value: "Always free" }],
+          ]} stub="No card needed" />
+        </div>
       </section>
 
       <section className={styles.column} aria-labelledby="landing-questions">
