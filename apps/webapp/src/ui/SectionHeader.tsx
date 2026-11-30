@@ -14,9 +14,6 @@ export interface SectionHeaderProps {
   menu?: ReactNode;
   /** The menu's name for screen readers. */
   menuLabel?: string;
-  /** A line that says something ("Nothing new since 4:13 PM") rather than
-   * naming a group: quieter, and never a menu. */
-  note?: boolean;
 }
 
 /** `SectionHeader` from the app's kit (apps/native/src/ui/List.tsx): the name
@@ -24,9 +21,8 @@ export interface SectionHeaderProps {
  * far right, in the same size and colour (owner, 2026-11-08). With a menu
  * the name is a button with a caret, as Jobs' sort sits on its first heading
  * in the app (owner, 2026-11-09). */
-export function SectionHeader({ title, count, first, menu, menuLabel, note }: SectionHeaderProps) {
+export function SectionHeader({ title, count, first, menu, menuLabel }: SectionHeaderProps) {
   const name = <Text role="section">{title || "\u00A0"}</Text>;
-  if (note) return <p className={styles.root} data-note="" data-first={first || undefined}><Text role="footnote" tone="ink-3">{title}</Text></p>;
   return <h2 className={styles.root} data-first={first || undefined} aria-hidden={title ? undefined : true}>
     <span className={styles.title}>{menu && title
       ? <Menu label={menuLabel} trigger={<button type="button" className={styles.menuName}>{name}<CaretDown size={12} weight="bold" aria-hidden /></button>}>{menu}</Menu>

@@ -45,12 +45,6 @@
   }
 }
 
-/* A note in place of a heading ("Nothing new since 4:13 PM"): quiet, and
-   closer to what follows. */
-.root[data-note] {
-  padding-block-end: 0;
-}
-
 /* The narrow list beside a job (two panes): headings at Matter's meta size,
    Medium in ink-2, their counts in ink-3, lined up with the rows' text
    (the rows' 12 inset plus their 14 padding). */
@@ -71,8 +65,7 @@
     line-height: var(--ui-desk-type-meta-line);
   }
 
-  .root > [data-role]:last-child:not(:first-child),
-  .root[data-note] [data-role] {
+  .root > [data-role]:last-child:not(:first-child) {
     color: var(--ui-ink-3);
     font-weight: 400;
   }

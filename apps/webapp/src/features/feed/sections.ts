@@ -34,8 +34,8 @@ export interface SectionInput {
 }
 
 /**
- * The headings of the wide Jobs list. First what's new since the last look,
- * counted: the rows at the top dated after it (the list is newest first, so
+ * The headings of the wide Jobs list. First what's new since the last look
+ * (nothing when nothing is), counted: the rows at the top dated after it (the list is newest first, so
  * they're together). Then the app's own groups by the posting's local date,
  * "New today", "Earlier this week" and "Older" (`feedSections` in the iOS
  * app). A job found since the last look but posted before it stays in its
@@ -54,9 +54,8 @@ export function listSections(jobs: readonly DatedJob[], { since, more, total, by
   let fresh = 0;
   if (since !== null) {
     while (fresh < jobs.length && stamp(jobs[fresh]) > since) fresh++;
-    sections.push(fresh > 0
-      ? { title: `New since ${sinceLabel(since, now)}`, start: 0, count: fresh }
-      : { title: `Nothing new since ${sinceLabel(since, now)}`, start: 0, note: true });
+    // With nothing new the dated groups say enough (owner, 2026-11-30).
+    if (fresh > 0) sections.push({ title: `New since ${sinceLabel(since, now)}`, start: 0, count: fresh });
   }
 
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();

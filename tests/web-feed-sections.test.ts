@@ -27,11 +27,10 @@ describe("the wide Jobs list's headings", () => {
     expect(sections.map((section) => section.title).slice(2)).toEqual(["Earlier this week", "Older"]);
   });
 
-  test("nothing new says so as a quiet note, above the first dated group", () => {
+  test("with nothing new, the dated groups lead", () => {
     const since = now.getTime() - 0.5 * HOUR;
     const sections = listSections(jobs, { since, more: false, now });
-    expect(sections[0]).toEqual({ title: `Nothing new since ${sinceLabel(since, now)}`, start: 0, note: true });
-    expect(sections[1]).toEqual({ title: "New today", start: 0, count: 3 });
+    expect(sections[0]).toEqual({ title: "New today", start: 0, count: 3 });
   });
 
   test("a job with no posting date goes by when it was found", () => {
