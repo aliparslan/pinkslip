@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
-import { bestOption, misreads, showsWanted } from "@worker/apply/read-back";
+import { bestOption, misreads, placeMatch, showsWanted } from "@worker/apply/read-back";
 import type { FillStep, FormControl } from "../shared/application-form";
+import { PLACE_MATCH_CASES } from "../shared/place-match-cases";
 
 const step = (kind: FillStep["kind"], value: FillStep["value"], extra: Partial<FillStep> = {}): FillStep => ({ ref: "r", kind, value, ...extra });
 const shows = (kind: FillStep["kind"], wanted: FillStep["value"], shown: string | string[], options: string[] = [], extra: Partial<FillStep> = {}) =>
@@ -76,8 +77,20 @@ describe("reading an answer back", () => {
     expect(shows("text", "Austin, TX", "Austin, Minnesota, United States", [], { pick: true, place: true })).toBe(false);
     expect(shows("text", "San Francisco, CA", "San Francisco, California, United States", [], { pick: true, place: true })).toBe(true);
     expect(shows("text", "Toronto, Canada", "Toronto, Ontario, Canada", [], { pick: true, place: true })).toBe(true);
+    // A province the tables don't know isn't a contradiction.
+    expect(shows("text", "Toronto, ON", "Toronto, Ontario, Canada", [], { pick: true, place: true })).toBe(true);
+    expect(shows("text", "Vancouver, BC", "Vancouver, British Columbia, Canada", [], { pick: true, place: true })).toBe(true);
+    // A location saved without a comma still names a region.
+    expect(shows("text", "Austin TX", "Austin, Texas, United States", [], { pick: true, place: true })).toBe(true);
+    expect(shows("text", "New York NY", "New York, New York, United States", [], { pick: true, place: true })).toBe(true);
     // A pick that isn't a place keeps the looser rule, so schools still pass.
     expect(shows("combobox", "Stanford", "Stanford University", [], { pick: true })).toBe(true);
+  });
+
+  it("runs the same place table through read-back that the filler runs", () => {
+    for (const { wanted, label, matches } of PLACE_MATCH_CASES) {
+      expect(placeMatch(wanted, label), `${wanted} vs ${label}`).toBe(matches);
+    }
   });
 
   it("wants every chosen box among those ticked", () => {

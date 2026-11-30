@@ -84,14 +84,20 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
 
   /** Short forms people type for a city, so a place is picked by the city it
    * names: "NYC" is New York, never Nycklebyn. The same rule lives in
-   * worker/apply/read-back.ts; the tests keep the two copies together. */
+   * worker/apply/read-back.ts; shared/place-match-cases.ts and the tests run
+   * the same table through both copies. */
   const PLACE_ALIASES: Record<string, string> = {
     nyc: "New York", "new york city": "New York", sf: "San Francisco", "san fran": "San Francisco",
     la: "Los Angeles", dc: "Washington", philly: "Philadelphia", atx: "Austin",
   };
   const COUNTRY_ALIASES: Record<string, string> = {
     us: "united states", "u.s.": "united states", usa: "united states", "u.s.a.": "united states",
-    america: "united states", uk: "united kingdom", "u.k.": "united kingdom", "great britain": "united kingdom",
+    america: "united states", "united states": "united states", "united states of america": "united states",
+    uk: "united kingdom", "u.k.": "united kingdom", "great britain": "united kingdom", "united kingdom": "united kingdom",
+    canada: "canada", mexico: "mexico", ireland: "ireland", australia: "australia", "new zealand": "new zealand",
+    france: "france", germany: "germany", spain: "spain", italy: "italy", netherlands: "netherlands",
+    sweden: "sweden", norway: "norway", denmark: "denmark", india: "india", china: "china", japan: "japan",
+    "south korea": "south korea", brazil: "brazil", singapore: "singapore", switzerland: "switzerland",
   };
   const STATE_NAMES: Record<string, string> = {
     AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
@@ -105,32 +111,63 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
     WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
   };
-  const expandCity = (part: string) => norm(PLACE_ALIASES[norm(part)] ?? part);
-  /** "NYC, NY" → "New York, NY", so the site searches for the city itself. */
-  const expandPlace = (value: string) => {
-    const [head, ...rest] = value.split(",");
-    const city = PLACE_ALIASES[norm(head ?? "")] ?? (head ?? "").trim();
-    return [city, ...rest.map((part) => part.trim())].filter(Boolean).join(", ");
+  const STATE_CODES = new Map(Object.entries(STATE_NAMES).map(([code, name]) => [name.toLowerCase(), code] as const));
+  /** A region the tables know: a US state or a country. Anything else (a
+   * Canadian province, an Australian state) is neutral, not a contradiction. */
+  const recognisedRegion = (part: string): { kind: "state" | "country"; name: string } | null => {
+    if (STATE_NAMES[part.toUpperCase()]) return { kind: "state", name: STATE_NAMES[part.toUpperCase()]!.toLowerCase() };
+    if (STATE_CODES.has(part)) return { kind: "state", name: part };
+    const country = COUNTRY_ALIASES[part];
+    return country ? { kind: "country", name: country } : null;
   };
-  const placeParts = (value: string) => value.split(",").map((part) => norm(part)).filter(Boolean);
+  const expandCity = (part: string) => norm(PLACE_ALIASES[norm(part)] ?? part);
+  /** "NYC, NY" → "New York, NY", and "Austin TX" → "Austin, TX", so the site
+   * searches for the city itself. */
+  const placeParts = (value: string): string[] => {
+    const trimmed = value.trim();
+    if (trimmed.includes(",")) return trimmed.split(",").map((part) => norm(part)).filter(Boolean);
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    const last = words[words.length - 1] ?? "";
+    const lastTwo = words.slice(-2).join(" ");
+    if (words.length > 2 && COUNTRY_ALIASES[norm(lastTwo)]) {
+      return [norm(words.slice(0, -2).join(" ")), norm(lastTwo)];
+    }
+    if (words.length > 1 && (recognisedRegion(norm(last)) || /^[A-Z]{2,3}$/.test(last))) {
+      return [norm(words.slice(0, -1).join(" ")), norm(last)];
+    }
+    return [norm(trimmed)];
+  };
+  const expandPlace = (value: string) => {
+    const parts = placeParts(value);
+    if (parts.length === 0) return value.trim();
+    const city = PLACE_ALIASES[parts[0]!] ?? parts[0]!;
+    return [city, ...parts.slice(1)].join(", ");
+  };
   /** Whether a suggestion is this place: the city (or its short form) must be
    * the same whole word, not merely the start of the name, and the state or
-   * country after the city mustn't name somewhere else. */
+   * country after the city mustn't name somewhere else. A province the tables
+   * don't know doesn't contradict the answer. */
   const placeMatch = (wanted: string, label: string): boolean => {
     const want = placeParts(wanted);
     const have = placeParts(label);
     if (want.length === 0 || have.length === 0) return false;
     if (expandCity(want[0]!) !== expandCity(have[0]!)) return false;
-    const region = have.slice(1);
-    const inRegion = (name: string) => name.length <= 2
-      ? region.some((part) => part.split(/[^a-z0-9]+/).includes(name))
-      : region.join(" ").includes(name);
+    const regions = have.slice(1)
+      .map((part) => recognisedRegion(part))
+      .filter((region): region is NonNullable<ReturnType<typeof recognisedRegion>> => Boolean(region));
     for (const part of want.slice(1)) {
-      // Nothing after the city on the suggestion: the city alone decides.
-      if (region.length === 0) continue;
-      const state = STATE_NAMES[part.toUpperCase()];
-      const names = [part, state?.toLowerCase(), COUNTRY_ALIASES[part]].filter((name): name is string => Boolean(name));
-      if (!names.some(inRegion)) return false;
+      const region = recognisedRegion(part);
+      // A region the tables don't know is neutral, and so is a label that
+      // names no region at all: the city alone decides.
+      if (!region || regions.length === 0) continue;
+      if (region.kind === "state") {
+        if (regions.some((entry) => entry.kind === "state" && entry.name === region.name)) continue;
+        if (regions.some((entry) => entry.kind === "state")) return false;
+        if (regions.some((entry) => entry.kind === "country" && entry.name !== "united states")) return false;
+        continue;
+      }
+      if (regions.some((entry) => entry.kind === "country" && entry.name === region.name)) continue;
+      if (regions.some((entry) => entry.kind === "country")) return false;
     }
     return true;
   };
@@ -330,9 +367,13 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
         if (step.pick && input instanceof HTMLInputElement) {
           if (await typeAndPick(input, wanted[0], Boolean(step.place))) return "filled";
           // A place that matched no suggestion is not an answer, and a typed
-          // short form could mean a town anywhere. Anything else was plain
-          // text after all.
-          if (step.place) return "no_match";
+          // short form could mean a town anywhere. Clear it so read-back
+          // doesn't take the typed city for a picked one. Anything else was
+          // plain text after all.
+          if (step.place) {
+            setValue(input, "", false);
+            return "no_match";
+          }
           setValue(input, wanted[0]);
           return "filled";
         }
