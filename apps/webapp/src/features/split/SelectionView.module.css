@@ -1,0 +1,52 @@
+/* Several jobs picked: the job pane's place, in its own toolbar and
+   reading column (JobDetail.module.css). */
+.root {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+.toolbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  height: var(--ui-size-icon-button);
+  flex: none;
+  align-items: center;
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  background: var(--ui-bg);
+  border-block-end: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-1);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.body {
+  display: flex;
+  width: 100%;
+  max-width: 680px;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-inline: auto;
+  padding: var(--ui-space-8) var(--ui-size-gutter) var(--ui-space-10);
+  gap: var(--ui-space-6);
+}
+
+.jobs {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}

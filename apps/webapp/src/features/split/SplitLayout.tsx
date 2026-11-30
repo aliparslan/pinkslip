@@ -5,8 +5,11 @@ import { rememberedFeedSearch, rememberFeedSearch, type FeedSearch } from "../fe
 import { Library, type LibraryView } from "../library/Library";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
+import { VisuallyHidden } from "../../kit";
 import { SPLIT_QUERY, useMediaQuery } from "./media";
 import { NeighboursContext, type Neighbours } from "./neighbours";
+import { SelectionContext, useSelectionState } from "./selection";
+import { SelectionView } from "./SelectionView";
 import styles from "./Split.module.css";
 
 type Collection = "feed" | LibraryView;
@@ -69,6 +72,41 @@ export function SplitLayout() {
     if (wide) detailPane.current?.scrollTo({ top: 0 });
   }, [jobId, wide]);
 
+  // Several jobs picked in Jobs (wide only): Shift with the arrows or J and K
+  // reaches from the open job; modified clicks are FeedRow's.
+  const selection = useSelectionState({ order, openId: jobId, enabled: wide && detail && collection === "feed" });
+  const picked = selection.ids.length;
+  const openNeighbours = jobId ? neighbours(jobId) : {};
+  const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  keys.current = (event) => {
+    if (!selection.available || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=alertdialog]")) return;
+    const stop = () => { event.preventDefault(); event.stopImmediatePropagation(); };
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (event.shiftKey) {
+      if (key === "j" || key === "ArrowDown") { stop(); selection.extend(1); }
+      else if (key === "k" || key === "ArrowUp") { stop(); selection.extend(-1); }
+      return;
+    }
+    if (picked < 2) return;
+    // Escape drops the picks before it would close the job; moving on with
+    // the plain keys drops them too.
+    if (key === "Escape") { stop(); selection.clear(); return; }
+    const step = key === "j" || key === "ArrowDown" ? openNeighbours.next : key === "k" || key === "ArrowUp" ? openNeighbours.previous : undefined;
+    if (key === "j" || key === "ArrowDown" || key === "k" || key === "ArrowUp") {
+      stop();
+      selection.clear();
+      if (step) void navigate({ to: "/jobs/$jobId", params: { jobId: step }, search: {}, resetScroll: false });
+    }
+  };
+  useEffect(() => {
+    // Capture, so these run before the job's own keys (JobDetail.tsx).
+    const onKey = (event: KeyboardEvent) => keys.current(event);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
   let list: ReactNode = null;
   if (!detail || wide) {
     list = collection === "feed"
@@ -76,15 +114,23 @@ export function SplitLayout() {
       : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
   }
 
+  const leaveHidden = () => void navigate({ to: "/", search: rememberedFeedSearch(), replace: true });
+
   return <SplitContext.Provider value={wide}>
+    <SelectionContext.Provider value={selection}>
     <div className={styles.root} data-detail={detail || undefined} data-lines={collection === "feed" || undefined}>
       {list && <div className={styles.list}>{list}</div>}
       <div ref={detailPane} className={styles.detail}
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>
         <NeighboursContext.Provider value={wide ? neighbours : none}>
-          <Outlet />
+          {picked >= 2
+            ? <SelectionView ids={selection.ids} onClear={selection.clear} onHidden={leaveHidden}
+              onOpen={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: {}, resetScroll: false })} />
+            : <Outlet />}
         </NeighboursContext.Provider>
       </div>
     </div>
+    <VisuallyHidden><span role="status" aria-live="polite" aria-atomic="true">{picked >= 2 ? `${picked} jobs selected` : ""}</span></VisuallyHidden>
+    </SelectionContext.Provider>
   </SplitContext.Provider>;
 }

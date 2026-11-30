@@ -7,6 +7,7 @@ import { JobRow as Row, type JobRowDensity } from "../../ui";
 import { extractSalaryFromHtml } from "./job-content";
 import type { JobRowActions, JobRowJob } from "./JobRow";
 import { hasRowMenu, RowMenu } from "./RowMenu";
+import { useSelection } from "../split/selection";
 import { useSplit } from "./split";
 import styles from "./FeedRow.module.css";
 
@@ -26,6 +27,8 @@ export interface FeedRowProps {
 }
 
 const exitMs = 160;
+/** ⌘ on a Mac, Ctrl elsewhere. */
+const pickKey = (event: { metaKey: boolean; ctrlKey: boolean }) => (/Mac|iPhone|iPad/.test(navigator.platform) ? event.metaKey : event.ctrlKey);
 const SENDS_LABEL = "Pinkslip can apply for you";
 
 /**
@@ -37,6 +40,7 @@ const SENDS_LABEL = "Pinkslip can apply for you";
 export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last }: FeedRowProps) {
   const [leaving, setLeaving] = useState(false);
   const split = useSplit();
+  const selection = useSelection();
   const menu = hasRowMenu(job, actions);
   // As the iOS app's `queueable`: an open Greenhouse or Ashby form, not applied to yet.
   const sends = Boolean(sendMark) && !job.applied && SENDABLE_ATS.has(job.source_type ?? "");
@@ -64,11 +68,25 @@ export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark,
       ageLabel={jobTimingLabel(job)}
       unread={viewed === false}
       selected={selected}
+      picked={selection.has(job.id)}
       sends={sends ? SENDS_LABEL : undefined}
       last={last}
       density={density}
       render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} search={{}} resetScroll={!split}
-        data-job-id={job.id} onClick={() => onOpen?.(job)} suppressHydrationWarning {...row} />}
+        data-job-id={job.id} suppressHydrationWarning {...row}
+        // With a job open beside the list a modified click picks rows
+        // instead of opening one (Shift reaches, ⌘ or Ctrl adds or drops).
+        onMouseDown={(event) => { if (selection.available && event.shiftKey) event.preventDefault(); }}
+        onClick={(event) => {
+          if (selection.available && (event.shiftKey || pickKey(event))) {
+            event.preventDefault();
+            if (event.shiftKey) selection.reach(job.id);
+            else selection.toggle(job.id);
+            return;
+          }
+          selection.clear();
+          onOpen?.(job);
+        }} />}
     />
     {menu && <div className={styles.accessory}><RowMenu job={job} viewed={Boolean(viewed)} actions={actions} leave={leave} /></div>}
   </div>;

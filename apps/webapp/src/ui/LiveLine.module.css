@@ -1,0 +1,85 @@
+/* The live bar on the website: a line at the foot of the list. */
+.root {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  height: var(--ui-size-icon-button);
+  align-items: center;
+  padding: 0 var(--ui-size-gutter);
+  border: 0;
+  border-block-start: 0.5px solid var(--ui-separator);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  cursor: pointer;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-type-subhead-size);
+  font-weight: 400;
+  gap: var(--ui-space-3);
+  letter-spacing: var(--ui-type-subhead-tracking);
+  line-height: var(--ui-type-subhead-line);
+  text-align: start;
+}
+
+.root:disabled {
+  cursor: default;
+}
+
+/* Gray under the words, grown by how much of the form is filled. */
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--_fill, 0) * 100%);
+  background: var(--ui-fill);
+  pointer-events: none;
+  transition: width 300ms ease-out;
+}
+
+.logo,
+.words,
+.action,
+.detail {
+  position: relative;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+}
+
+.words {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  flex: none;
+  color: var(--ui-accent);
+  font-weight: 500;
+}
+
+.detail {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ui-ink-3);
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover:not(:disabled) .words {
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

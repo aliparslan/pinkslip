@@ -136,6 +136,11 @@ async function mockSends(page: Page, { sends = [], resume = true, writes }: { se
       list.splice(0, list.length, going);
       return json(route, { saved: 2, send: going });
     }
+    const one = /^\/apply\/sends\/([^/]+)$/.exec(path);
+    if (one && request.method() === "GET") {
+      const found = list.find((send) => send.id === one[1]);
+      return found ? json(route, found) : json(route, { error: "none" }, 404);
+    }
     const stop = /^\/apply\/sends\/([^/]+)\/stop$/.exec(path);
     if (stop) {
       write(null);
@@ -266,4 +271,108 @@ test("when the send goes out, the ticket's stub tears off (and just goes with re
   await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toHaveCount(0);
   await expect(page.locator("[data-torn]")).toHaveCount(1);
+});
+
+// Task 2, part B: several jobs at once, the live line, and what it sent.
+
+const trio = () => ["one", "two", "three"].map((id, index) =>
+  mockJob(`job-${id}`, { title: `Engineer ${index + 1}`, company_name: ["Acme Corporation", "Northstar Labs", "Orbit Works"][index]! }));
+
+test("Shift+ArrowDown twice picks three jobs; Enter sends to each and clears the picks", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true });
+  await mockSends(page, { writes });
+  await page.goto("/jobs/job-one");
+  await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(page.getByRole("heading", { name: "3 jobs", exact: true })).toBeVisible();
+  await expect(page.getByText("3 jobs selected").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply for me to 3" })).toBeVisible();
+  // Shift+ArrowUp shrinks, as in Mail.
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(page.getByRole("heading", { name: "2 jobs", exact: true })).toBeVisible();
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => writes.filter((write) => write.path === "/apply/sends").map((write) => write.body))
+    .toEqual([{ job_id: "job-one", dry_run: false }, { job_id: "job-two", dry_run: false }, { job_id: "job-three", dry_run: false }]);
+  await expect(page.getByRole("heading", { name: "3 jobs", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
+});
+
+test("a modified click adds a row without opening it; Escape clears the picks before the job", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true });
+  await mockSends(page, { writes });
+  await page.goto("/jobs/job-one");
+  await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
+  await page.locator('[data-job-id="job-three"]').click({ modifiers: ["ControlOrMeta"] });
+  await expect(page.getByRole("heading", { name: "2 jobs", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/jobs\/job-one$/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "2 jobs", exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/jobs\/job-one$/);
+  await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
+});
+
+test("the progress line says what's applying and opens that job", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true });
+  await mockSends(page, { writes, sends: [aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", created_at: new Date().toISOString() })] });
+  await page.goto("/");
+  const line = page.getByRole("button", { name: /^Applying to Northstar Labs · 4 of 9/ });
+  await expect(line).toBeVisible();
+  await line.click();
+  await expect(page).toHaveURL(/\/jobs\/job-two$/);
+});
+
+test("Check first's result shows what it would send; Send posts a real send", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, {
+    writes,
+    sends: [aSend({
+      status: "ready", dry_run: true, progress: null, finished_at: "2026-11-29T12:02:00.000Z",
+      sent: [
+        { label: "Resume", value: "resume.pdf", by: "pinkslip" },
+        { label: "First name", value: "Avery", by: "pinkslip" },
+        { label: "Will you need sponsorship?", value: "No", by: "jev" },
+      ],
+    })],
+  });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("heading", { name: "Ready to send" })).toBeVisible();
+  await expect(page.getByText("Will you need sponsorship?")).toBeVisible();
+  await expect(page.getByText("Guessed from your resume")).toBeVisible();
+  await page.getByRole("button", { name: "Send to Acme Corporation" }).click();
+  await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });
+});
+
+test("a send that went out shows what Pinkslip sent, with proof", async ({ page }) => {
+  const writes: Write[] = [];
+  await withSends(page, writes);
+  await mockSends(page, {
+    writes,
+    sends: [aSend({
+      status: "submitted", form_shot: true, proof_shot: true, finished_at: "2026-11-29T12:05:00.000Z",
+      sent: [
+        { label: "Resume", value: "resume.pdf", by: "pinkslip" },
+        ...["A", "B", "C", "D", "E"].map((letter) => ({ label: `Question ${letter}`, value: `Answer ${letter}`, by: "pinkslip" })),
+      ],
+    })],
+  });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("heading", { name: "What Pinkslip sent" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Thank-you page/ })).toHaveAttribute("href", /\/shots\/confirmation$/);
+  await expect(page.getByText("resume.pdf")).toBeVisible();
+  await expect(page.getByText("Answer D")).toBeVisible();
+  await expect(page.getByText("Answer E")).toHaveCount(0);
+  await page.getByRole("button", { name: "All 5 answers" }).click();
+  await expect(page.getByText("Answer E")).toBeVisible();
 });

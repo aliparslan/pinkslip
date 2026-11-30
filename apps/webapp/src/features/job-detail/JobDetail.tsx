@@ -17,6 +17,7 @@ import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSepar
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
 import { SendQuestions } from "../apply/SendQuestions";
+import { SentSection } from "../apply/SentSection";
 import { useSendFlow } from "../apply/useSendFlow";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
@@ -239,7 +240,11 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   const flow = useSendFlow(job, {
     enabled: autoApply, applied, closed, company, applyMyself: () => apply(null),
     reveal: () => document.getElementById("send-questions")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+    revealSent: () => document.getElementById("what-it-sent")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
   });
+  // Check first's result, or a send that went out: what it filled, below the ticket.
+  const sentSend = flow.latest && (flow.latest.status === "ready" || (!flow.latest.dry_run && (flow.latest.status === "submitted" || flow.latest.status === "unconfirmed")))
+    ? flow.latest : null;
   const status = applyButtonState(asJob, applied, closed);
   const applyState: ApplyState = flow.state ? (flow.state.kind === "apply" ? { ...flow.state, company, noLink: !job.url } : flow.state)
     : status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
@@ -312,6 +317,9 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
 
       {flow.ask && <SendQuestions ask={flow.ask} company={company} dryRun={flow.ask.send.dry_run} pending={flow.answering}
         codePending={flow.codePending} codeFailed={flow.codeFailed} onAnswer={flow.answer} onCode={flow.sendCode} onDontSend={flow.stop} />}
+
+      {sentSend && <SentSection send={sentSend} company={company} sending={flow.starting}
+        onSend={sentSend.status === "ready" && !applied && !closed ? flow.sendNow : undefined} />}
 
       <section className={styles.about} aria-labelledby={blocks[0]?.kind === "heading" ? undefined : "about-role"} aria-label={blocks[0]?.kind === "heading" ? "About the role" : undefined}
         aria-busy={pendingDescription || !full || undefined}>

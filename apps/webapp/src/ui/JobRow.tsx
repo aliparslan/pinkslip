@@ -19,6 +19,7 @@ export interface JobRowElementProps {
   "data-unread"?: true;
   "data-last"?: true;
   "aria-current"?: "page";
+  "data-picked"?: true;
   children: ReactNode;
 }
 
@@ -36,6 +37,8 @@ export interface JobRowProps {
   unread?: boolean;
   /** Open beside the list. */
   selected?: boolean;
+  /** One of several picked together: the open row's fill, without being the open page. */
+  picked?: boolean;
   /** Pinkslip can send this one: the bot mark, named for screen readers and on hover. */
   sends?: string;
   /** The last row of its section has no line under it. */
@@ -61,7 +64,7 @@ export interface JobRowProps {
  * cluster (`data-row-end`), so a screen can put the row's actions in its
  * place on hover.
  */
-export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, sends, last, density = "line", render }: JobRowProps) {
+export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, last, density = "line", render }: JobRowProps) {
   const bot = sends ? <span className={styles.bot} title={sends}><BotMark size={16} label={sends} /></span> : null;
   return render({
     className: styles.row,
@@ -69,6 +72,7 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
     "data-unread": unread || undefined,
     "data-last": last || undefined,
     "aria-current": selected ? "page" : undefined,
+    "data-picked": picked || undefined,
     children: <>
       <span className={styles.logo}><CompanyLogo name={company} domain={domain} /></span>
       <span className={styles.text}>

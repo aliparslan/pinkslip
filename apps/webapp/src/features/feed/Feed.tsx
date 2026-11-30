@@ -9,6 +9,7 @@ import { Button as UiButton, IconButton as UiIconButton, MenuChoice, SearchField
 import { setSearching, useSearching } from "./search-mode";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
+import { LiveSendsLine } from "../jobs/LiveSendsLine";
 import type { JobRowJob } from "../jobs/JobRow";
 import { useJobActions } from "../jobs/useJobActions";
 import { useSplit } from "../jobs/split";
@@ -278,6 +279,8 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
             : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}
         </>}
     </div>
+
+    {wide && personal && <LiveSendsLine />}
 
     {dialog}
   </section>;

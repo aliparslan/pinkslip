@@ -19,7 +19,8 @@
 
 /* Pressed, and open beside the list: the app's fill. */
 .row:active,
-.row[aria-current] {
+.row[aria-current],
+.row[data-picked] {
   background: var(--ui-fill);
 }
 
@@ -30,7 +31,7 @@
 
 /* A pointer has a hover the phone doesn't: half the fill. */
 @media (hover: hover) and (pointer: fine) {
-  .row:hover:not([aria-current], :active) {
+  .row:hover:not([aria-current], [data-picked], :active) {
     background: color-mix(in oklch, var(--ui-fill) 50%, var(--ui-bg));
   }
 }

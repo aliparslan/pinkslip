@@ -17,6 +17,22 @@ export function sendableJob(job: { source_type?: string | null }, { applied, clo
   return !applied && !closed && SENDABLE_ATS.has(job.source_type ?? "");
 }
 
+/** What a refused start says: a toast, or Resume when there is none. */
+function explainRefusal(error: unknown, company: string, navigate: ReturnType<typeof useNavigate>, retry: () => void) {
+  const code = error instanceof ApiError ? error.code : undefined;
+  const data = error instanceof ApiError ? error.data as { limit?: number; resets_at?: string } | undefined : undefined;
+  const outcome = refusal(code, company, data);
+  if (outcome.kind === "resume") {
+    toast.show("Add your resume to send applications");
+    void navigate({ to: "/you/resume" });
+  } else if (outcome.error) {
+    toast.error(outcome.message, outcome.retry ? { action: { label: "Try again", run: retry } } : {});
+  } else {
+    toast.warning(outcome.message);
+  }
+  return code;
+}
+
 /**
  * Starts a real send or a Check first. No resume on the server means there is
  * nothing to send with: the website says so and opens Resume (the app uploads
@@ -36,22 +52,38 @@ function useBeginSend(enabled: boolean) {
       return;
     }
     start.mutate({ jobId, dryRun }, {
-      onError: (error) => {
-        const code = error instanceof ApiError ? error.code : undefined;
-        const data = error instanceof ApiError ? error.data as { limit?: number; resets_at?: string } | undefined : undefined;
-        const outcome = refusal(code, company, data);
-        if (outcome.kind === "resume") {
-          toast.show("Add your resume to send applications");
-          void navigate({ to: "/you/resume" });
-        } else if (outcome.error) {
-          toast.error(outcome.message, outcome.retry ? { action: { label: "Try again", run: () => void begin(jobId, company, dryRun) } } : {});
-        } else {
-          toast.warning(outcome.message);
-        }
-      },
+      onError: (error) => explainRefusal(error, company, navigate, () => void begin(jobId, company, dryRun)),
     });
   };
   return { begin, starting: start.isPending };
+}
+
+/**
+ * Several jobs at once, one after another (several picked in the Jobs list).
+ * Stops at the first refusal that would be every job's (no resume, the day's
+ * limit); another job's own refusal says so and the rest go on. The server
+ * runs one application per company at a time.
+ */
+export function useStartSends(enabled: boolean) {
+  const start = useStartSend();
+  const resume = useSendResume(enabled);
+  const navigate = useNavigate();
+  return async (jobs: readonly { id: string; company: string }[]): Promise<void> => {
+    const have = resume.data ?? (await resume.refetch()).data;
+    if (!have) {
+      toast.show("Add your resume to send applications");
+      void navigate({ to: "/you/resume" });
+      return;
+    }
+    for (const job of jobs) {
+      try {
+        await start.mutateAsync({ jobId: job.id, dryRun: false });
+      } catch (error) {
+        const code = explainRefusal(error, job.company, navigate, () => void start.mutate({ jobId: job.id, dryRun: false }));
+        if (code === "limit_reached" || code === "no_resume") return;
+      }
+    }
+  };
 }
 
 /**
@@ -61,7 +93,7 @@ function useBeginSend(enabled: boolean) {
  * Greenhouse and Ashby only; `state` is null when sends don't apply, so the
  * page keeps its own button.
  */
-export function useSendFlow(job: { id: string; source_type?: string | null }, { enabled, applied, closed, company, applyMyself, reveal }: {
+export function useSendFlow(job: { id: string; source_type?: string | null }, { enabled, applied, closed, company, applyMyself, reveal, revealSent }: {
   /** The account has auto-apply. */
   enabled: boolean;
   applied: boolean;
@@ -70,11 +102,16 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
   applyMyself: () => void;
   /** Brings the questions the send asks into view. */
   reveal: () => void;
+  /** Brings "What it sent" into view. */
+  revealSent: () => void;
 }) {
   const queryClient = useQueryClient();
   const sendable = enabled && sendableJob(job, { applied, closed });
   const sends = useApplySends(enabled && SENDABLE_ATS.has(job.source_type ?? ""));
   const send = sendable ? followedSend(sends.data, job.id) : null;
+  // The newest send whether or not the job can be sent now: one that went out
+  // marks the job applied, and its page ("What it sent") still follows it.
+  const latest = enabled ? followedSend(sends.data, job.id) : null;
   const gettingCode = useGettingCode(sends.data, sendable);
   const { begin, starting } = useBeginSend(sendable);
   const answer = useAnswerSend();
@@ -108,10 +145,9 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
     if (!state) return undefined;
     switch (state.kind) {
       case "applyForMe": return () => go(false);
-      // Check first stopped short of Submit. "Review and send" opens what it
-      // filled, the "What it sent" page (task 2, part B); until that page
-      // exists it waits rather than send something nobody has seen.
-      case "checked": return undefined;
+      // Check first stopped short of Submit: what it filled is in the pane,
+      // to read before anything goes out.
+      case "checked": case "sent": return revealSent;
       case "needsYou": case "code": return reveal;
       case "finishOnPhone": return applyMyself;
       case "didntSend": return () => go(send?.dry_run ?? false);
@@ -142,6 +178,11 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
     /** Stops the send, while it's filling or waiting on you. */
     stop,
     wentOut,
+    /** The job's newest send, for "What it sent". */
+    latest,
+    /** A real send now, from what Check first filled. */
+    sendNow: () => go(false),
+    starting,
     /** What the pane asks of the person right now, if anything. */
     ask: asking ?? coding,
     answering: answer.isPending,
