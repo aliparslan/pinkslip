@@ -186,20 +186,20 @@
 }
 
 /* Beside the list (owner, 2026-11-29, after Matter): the actions in a
-   toolbar along the top at the list toolbar's height, over the same
-   hairline, and the job in a centred reading column. */
+   toolbar along the top at the list toolbar's height, 48 with no rule under
+   it (docs/web-matter-audit-2026-11-30.md), and the job in a centred
+   reading column. */
 .toolbar {
   position: sticky;
   z-index: 2;
   top: 0;
   display: flex;
-  height: var(--ui-size-icon-button);
+  height: var(--ui-desk-size-toolbar);
   flex: none;
   align-items: center;
   padding: 0 var(--ui-space-2);
   background: var(--ui-bg);
-  border-block-end: 0.5px solid var(--ui-separator);
-  gap: var(--ui-space-1);
+  gap: var(--ui-desk-space-2);
 }
 
 .spacer {
@@ -210,9 +210,30 @@
   margin-inline-start: var(--ui-space-2);
 }
 
+/* The reading column is Matter's 640 (the 16 gutters sit inside it). */
 .root[data-pane] .body {
   width: 100%;
-  max-width: 680px;
+  max-width: calc(var(--ui-desk-size-reading-column) + 2 * var(--ui-size-gutter));
   margin-inline: auto;
   padding: var(--ui-space-8) var(--ui-size-gutter) var(--ui-space-10);
+}
+
+/* Matter's article type, at its desktop scale: the title 26/32 at weight
+   500, the posting 16/26, the section headings 15 at 500. The Text roles
+   are the app's, so the pane overrides them here. */
+.root[data-pane] .heading > h1 {
+  font-size: var(--ui-desk-type-heading-size);
+  line-height: var(--ui-desk-type-heading-line);
+}
+
+.root[data-pane] .about > h2,
+.root[data-pane] .description h3 {
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.root[data-pane] .description {
+  font-size: var(--ui-desk-type-reading-size);
+  line-height: var(--ui-desk-type-reading-line);
 }

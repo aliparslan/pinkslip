@@ -15,6 +15,6 @@ export interface IconButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonEle
  * round button with one icon. Menus pass their own props through it. */
 export function IconButton({ icon: Glyph, label, look = "filled", ref, ...rest }: IconButtonProps) {
   return <button ref={ref} type="button" className={styles.root} data-look={look} aria-label={label} {...rest}>
-    <Glyph size={look === "quiet" ? 18 : 20} weight={look === "quiet" ? "regular" : "bold"} aria-hidden />
+    <Glyph size={look === "quiet" ? 16 : 20} weight={look === "quiet" ? "regular" : "bold"} aria-hidden />
   </button>;
 }

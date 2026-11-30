@@ -16,7 +16,7 @@ export interface MenuProps {
  * A menu grown out of what opened it, on the app's sheet colour with its
  * lift. The app's are iOS's own, big rows with the icon at the end; on a
  * computer it takes Matter's desktop menu instead (owner, 2026-11-29):
- * compact rows in Subhead, each with its icon first and any key at the end,
+ * compact 32 rows at 13.5 (docs/web-matter-audit-2026-11-30.md), each with its icon first and any key at the end,
  * in groups split by a hairline, the pointed-at row on a rounded fill.
  */
 export function Menu({ trigger, align = "start", label, children }: MenuProps) {

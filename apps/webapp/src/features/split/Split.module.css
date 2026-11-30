@@ -42,12 +42,16 @@
      row. Each pane has its own toolbar along the top. Tracker keeps the two
      columns above until its own task. */
   .root[data-lines] {
-    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+    position: relative;
+    /* 380 unless the divider was dragged (PaneDivider sets `--list-width`). */
+    grid-template-columns: var(--list-width, var(--ui-desk-size-list-pane)) minmax(0, 1fr);
   }
 
-  /* The app's page colour under the app kit's rows. */
+  /* The app's page colour under the app kit's rows; the divider draws the
+     edge. */
   .root[data-lines] > .list {
     padding: 0;
+    border-inline-end: 0;
     background: var(--ui-bg);
     container: joblines / inline-size;
   }
@@ -55,8 +59,43 @@
   /* The job beside it is on the app's page colour too: its ticket's holes
      show the page behind. */
   .root[data-lines] > .detail {
-    border-inline-start: 0.5px solid var(--ui-separator);
     background: var(--ui-bg);
+  }
+
+  /* The pane divider (PaneDivider.tsx), Matter's: a 1px rule that is also
+     the resize handle, drawn inside a wider hit area. It brightens on hover
+     after 60ms so passing over it doesn't flash. */
+  .divider {
+    position: absolute;
+    z-index: 3;
+    inset-block: 0;
+    inset-inline-start: calc(var(--list-width, var(--ui-desk-size-list-pane)) - var(--ui-desk-space-2) * 2);
+    width: calc(var(--ui-desk-space-2) * 4 + 1px);
+    cursor: col-resize;
+    outline: 0;
+    touch-action: none;
+  }
+
+  .divider::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--ui-desk-space-2) * 2) auto;
+    width: 1px;
+    background: var(--ui-separator);
+    content: "";
+    transition: background-color var(--ui-desk-motion-fade) var(--ui-desk-motion-fade-in);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .divider:hover::before {
+      background: var(--ui-ink-4);
+      transition-delay: 60ms;
+    }
+  }
+
+  .divider[data-dragging]::before,
+  .divider:focus-visible::before {
+    background: var(--ui-ink-4);
   }
 }
 

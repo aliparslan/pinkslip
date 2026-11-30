@@ -1,8 +1,9 @@
 import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BookmarkSimple, Briefcase, CaretLeft, MagnifyingGlass, UserCircle, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { IconButtonAnchor } from "../../kit";
 import { Tooltip } from "../../ui";
+import { installKeyboardMode } from "../keys/keyboard-mode";
 import { adminPages, pages, type SectionPath } from "../navigation/pages";
 import { backTarget, jobRoot } from "../navigation/back-target";
 import { OfflineBanner } from "../states/OfflineBanner";
@@ -49,6 +50,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const root = page?.root === "jobs" && page.depth > 0 && jobRoot(location.search) !== "/" ? "library" : page?.root;
   const admin = page?.shell === "admin";
   const searching = useSearching();
+  // Stepping the list by key hides hover and row actions (keyboard-mode.ts).
+  useEffect(installKeyboardMode, []);
   const goBack = () => {
     if (canGoBack) router.history.back();
     else if (page) void router.navigate({ href: backTarget(page, location.pathname, location.search), replace: true });
@@ -60,12 +63,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return <div className={styles.frame}>
     <a href="#main" className={styles.skip}>Skip to content</a>
     <nav aria-label="Main navigation" className={styles.navigation}>
-      <Link to="/" className={styles.brand} aria-label="Pinkslip home">
-        {/* The app icon's drawing without its tile, sitting on the page
-            (owner, 2026-11-29), small enough to sit in the toolbars' line
-            beside it, as Matter's does. */}
-        <BrandMark size={28} />
-      </Link>
+      <Tooltip content="Pinkslip" side="right">
+        <Link to="/" className={styles.brand} aria-label="Pinkslip home">
+          {/* The app icon's drawing without its tile, 22 and centred in the
+              toolbars' 48 as Matter's mark is. */}
+          <BrandMark size={22} />
+        </Link>
+      </Tooltip>
       <ul className={styles.destinations}>
         {/* Search first, as Matter's rail has it (owner, 2026-11-29): it
             opens Jobs' list as a search. Wide screens only. */}

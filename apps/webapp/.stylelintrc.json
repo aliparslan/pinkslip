@@ -110,11 +110,11 @@
             "currentColor"
           ],
           "font-size": [
-            "/^var\\(--ui-type-/",
+            "/^var\\(--ui-(?:desk-)?type-/",
             "inherit"
           ],
           "border-radius": [
-            "/^var\\(--ui-radius-/",
+            "/^var\\(--ui-(?:desk-)?radius-/",
             "50%",
             "0",
             "inherit"
@@ -126,10 +126,10 @@
             "inherit"
           ],
           "/^(padding|margin)(-|$)/": [
-            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--ui-(?:space|size)-[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--(?:ui-(?:desk-)?(?:space|size)-|_)[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
           ],
           "/^(row-|column-)?gap$/": [
-            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--ui-(?:space|size)-[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
+            "/^(?:(?:0|auto|inherit|-?\\d+(?:\\.\\d+)?%|var\\(--(?:ui-(?:desk-)?(?:space|size)-|_)[\\w-]+\\)|calc\\(.*\\)|env\\(.*\\))(?:\\s+(?!$)|$))+$/"
           ]
         },
         "declaration-property-value-disallowed-list": {

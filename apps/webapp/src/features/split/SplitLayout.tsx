@@ -9,6 +9,7 @@ import { VisuallyHidden } from "../../kit";
 import { SPLIT_QUERY, useMediaQuery } from "./media";
 import { NeighboursContext, type Neighbours } from "./neighbours";
 import { SelectionContext, useSelectionState } from "./selection";
+import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
 import styles from "./Split.module.css";
 
@@ -120,6 +121,7 @@ export function SplitLayout() {
     <SelectionContext.Provider value={selection}>
     <div className={styles.root} data-detail={detail || undefined} data-lines={collection === "feed" || undefined}>
       {list && <div className={styles.list}>{list}</div>}
+      {wide && collection === "feed" && <PaneDivider />}
       <div ref={detailPane} className={styles.detail}
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>
         <NeighboursContext.Provider value={wide ? neighbours : none}>

@@ -166,7 +166,7 @@
 @media (min-width: 900px) {
   .frame {
     display: grid;
-    grid-template-columns: calc(var(--control-height) + 2 * var(--space-3)) minmax(0, 1fr);
+    grid-template-columns: var(--ui-desk-size-rail) minmax(0, 1fr);
   }
 
   .main {
@@ -179,64 +179,77 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--ui-space-2);
+    gap: var(--ui-desk-space-2);
     height: 100dvh;
     overflow-y: auto;
-    padding: 0 var(--space-3) var(--space-6);
+    padding: 0 0 var(--space-6);
     border-block-start: 0;
-    border-inline-end: 0.5px solid var(--ui-separator);
-    background: var(--ui-bg);
+    /* Matter's rail is its own darker shade, so no hairline at its edge
+       (docs/web-matter-audit-2026-11-30.md, "The frame"). */
+    border-inline-end: 0;
+    background: var(--ui-desk-rail);
     backdrop-filter: none;
   }
 
-  /* Mark only, like most apps' rails; the name is in the page title and the
-     app icon's label. */
-  /* In a slot the toolbars' height, so the mark sits on their line. */
+  /* Mark only; the name is in the page title and the app icon's label.
+     22 and centred in the top 48, the toolbars' height, so it sits on
+     their line. */
   .brand {
     display: grid;
     place-items: center;
-    width: var(--ui-size-icon-button);
-    height: var(--ui-size-icon-button);
+    width: var(--ui-desk-size-rail-button-width);
+    height: var(--ui-desk-size-toolbar);
     flex: none;
-    border-radius: var(--ui-radius-sm);
   }
 
   .destinations {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--ui-desk-space-2);
     padding: 0;
   }
 
-  /* The app's tab bar, standing up: icons in ink-2 at rest; the tab you're
-     on is filled in ink on the app's soft gray (`--ui-pill`), in a rounded
-     square as Matter's rail has it (owner, 2026-11-29: no circles). */
+  /* Matter's rail button: 40 by 36, radius 8, icon 18, ink-2 at rest; the
+     one you're on sits on the selected fill in ink. Hover changes the
+     colour only. */
   .destination {
     justify-content: center;
-    width: calc(var(--ui-size-chip) + var(--ui-space-1));
-    height: calc(var(--ui-size-chip) + var(--ui-space-1));
+    width: var(--ui-desk-size-rail-button-width);
+    height: var(--ui-desk-size-rail-button-height);
     padding: 0;
     border-radius: var(--ui-radius-sm);
     color: var(--ui-ink-2);
   }
 
-  /* Search stands apart from the places, over a hairline. */
+  .destination svg {
+    width: var(--ui-desk-size-rail-icon);
+    height: var(--ui-desk-size-rail-icon);
+  }
+
+  /* Search stands apart from the places, over a 24 by 1 rule with 6 above
+     and below. */
   .searchItem {
     display: block;
-    padding-block-end: var(--ui-space-2);
-    border-block-end: 0.5px solid var(--ui-separator);
+  }
+
+  .searchItem::after {
+    display: block;
+    width: var(--ui-space-6);
+    height: 1px;
+    margin: var(--ui-desk-space-6) auto;
+    background: var(--ui-separator);
+    content: "";
   }
 
   @media (hover: hover) and (pointer: fine) {
     .destination:hover {
-      background: var(--ui-fill);
       color: var(--ui-ink);
     }
   }
 
   .destination[data-active],
   .destination[data-active]:hover {
-    background: var(--ui-pill);
+    background: var(--ui-desk-selected);
     color: var(--ui-ink);
   }
 

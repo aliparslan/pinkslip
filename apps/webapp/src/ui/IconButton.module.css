@@ -13,12 +13,23 @@
   place-items: center;
 }
 
+/* A toolbar's button, Matter's (docs/web-matter-audit-2026-11-30.md): 30 by
+   30, radius 7, ink-2, the soft hover fill and ink under the pointer, a press
+   scale of 0.96, and the fill kept while its menu is open. */
 .root[data-look="quiet"] {
-  width: var(--ui-size-chip);
-  height: var(--ui-size-chip);
-  border-radius: var(--ui-radius-sm);
+  width: var(--ui-desk-size-control);
+  height: var(--ui-desk-size-control);
+  border-radius: var(--ui-desk-radius-control);
   background: transparent;
   color: var(--ui-ink-2);
+  transition:
+    background-color var(--ui-desk-motion-hover) ease-out,
+    color var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-press) ease-out;
+}
+
+.root[data-look="quiet"]:active:not(:disabled) {
+  transform: scale(var(--ui-desk-motion-press-scale));
 }
 
 .root:focus-visible {
@@ -33,13 +44,20 @@
     color: var(--ui-ink);
   }
 
-  .root[data-look="quiet"]:hover,
+  .root[data-look="quiet"]:hover:not(:disabled),
   .root[data-look="quiet"][data-popup-open] {
-    background: var(--ui-fill);
+    background: var(--ui-desk-hover);
+    color: var(--ui-ink);
   }
 }
 
 .root:disabled {
   color: var(--ui-ink-3);
   cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-look="quiet"] {
+    transition: none;
+  }
 }

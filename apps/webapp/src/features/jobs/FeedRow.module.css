@@ -32,37 +32,86 @@
   }
 }
 
-/* Matter's inset rows beside a job: the menu centred on the row, inside
-   its 12 inset. */
+/* Matter's inset rows beside a job: the actions fill the row's end, inside
+   its 12 inset, 1 short of the gap under it. */
 @container joblines (max-width: 559px) {
   .root[data-density="two"] > .accessory {
-    inset-block: 0 calc(var(--ui-space-1) / 4);
-    inset-inline-end: calc(var(--ui-space-3) + var(--ui-space-1));
+    inset-block: 0 calc(var(--ui-desk-space-2) / 2);
+    inset-inline-end: var(--ui-space-3);
     display: grid;
     align-items: center;
+    padding-inline: var(--ui-space-1);
   }
 }
 
-/* With a mouse the menu takes the age's place while the row is hovered or
-   focused (Superhuman's rule), so no row keeps empty room for it and the
-   age ends on the same edge as a section's count. */
+/* With a mouse the actions fade in over the row's end while it's hovered or
+   focused (Matter's `.actions`, docs/web-matter-audit-2026-11-30.md), so no
+   row keeps empty room for them. They sit on the row's own tint over the
+   page colour, with a 28 fade on their left that hides the title's end
+   cleanly. Keyboard mode (features/keys/keyboard-mode.ts) keeps them away. */
 @media (hover: hover) and (pointer: fine) {
   /* Unset, so the row's own fallback (none) applies. */
   .root[data-menu] {
     --_row-end: initial;
   }
 
-  .accessory {
-    opacity: 0;
+  .root {
+    --_tint: var(--ui-desk-hover);
   }
 
-  .root:hover > .accessory,
-  .root:focus-within > .accessory,
+  .root:has([aria-current]) {
+    --_tint: var(--ui-desk-selected);
+  }
+
+  :where(:root[data-list-keys]) .root:has([aria-current]) {
+    --_tint: var(--ui-desk-selected-keys);
+  }
+
+  .root:has([data-picked]) {
+    --_tint: color-mix(in oklch, var(--ui-accent) 18%, transparent);
+  }
+
+  .root:has([data-picked][aria-current]) {
+    --_tint: color-mix(in oklch, var(--ui-accent) 25%, transparent);
+  }
+
+  .accessory {
+    opacity: 0;
+    transition: opacity var(--ui-desk-motion-row-actions) ease-out;
+  }
+
+  .root[data-density="two"] > .accessory {
+    border-start-end-radius: var(--ui-desk-radius-row);
+    border-end-end-radius: var(--ui-desk-radius-row);
+    background-color: var(--ui-bg);
+    background-image: linear-gradient(var(--_tint), var(--_tint));
+  }
+
+  .root[data-density="two"] > .accessory::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: calc(var(--ui-space-6) + var(--ui-space-1));
+    background-color: var(--ui-bg);
+    background-image: linear-gradient(var(--_tint), var(--_tint));
+    content: "";
+    mask-image: linear-gradient(to left, var(--ui-ink), transparent);
+    pointer-events: none;
+  }
+
+  :where(:root:not([data-list-keys])) .root:hover > .accessory,
+  :where(:root:not([data-list-keys])) .root:focus-within > .accessory,
   .accessory:has([data-popup-open]) {
     opacity: 1;
   }
 
-  .root[data-menu]:is(:hover, :focus-within, :has([data-popup-open])) [data-row-end] {
+  :where(:root:not([data-list-keys])) .root[data-menu]:is(:hover, :focus-within) [data-row-end],
+  .root[data-menu]:has([data-popup-open]) [data-row-end] {
     visibility: hidden;
+  }
+
+  /* A row whose menu is open keeps the hover tint. */
+  .root:has([data-popup-open]) > [data-job-id]:not([aria-current], [data-picked]) {
+    background: var(--ui-desk-hover);
   }
 }

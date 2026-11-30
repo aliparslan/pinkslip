@@ -26,7 +26,7 @@ export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement
  * `secondary` the gray fill for everything else; `plain` the quiet way out in
  * ink-2; `text` a tappable word in ink, inside a line of text. A disabled
  * button turns gray, never faded pink. Large is Apple's 50;
- * small is 36.
+ * small is a toolbar's, Matter's 30 (docs/web-matter-audit-2026-11-30.md).
  */
 export function Button({ variant = "secondary", size = "large", icon: Glyph, iconAfter, iconFilled, fullWidth, type = "button", ref, children, ...rest }: ButtonProps) {
   const glyph = Glyph ? <Glyph size={size === "large" ? 20 : 16} weight={iconFilled ? "fill" : "regular"} aria-hidden /> : null;

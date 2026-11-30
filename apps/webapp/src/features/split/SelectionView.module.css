@@ -14,13 +14,12 @@
   z-index: 2;
   top: 0;
   display: flex;
-  height: var(--ui-size-icon-button);
+  height: var(--ui-desk-size-toolbar);
   flex: none;
   align-items: center;
   padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
   background: var(--ui-bg);
-  border-block-end: 0.5px solid var(--ui-separator);
-  gap: var(--ui-space-1);
+  gap: var(--ui-desk-space-2);
 }
 
 .spacer {
@@ -30,7 +29,7 @@
 .body {
   display: flex;
   width: 100%;
-  max-width: 680px;
+  max-width: var(--ui-desk-size-reading-column);
   flex-direction: column;
   align-items: flex-start;
   margin-inline: auto;

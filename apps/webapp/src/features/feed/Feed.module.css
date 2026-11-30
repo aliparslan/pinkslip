@@ -33,8 +33,9 @@
 }
 
 /* Beside a job (Split.module.css): the toolbar keeps to the top of the
-   pane at the job pane toolbar's height, both over one hairline; the rest
-   keeps the app's 16 margins. */
+   pane, 48 high like the job pane's and with no rule under it, as Matter's
+   are (docs/web-matter-audit-2026-11-30.md); the rest keeps the app's 16
+   margins. */
 .root[data-pane] {
   gap: 0;
 }
@@ -43,10 +44,22 @@
   position: sticky;
   z-index: 2;
   top: 0;
-  height: var(--ui-size-icon-button);
+  height: var(--ui-desk-size-toolbar);
   padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
   background: var(--ui-bg);
-  border-block-end: 0.5px solid var(--ui-separator);
+  gap: var(--ui-desk-space-2);
+}
+
+/* The list's title, Matter's "Queue": 15 at weight 500 (the Text role is the
+   app's Section 18). */
+.root[data-pane] > .bar > h1 {
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+}
+
+/* The search typed in the toolbar's line at the UI's 14. */
+.root[data-pane] > .bar input {
+  font-size: var(--ui-desk-type-base-size);
 }
 
 .root[data-pane] > .head {

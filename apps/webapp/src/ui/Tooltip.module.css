@@ -1,30 +1,67 @@
-/* A small label in the sheet's colour with the menu's lift. */
+/* Matter's tooltip (docs/web-matter-audit-2026-11-30.md, "Tooltips"): a
+   26 high chip, 12 at weight 500, on its own dark colour in both themes. */
 .positioner {
   z-index: 70;
 }
 
 .popup {
   display: flex;
+  min-height: var(--ui-desk-size-tooltip);
   align-items: center;
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-sheet);
-  box-shadow: var(--ui-shadow-pill);
-  color: var(--ui-ink);
+  /* 5 above and below: 4 and half of 2. */
+  padding: calc(var(--ui-space-1) + var(--ui-desk-space-2) / 2) var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-item);
+  background: var(--ui-desk-tip);
+  box-shadow: var(--ui-desk-tip-shadow);
+  color: var(--ui-desk-tip-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-footnote-size);
-  gap: var(--ui-space-2);
-  line-height: var(--ui-type-footnote-line);
-  transition: opacity 100ms ease-out;
+  font-size: var(--ui-desk-type-tip-size);
+  font-weight: 500;
+  gap: var(--ui-desk-space-6);
+  line-height: var(--ui-desk-type-tip-line);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-hover) ease-out;
   white-space: nowrap;
 }
 
 .popup[data-starting-style],
 .popup[data-ending-style] {
   opacity: 0;
+  transform: scale(0.97);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    transition: opacity var(--ui-desk-motion-fade) linear;
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+  }
+}
+
+/* The key after the name: a little cap, 16 high with an inset ring at 24%. */
 .key {
-  color: var(--ui-ink-3);
+  display: inline-grid;
+  min-width: var(--ui-space-4);
+  height: var(--ui-space-4);
+  padding-inline: var(--ui-space-1);
+  border-radius: var(--ui-desk-radius-key);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ui-desk-tip-ink) 24%, transparent);
+  color: color-mix(in oklch, var(--ui-desk-tip-ink) 78%, transparent);
   font-family: inherit;
+  font-size: var(--ui-desk-type-key-size);
+  line-height: var(--ui-desk-type-key-line);
+  place-items: center;
+}
+
+/* "/" and Esc are drawn plain, with no cap. */
+.key[data-plain] {
+  min-width: 0;
+  padding-inline: 0;
+  box-shadow: none;
+  color: color-mix(in oklch, var(--ui-desk-tip-ink) 62%, transparent);
 }

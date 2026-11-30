@@ -19,7 +19,7 @@ export interface ApplyButtonProps {
   /** Apply for me's caret: fill everything but stop short of Submit. */
   onCheckFirst?: () => void;
   describedBy?: string;
-  /** `small` for a toolbar: the capsule sizes to its words, 36 high, as the
+  /** `small` for a toolbar: the capsule sizes to its words, 30 high, as the
    * small Button. `large` fills its row at the app's 50. */
   size?: "large" | "small";
 }

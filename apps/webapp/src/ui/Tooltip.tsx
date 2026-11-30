@@ -2,6 +2,9 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { ReactElement } from "react";
 import styles from "./Tooltip.module.css";
 
+/** Matter draws these two as plain text; every other key gets a cap. */
+const PLAIN_KEYS: ReadonlySet<string> = new Set(["/", "Esc"]);
+
 export interface TooltipProps {
   /** Should match the trigger's accessible name: tooltips are visual only. */
   content: string;
@@ -25,7 +28,7 @@ export function Tooltip({ content, shortcut, side = "bottom", children }: Toolti
       <BaseTooltip.Positioner className={styles.positioner} side={side} sideOffset={6} collisionPadding={12}>
         <BaseTooltip.Popup className={styles.popup}>
           {content}
-          {shortcut && <kbd className={styles.key}>{shortcut}</kbd>}
+          {shortcut && <kbd className={styles.key} data-plain={PLAIN_KEYS.has(shortcut) || undefined}>{shortcut}</kbd>}
         </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>

@@ -17,10 +17,10 @@
   text-decoration: none;
 }
 
-/* Pressed, and open beside the list: the app's fill. */
+/* Pressed, and open beside the list: the app's fill. Picked rows have the
+   accent tint at the end of this file. */
 .row:active,
-.row[aria-current],
-.row[data-picked] {
+.row[aria-current] {
   background: var(--ui-fill);
 }
 
@@ -220,10 +220,10 @@
 }
 
 /* The narrow list beside a job, after Matter's rows (owner, 2026-11-30;
-   docs/web-matter-audit-2026-11-30.md): inset 12 with a 1 gap under each,
-   so the open row and a hovered neighbour never touch; radius 8; padding
-   and gap 14; the title over company, place and pay beside a logo the
-   height of both lines, 54 high.
+   docs/web-matter-audit-2026-11-30.md) at its desktop scale: inset 12 with
+   a 1 gap under each, so the open row and a hovered neighbour never touch;
+   radius 8; padding and gap 14; the title (15/20) over company, place and
+   pay (13/18) beside a logo the height of both lines, 54 high.
    Hover eases in over 150ms; the open row's fill lands at once. Titles
    fade out over their last 54 rather than ending on an ellipsis. */
 @container joblines (max-width: 559px) {
@@ -231,21 +231,28 @@
     /* The logo is as tall as the two lines beside it (20 + 18), so its
        edges meet the title's top and the meta line's foot; the row is
        that plus 8 above and below. */
-    --_logo: calc(var(--ui-type-subhead-line) + var(--ui-type-footnote-line));
+    --_logo: calc(var(--ui-desk-type-title-line) + var(--ui-desk-type-meta-line));
 
     min-height: calc(var(--_logo) + 2 * var(--ui-space-2));
     align-items: center;
-    margin: 0 var(--ui-space-3) calc(var(--ui-space-1) / 4);
-    padding: 0 calc(var(--ui-space-3) + var(--ui-space-1) / 2);
-    border-radius: var(--ui-radius-sm);
+    margin: 0 var(--ui-space-3) calc(var(--ui-desk-space-2) / 2);
+    padding: 0 var(--ui-desk-space-14);
+    border-radius: var(--ui-desk-radius-row);
     background: transparent;
-    gap: calc(var(--ui-space-3) + var(--ui-space-1) / 2);
-    transition: background-color 150ms ease-out;
+    font-size: var(--ui-desk-type-title-size);
+    gap: var(--ui-desk-space-14);
+    line-height: var(--ui-desk-type-title-line);
+    transition: background-color var(--ui-desk-motion-hover) ease-out;
   }
 
   .row[data-density="two"][aria-current] {
-    background: var(--ui-fill);
+    background: var(--ui-desk-selected);
     transition: none;
+  }
+
+  /* Stepping with the keys (features/keys/keyboard-mode.ts): the brighter fill. */
+  :where(:root[data-list-keys]) .row[data-density="two"][aria-current]:not([data-picked]) {
+    background: var(--ui-desk-selected-keys);
   }
 
   .row[data-density="two"] :is(.logo, .text) {
@@ -262,8 +269,8 @@
   }
 
   .row[data-density="two"] :is(.facts, .end) {
-    font-size: var(--ui-type-footnote-size);
-    line-height: var(--ui-type-footnote-line);
+    font-size: var(--ui-desk-type-meta-size);
+    line-height: var(--ui-desk-type-meta-line);
   }
 
   .row[data-density="two"] .facts {
@@ -272,10 +279,28 @@
   }
 }
 
+/* A pointer has a hover the phone doesn't, and keyboard mode ignores it. */
 @media (hover: hover) and (pointer: fine) {
   @container joblines (max-width: 559px) {
-    .row[data-density="two"]:hover:not([aria-current]) {
-      background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
+    :where(:root:not([data-list-keys])) .row[data-density="two"]:hover:not([aria-current], [data-picked]) {
+      background: var(--ui-desk-hover);
     }
+  }
+}
+
+/* Picked together (task 2b): Matter's accent tint, 14%, 18% under the
+   pointer, 25% when it's also the open job. Last, so it wins over the row's
+   own fills. */
+.row[data-picked] {
+  background: color-mix(in oklch, var(--ui-accent) 14%, transparent);
+}
+
+.row[data-picked][aria-current] {
+  background: color-mix(in oklch, var(--ui-accent) 25%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-list-keys])) .row[data-picked]:hover:not([aria-current]) {
+    background: color-mix(in oklch, var(--ui-accent) 18%, transparent);
   }
 }

@@ -78,23 +78,24 @@
   white-space: nowrap;
 }
 
-/* In a toolbar: the small Button's height and type, sized to its words. */
+/* In a toolbar: the small Button's height and type (Matter's 30 and 13.5),
+   sized to its words. */
 .row[data-size="small"] {
   gap: var(--ui-space-2);
 }
 
 .row[data-size="small"] .capsule {
-  height: 36px;
+  height: var(--ui-desk-size-control);
   flex: none;
 }
 
 .row[data-size="small"] :is(.main, .caret) {
-  font-size: var(--ui-type-subhead-size);
-  line-height: var(--ui-type-subhead-line);
+  font-size: var(--ui-desk-type-menu-size);
+  line-height: var(--ui-desk-type-menu-line);
 }
 
 .row[data-size="small"] .caret {
-  width: 36px;
+  width: var(--ui-desk-size-control);
 }
 
 .row[data-size="small"] .divider {
