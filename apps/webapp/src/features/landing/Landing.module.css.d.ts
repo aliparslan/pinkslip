@@ -28,6 +28,7 @@ declare const styles: {
   readonly "plain": string;
   readonly "priceTicket": string;
   readonly "question": string;
+  readonly "reveal": string;
   readonly "split": string;
   readonly "title": string;
   readonly "toolbar": string;

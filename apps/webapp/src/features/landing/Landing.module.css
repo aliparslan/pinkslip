@@ -2,6 +2,9 @@
    one centred reading column, product panels beside short plain text, hairlines
    for rules. Reads only the app kit's `--ui-*` tokens. */
 .page {
+  /* The hand's turned tickets and the stamp's strike may poke past the
+     edge mid-motion; they never scroll the page sideways. */
+  overflow-x: clip;
   min-height: 100dvh;
   background: var(--ui-bg);
   color: var(--ui-ink);
@@ -366,4 +369,21 @@
 .priceTicket {
   max-width: 26rem;
   margin-block-start: var(--ui-space-5);
+}
+
+/* Sections rise into view the first time they're scrolled to (useReveal):
+   a short lift on the app's enter curve. Only hidden when scripts run, so
+   the page reads in full without JavaScript; not at all with reduced
+   motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition:
+      opacity 700ms var(--ui-desk-motion-enter),
+      translate 700ms var(--ui-desk-motion-enter);
+  }
+
+  .reveal:not([data-shown]) {
+    opacity: 0;
+    translate: 0 var(--ui-space-6);
+  }
 }

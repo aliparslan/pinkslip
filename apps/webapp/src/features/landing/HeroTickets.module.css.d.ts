@@ -3,9 +3,11 @@ declare const styles: {
   readonly "blank": string;
   readonly "card": string;
   readonly "deal": string;
+  readonly "drift": string;
   readonly "hand": string;
   readonly "head": string;
   readonly "stamp": string;
+  readonly "strike": string;
   readonly "who": string;
 };
 

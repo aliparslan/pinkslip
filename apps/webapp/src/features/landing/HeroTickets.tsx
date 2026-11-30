@@ -24,8 +24,9 @@ function host(url: string): string | null {
  * The hero's hand of tickets (owner, 2026-11-30: the first landing page had
  * no character). Today's freshest real jobs printed as Pinkslip's paper
  * tickets, the app's own object, fanned like a hand of cards; the top one
- * carries the app's pink Applied stamp. They deal in one after another and
- * straighten when pointed at. Each opens its job. Until the jobs arrive the
+ * carries the app's pink Applied stamp. They deal in one after another,
+ * then drift as if held, and straighten when pointed at; the stamp comes
+ * down once the hand is dealt. Each opens its job. Until the jobs arrive the
  * hand holds blank paper, so the page doesn't jump; with none it shows the
  * blank hand rather than a broken one.
  */
@@ -43,7 +44,7 @@ export function HeroTickets() {
         const source = host(job.url);
         return <Link key={job.id} to="/jobs/$jobId" params={{ jobId: job.id }} className={styles.card} role="listitem"
           aria-label={`${job.title} at ${job.company_name}`}>
-          <Ticket
+          <span className={styles.drift}><Ticket
             head={<span className={styles.head}>
               <CompanyLogo name={job.company_name} domain={job.company_domain} />
               <span className={styles.who}>
@@ -53,7 +54,7 @@ export function HeroTickets() {
             </span>}
             rows={[[{ label: "Location", value: formatRowLocation(job.location) ?? "Not listed" }, { label: "Pay", value: pay ?? "Not listed" }]]}
             stub={`Posted ${compactJobAge(job) ?? "recently"} ago${source ? ` · ${source}` : ""}`}
-          />
+          /></span>
           {index === 1 && <span className={styles.stamp} aria-hidden>Applied</span>}
         </Link>;
       })}

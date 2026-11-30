@@ -1,5 +1,7 @@
 import { FileText } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 import { Text, Ticket } from "../../ui";
+import { useReveal } from "./useReveal";
 import layout from "./Landing.module.css";
 import styles from "./SentSample.module.css";
 
@@ -26,12 +28,21 @@ const ANSWERS = [
   { label: "How did you hear about this job?", value: "Company careers page", source: "Filled by Greenhouse from your resume" },
 ];
 
-/** The sent record, drawn as the product draws it, under the job's ticket. */
+/** The sent record, drawn as the product draws it, under the job's ticket.
+ * Scrolled to, it plays the app's signature moment: the ticket's stub tears
+ * off (the app's Peel, ui/Ticket), then the record prints out beneath it. */
 export function SentSample() {
-  return <div className={styles.root}>
+  const [ref, shown] = useReveal<HTMLDivElement>(0.4);
+  const [torn, setTorn] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = window.setTimeout(() => setTorn(true), 500);
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+  return <div ref={ref} className={styles.root} data-shown={shown || undefined}>
     <div className={layout.toolbar}><Text role="subhead" weight="medium">Northwind · Software Engineer</Text></div>
     <div className={styles.body}>
-      <Ticket rows={TICKET_ROWS} stub="Posted 2d ago · Greenhouse" />
+      <Ticket rows={TICKET_ROWS} stub="Posted 2d ago · Greenhouse" torn={torn} />
       <section className={styles.section} aria-labelledby="sample-sent">
         <Text as="h3" role="section" id="sample-sent">What Pinkslip sent</Text>
 

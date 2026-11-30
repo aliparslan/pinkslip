@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import { ButtonLink, Text, Ticket } from "../../ui";
 import { BrandMark } from "../shell/BrandMark";
 import { HeroTickets } from "./HeroTickets";
 import { LandingJobs } from "./LandingJobs";
 import { SentSample } from "./SentSample";
+import { useReveal } from "./useReveal";
 import styles from "./Landing.module.css";
 
 /*
@@ -55,6 +57,13 @@ const LEAVES_OUT = [
   "Nothing is applied for until you start it.",
 ];
 
+/** A section that rises into view the first time it's scrolled to. */
+function Reveal({ className, labelledBy, flip, children }: { className: string; labelledBy: string; flip?: boolean; children: ReactNode }) {
+  const [ref, shown] = useReveal<HTMLElement>();
+  return <section ref={ref} className={`${className} ${styles.reveal}`} aria-labelledby={labelledBy}
+    data-flip={flip || undefined} data-shown={shown || undefined}>{children}</section>;
+}
+
 /** The two ways in, used at the top and again at the end. Browse is the one
  * pink button; it needs no account. */
 function Actions() {
@@ -97,7 +106,7 @@ export function Landing() {
 
       <LandingJobs />
 
-      <section className={styles.split} aria-labelledby="landing-apply" data-flip>
+      <Reveal className={styles.split} labelledBy="landing-apply" flip>
         <div className={styles.copy}>
           <h2 id="landing-apply" className={styles.heading}>Apply, and see exactly what was sent.</h2>
           <p className={styles.body}>
@@ -107,9 +116,9 @@ export function Landing() {
         <div className={styles.panel} data-carbon="">
           <SentSample />
         </div>
-      </section>
+      </Reveal>
 
-      <section className={styles.column} aria-labelledby="landing-quiet">
+      <Reveal className={styles.column} labelledBy="landing-quiet">
         <h2 id="landing-quiet" className={styles.heading}>What Pinkslip doesn’t do</h2>
         <ul className={styles.plain}>
           {LEAVES_OUT.map((line) => <li key={line}><Text role="longText">{line}</Text></li>)}
@@ -117,9 +126,9 @@ export function Landing() {
         <p className={styles.note}>
           <Link to="/privacy" className={styles.link}>Read the privacy policy</Link>
         </p>
-      </section>
+      </Reveal>
 
-      <section className={styles.column} aria-labelledby="landing-price">
+      <Reveal className={styles.column} labelledBy="landing-price">
         <h2 id="landing-price" className={styles.heading}>Price</h2>
         <div className={styles.priceTicket}>
           <Ticket rows={[
@@ -127,9 +136,9 @@ export function Landing() {
             [{ label: "Searching, saving and tracking", value: "Always free" }],
           ]} stub="No card needed" />
         </div>
-      </section>
+      </Reveal>
 
-      <section className={styles.column} aria-labelledby="landing-questions">
+      <Reveal className={styles.column} labelledBy="landing-questions">
         <h2 id="landing-questions" className={styles.heading}>Questions</h2>
         <div className={styles.faq}>
           {FAQ.map((item) => <details key={item.question} className={styles.item}>
@@ -140,12 +149,12 @@ export function Landing() {
             <p className={styles.answer}>{item.answer}</p>
           </details>)}
         </div>
-      </section>
+      </Reveal>
 
-      <section className={styles.closing} aria-labelledby="landing-closing">
+      <Reveal className={styles.closing} labelledBy="landing-closing">
         <h2 id="landing-closing" className={styles.heading}>Start with the jobs. No account needed.</h2>
         <Actions />
-      </section>
+      </Reveal>
     </main>
 
     <footer className={styles.footer}>
