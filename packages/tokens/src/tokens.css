@@ -315,9 +315,9 @@
     --ui-desk-type-heading-line: 2rem;
     --ui-desk-type-reading-size: 1rem;
     --ui-desk-type-reading-line: 1.625rem;
-    --ui-desk-size-rail: 60px;
-    --ui-desk-size-rail-button-width: 40px;
-    --ui-desk-size-rail-button-height: 36px;
+    --ui-desk-size-rail: 64px;
+    --ui-desk-size-rail-button-width: 44px;
+    --ui-desk-size-rail-button-height: 40px;
     --ui-desk-size-toolbar: 48px;
     --ui-desk-size-control: 30px;
     --ui-desk-size-nav-row: 32px;
@@ -331,7 +331,7 @@
     --ui-desk-size-palette: 672px;
     --ui-desk-size-palette-row: 52px;
     --ui-desk-size-icon: 16px;
-    --ui-desk-size-rail-icon: 18px;
+    --ui-desk-size-rail-icon: 20px;
     --ui-desk-space-2: 2px;
     --ui-desk-space-6: 6px;
     --ui-desk-space-10: 10px;

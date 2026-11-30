@@ -5,7 +5,7 @@ import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
+import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, MenuSeparator as UiMenuSeparator, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
 import { setSearching, useSearching } from "./search-mode";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
@@ -205,6 +205,11 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const filters = filterCount(search, available, defaults);
   const refinements = filters - (search.saved ? 1 : 0);
 
+  const sortChoices = <>
+    <MenuChoice on={search.sort !== "pay"} onSelect={() => { const { sort: _sort, ...rest } = search; onSearchChange(rest); }}>Newest</MenuChoice>
+    <MenuChoice on={search.sort === "pay"} onSelect={() => onSearchChange({ ...search, sort: "pay" })}>Highest pay</MenuChoice>
+  </>;
+
   return <section className={styles.root} aria-labelledby="feed-title" data-pane={wide || undefined}>
     {/* One toolbar line, as each of Matter's panes has (owner, 2026-11-29):
         the title and a search button. Search is its own mode, from here,
@@ -241,6 +246,9 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
         <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet" onClick={() => setSearching(true)} /></UiTooltip>
         {/* The list's own menu, wide only (the phone's list is the app's). */}
         {wide && <UiMenu align="end" label="More" trigger={<UiIconButton icon={DotsThree} label="More" look="quiet" />}>
+          {/* Sort lives in the list's own menu on a computer, as Matter keeps
+              it in the toolbar; on a phone it stays on the first heading. */}
+          {reader && <>{sortChoices}<UiMenuSeparator /></>}
           <UiMenuItem icon={SlidersHorizontal} onSelect={() => void navigate({ to: "/settings/preferences" })}>Edit your search…</UiMenuItem>
         </UiMenu>}
       </>}
@@ -274,10 +282,7 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
         : <>
           <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId} density={wide ? "two" : undefined}
             onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark}
-            sortMenu={reader ? <>
-              <MenuChoice on={search.sort !== "pay"} onSelect={() => { const { sort: _sort, ...rest } = search; onSearchChange(rest); }}>Newest</MenuChoice>
-              <MenuChoice on={search.sort === "pay"} onSelect={() => onSearchChange({ ...search, sort: "pay" })}>Highest pay</MenuChoice>
-            </> : undefined} />
+            sortMenu={reader && !wide ? sortChoices : undefined} />
           {showPersonal && hasNextPage
             ? <div ref={sentinel} className={styles.more}>{isFetchingNextPage && <><Spinner label="Loading more jobs" /><span>Loading more jobs</span></>}</div>
             : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}

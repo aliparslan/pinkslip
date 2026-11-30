@@ -1,4 +1,3 @@
-// intentional: the website's palette only; the app's icon table has no keyboard or theme icons
 import {
   ArrowSquareOut, ArrowUpRight, BookmarkSimple, Briefcase, Buildings, CircleHalf, Desktop, Export, GearSix, Keyboard,
   MagnifyingGlass, Moon, Robot, Sun, ThumbsDown, UserCircle, X,

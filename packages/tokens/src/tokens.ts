@@ -555,9 +555,13 @@ export const deskType = {
 
 /** Matter's fixed sizes, and Pinkslip's two-line row built from them. */
 export const deskSize = {
-  rail: 60,
-  railButtonWidth: 40,
-  railButtonHeight: 36,
+  /** The rail's button plus Matter's 10 on each side (owner, 2026-11-30:
+   * a little wider than Matter's 60, with bigger icons). */
+  rail: 64,
+  /** Apple's 44 minimum target, the app's icon button; 40 high keeps a 4
+   * step between buttons in the 44 rhythm. */
+  railButtonWidth: 44,
+  railButtonHeight: 40,
   toolbar: 48,
   control: 30,
   navRow: 32,
@@ -572,7 +576,9 @@ export const deskSize = {
   palette: 672,
   paletteRow: 52,
   icon: 16,
-  railIcon: 18,
+  /** The app's toolbar icon (IconButton's 20), so the rail reads at the
+   * same weight as the app's chrome. */
+  railIcon: 20,
 } as const;
 
 /** Matter's half steps between the app's 4pt grid. */

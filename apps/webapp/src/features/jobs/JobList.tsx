@@ -104,7 +104,7 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
           role="listitem" aria-posinset={index + 1} aria-setsize={setSize}>
           {/* A heading sits in its first row's item, so the list stays a list of jobs. */}
           {sections?.filter((section) => section.start === index).map((section, position) => <SectionHeader key={section.title}
-            title={section.title} count={section.count} first={index === 0 && position === 0}
+            title={section.title} count={section.count} note={section.note} first={index === 0 && position === 0}
             menu={index === 0 && position === 0 ? sortMenu : undefined} menuLabel="Sort" />)}
           {sections
             ? <FeedRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId} onOpen={onOpen} actions={actions}

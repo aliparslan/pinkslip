@@ -1,6 +1,6 @@
 import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { BookmarkSimple, Briefcase, Buildings, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { AppleLogo, BookmarkSimple, Briefcase, Buildings, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { useSession } from "@pinkslip/data";
 import { IconButtonAnchor } from "../../kit";
 import { Tooltip } from "../../ui";
@@ -43,6 +43,8 @@ function SectionLinks({ paths, pathname }: { paths: readonly SectionPath[]; path
     >{pages[to].title}</Link></li>)}
   </ul>;
 }
+
+const APP_STORE_URL = "https://apps.apple.com/us/app/pinkslip-job-search-apply/id6775630865";
 
 function FootLink({ to, label, icon: Glyph, current, shortcut }: {
   to: "/admin" | "/you/feedback" | "/settings/account"; label: string; icon: PhosphorIcon; current: boolean; shortcut?: string;
@@ -135,6 +137,15 @@ export function Shell({ children }: { children: ReactNode }) {
           bar has none of these; You lists them. */}
       <ul className={styles.foot}>
         {isAdmin ? <FootLink to="/admin" label="Manage" icon={Wrench} current={admin} /> : null}
+        {/* The App Store page, as Matter's rail offers its iPhone app. */}
+        <li>
+          <Tooltip content="Get the iPhone app" side="right">
+            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={styles.destination}>
+              <AppleLogo size={20} aria-hidden />
+              <span className={styles.label}>Get the iPhone app</span>
+            </a>
+          </Tooltip>
+        </li>
         <FootLink to="/you/feedback" label="Help and feedback" icon={ChatCircleDots} current={page?.rail === "help"} />
         <FootLink to="/settings/account" label="Settings" icon={GearSix} shortcut="⌘," current={page?.rail === "settings"} />
       </ul>

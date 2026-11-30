@@ -56,7 +56,7 @@ export function listSections(jobs: readonly DatedJob[], { since, more, total, by
     while (fresh < jobs.length && stamp(jobs[fresh]) > since) fresh++;
     sections.push(fresh > 0
       ? { title: `New since ${sinceLabel(since, now)}`, start: 0, count: fresh }
-      : { title: `Nothing new since ${sinceLabel(since, now)}`, start: 0 });
+      : { title: `Nothing new since ${sinceLabel(since, now)}`, start: 0, note: true });
   }
 
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();

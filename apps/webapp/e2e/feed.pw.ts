@@ -76,14 +76,21 @@ test.describe("feed", () => {
     await expect.poll(() => requests.at(-1)?.searchParams.get("sends")).toBe("1");
   });
 
-  test("the sort sits on the first heading", async ({ page }) => {
+  test("the sort sits in the list's menu on a computer, on the first heading on a phone", async ({ page }) => {
     const requests: URL[] = [];
     await installApiMocks(page, { jobs, onJobsRequest: (url) => requests.push(url) });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByRole("list", { name: "Jobs" }).getByRole("heading", { level: 2 }).first().getByRole("button").click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitemcheckbox", { name: "Highest pay" }).click();
     await expect(page).toHaveURL(/sort=pay/);
     await expect.poll(() => requests.at(-1)?.searchParams.get("sort")).toBe("pay");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("list", { name: "Jobs" }).getByRole("heading", { level: 2 }).first().getByRole("button").click();
+    await page.getByRole("menuitemcheckbox", { name: "Newest" }).click();
+    await expect(page).not.toHaveURL(/sort=pay/);
   });
 
   test("an empty filtered feed offers to clear the filters", async ({ page }) => {

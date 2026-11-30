@@ -6,4 +6,7 @@ export interface ListSection {
   start: number;
   /** How many it holds; "25+" while more could still load into it. */
   count?: number | string;
+  /** Says something rather than names a group ("Nothing new since 4:13 PM"):
+   * drawn as a quiet line, not a heading. */
+  note?: boolean;
 }

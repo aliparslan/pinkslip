@@ -121,6 +121,14 @@ export const ICONS = {
   waiting: "Clock",
   /** A send found the posting closed (its toast). */
   postingClosed: "XCircle",
+  /** The website's rail: the App Store page for the iPhone app. */
+  iphoneApp: "AppleLogo",
+  /** The website's command palette: Keyboard shortcuts, and Theme's three
+   * choices. */
+  shortcuts: "Keyboard",
+  themeLight: "Sun",
+  themeDark: "Moon",
+  themeSystem: "Desktop",
 } as const;
 
 export type IconName = keyof typeof ICONS;
