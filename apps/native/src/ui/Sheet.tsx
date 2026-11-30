@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Modal, Pressable, View, useWindowDimensions, type LayoutChangeEvent, type ScrollViewProps } from "react-native";
+import { Modal, Pressable, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView, type PanGesture } from "react-native-gesture-handler";
 import Animated, {
   scrollTo, useAnimatedKeyboard, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming,
@@ -10,7 +10,6 @@ import { StyleSheet } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { Icon } from "./Icon";
 import { motion, rubberBand, timing } from "./motion";
-import { useMotionTrial } from "./motion-trial";
 import { SHEET_BOTTOM_RADIUS, SHEET_INSET, SHEET_PADDING, SHEET_RADIUS } from "./sheet-geometry";
 import { Text } from "./Text";
 
@@ -20,19 +19,14 @@ const OPEN = timing(motion.sheet.open);
 const CLOSE = timing(motion.sheet.close);
 const HAND_OFF = timing(motion.sheet.handOff);
 const SETTLE = timing(motion.sheet.settle);
-/** Between steps each step is its own card: the new one slides in at its
- * own size as the old one slides out the other way. */
-const PUSH = timing(motion.sheet.push);
-/** A step whose content changes (a list loading in) eases to its new height. */
-const RESIZE = timing(motion.sheet.resize);
-/** Or one sheet whose steps trade places in it, as Family's trays do (owner,
+/** One sheet whose steps trade places in it, as Family's trays do (owner,
  * 2026-11-08: "copy that directly", after a sheet that emptied and then
  * filled read as disappearing and reappearing). The numbers are from Emil
  * Kowalski's rebuild of the trays (emilkowal.ski/ui/family-tray-system): the
  * height eases over 270ms while, in the same 270ms, the old step fades out
  * and the new one fades in, each between full size and 96%. Steps hang from
  * the sheet's top edge, so they travel with it instead of being uncovered by
- * it. Kit → Motion fixes compares it with the slide. */
+ * it. A step whose content changes (a list loading in) eases the height. */
 const TRAY_HEIGHT = timing(motion.sheet.resize);
 const TRAY_STEP = timing({ duration: 270, curve: [0.26, 0.08, 0.25, 1] });
 const TRAY_STEP_SCALE = 0.96;
@@ -59,20 +53,13 @@ interface SheetContextValue {
   offset: SharedValue<number>;
   /** Each step reports its height here: the first opens the sheet. */
   measure: (height: number) => void;
-  /** Set once the sheet has laid out: the step it opened with doesn't slide in. */
+  /** Set once the sheet has laid out: the step it opened with doesn't fade in. */
   opened: RefObject<boolean>;
   /** The tallest a step can be: the screen below the status bar. */
   maxHeight: number;
-  /** How far a step slides: the width of the screen. */
-  width: number;
   /** Closes unless a step's guard asks first. */
   dismiss: () => void;
-  /** Which way a run of steps is moving: 1 forward, -1 back, 0 for a menu
-   * whose steps slide by `inner`. Read as the cards move (useSheetTravel). */
-  travel: SharedValue<number>;
-  /** One sheet whose steps trade places, instead of each its own card (Kit → Motion fixes). */
-  tray: boolean;
-  /** In a tray the grab bar is the sheet's, so a step says whether it wants one. */
+  /** The grab bar is the sheet's, so a step says whether it wants one. */
   showGrabber: (shown: boolean) => void;
 }
 
@@ -88,18 +75,6 @@ function useSheetContext() {
 export function useSheet() {
   const { close, handOff } = useSheetContext();
   return { close, handOff };
-}
-
-/**
- * For a run of steps (questions "1 of 3", "2 of 3"…): call with 1 before
- * Next and -1 before Back, and the new card comes in from that side while
- * the old one leaves the other way (owner, 2026-11-04: the cards went
- * "kinda random", since `inner` alone only knows a menu and one level under
- * it).
- */
-export function useSheetTravel() {
-  const { travel } = useSheetContext();
-  return useCallback((direction: 1 | -1) => { travel.value = direction; }, [travel]);
 }
 
 /** While `active`, swiping the sheet away or tapping behind it runs
@@ -132,16 +107,16 @@ export interface SheetProps {
 /**
  * Pinkslip's own sheet, in place of the system's: it floats 8pt in from the
  * screen's edges with 40pt corners, sizes to each step, and wears a grab bar
- * instead of a close button (Paper "Filters and Apply"). Each step is its
- * own card: one opened from the menu slides in from the right at its own
- * size while the menu slides off to the left, and Back reverses it. Drag or
+ * instead of a close button (Paper "Filters and Apply"). Its steps trade
+ * places in it: the sheet eases to each step's height while the old step
+ * fades out and the new one fades in. Drag or
  * flick it down to close, or tap the page behind it; a list only hands the
  * drag to the sheet when it was already at its top. A step with unsaved
  * changes can ask first (useSheetGuard). What a sheet holds is a plain menu
  * (Choices); paper objects stay on their pages.
  */
 export function Sheet({ onClosed, dim = true, children }: SheetProps) {
-  const { height, width } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const offset = useSharedValue(height);
   const shade = useSharedValue(0);
@@ -151,9 +126,7 @@ export function Sheet({ onClosed, dim = true, children }: SheetProps) {
   const lists = useSharedValue(0);
   const anchor = useSharedValue(0);
   const fromTop = useSharedValue(true);
-  const travel = useSharedValue(0);
   const opened = useRef(false);
-  const tray = useMotionTrial("sheetFade");
   const trayHeight = useSharedValue(0);
   const [grabber, showGrabber] = useState(true);
   const guard = useRef<(() => void) | null>(null);
@@ -226,8 +199,8 @@ export function Sheet({ onClosed, dim = true, children }: SheetProps) {
   const lift = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value - keyboard.height.value }] }));
   const scrim = useAnimatedStyle(() => ({ opacity: shade.value }));
   const traySize = useAnimatedStyle(() => ({ height: trayHeight.value }));
-  const value = useMemo(() => ({ close, handOff, guard, dismiss, drag, scrollY, lists, offset, measure, opened, maxHeight, width, travel, tray, showGrabber }),
-    [close, handOff, dismiss, drag, scrollY, lists, offset, measure, maxHeight, width, travel, tray]);
+  const value = useMemo(() => ({ close, handOff, guard, dismiss, drag, scrollY, lists, offset, measure, opened, maxHeight, showGrabber }),
+    [close, handOff, dismiss, drag, scrollY, lists, offset, measure, maxHeight]);
 
   return <SheetContext.Provider value={value}>
     <View style={styles.fill}>
@@ -240,10 +213,10 @@ export function Sheet({ onClosed, dim = true, children }: SheetProps) {
             card reach the page behind. */}
         <Animated.View pointerEvents="box-none" style={[styles.stage, { height: maxHeight }, lift]}
           accessibilityViewIsModal onAccessibilityEscape={dismiss}>
-          {tray ? <Animated.View style={[styles.card, traySize]}>
+          <Animated.View style={[styles.card, traySize]}>
             {children}
             {grabber ? <Grabber onClose={dismiss} /> : null}
-          </Animated.View> : children}
+          </Animated.View>
         </Animated.View>
       </GestureDetector>
     </View>
@@ -312,43 +285,15 @@ function useShownOrAskedAgain(open: boolean) {
 }
 
 export interface SheetStepProps {
-  /** Changes when the step does, so the old card leaves and the new arrives. */
+  /** Changes when the step does, so the old step leaves and the new arrives. */
   id: string;
-  /** Opened from the menu: it slides in from the right and back out that
-   * way, while the menu slides off to the left and back. */
-  inner?: boolean;
   /** A sheet with its own header and close button has no grab bar (owner,
    * 2026-10-15, audit Q7): "Did you apply?", Apply at, the queue. */
   grabber?: boolean;
   children: ReactNode;
 }
 
-/** A step slides in from one side: the side a run of steps is heading to,
- * or its own (`inner`) in a menu... */
-function arriving(from: 1 | -1, travel: SharedValue<number>, width: number) {
-  return () => {
-    "worklet";
-    const side = travel.value !== 0 ? travel.value : from;
-    return {
-      initialValues: { transform: [{ translateX: side * width }] },
-      animations: { transform: [{ translateX: withTiming(0, PUSH) }] },
-    };
-  };
-}
-
-/** ...as the one it replaces slides out the other. */
-function leaving(to: 1 | -1, travel: SharedValue<number>, width: number) {
-  return () => {
-    "worklet";
-    const side = travel.value !== 0 ? -travel.value : to;
-    return {
-      initialValues: { transform: [{ translateX: 0 }] },
-      animations: { transform: [{ translateX: withTiming(side * width, PUSH) }] },
-    };
-  };
-}
-
-/** In a tray, a step arrives from a little smaller, fading up... */
+/** A step arrives from a little smaller, fading up... */
 function trayStepIn() {
   return () => {
     "worklet";
@@ -371,11 +316,8 @@ function trayStepOut() {
 }
 
 /** One step of a sheet: what it holds, at the height of what it holds. */
-export function SheetStep({ id, inner = false, grabber = true, children }: SheetStepProps) {
-  const { tray } = useSheetContext();
-  return tray
-    ? <TrayStep key={id} grabber={grabber}>{children}</TrayStep>
-    : <SlidingCard key={id} inner={inner} grabber={grabber}>{children}</SlidingCard>;
+export function SheetStep({ id, grabber = true, children }: SheetStepProps) {
+  return <TrayStep key={id} grabber={grabber}>{children}</TrayStep>;
 }
 
 function TrayStep({ grabber, children }: { grabber: boolean; children: ReactNode }) {
@@ -387,32 +329,6 @@ function TrayStep({ grabber, children }: { grabber: boolean; children: ReactNode
     onLayout={(event) => measure(event.nativeEvent.layout.height)}
     style={[styles.step, styles.fromTop, { maxHeight }]}>
     {children}
-  </Animated.View>;
-}
-
-/** Its own card, standing on the bottom edge at the height of what it holds. */
-function SlidingCard({ inner, grabber, children }: { inner: boolean; grabber: boolean; children: ReactNode }) {
-  const { dismiss, measure, opened, maxHeight, width, travel } = useSheetContext();
-  // The step the sheet opens with rises with it; only later steps slide in.
-  const [initial] = useState(() => !opened.current);
-  const side = inner ? 1 : -1;
-  const height = useSharedValue(0);
-  const sized = useRef(false);
-  // Its first height is set at once; later ones (a list loading in) ease.
-  const onLayout = (event: LayoutChangeEvent) => {
-    const next = event.nativeEvent.layout.height;
-    height.value = sized.current ? withTiming(next, RESIZE) : next;
-    sized.current = true;
-    measure(next);
-  };
-  const card = useAnimatedStyle(() => ({ height: height.value }));
-  return <Animated.View entering={initial ? undefined : arriving(side, travel, width)} exiting={leaving(side, travel, width)}
-    style={[styles.card, card]}>
-    {/* The content stands on the card's bottom edge, so it holds still while the card grows. */}
-    <View onLayout={onLayout} style={[styles.step, styles.fromBottom, { maxHeight }]}>
-      {children}
-    </View>
-    {grabber ? <Grabber onClose={dismiss} /> : null}
   </Animated.View>;
 }
 
@@ -503,7 +419,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingBottom: SHEET_PADDING,
   },
   fromTop: { top: 0 },
-  fromBottom: { bottom: 0 },
   grabber: {
     position: "absolute",
     top: 8,

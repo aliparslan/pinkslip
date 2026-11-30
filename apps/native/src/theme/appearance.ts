@@ -4,7 +4,6 @@ import { AccessibilityInfo, Appearance } from "react-native";
 import { makeMutable, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { UnistylesRuntime, useUnistyles } from "react-native-unistyles";
 import { storage } from "../platform/storage";
-import { motionTrial } from "../ui/motion-trial";
 import { themes, type AppTheme, type ThemeName } from "./themes";
 
 /** 1 while iOS's glass is still changing over after a theme change. It goes
@@ -30,13 +29,6 @@ export function themeFor(preference = appearancePreference(), increasedContrast 
   const scheme = preference === "system" ? (Appearance.getColorScheme() ?? "dark") : preference;
   if (increasedContrast) return scheme === "light" ? "lightContrast" : "contrast";
   return scheme === "light" ? "light" : "dark";
-}
-
-/** The fade that hides a theme change (ThemeCurtain), while it's mounted. */
-let curtain: ((change: () => void) => void) | null = null;
-
-export function setThemeCurtain(play: typeof curtain) {
-  curtain = play;
 }
 
 function notify() {
@@ -71,12 +63,7 @@ function apply() {
 export function setAppearancePreference(preference: AppearancePreference) {
   if (preference === "system") storage.remove(KEY);
   else storage.set(KEY, preference);
-  const next = themeFor();
-  if (curtain && motionTrial("themeFade") && UnistylesRuntime.themeName !== next) {
-    // The picker answers now; the colors change once they're covered.
-    notify();
-    curtain(apply);
-  } else apply();
+  apply();
 }
 
 export function useAppearancePreference(): AppearancePreference {

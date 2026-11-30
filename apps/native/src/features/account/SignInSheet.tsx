@@ -46,8 +46,6 @@ export function SignInHost() {
 }
 
 type Step = "ask" | "email" | "password" | "code" | "make" | "alerts";
-type Move = "forward" | "back";
-const ORDER: Step[] = ["ask", "email", "password", "code", "make", "alerts"];
 
 /**
  * Paper "Sign in · Oct 15" (S1 approved as K1) and "Sign in, code first ·
@@ -67,10 +65,6 @@ function SignInSteps({ request }: { request: SignInRequest }) {
   const updateAlerts = useUpdateNotificationSettings();
   const sheet = useSheet();
   const [step, setStep] = useState<Step>("ask");
-  // A step leaves the way the next one is coming from (as onboarding's
-  // questions do), so the step in front is drawn for the move first.
-  const [leaving, setLeaving] = useState<{ move: Move; to: Step } | null>(null);
-  const [arrived, setArrived] = useState<Move>("forward");
   const [busy, setBusy] = useState<"apple" | "google" | "email" | "code" | "resend" | "password" | "make" | "alerts" | null>(null);
   const [askError, setAskError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -85,13 +79,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordError, setNewPasswordError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!leaving) return;
-    setArrived(leaving.move);
-    setStep(leaving.to);
-    setLeaving(null);
-  }, [leaving]);
-  const go = (to: Step) => setLeaving({ move: ORDER.indexOf(to) > ORDER.indexOf(step) ? "forward" : "back", to });
+  const go = (to: Step) => setStep(to);
 
   /** The alerts ask, once per phone, only if new-job alerts aren't reaching it. */
   const alertsAskDue = async () => {
@@ -249,10 +237,8 @@ function SignInSteps({ request }: { request: SignInRequest }) {
     }
   };
 
-  const inner = leaving ? leaving.move === "back" : arrived === "forward";
-
   if (step === "email") {
-    return <SheetStep id="email" inner={inner}>
+    return <SheetStep id="email">
       <SheetHeader title="Your email" />
       <View style={styles.tight}>
         <SignInField label="Email" value={email} invalid={Boolean(emailError)} autoFocus keyboardType="email-address"
@@ -276,7 +262,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
     const paused = passwordError === "paused";
     const line = passwordError === "wrong" ? "That email and password don't match."
       : paused ? "Too many tries. Wait a few minutes, or use a code." : passwordError === "offline" ? OFFLINE : null;
-    return <SheetStep id="password" inner={inner}>
+    return <SheetStep id="password">
       <View style={styles.heading}>
         <SheetHeader title="Your password" />
         <Text role="subhead" tone="ink-2">{email.trim()}</Text>
@@ -303,7 +289,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
 
   if (step === "code") {
     const line = codeError === "wrong" ? "That code isn't right." : codeError === "expired" ? "That code has expired." : codeError === "offline" ? OFFLINE : null;
-    return <SheetStep id="code" inner={inner}>
+    return <SheetStep id="code">
       <View style={styles.heading}>
         <SheetHeader title="Check your email" />
         <Text role="subhead" tone="ink-2">{`${resent ? "New code" : "Code"} sent to ${email.trim()}`}</Text>
@@ -325,7 +311,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
   }
 
   if (step === "make") {
-    return <SheetStep id="make" inner={inner}>
+    return <SheetStep id="make">
       <View style={styles.heading}>
         <SheetHeader title={reset ? "Make a new password" : "Make a password"} />
         <Text role="subhead" tone="ink-2">{email.trim()}</Text>
@@ -344,7 +330,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
   }
 
   if (step === "alerts") {
-    return <SheetStep id="alerts" inner={inner}>
+    return <SheetStep id="alerts">
       <SheetHeader title="Be first to apply" />
       <AlertPreview />
       <View style={styles.answers}>
@@ -354,7 +340,7 @@ function SignInSteps({ request }: { request: SignInRequest }) {
     </SheetStep>;
   }
 
-  return <SheetStep id="ask" inner={inner}>
+  return <SheetStep id="ask">
     <View style={styles.heading}>
       <SheetHeader title={request.title ?? "Sign in"} />
       {askError ? <Text role="subhead" tone="bad">{askError}</Text>

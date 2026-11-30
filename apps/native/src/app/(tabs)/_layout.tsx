@@ -1,8 +1,7 @@
 import * as Linking from "expo-linking";
 import { router, usePathname } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
-import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "react-native-reanimated";
+import { useEffect, useState } from "react";
 import { onboardingDue } from "../../features/onboarding/launch";
 import { OnboardingOnLaunch } from "../../features/onboarding/OnboardingOnLaunch";
 import { LIVE_BAR_HEIGHT } from "../../features/redesign/apply-flow/WhileItRuns";
@@ -12,7 +11,10 @@ import { WhatsNewOnLaunch } from "../../features/redesign/whats-new";
 import { appPathFor } from "../../platform/links";
 import { launchNotificationUrl } from "../../platform/push";
 import { cancelTabInPlace, openTabInPlace, TabBar } from "../../ui";
-import { tabTransition, useTabMotion } from "../../ui/tab-motion";
+
+/** Switching tabs doesn't animate, as iOS's own tab bars don't; inactive tabs
+ * are detached. */
+const SCREEN_OPTIONS = { headerShown: false, animation: "none" } as const;
 
 /** Today, Jobs, Tracker, Search and You, each with its own stack, under our
  * tab bar (Paper "Tab bar · Oct 12", option C). It floats over the content
@@ -22,21 +24,10 @@ export default function TabsLayout() {
   const needsYou = useTodayNeedsYou();
   // Above the pill on every tab while Pinkslip applies (Paper "4 · While it runs").
   const live = useLiveSends();
-  // Still, or one of the slides being compared in the kit; Reduce Motion keeps it still.
-  const tabMotion = useTabMotion();
-  const reduceMotion = useReducedMotion();
-  const motion = reduceMotion ? "still" : tabMotion;
-  // The same object until the motion changes: the navigator restarts its
-  // slide whenever its options change, so a new one each render started
-  // the slide over partway through.
-  const screenOptions = useMemo(() => ({ headerShown: false, ...tabTransition(motion) }), [motion]);
-  // A sliding tab stays attached: detached and put back for a slide, a tab's
-  // stack came back blank until something else redrew it (owner, 2026-11-08:
-  // "tab switches are extremely laggy"). Still detaches tabs, as before.
   return <>
   {/* First, so it has decided before the tab bar draws. */}
   <OpenOnToday />
-  <Tabs detachInactiveScreens={motion === "still"} screenOptions={screenOptions}
+  <Tabs screenOptions={SCREEN_OPTIONS}
     tabBar={(props) => <TabBar {...props} badges={{ "(today)": needsYou }} above={live} aboveHeight={LIVE_BAR_HEIGHT} />}>
     <Tabs.Screen name="(today)" />
     <Tabs.Screen name="(jobs)" />

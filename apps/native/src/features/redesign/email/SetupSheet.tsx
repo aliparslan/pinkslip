@@ -82,7 +82,7 @@ function SetupSteps({ start, inbox, prefs, actions }: { start: SetupStart; inbox
   }
 
   if (step === "scope") {
-    return <SheetStep id="scope" inner>
+    return <SheetStep id="scope">
       <SheetHeader title="What should Gmail forward?" />
       <Choices>
         <Choice title="Everything" detail="Simplest. Pinkslip opens only job mail and drops the rest unread."
@@ -109,7 +109,7 @@ function SetupSteps({ start, inbox, prefs, actions }: { start: SetupStart; inbox
         setSending(false);
       }
     };
-    return <SheetStep id="computer" inner={start !== "computer"}>
+    return <SheetStep id="computer">
       <View style={styles.lead}>
         <SheetHeader title="Now on your computer" />
         <Text tone="ink-2">{forwardingIntros[provider]}</Text>
@@ -132,7 +132,7 @@ function SetupSteps({ start, inbox, prefs, actions }: { start: SetupStart; inbox
   if (step === "code") {
     const code = inbox?.forwarding.code;
     if (!code) {
-      return <SheetStep id="code-waiting" inner>
+      return <SheetStep id="code-waiting">
         <View style={styles.lead}>
           <SheetHeader title="Waiting for Gmail's code" />
           <Text tone="ink-2">Gmail sends it to your address. It shows up here.</Text>
@@ -141,7 +141,7 @@ function SetupSteps({ start, inbox, prefs, actions }: { start: SetupStart; inbox
         <Button variant="text" fullWidth onPress={sheet.close}>Finish later</Button>
       </SheetStep>;
     }
-    return <SheetStep id="code" inner>
+    return <SheetStep id="code">
       <View style={styles.lead}>
         <SheetHeader title="Gmail's code came in" />
         <Text tone="ink-2">{scope === "job"
@@ -155,7 +155,7 @@ function SetupSteps({ start, inbox, prefs, actions }: { start: SetupStart; inbox
     </SheetStep>;
   }
 
-  return <SheetStep id="filter" inner>
+  return <SheetStep id="filter">
     <View style={styles.lead}>
       <SheetHeader title="Make the filter" />
       <Text tone="ink-2">In Gmail on your computer, paste this into the search bar, then Create filter › Forward it to your address.</Text>

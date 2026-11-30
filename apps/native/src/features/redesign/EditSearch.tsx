@@ -96,7 +96,7 @@ function YourSearch() {
   // Discard sits under Save as a word, not a red button: the question already
   // says what's at stake. It slides the way the step it came from left.
   if (step === "discard") {
-    return <SheetStep id="discard" inner={returnTo === "search"}>
+    return <SheetStep id="discard">
       <SheetHeader title="Save your changes?" />
       <Text tone="ink-2">{changedSentence(changes)}</Text>
       <View style={styles.answers}>
@@ -112,7 +112,7 @@ function YourSearch() {
     <SheetBack onPress={back} />
     <View style={styles.flex}><Button fullWidth onPress={back}>Done</Button></View>
   </View>;
-  const choices = (title: string, body: React.ReactNode) => <SheetStep id={step} inner>
+  const choices = (title: string, body: React.ReactNode) => <SheetStep id={step}>
     <SheetHeader title={title} />
     <SheetScroll style={styles.scroll} contentContainerStyle={styles.scrollBody}>{body}</SheetScroll>
     {done}

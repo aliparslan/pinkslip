@@ -6,7 +6,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { haptics } from "../../platform/haptics";
-import { Button, Chip, SheetBack, SheetHeader, SheetModal, SheetScroll, SheetStep, Text, toast, useSheet, useSheetGuard, useSheetTravel } from "../../ui";
+import { Button, Chip, SheetBack, SheetHeader, SheetModal, SheetScroll, SheetStep, Text, toast, useSheet, useSheetGuard } from "../../ui";
 import { stageName, STAGES_IN_ORDER, wantsRemote } from "../redesign/search-draft";
 import { answeredSearch, canContinue, flipRemote, pickPlace, pickRole, pickStage, QUESTIONS, type Question } from "./answers";
 
@@ -57,7 +57,6 @@ function Steps({ saved, draft, change, index, setIndex, saves, counts, handOver,
   const sheet = useSheet();
   const api = useApi();
   const update = useUpdatePreferences();
-  const travel = useSheetTravel();
   const [finishing, setFinishing] = useState(false);
   useSheetGuard(true, () => undefined);
 
@@ -68,7 +67,6 @@ function Steps({ saved, draft, change, index, setIndex, saves, counts, handOver,
     change(patch);
   };
   const go = (to: number) => {
-    travel(to > index ? 1 : -1);
     setIndex(to);
   };
 

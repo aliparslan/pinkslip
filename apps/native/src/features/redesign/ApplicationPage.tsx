@@ -367,7 +367,7 @@ function StageSheet({ application, start, actions, onCalendar }: {
 
   // A new stage starts without a date; the one it had belongs to the old stage.
   const existing = !moved && stage === application.stage ? application.stage_date : null;
-  return <DateStep stage={stage} existing={existing} inner={start === "stages"}
+  return <DateStep stage={stage} existing={existing}
     onSave={(value) => {
       void actions.setDate(value).catch(() => undefined);
       sheet.close();
@@ -433,10 +433,9 @@ function StepDateSheet({ stamp, company, actions }: { stamp: Stamp & { eventId: 
 
 /** "When's the interview?": the calendar, a time for an interview, then Save,
  * with Skip under it (or Remove date when it already had one). */
-function DateStep({ stage, existing, inner, onSave, onSaveToCalendar, onRemove, onSkip }: {
+function DateStep({ stage, existing, onSave, onSaveToCalendar, onRemove, onSkip }: {
   stage: ApplicationStage;
   existing: string | null;
-  inner: boolean;
   onSave: (value: string) => void;
   /** An interview's other way out, offered while the date is still ahead. */
   onSaveToCalendar?: (value: string) => void;
@@ -454,7 +453,7 @@ function DateStep({ stage, existing, inner, onSave, onSaveToCalendar, onRemove, 
   const setDay = (day: Date) => setDate((current) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), current.getHours(), current.getMinutes()));
   const setTime = (time: Date) => setDate((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate(), time.getHours(), time.getMinutes()));
   const accent = theme.ui.color["accent-fill"];
-  return <SheetStep id="date" inner={inner}>
+  return <SheetStep id="date">
     <SheetHeader title={stageDatePrompts[stage] ?? "When?"} />
     <Calendar date={date} onChange={setDay} />
     {withTime ? <View style={styles.time}>

@@ -9,7 +9,6 @@ import { AppProviders } from "../features/shell/AppProviders";
 import { stackOptions } from "../features/shell/stack-options";
 import { setErrorRoute } from "../platform/error-reporting";
 import { useNavigatorTheme } from "../theme/appearance";
-import { ThemeCurtain } from "../theme/ThemeCurtain";
 import "../platform/updates-channel";
 
 export default function RootLayout() {
@@ -35,7 +34,6 @@ export default function RootLayout() {
       </Stack>
     </AppProviders></ThemeProvider>
     <StatusBar style={light ? "dark" : "light"} />
-    <ThemeCurtain />
     </GestureHandlerRootView>;
   }, [theme]);
 }

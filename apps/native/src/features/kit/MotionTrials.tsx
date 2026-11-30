@@ -1,10 +1,17 @@
 import { ListGroup, ListItem } from "../../ui";
-import { MOTION_TRIALS, setMotionTrial, useMotionTrial, type MotionTrial } from "../../ui/motion-trial";
+import { MOTION_TRIALS, offUntilOn, setMotionTrial, useMotionTrial, type MotionTrial } from "../../ui/motion-trial";
 
-/** Dev-only: each Nov 8 motion fix on or off (docs/motion-fixes-2026-11-08.md). */
-export function MotionTrialList() {
-  return <ListGroup footer="On is the Nov 8 proposal, off is what the app did before. Kept on this phone. Reduce Motion keeps them still.">
-    {MOTION_TRIALS.map((trial) => <TrialRow key={trial.id} {...trial} />)}
+/** Dev-only: the motion switches still being judged, off until switched on. */
+export function JudgedTrials() {
+  return <ListGroup header="Being judged" footer="Off until switched on. Kept on this phone.">
+    {MOTION_TRIALS.filter((trial) => offUntilOn(trial.id)).map((trial) => <TrialRow key={trial.id} {...trial} />)}
+  </ListGroup>;
+}
+
+/** Dev-only: the Nov 8 fixes (docs/motion-fixes-2026-11-08.md), on since then. */
+export function EarlierTrials() {
+  return <ListGroup header="On since Nov 8" footer="Switch one off to see what the app did before. Kept on this phone. Reduce Motion keeps them still.">
+    {MOTION_TRIALS.filter((trial) => !offUntilOn(trial.id)).map((trial) => <TrialRow key={trial.id} {...trial} />)}
   </ListGroup>;
 }
 

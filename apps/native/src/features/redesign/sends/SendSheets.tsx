@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
-  Button, Choice, Choices, CodeBoxes, CompanyLogo, face, Icon, LETTER_CODE_LENGTH, SearchField, SHEET_GROUP_RADIUS, SheetBack, SheetStep, Text, useSheetTravel,
+  Button, Choice, Choices, CodeBoxes, CompanyLogo, face, Icon, LETTER_CODE_LENGTH, SearchField, SHEET_GROUP_RADIUS, SheetBack, SheetStep, Text,
   useSheet,
 } from "../../../ui";
 import { logoUri } from "../../jobs/CompanyLogo";
@@ -54,8 +54,7 @@ export function NeedsSheet({ job, needs, dryRun, pending, onSend, onDontSend }: 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<NeedAnswers>({});
   // Next slides the questions left, Back right, whichever question it is.
-  const travel = useSheetTravel();
-  const go = (by: 1 | -1) => { travel(by); setStep(step + by); };
+  const go = (by: 1 | -1) => setStep(step + by);
   const need = needs[step];
   if (!need?.ref) return null;
   const ref = need.ref;
@@ -63,7 +62,7 @@ export function NeedsSheet({ job, needs, dryRun, pending, onSend, onDontSend }: 
   const answered = Array.isArray(value) ? value.length > 0 : Boolean(value?.trim());
   const last = step === needs.length - 1;
   const set = (next: string | string[]) => setAnswers((current) => ({ ...current, [ref]: next }));
-  return <SheetStep id={`need-${step}`} inner={step > 0} grabber={false}>
+  return <SheetStep id={`need-${step}`} grabber={false}>
     <SendHeader job={job} />
     <View style={styles.question}>
       {needs.length > 1 ? <Text role="footnote" weight="medium" tone="ink-3">{`${step + 1} of ${needs.length}`}</Text> : null}
@@ -123,8 +122,7 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
   const [step, setStep] = useState(() => Math.max(0, questions.findIndex((question) => question.answer === null)));
   const [answers, setAnswers] = useState<NeedAnswers>(() =>
     Object.fromEntries(questions.flatMap((question) => (question.answer === null ? [] : [[question.id, question.answer]]))));
-  const travel = useSheetTravel();
-  const go = (by: 1 | -1) => { travel(by); setStep(step + by); };
+  const go = (by: 1 | -1) => setStep(step + by);
   const question = questions[step];
   if (!question) return null;
   const value = answers[question.id];
@@ -134,7 +132,7 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
   const need: SendNeed = { ref: question.id, label: question.label, kind: question.kind, options: question.options };
   const set = (next: string | string[]) => setAnswers((current) => ({ ...current, [question.id]: next }));
   const line = [questions.length > 1 ? `${step + 1} of ${questions.length}` : null, several ? companyNames(question.companies) : null].filter(Boolean).join(" · ");
-  return <SheetStep id={`waiting-${step}`} inner={step > 0} grabber={false}>
+  return <SheetStep id={`waiting-${step}`} grabber={false}>
     <WaitingHeader waiting={waiting} />
     <View style={styles.question}>
       {line ? <Text role="footnote" weight="medium" tone="ink-3">{line}</Text> : null}
