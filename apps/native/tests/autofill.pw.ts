@@ -325,3 +325,43 @@ test("never reads a password, or Workday's field for robots", async ({ page }) =
   expect(result.controls.map((control) => control.label)).toEqual(["Email Address"]);
   expect(JSON.stringify(result)).not.toContain("hunter2");
 });
+
+/** A typed location search. Its suggestions appear as the box fills, with the
+ * wrong town first, as they did in production for a bare "NYC". */
+const placeSearch = (places: string[]) => `<!doctype html><html><body>
+<label for="city">Location (City)</label><input id="city" name="city" type="text" autocomplete="off">
+<ul role="listbox" id="suggestions" hidden>
+${places.map((place) => `<li role="option" data-place="${place}">${place}</li>`).join("")}
+</ul>
+<script>
+const city = document.getElementById("city");
+const list = document.getElementById("suggestions");
+city.addEventListener("input", () => { list.hidden = city.value.trim() === ""; });
+list.querySelectorAll("[role=option]").forEach((option) => option.addEventListener("click", () => {
+  window.picked = option.dataset.place;
+  city.value = option.dataset.place;
+  list.hidden = true;
+}));
+</script></body></html>`;
+
+test("picks the place a short form names, not the first suggestion with the same start", async ({ page }) => {
+  await page.route("https://boards.example.com/**", (route) => route.fulfill({ contentType: "text/html",
+    body: placeSearch(["Nycklebyn, Vastra Gotaland, Sweden", "Nychum, Queensland, Australia", "New York, New York, United States"]) }));
+  await page.goto("https://boards.example.com/jobs/1");
+  const { controls } = await read(page);
+  const city = controls.find((control) => control.label === "Location (City)")!;
+  const { outcomes } = await fill(page, { steps: [{ ref: city.ref, kind: city.kind, value: "NYC", pick: true, place: true }], resume: null });
+  expect(outcomes[city.ref]).toBe("filled");
+  expect(await page.evaluate("window.picked")).toBe("New York, New York, United States");
+});
+
+test("leaves a place search alone when no suggestion is the place", async ({ page }) => {
+  await page.route("https://boards.example.com/**", (route) => route.fulfill({ contentType: "text/html",
+    body: placeSearch(["Nycklebyn, Vastra Gotaland, Sweden", "Nychum, Queensland, Australia", "Nychalakh, Sakha, Russia"]) }));
+  await page.goto("https://boards.example.com/jobs/2");
+  const { controls } = await read(page);
+  const city = controls.find((control) => control.label === "Location (City)")!;
+  const { outcomes } = await fill(page, { steps: [{ ref: city.ref, kind: city.kind, value: "NYC", pick: true, place: true }], resume: null });
+  expect(outcomes[city.ref]).toBe("no_match");
+  expect(await page.evaluate("window.picked ?? null")).toBeNull();
+});

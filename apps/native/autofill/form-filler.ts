@@ -82,6 +82,59 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
   const optionText = (input: HTMLInputElement) =>
     (input.labels?.[0] ?? input.closest("label"))?.textContent ?? input.value;
 
+  /** Short forms people type for a city, so a place is picked by the city it
+   * names: "NYC" is New York, never Nycklebyn. The same rule lives in
+   * worker/apply/read-back.ts; the tests keep the two copies together. */
+  const PLACE_ALIASES: Record<string, string> = {
+    nyc: "New York", "new york city": "New York", sf: "San Francisco", "san fran": "San Francisco",
+    la: "Los Angeles", dc: "Washington", philly: "Philadelphia", atx: "Austin",
+  };
+  const COUNTRY_ALIASES: Record<string, string> = {
+    us: "united states", "u.s.": "united states", usa: "united states", "u.s.a.": "united states",
+    america: "united states", uk: "united kingdom", "u.k.": "united kingdom", "great britain": "united kingdom",
+  };
+  const STATE_NAMES: Record<string, string> = {
+    AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
+    CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia",
+    HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas",
+    KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts",
+    MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana",
+    NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+    NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
+    OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+    TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+    WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+  };
+  const expandCity = (part: string) => norm(PLACE_ALIASES[norm(part)] ?? part);
+  /** "NYC, NY" → "New York, NY", so the site searches for the city itself. */
+  const expandPlace = (value: string) => {
+    const [head, ...rest] = value.split(",");
+    const city = PLACE_ALIASES[norm(head ?? "")] ?? (head ?? "").trim();
+    return [city, ...rest.map((part) => part.trim())].filter(Boolean).join(", ");
+  };
+  const placeParts = (value: string) => value.split(",").map((part) => norm(part)).filter(Boolean);
+  /** Whether a suggestion is this place: the city (or its short form) must be
+   * the same whole word, not merely the start of the name, and the state or
+   * country after the city mustn't name somewhere else. */
+  const placeMatch = (wanted: string, label: string): boolean => {
+    const want = placeParts(wanted);
+    const have = placeParts(label);
+    if (want.length === 0 || have.length === 0) return false;
+    if (expandCity(want[0]!) !== expandCity(have[0]!)) return false;
+    const region = have.slice(1);
+    const inRegion = (name: string) => name.length <= 2
+      ? region.some((part) => part.split(/[^a-z0-9]+/).includes(name))
+      : region.join(" ").includes(name);
+    for (const part of want.slice(1)) {
+      // Nothing after the city on the suggestion: the city alone decides.
+      if (region.length === 0) continue;
+      const state = STATE_NAMES[part.toUpperCase()];
+      const names = [part, state?.toLowerCase(), COUNTRY_ALIASES[part]].filter((name): name is string => Boolean(name));
+      if (!names.some(inRegion)) return false;
+    }
+    return true;
+  };
+
   const reactSelect = (input: Element) => {
     const key = Object.keys(input).find((name) => name.startsWith("__reactFiber"));
     let fiber = key ? (input as unknown as Record<string, { stateNode?: unknown; return?: unknown }>)[key] : null;
@@ -103,31 +156,39 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
   const selectLabel = (select: NonNullable<ReturnType<typeof reactSelect>>, option: unknown) =>
     select.props?.getOptionLabel?.(option) ?? String((option as { label?: unknown }).label ?? "");
 
-  /** Types into a search box and picks the suggestion that matches. */
-  const typeAndPick = async (input: HTMLInputElement, wanted: string): Promise<boolean> => {
+  /** Types into a search box and picks the suggestion that matches. A place
+   * search is typed in its full form and matched by city, not by a prefix. */
+  const typeAndPick = async (input: HTMLInputElement, wanted: string, place: boolean): Promise<boolean> => {
+    const typed = place ? expandPlace(wanted) : wanted;
+    const matchIn = <T>(options: T[], text: (option: T) => string) => place
+      ? options.find((option) => placeMatch(wanted, text(option)))
+      : bestMatch(options, text, wanted);
     // A paginated search (Greenhouse's school and degree) loads options only
     // through its loader, so ask it directly with the full text, then the first word.
     const searching = reactSelect(input);
     if (searching?.props?.loadOptions) {
-      for (const query of [wanted, wanted.split(/[\s,']/)[0]]) {
+      const queries = place
+        ? [typed, typed.split(",")[0]!.trim()]
+        : [wanted, wanted.split(/[\s,']/)[0]];
+      for (const query of [...new Set(queries)]) {
         const result = await searching.props.loadOptions(query, [], searching.props.additional ?? { page: 1 }).catch(() => undefined);
         const options = result?.options ?? [];
-        const match = bestMatch(options, (option) => selectLabel(searching, option), wanted);
+        const match = matchIn(options, (option) => selectLabel(searching, option));
         if (match) {
           searching.selectOption?.(match);
           return true;
         }
       }
     }
-    setValue(input, wanted, false);
-    const firstWord = norm(wanted.split(",")[0]);
+    setValue(input, typed, false);
+    const firstWord = norm(typed.split(",")[0]);
     for (let attempt = 0; attempt < 16; attempt += 1) {
       await wait(250);
       const select = reactSelect(input);
       if (select?.props?.options?.length) {
         const options = select.props.options;
-        const match = bestMatch(options, (option) => selectLabel(select, option), wanted)
-          ?? options.find((option) => norm(selectLabel(select, option)).includes(firstWord));
+        const match = matchIn(options, (option) => selectLabel(select, option))
+          ?? (place ? undefined : options.find((option) => norm(selectLabel(select, option)).includes(firstWord)));
         if (match) {
           select.selectOption?.(match);
           return true;
@@ -136,8 +197,8 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       }
       const suggestions = [...document.querySelectorAll("[role='option'], [class*='suggestion' i] li, .dropdown-results li, [class*='autocomplete' i] li")]
         .filter((option) => !option.id.startsWith("iti-") && (option as HTMLElement).offsetParent !== null);
-      const match = bestMatch(suggestions, (option) => option.textContent ?? "", wanted)
-        ?? suggestions.find((option) => norm(option.textContent).includes(firstWord));
+      const match = matchIn(suggestions, (option) => option.textContent ?? "")
+        ?? (place ? undefined : suggestions.find((option) => norm(option.textContent).includes(firstWord)));
       if (match) {
         press(match);
         return true;
@@ -230,7 +291,7 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
           }
           return any ? "filled" : "no_match";
         }
-        if (await typeAndPick(input, wanted[0])) return "filled";
+        if (await typeAndPick(input, wanted[0], Boolean(step.place))) return "filled";
         // Typed text isn't an answer. Leave the search empty and closed: an
         // open list can hide the rest of the form from the next read.
         setValue(input, "", false);
@@ -267,8 +328,11 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
         const input = element as HTMLInputElement | HTMLTextAreaElement;
         if (input.value.trim() && norm(input.value) === norm(wanted.join(", "))) return "filled";
         if (step.pick && input instanceof HTMLInputElement) {
-          if (await typeAndPick(input, wanted[0])) return "filled";
-          // No suggestions came up, so it was plain text after all.
+          if (await typeAndPick(input, wanted[0], Boolean(step.place))) return "filled";
+          // A place that matched no suggestion is not an answer, and a typed
+          // short form could mean a town anywhere. Anything else was plain
+          // text after all.
+          if (step.place) return "no_match";
           setValue(input, wanted[0]);
           return "filled";
         }

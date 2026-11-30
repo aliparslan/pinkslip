@@ -57,6 +57,56 @@ export function bestOption(options: string[], wanted: string): string | undefine
 /** A suggestion or option that could be the one picked for this answer. */
 const couldBe = (wanted: string, shown: string) => bestOption([shown], wanted) !== undefined;
 
+const PLACE_ALIASES: Record<string, string> = {
+  nyc: "New York", "new york city": "New York", sf: "San Francisco", "san fran": "San Francisco",
+  la: "Los Angeles", dc: "Washington", philly: "Philadelphia", atx: "Austin",
+};
+const COUNTRY_ALIASES: Record<string, string> = {
+  us: "united states", "u.s.": "united states", usa: "united states", "u.s.a.": "united states",
+  america: "united states", uk: "united kingdom", "u.k.": "united kingdom", "great britain": "united kingdom",
+};
+const STATE_NAMES: Record<string, string> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
+  CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia",
+  HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas",
+  KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts",
+  MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana",
+  NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+  NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
+  OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+  TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+const expandCity = (part: string) => norm(PLACE_ALIASES[norm(part)] ?? part);
+const placeParts = (value: string) => value.split(",").map((part) => norm(part)).filter(Boolean);
+
+/**
+ * Whether the suggestion a place search picked is the place it was given: the
+ * city (or a short form of it) must be the same whole word, not merely the
+ * start of the name, and the state or country after it mustn't name somewhere
+ * else. "NYC" is New York, never Nycklebyn. The same rule is inside
+ * `fillForm` in apps/native/autofill/form-filler.ts; the tests exercise both
+ * so the two copies can't drift.
+ */
+export function placeMatch(wanted: string, label: string): boolean {
+  const want = placeParts(wanted);
+  const have = placeParts(label);
+  if (want.length === 0 || have.length === 0) return false;
+  if (expandCity(want[0]!) !== expandCity(have[0]!)) return false;
+  const region = have.slice(1);
+  const inRegion = (name: string) => name.length <= 2
+    ? region.some((part) => part.split(/[^a-z0-9]+/).includes(name))
+    : region.join(" ").includes(name);
+  for (const part of want.slice(1)) {
+    // Nothing after the city on the suggestion: the city alone decides.
+    if (region.length === 0) continue;
+    const state = STATE_NAMES[part.toUpperCase()];
+    const names = [part, state?.toLowerCase(), COUNTRY_ALIASES[part]].filter((name): name is string => Boolean(name));
+    if (!names.some(inRegion)) return false;
+  }
+  return true;
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** A date's numbers, months as numbers and years as their last two digits,
@@ -121,7 +171,9 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected
+          ? norm(entry) === norm(expected)
+          : step.place && step.pick ? placeMatch(value, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
@@ -134,8 +186,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "url":
       return bareUrl(wanted.join(", ")) === bareUrl(showing.join(", "));
     default: {
-      // A search typed and picked shows the suggestion, which may say more.
-      if (step.pick) return couldBe(wanted[0]!, showing.join(", "));
+      // A search typed and picked shows the suggestion, which may say more. A
+      // place pick has to name the same place, not just start the same way.
+      if (step.pick) {
+        return step.place
+          ? placeMatch(wanted[0]!, showing.join(", "))
+          : couldBe(wanted[0]!, showing.join(", "));
+      }
       const want = wanted.join(", ");
       const have = showing.join(", ");
       // Plain text boxes that hold a phone number, a link or a date, which
