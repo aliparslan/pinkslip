@@ -23,3 +23,5 @@ export { Ticket, type TicketFact, type TicketProps } from "./Ticket";
 export { Text, typeset, type TextProps, type TextRole, type TextTone } from "./Text";
 export { Tooltip, type TooltipProps } from "./Tooltip";
 export { Segmented, type SegmentedProps } from "./Segmented";
+export { Kbd, type KbdProps } from "./Kbd";
+export { CommandPalette, type CommandPaletteProps, type PaletteGroup, type PaletteItem } from "./CommandPalette";

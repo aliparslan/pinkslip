@@ -1,0 +1,58 @@
+// intentional: the website's palette only; the app's icon table has no keyboard or theme icons
+import {
+  ArrowSquareOut, ArrowUpRight, BookmarkSimple, Briefcase, CircleHalf, Desktop, Export, Keyboard, MagnifyingGlass,
+  Moon, Robot, Sun, ThumbsDown, UserCircle, X,
+} from "@phosphor-icons/react";
+import type { PaletteGroup, PaletteItem } from "../../ui";
+import { setThemePreference } from "../theme/theme";
+import type { JobCommands, PickedCommands } from "./registry";
+
+export interface CommandContext {
+  go: (place: "jobs" | "tracker" | "you") => void;
+  search: () => void;
+  shortcuts: () => void;
+  job?: JobCommands;
+  picked?: PickedCommands;
+}
+
+const theme = (id: "light" | "dark" | "system", label: string, icon: PaletteItem["icon"]): PaletteItem =>
+  ({ id: `theme-${id}`, label, icon, run: () => setThemePreference(id) });
+
+/**
+ * The palette's commands: what the open job or the picked jobs can do first,
+ * then where to go. Each runs the function the page's own button calls.
+ */
+export function commandGroups({ go, search, shortcuts, job, picked }: CommandContext): PaletteGroup[] {
+  const groups: PaletteGroup[] = [];
+
+  if (picked) {
+    const items: PaletteItem[] = [];
+    if (picked.apply) items.push({ id: "picked-apply", label: picked.apply.label, icon: Robot, keys: ["↩"], run: picked.apply.run });
+    if (picked.save) items.push({ id: "picked-save", label: picked.save.label, icon: BookmarkSimple, run: picked.save.run });
+    if (picked.notInterested) items.push({ id: "picked-hide", label: "Not interested", icon: ThumbsDown, run: picked.notInterested });
+    items.push({ id: "picked-clear", label: "Clear the selection", icon: X, keys: ["Esc"], run: picked.clear });
+    groups.push({ id: "picked", items });
+  } else if (job) {
+    const items: PaletteItem[] = [];
+    if (job.apply) items.push({ id: "job-apply", label: "Apply", icon: ArrowSquareOut, keys: ["↩"], run: job.apply });
+    if (job.save) items.push({ id: "job-save", label: job.save.label, icon: BookmarkSimple, keys: ["S"], run: job.save.run });
+    if (job.notInterested) items.push({ id: "job-hide", label: "Not interested", icon: ThumbsDown, keys: ["H"], run: job.notInterested });
+    if (job.openPosting) items.push({ id: "job-open", label: "Open the posting", icon: ArrowUpRight, keys: ["O"], run: job.openPosting });
+    items.push({ id: "job-share", label: "Share", icon: Export, run: job.share });
+    groups.push({ id: "job", items });
+  }
+
+  groups.push({ id: "go", items: [
+    { id: "go-jobs", label: "Go to Jobs", icon: Briefcase, keys: ["G", "J"], run: () => go("jobs") },
+    { id: "go-tracker", label: "Go to Tracker", icon: BookmarkSimple, keys: ["G", "T"], run: () => go("tracker") },
+    { id: "go-you", label: "Go to You", icon: UserCircle, keys: ["G", "Y"], run: () => go("you") },
+    { id: "search", label: "Search jobs", icon: MagnifyingGlass, keys: ["/"], run: search },
+  ] });
+  groups.push({ id: "site", items: [
+    { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, keys: ["?"], run: shortcuts },
+    { id: "theme", label: "Theme…", icon: CircleHalf, page: { title: "Theme", items: [
+      theme("light", "Light", Sun), theme("dark", "Dark", Moon), theme("system", "System", Desktop),
+    ] } },
+  ] });
+  return groups;
+}

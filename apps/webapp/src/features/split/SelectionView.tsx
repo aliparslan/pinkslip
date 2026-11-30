@@ -9,6 +9,7 @@ import { useApplySends, useHideJob, useSaveJob, useSession } from "@pinkslip/dat
 import { toast, UNDO_TOAST_DURATION } from "../../kit";
 import { Button, JobRow, Text, type JobRowDensity } from "../../ui";
 import { sendableJob, useStartSends } from "../apply/useSendFlow";
+import { useProvideCommands } from "../commands/registry";
 import { cachedJob } from "../jobs/cached-job";
 import { useSessionAccess } from "../jobs/useJobActions";
 import styles from "./SelectionView.module.css";
@@ -79,6 +80,15 @@ export function SelectionView({ ids, onClear, onOpen, onHidden }: {
       });
     });
   };
+
+  // The ⌘K palette acts on these jobs with the buttons' own functions.
+  useProvideCommands("picked", {
+    count: ids.length,
+    apply: startable.length > 0 ? { label: `Apply for me to ${startable.length}`, run: apply } : undefined,
+    save: unsaved.length > 0 && access.canRead ? { label: `Save ${unsaved.length}`, run: saveAll } : undefined,
+    notInterested: access.personal ? hideAll : undefined,
+    clear: onClear,
+  });
 
   // Enter applies. Read through a ref so the listener isn't remade each render.
   const enter = useRef<() => void>(() => undefined);

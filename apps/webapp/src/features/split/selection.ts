@@ -20,9 +20,13 @@ export interface Selection {
   /** Moves the far end one row down (1) or up (-1) from the open job. */
   extend: (step: 1 | -1) => void;
   clear: () => void;
+  /** X: marks the open job as picked, or drops the marks (⌘A and Shift reach on from it). */
+  mark: () => void;
+  /** ⌘A: every loaded job. */
+  all: () => void;
 }
 
-const none: Selection = { ids: [], has: () => false, available: false, toggle: () => undefined, reach: () => undefined, extend: () => undefined, clear: () => undefined };
+const none: Selection = { ids: [], has: () => false, available: false, toggle: () => undefined, reach: () => undefined, extend: () => undefined, clear: () => undefined, mark: () => undefined, all: () => undefined };
 
 export const SelectionContext = createContext<Selection>(none);
 export const useSelection = () => useContext(SelectionContext);
@@ -34,9 +38,11 @@ interface Picks {
   cursor: string | null;
   /** Rows added by clicks, outside the range. */
   extras: readonly string[];
+  /** The open job picked by X while it's still the only one. */
+  marked: boolean;
 }
 
-const empty = (from: string | undefined): Picks => ({ from, cursor: null, extras: [] });
+const empty = (from: string | undefined): Picks => ({ from, cursor: null, extras: [], marked: false });
 
 export function useSelectionState({ order, openId, enabled }: { order: readonly string[]; openId: string | undefined; enabled: boolean }): Selection {
   const [stored, setStored] = useState<Picks>(empty(openId));
@@ -55,8 +61,17 @@ export function useSelectionState({ order, openId, enabled }: { order: readonly 
     return inOrder.length >= 2 ? inOrder : [];
   }, [live, order, openId, picks]);
 
-  const set = useCallback((next: Omit<Picks, "from">) => setStored({ from: openId, ...next }), [openId]);
+  const set = useCallback((next: Omit<Picks, "from" | "marked"> & { marked?: boolean }) => setStored({ from: openId, marked: false, ...next }), [openId]);
   const clear = useCallback(() => set({ cursor: null, extras: [] }), [set]);
+  const mark = useCallback(() => {
+    if (!live) return;
+    // With others picked X lets go of them all; alone it flips the open job's mark.
+    if (ids.length >= 2) set({ cursor: null, extras: [] });
+    else set({ cursor: null, extras: [], marked: !picks.marked });
+  }, [live, ids, picks.marked, set]);
+  const all = useCallback(() => {
+    if (live && openId !== undefined) set({ cursor: null, extras: order.filter((id) => id !== openId) });
+  }, [live, openId, order, set]);
 
   const toggle = useCallback((id: string) => {
     if (!live || openId === undefined || id === openId) return;
@@ -75,9 +90,10 @@ export function useSelectionState({ order, openId, enabled }: { order: readonly 
     const from = order.indexOf(picks.cursor ?? openId);
     if (from < 0) return;
     const to = Math.min(Math.max(from + step, 0), order.length - 1);
-    set({ cursor: order[to]!, extras: picks.extras });
+    set({ cursor: order[to]!, extras: picks.extras, marked: picks.marked });
   }, [live, order, picks, openId, set]);
 
-  return useMemo(() => ({ ids, has: (id: string) => ids.includes(id), available: live, toggle, reach, extend, clear }),
-    [ids, live, toggle, reach, extend, clear]);
+  const marked = live && picks.marked && ids.length < 2;
+  return useMemo(() => ({ ids, has: (id: string) => ids.includes(id) || (marked && id === openId), available: live, toggle, reach, extend, clear, mark, all }),
+    [ids, live, marked, openId, toggle, reach, extend, clear, mark, all]);
 }

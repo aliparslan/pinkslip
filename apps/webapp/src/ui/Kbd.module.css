@@ -1,0 +1,24 @@
+
+.root {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--ui-desk-space-2) * 2);
+}
+
+.cap {
+  display: inline-flex;
+  min-width: calc(var(--ui-desk-space-10) * 2);
+  height: calc(var(--ui-desk-space-10) * 2);
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--ui-desk-space-2) * 2.5);
+  border-radius: var(--ui-desk-radius-key);
+  background: var(--ui-desk-hover);
+  box-shadow: inset 0 0 0 0.5px var(--ui-separator);
+  color: var(--ui-ink-2);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-key-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-key-line);
+}

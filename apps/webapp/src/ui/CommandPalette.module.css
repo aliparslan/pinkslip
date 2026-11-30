@@ -1,0 +1,153 @@
+
+/* Matter's ⌘K palette: a raised panel high on the page, over a scrim. */
+.backdrop {
+  position: fixed;
+  z-index: 80;
+  background: color-mix(in oklch, var(--ui-bg) 55%, transparent);
+  inset: 0;
+  opacity: 1;
+  transition: opacity var(--ui-desk-motion-menu-in) var(--ui-desk-motion-fade-in);
+}
+
+.popup {
+  position: fixed;
+  z-index: 81;
+  top: 14vh;
+  display: flex;
+  width: min(var(--ui-desk-size-palette), calc(100vw - var(--ui-desk-space-18) * 2));
+  max-height: 72vh;
+  flex-direction: column;
+  margin-inline: auto;
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-desk-raised);
+  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 24px 64px oklch(0 0 0 / 0.5);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  inset-inline: 0;
+  opacity: 1;
+  outline: 0;
+  overflow: hidden;
+  transform: scale(1);
+  transform-origin: top center;
+  transition:
+    opacity 200ms var(--ui-desk-motion-enter),
+    transform 200ms var(--ui-desk-motion-enter);
+}
+
+.popup[data-starting-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+/* Out is quicker and settles a little less far than it came from. */
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+  transition-duration: 150ms;
+}
+
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+    transition: opacity 100ms linear;
+  }
+}
+
+.top {
+  display: flex;
+  height: var(--ui-desk-size-palette-row);
+  flex: none;
+  align-items: center;
+  padding: 0 calc(var(--ui-desk-space-14) * 2);
+  border-bottom: 0.5px solid var(--ui-separator);
+  gap: var(--ui-desk-space-10);
+}
+
+.crumb {
+  flex: none;
+  padding: 0 var(--ui-desk-space-10);
+  border-radius: var(--ui-desk-radius-item);
+  background: var(--ui-desk-hover);
+  box-shadow: inset 0 0 0 0.5px var(--ui-separator);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: calc(var(--ui-desk-space-10) * 2.4);
+  white-space: nowrap;
+}
+
+.field {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  font-family: inherit;
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+  outline: 0;
+}
+
+.field::placeholder {
+  color: var(--ui-ink-3);
+}
+
+.list {
+  min-height: 0;
+  flex: 1;
+  padding: var(--ui-desk-space-6) 0;
+  overflow-y: auto;
+}
+
+.group + .group {
+  margin-top: var(--ui-desk-space-6);
+}
+
+.row {
+  display: flex;
+  height: var(--ui-desk-size-palette-row);
+  align-items: center;
+  padding: 0 calc(var(--ui-desk-space-14) * 2);
+  color: var(--ui-ink-2);
+  cursor: default;
+  gap: var(--ui-desk-space-14);
+  user-select: none;
+}
+
+.row[data-active] {
+  background: var(--ui-desk-selected);
+  color: var(--ui-ink);
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--ui-desk-space-14) calc(var(--ui-desk-space-14) * 2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

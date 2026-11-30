@@ -80,11 +80,15 @@ export function SplitLayout() {
   const openNeighbours = jobId ? neighbours(jobId) : {};
   const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
   keys.current = (event) => {
-    if (!selection.available || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!selection.available || event.defaultPrevented || event.altKey) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=alertdialog]")) return;
     const stop = () => { event.preventDefault(); event.stopImmediatePropagation(); };
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    // ⌘A picks every loaded job; X marks the open one (or lets go of the picks).
+    if ((event.metaKey || event.ctrlKey) && key === "a" && !event.shiftKey) { stop(); selection.all(); return; }
+    if (event.metaKey || event.ctrlKey) return;
+    if (key === "x" && !event.shiftKey) { stop(); selection.mark(); return; }
     if (event.shiftKey) {
       if (key === "j" || key === "ArrowDown") { stop(); selection.extend(1); }
       else if (key === "k" || key === "ArrowUp") { stop(); selection.extend(-1); }

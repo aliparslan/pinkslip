@@ -24,6 +24,7 @@ import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
 import type { JobOrigin } from "../jobs/JobRow";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { jobRoot } from "../navigation/back-target";
+import { useProvideCommands } from "../commands/registry";
 import { useNeighbours } from "../split/neighbours";
 import { useSplit } from "../jobs/split";
 import { PageFailure, PageLoading } from "../states/LoadStates";
@@ -182,10 +183,15 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     onError: () => toast.error("Couldn't update this job. Try again."),
   });
   /** Hides the job; `moveOn` opens the one after it instead of closing (the H key). */
+  const lastHide = useRef<{ undo: () => Promise<unknown>; timer: number } | null>(null);
   const notInterested = (moveOn = false) => {
     const after = next ?? previous;
     hideJob(job.id).then((hidden) => {
       promote();
+      // Z undoes it for as long as the toast's Undo is there.
+      if (lastHide.current) window.clearTimeout(lastHide.current.timer);
+      const mine = { undo: () => hidden.undo(), timer: window.setTimeout(() => { if (lastHide.current === mine) lastHide.current = null; }, UNDO_TOAST_DURATION) };
+      lastHide.current = mine;
       if (moveOn && after) navigateTo(after);
       else leave();
       toast.show({ message: "Job hidden", duration: UNDO_TOAST_DURATION, action: { label: "Undo", run: () => hidden.undo().catch(() => { toast.error("Couldn't bring that job back."); }) } });
@@ -215,12 +221,20 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     if (key === "k" || key === "ArrowUp") { if (previous) act(() => navigateTo(previous)); return; }
     if (key === "s" && access.canRead) return act(toggleSave);
     if (key === "h" && access.personal && !applied) return act(() => notInterested(true));
+    if (key === "o" && job.url) return act(openPosting);
+    if (key === "z" && lastHide.current) {
+      const { undo, timer } = lastHide.current;
+      lastHide.current = null;
+      window.clearTimeout(timer);
+      return act(() => { undo().catch(() => { toast.error("Couldn't bring that job back."); }); });
+    }
     if (key === "Escape") return act(leave);
     // Enter on a focused link or button is that control's own.
     if (key === "Enter" && !target?.closest("a, button") && job.url && !closed && !applied) {
       return act(() => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)));
     }
   };
+  const openPosting = () => { window.open(job.url, "_blank", "noopener,noreferrer"); };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => keys.current(event);
     window.addEventListener("keydown", onKey);
@@ -250,6 +264,16 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
     : status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
     : status.kind === "applied" ? { kind: "applied", date: status.date }
     : { kind: "stage", stage: status.stage, label: status.label };
+
+  // The ⌘K palette runs the same functions as the buttons and keys here.
+  useProvideCommands("job", {
+    company,
+    apply: job.url && !closed && !applied ? () => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)) : undefined,
+    save: access.canRead ? { label: saved ? "Unsave" : "Save", run: toggleSave } : undefined,
+    notInterested: access.personal && !applied ? () => notInterested() : undefined,
+    openPosting: job.url ? openPosting : undefined,
+    share: () => void share(job),
+  });
 
   const statusLine = (closed || !job.url) && !applied ? <p className={styles.barStatus} id="application-status">
     {closed ? "This listing is closed." : "Application link unavailable."}
