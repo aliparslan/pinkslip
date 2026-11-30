@@ -297,6 +297,72 @@
     --ui-shadow-card: 0px 0px 0px 1px oklch(0.29 0.006 285);
     --ui-shadow-hole: inset 0px 2px 2.5px oklch(0 0 0 / 0.6);
     --ui-shadow-pill: 0px 0px 0px 0.5px oklch(1 0 0 / 0.12), 0px 12px 28px -6px oklch(0 0 0 / 0.7);
+    --ui-desk-type-key-size: 0.6875rem;
+    --ui-desk-type-key-line: 1rem;
+    --ui-desk-type-tip-size: 0.75rem;
+    --ui-desk-type-tip-line: 1rem;
+    --ui-desk-type-meta-size: 0.8125rem;
+    --ui-desk-type-meta-line: 1.125rem;
+    --ui-desk-type-menu-size: 0.8438rem;
+    --ui-desk-type-menu-line: 1.125rem;
+    --ui-desk-type-base-size: 0.875rem;
+    --ui-desk-type-base-line: 1.25rem;
+    --ui-desk-type-title-size: 0.9375rem;
+    --ui-desk-type-title-line: 1.25rem;
+    --ui-desk-type-page-size: 1.5rem;
+    --ui-desk-type-page-line: 2rem;
+    --ui-desk-type-heading-size: 1.625rem;
+    --ui-desk-type-heading-line: 2rem;
+    --ui-desk-type-reading-size: 1rem;
+    --ui-desk-type-reading-line: 1.625rem;
+    --ui-desk-size-rail: 60px;
+    --ui-desk-size-rail-button-width: 40px;
+    --ui-desk-size-rail-button-height: 36px;
+    --ui-desk-size-toolbar: 48px;
+    --ui-desk-size-control: 30px;
+    --ui-desk-size-nav-row: 32px;
+    --ui-desk-size-list-row: 44px;
+    --ui-desk-size-job-row: 54px;
+    --ui-desk-size-list-pane: 380px;
+    --ui-desk-size-reading-column: 640px;
+    --ui-desk-size-menu: 244px;
+    --ui-desk-size-menu-item: 32px;
+    --ui-desk-size-tooltip: 26px;
+    --ui-desk-size-palette: 672px;
+    --ui-desk-size-palette-row: 52px;
+    --ui-desk-size-icon: 16px;
+    --ui-desk-size-rail-icon: 18px;
+    --ui-desk-space-2: 2px;
+    --ui-desk-space-6: 6px;
+    --ui-desk-space-10: 10px;
+    --ui-desk-space-14: 14px;
+    --ui-desk-space-18: 18px;
+    --ui-desk-radius-key: 4px;
+    --ui-desk-radius-item: 6px;
+    --ui-desk-radius-control: 7px;
+    --ui-desk-radius-row: 8px;
+    --ui-desk-radius-card: 10px;
+    --ui-desk-radius-panel: 14px;
+    --ui-desk-motion-hover: 150ms;
+    --ui-desk-motion-press: 150ms;
+    --ui-desk-motion-press-scale: 0.96;
+    --ui-desk-motion-menu-in: 150ms;
+    --ui-desk-motion-menu-out: 100ms;
+    --ui-desk-motion-row-actions: 120ms;
+    --ui-desk-motion-toast-in: 220ms;
+    --ui-desk-motion-toast-out: 150ms;
+    --ui-desk-motion-fade: 100ms;
+    --ui-desk-motion-fade-in: cubic-bezier(0.2, 0, 0, 1);
+    --ui-desk-motion-enter: cubic-bezier(0.32, 0.72, 0, 1);
+    --ui-desk-hover: color-mix(in oklch, var(--ui-ink) 5%, transparent);
+    --ui-desk-selected: color-mix(in oklch, var(--ui-ink) 8.5%, transparent);
+    --ui-desk-selected-keys: color-mix(in oklch, var(--ui-ink) 12%, transparent);
+    --ui-desk-rail: oklch(0.135 0.005 285);
+    --ui-desk-raised: color-mix(in oklch, var(--ui-bg), white 6%);
+    --ui-desk-tip: oklch(0.29 0.004 285);
+    --ui-desk-tip-ink: oklch(0.96 0.003 285);
+    --ui-desk-menu-shadow: 0 0 0 0.5px oklch(1 0 0 / 0.08), 0 8px 28px oklch(0 0 0 / 0.5);
+    --ui-desk-tip-shadow: 0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.45);
   }
 
   [data-mode="light"] {
@@ -343,6 +409,15 @@
     --ui-shadow-card: 0px 1px 1px oklch(0.33 0.025 50 / 0.06), 0px 10px 18px -12px oklch(0.33 0.025 50 / 0.28);
     --ui-shadow-hole: inset 0px 2px 2.5px oklch(0.25 0.03 40 / 0.28);
     --ui-shadow-pill: 0px 0px 0px 0.5px oklch(0 0 0 / 0.08), 0px 2px 4px oklch(0.33 0.025 50 / 0.08), 0px 12px 28px -6px oklch(0.33 0.025 50 / 0.18);
+    --ui-desk-hover: color-mix(in oklch, var(--ui-ink) 4%, transparent);
+    --ui-desk-selected: color-mix(in oklch, var(--ui-ink) 7%, transparent);
+    --ui-desk-selected-keys: color-mix(in oklch, var(--ui-ink) 9.5%, transparent);
+    --ui-desk-rail: oklch(0.962 0.002 285);
+    --ui-desk-raised: var(--ui-bg);
+    --ui-desk-tip: oklch(0.22 0.004 285);
+    --ui-desk-tip-ink: oklch(1 0 0);
+    --ui-desk-menu-shadow: 0 0 0 0.5px oklch(0 0 0 / 0.06), 0 6px 24px oklch(0 0 0 / 0.1), 0 1px 3px oklch(0 0 0 / 0.05);
+    --ui-desk-tip-shadow: none;
   }
 
   :root[data-ios-contrast="more"] {

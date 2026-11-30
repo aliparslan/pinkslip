@@ -17,6 +17,13 @@ import {
   light,
   reducedMotion,
   singleGroups,
+  deskDark,
+  deskLight,
+  deskMotion,
+  deskRadius,
+  deskSize,
+  deskSpace,
+  deskType,
   uiContrast,
   uiContrastLight,
   uiDark,
@@ -85,6 +92,22 @@ function uiScalars(): TokenMap {
   return map;
 }
 
+/** The website's desktop scale (`desk*` in tokens.ts), as `--ui-desk-*`. */
+function deskScalars(): TokenMap {
+  const map: TokenMap = {};
+  for (const [role, type] of Object.entries(deskType)) {
+    map[`--ui-desk-type-${kebab(role)}-size`] = rem(type.size);
+    map[`--ui-desk-type-${kebab(role)}-line`] = rem(type.line);
+  }
+  for (const [name, points] of Object.entries(deskSize)) map[`--ui-desk-size-${kebab(name)}`] = `${points}px`;
+  for (const [step, points] of Object.entries(deskSpace)) map[`--ui-desk-space-${step}`] = `${points}px`;
+  for (const [name, points] of Object.entries(deskRadius)) map[`--ui-desk-radius-${kebab(name)}`] = `${points}px`;
+  for (const [name, value] of Object.entries(deskMotion)) {
+    map[`--ui-desk-motion-${kebab(name)}`] = Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : name === "pressScale" ? `${value}` : `${value}ms`;
+  }
+  return map;
+}
+
 function declarations(map: TokenMap, indent: string): string {
   return Object.entries(map)
     .map(([name, value]) => `${indent}${name}: ${value};`)
@@ -134,9 +157,9 @@ ${rule(":root", reducedMotion, "    ")}
 
   /* The app's kit (apps/native/src/ui), for the website's redesign. The
      modes cascade as the port set's do. */
-${rule(":root", { ...uiScalars(), ...uiDark })}
+${rule(":root", { ...uiScalars(), ...uiDark, ...deskScalars(), ...deskDark })}
 
-${rule('[data-mode="light"]', uiLight)}
+${rule('[data-mode="light"]', { ...uiLight, ...deskLight })}
 
 ${rule(':root[data-ios-contrast="more"]', uiContrast)}
 

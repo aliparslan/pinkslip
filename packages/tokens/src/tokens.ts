@@ -526,6 +526,104 @@ export const uiSize = {
 } as const;
 
 /**
+ * The website's desktop scale (owner, 2026-11-30: copy Matter's web app,
+ * measured in docs/web-matter-audit-2026-11-30.md). The app's sizes above
+ * are an iPhone's; a computer reads a step smaller and denser. Web only:
+ * emitted as `--ui-desk-*`, never to native. Type sizes and lines are in
+ * points (CSS pixels), written out in rem like the app's.
+ */
+export const deskType = {
+  /** Key caps in tooltips and menus. */
+  key: { size: 11, line: 16 },
+  /** Tooltips, toasts' small print. */
+  tip: { size: 12, line: 16 },
+  /** A row's second line, meta, hints. */
+  meta: { size: 13, line: 18 },
+  /** Menu items, text buttons, bylines. */
+  menu: { size: 13.5, line: 18 },
+  /** The interface's body text. */
+  base: { size: 14, line: 20 },
+  /** Row titles, a pane's title, settings rows. */
+  title: { size: 15, line: 20 },
+  /** A page's own title (Settings, Today). */
+  page: { size: 24, line: 32 },
+  /** A job's title in its pane. */
+  heading: { size: 26, line: 32 },
+  /** A posting's text. */
+  reading: { size: 16, line: 26 },
+} as const;
+
+/** Matter's fixed sizes, and Pinkslip's two-line row built from them. */
+export const deskSize = {
+  rail: 60,
+  railButtonWidth: 40,
+  railButtonHeight: 36,
+  toolbar: 48,
+  control: 30,
+  navRow: 32,
+  listRow: 44,
+  /** Two lines (20 + 18) beside a logo as tall as both, 8 above and below. */
+  jobRow: 54,
+  listPane: 380,
+  readingColumn: 640,
+  menu: 244,
+  menuItem: 32,
+  tooltip: 26,
+  palette: 672,
+  paletteRow: 52,
+  icon: 16,
+  railIcon: 18,
+} as const;
+
+/** Matter's half steps between the app's 4pt grid. */
+export const deskSpace = { 2: 2, 6: 6, 10: 10, 14: 14, 18: 18 } as const;
+
+/** Keys, menu items, controls, rows, cards and menus, panels. */
+export const deskRadius = { key: 4, item: 6, control: 7, row: 8, card: 10, panel: 14 } as const;
+
+/** Matter's timings, in milliseconds, and its two curves. */
+export const deskMotion = {
+  hover: 150,
+  press: 150,
+  pressScale: 0.96,
+  menuIn: 150,
+  menuOut: 100,
+  rowActions: 120,
+  toastIn: 220,
+  toastOut: 150,
+  fade: 100,
+  fadeIn: [0.2, 0, 0, 1],
+  enter: [0.32, 0.72, 0, 1],
+} as const;
+
+/** Matter's greys over the app's page: hover, the open item, the open item
+ * while stepping with keys; the rail a shade darker; menus raised; the
+ * tooltip and toast chip. */
+export const deskDark = {
+  "--ui-desk-hover": "color-mix(in oklch, var(--ui-ink) 5%, transparent)",
+  "--ui-desk-selected": "color-mix(in oklch, var(--ui-ink) 8.5%, transparent)",
+  "--ui-desk-selected-keys": "color-mix(in oklch, var(--ui-ink) 12%, transparent)",
+  "--ui-desk-rail": "oklch(0.135 0.005 285)",
+  "--ui-desk-raised": "color-mix(in oklch, var(--ui-bg), white 6%)",
+  "--ui-desk-tip": "oklch(0.29 0.004 285)",
+  "--ui-desk-tip-ink": "oklch(0.96 0.003 285)",
+  "--ui-desk-menu-shadow": "0 0 0 0.5px oklch(1 0 0 / 0.08), 0 8px 28px oklch(0 0 0 / 0.5)",
+  "--ui-desk-tip-shadow": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.45)",
+} as const;
+
+export const deskLight = {
+  "--ui-desk-hover": "color-mix(in oklch, var(--ui-ink) 4%, transparent)",
+  "--ui-desk-selected": "color-mix(in oklch, var(--ui-ink) 7%, transparent)",
+  "--ui-desk-selected-keys": "color-mix(in oklch, var(--ui-ink) 9.5%, transparent)",
+  "--ui-desk-rail": "oklch(0.962 0.002 285)",
+  "--ui-desk-raised": "var(--ui-bg)",
+  "--ui-desk-tip": "oklch(0.22 0.004 285)",
+  "--ui-desk-tip-ink": "oklch(1 0 0)",
+  "--ui-desk-menu-shadow": "0 0 0 0.5px oklch(0 0 0 / 0.06), 0 6px 24px oklch(0 0 0 / 0.1), 0 1px 3px oklch(0 0 0 / 0.05)",
+  "--ui-desk-tip-shadow": "none",
+} as const;
+
+/**
  * Motion, chosen in the Motion lab (owner, 2026-10-12; the Paper page
  * "Motion and icons · Oct 12" is the spec). Sheets open, close and settle
  * like Vaul's drawer: one curve, quick off the mark with a long soft
