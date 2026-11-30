@@ -1,11 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowClockwise, Funnel, MagnifyingGlass, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, IconButton as UiIconButton, MenuChoice, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
+import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
 import { setSearching, useSearching } from "./search-mode";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
@@ -239,6 +239,10 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
         <UiText as="h1" role="section" id="feed-title">Jobs</UiText>
         <span className={styles.spacer} />
         <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet" onClick={() => setSearching(true)} /></UiTooltip>
+        {/* The list's own menu, wide only (the phone's list is the app's). */}
+        {wide && <UiMenu align="end" label="More" trigger={<UiIconButton icon={DotsThree} label="More" look="quiet" />}>
+          <UiMenuItem icon={SlidersHorizontal} onSelect={() => void navigate({ to: "/settings/preferences" })}>Edit your search…</UiMenuItem>
+        </UiMenu>}
       </>}
     </div>
 

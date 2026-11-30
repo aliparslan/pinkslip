@@ -22,7 +22,7 @@ export function Account() {
   const signedIn = session?.state === "authenticated";
   const hasSession = signedIn || session?.state === "guest";
   const account = session?.me?.account;
-  const { apple } = useSearch({ from: "/you/account" });
+  const { apple } = useSearch({ strict: false }) as { apple?: string };
   const handledApple = useRef<string | undefined>(undefined);
   const [confirm, setConfirm] = useState<"logout" | "restart" | "delete" | null>(null);
   const signOut = useSignOut();
@@ -34,7 +34,7 @@ export function Account() {
     if (apple === "success") toast.success("Signed in with Apple");
     else if (apple === "error") toast.error("Apple sign-in didn't finish. Try again.");
     else if (apple === "unavailable") toast.error("Apple sign-in is temporarily unavailable. Use email or try again later.");
-    void navigate({ to: "/you/account", search: (previous) => ({ ...previous, apple: undefined }), replace: true });
+    void navigate({ to: ".", search: (previous) => ({ ...previous, apple: undefined }), replace: true });
   }, [apple, navigate]);
 
   return <Stack gap="6">

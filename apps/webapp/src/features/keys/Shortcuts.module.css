@@ -1,10 +1,6 @@
 
+/* The column and its padding belong to the Settings layout. */
 .root {
-  width: 100%;
-  max-width: var(--ui-desk-size-reading-column);
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding: calc(var(--ui-desk-space-18) * 2) var(--ui-desk-space-18);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
 }

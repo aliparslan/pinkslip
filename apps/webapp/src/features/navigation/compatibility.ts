@@ -4,20 +4,24 @@ export const compatibilityRedirects = {
   "/library": "/library/saved",
   "/my-jobs/saved": "/library/saved",
   "/my-jobs/applied": "/library/applied",
-  "/profile": "/you",
-  "/settings": "/you",
-  "/companies": "/you/companies",
+  "/shortcuts": "/settings/shortcuts",
   "/resume": "/you/resume",
   "/you/operations": "/admin",
 } as const;
 
-/** Fixed destinations only; retain email results, job origins and anchors. */
-export function redirectLegacyPath(path: keyof typeof compatibilityRedirects, location: { searchStr: string; hash: string }) {
+/** Sends a bare section path (/settings, /profile) to its first page,
+ * keeping the search and anchor. */
+export function redirectTo(target: string, location: { searchStr: string; hash: string }): never {
   throw redirect({
-    href: `${compatibilityRedirects[path]}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
+    href: `${target}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
     statusCode: 308,
     replace: true,
   });
+}
+
+/** Fixed destinations only; retain email results, job origins and anchors. */
+export function redirectLegacyPath(path: keyof typeof compatibilityRedirects, location: { searchStr: string; hash: string }) {
+  return redirectTo(compatibilityRedirects[path], location);
 }
 
 /** Fragments never reach SSR. Migrate them after hydration without adding a

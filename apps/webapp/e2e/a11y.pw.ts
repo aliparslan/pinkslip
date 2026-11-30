@@ -8,6 +8,8 @@ import { installApiMocks, smokeJob } from "./api-mocks";
 const routes = [
   "/", `/jobs/${smokeJob.id}`, "/library/saved", "/library/applied", "/you", "/you/preferences", "/you/alerts",
   "/you/companies", "/you/resume", "/you/tailoring", "/you/answers", "/you/account", "/you/feedback", "/welcome",
+  "/companies", "/profile/resume", "/profile/answers", "/settings/account", "/settings/preferences", "/settings/alerts",
+  "/settings/appearance", "/settings/shortcuts",
   "/admin", "/admin/inbox", "/admin/sources", "/admin/runs", "/admin/jev", `/tailor/${smokeJob.id}`,
   "/about", "/privacy", "/terms", "/support",
 ];

@@ -19,10 +19,10 @@ test("⌘K opens the palette, typing narrows it, Enter runs the command", async 
   const field = page.getByRole("combobox", { name: "Type a command or search" });
   await expect(field).toBeFocused();
   await expect(page.getByRole("option", { name: /Go to Tracker/ })).toBeVisible();
-  await field.fill("you");
+  await field.fill("profile");
   await expect(page.getByRole("option")).toHaveCount(1);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/you$/);
+  await expect(page).toHaveURL(/\/profile\/resume$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -46,12 +46,15 @@ test("the palette offers the open job's commands first", async ({ page }) => {
   await expect(page.getByRole("option", { name: /Share/ })).toBeVisible();
 });
 
-test("G then Y goes to You, G then J and T to Jobs and Tracker", async ({ page }) => {
+test("G then P goes to Profile, G then C to Companies, G then J and T to Jobs and Tracker", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("g");
-  await page.keyboard.press("y");
-  await expect(page).toHaveURL(/\/you$/);
+  await page.keyboard.press("p");
+  await expect(page).toHaveURL(/\/profile\/resume$/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("c");
+  await expect(page).toHaveURL(/\/companies$/);
   await page.keyboard.press("g");
   await page.keyboard.press("t");
   await expect(page).toHaveURL(/\/library\/saved/);
@@ -60,11 +63,12 @@ test("G then Y goes to You, G then J and T to Jobs and Tracker", async ({ page }
   await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$|127\.0\.0\.1:\d+\/(\?.*)?$/);
 });
 
-test("⌘, goes to You", async ({ page }) => {
+test("⌘, opens Settings", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("ControlOrMeta+,");
-  await expect(page).toHaveURL(/\/you$/);
+  await expect(page).toHaveURL(/\/settings\/account$/);
+  await expect(page.getByRole("navigation", { name: "Settings" })).toBeVisible();
 });
 
 test("O opens the original posting in a new tab", async ({ page, context }) => {
@@ -104,7 +108,7 @@ test("? opens the Shortcuts page, which the palette also links", async ({ page }
   await page.goto("/");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("?");
-  await expect(page).toHaveURL(/\/shortcuts$/);
+  await expect(page).toHaveURL(/\/settings\/shortcuts$/);
   await expect(page.getByRole("heading", { name: "Keyboard shortcuts" })).toBeVisible();
   await expect(page.getByText("Keys with ⌘ always work.")).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
@@ -118,6 +122,6 @@ test("single keys wait while a field has focus", async ({ page }) => {
   await page.keyboard.press("/");
   const search = page.getByRole("searchbox", { name: "Search jobs or companies" });
   await search.fill("g");
-  await page.keyboard.press("y");
-  await expect(page).not.toHaveURL(/\/you$/);
+  await page.keyboard.press("p");
+  await expect(page).not.toHaveURL(/\/profile/);
 });

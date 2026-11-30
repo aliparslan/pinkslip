@@ -9,6 +9,9 @@ const routes = [
   ["/you/companies", "Companies"], ["/you/resume", "Resume"],
   ["/you/tailoring", "Tailoring"], ["/you/answers", "Application answers"],
   ["/you/account", "Account"], ["/you/feedback", "Help and feedback"],
+  ["/companies", "Companies"], ["/profile/resume", "Resume"], ["/profile/answers", "Application answers"],
+  ["/settings/account", "Account"], ["/settings/preferences", "Job preferences"], ["/settings/alerts", "Alerts"],
+  ["/settings/appearance", "Appearance"], ["/settings/shortcuts", "Keyboard shortcuts"],
   ["/admin", "Product health", "Admin · Manage"], ["/admin/inbox", "Inbox", "Admin · Inbox"],
   ["/admin/sources", "Sources", "Admin · Sources"], ["/admin/runs", "Runs", "Admin · Runs"],
   ["/admin/jev", "Jev", "Admin · Jev"], ["/tailor/fixture", "Tailor resume"],
@@ -40,8 +43,8 @@ test("every screen has a direct route, title and one main heading", async ({ pag
 test("all compatibility redirects preserve search and anchors", async ({ request, page }) => {
   for (const [oldPath, target] of [
     ["/library", "/library/saved"], ["/my-jobs/saved", "/library/saved"],
-    ["/my-jobs/applied", "/library/applied"], ["/profile", "/you"],
-    ["/settings", "/you"], ["/companies", "/you/companies"],
+    ["/my-jobs/applied", "/library/applied"], ["/profile", "/profile/resume"],
+    ["/settings", "/settings/account"], ["/shortcuts", "/settings/shortcuts"],
     ["/resume", "/you/resume"], ["/you/operations", "/admin"],
   ]) {
     const response = await request.get(`${oldPath}?login=success&tag=a&tag=b`, { maxRedirects: 0 });
@@ -61,7 +64,7 @@ test("legacy hash migration preserves both queries and replaces the history entr
   await expect(page).toHaveURL("/library/applied?login=success&from=email");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tracker");
   await expect(page.getByRole("tab", { name: /Applied/ })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("link", { name: "You", exact: true }).click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
   await page.goBack();
   await expect(page).toHaveURL("/library/applied?login=success&from=email");
   await page.evaluate(() => { window.location.hash = "/resume"; });
@@ -89,7 +92,8 @@ for (const width of [320, 390, 1280]) {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/you/preferences");
     await expect(page.getByRole("main")).toBeFocused();
-    await expect(page.getByRole("link", { name: "You", exact: true })).toHaveAttribute("aria-current", "page");
+    // The tab bar's You, or on the computer the rail's Settings.
+    await expect(page.getByRole("link", { name: width < 900 ? "You" : "Settings", exact: true })).toHaveAttribute("aria-current", "page");
     await page.getByRole("link", { name: "Back", exact: true }).click();
     await expect(page).toHaveURL("/you");
     await page.getByRole("link", { name: "Tracker", exact: true }).click();
@@ -141,6 +145,8 @@ test("Back has a usable destination before JavaScript loads", async ({ browser }
 });
 
 test("browser Back restores scroll without focus resetting it", async ({ page }) => {
+  // The tab bar's You; the computer's rail has Profile and Settings instead.
+  await page.setViewportSize({ width: 390, height: 844 });
   // The development catalog is a stable long page, independent of catalog data.
   await page.goto("/_kit");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

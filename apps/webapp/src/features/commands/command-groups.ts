@@ -1,14 +1,15 @@
 // intentional: the website's palette only; the app's icon table has no keyboard or theme icons
 import {
-  ArrowSquareOut, ArrowUpRight, BookmarkSimple, Briefcase, CircleHalf, Desktop, Export, Keyboard, MagnifyingGlass,
-  Moon, Robot, Sun, ThumbsDown, UserCircle, X,
+  ArrowSquareOut, ArrowUpRight, BookmarkSimple, Briefcase, Buildings, CircleHalf, Desktop, Export, GearSix, Keyboard,
+  MagnifyingGlass, Moon, Robot, Sun, ThumbsDown, UserCircle, X,
 } from "@phosphor-icons/react";
 import type { PaletteGroup, PaletteItem } from "../../ui";
+import type { Place } from "../keys/global-keys";
 import { setThemePreference } from "../theme/theme";
 import type { JobCommands, PickedCommands } from "./registry";
 
 export interface CommandContext {
-  go: (place: "jobs" | "tracker" | "you") => void;
+  go: (place: Place) => void;
   search: () => void;
   shortcuts: () => void;
   job?: JobCommands;
@@ -45,7 +46,9 @@ export function commandGroups({ go, search, shortcuts, job, picked }: CommandCon
   groups.push({ id: "go", items: [
     { id: "go-jobs", label: "Go to Jobs", icon: Briefcase, keys: ["G", "J"], run: () => go("jobs") },
     { id: "go-tracker", label: "Go to Tracker", icon: BookmarkSimple, keys: ["G", "T"], run: () => go("tracker") },
-    { id: "go-you", label: "Go to You", icon: UserCircle, keys: ["G", "Y"], run: () => go("you") },
+    { id: "go-companies", label: "Go to Companies", icon: Buildings, keys: ["G", "C"], run: () => go("companies") },
+    { id: "go-profile", label: "Go to Profile", icon: UserCircle, keys: ["G", "P"], run: () => go("profile") },
+    { id: "go-settings", label: "Go to Settings", icon: GearSix, keys: ["⌘", ","], run: () => go("settings") },
     { id: "search", label: "Search jobs", icon: MagnifyingGlass, keys: ["/"], run: search },
   ] });
   groups.push({ id: "site", items: [

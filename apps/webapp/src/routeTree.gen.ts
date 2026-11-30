@@ -35,6 +35,16 @@ import { Route as AdminSourcesRouteImport } from './routes/admin.sources'
 import { Route as ApplicationsApplicationIdRouteImport } from './routes/applications.$applicationId'
 import { Route as MyJobsAppliedRouteImport } from './routes/my-jobs.applied'
 import { Route as MyJobsSavedRouteImport } from './routes/my-jobs.saved'
+import { Route as ProfileIndexRouteImport } from './routes/profile.index'
+import { Route as ProfileAnswersRouteImport } from './routes/profile.answers'
+import { Route as ProfileResumeRouteImport } from './routes/profile.resume'
+import { Route as ProfileTailoringRouteImport } from './routes/profile.tailoring'
+import { Route as SettingsIndexRouteImport } from './routes/settings.index'
+import { Route as SettingsAccountRouteImport } from './routes/settings.account'
+import { Route as SettingsAlertsRouteImport } from './routes/settings.alerts'
+import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
+import { Route as SettingsPreferencesRouteImport } from './routes/settings.preferences'
+import { Route as SettingsShortcutsRouteImport } from './routes/settings.shortcuts'
 import { Route as SupportThanksRouteImport } from './routes/support_.thanks'
 import { Route as TailorJobIdRouteImport } from './routes/tailor.$jobId'
 import { Route as YouIndexRouteImport } from './routes/you.index'
@@ -181,6 +191,56 @@ const MyJobsSavedRoute = MyJobsSavedRouteImport.update({
   path: '/my-jobs/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProfileRoute,
+} as any)
+const ProfileAnswersRoute = ProfileAnswersRouteImport.update({
+  id: '/answers',
+  path: '/answers',
+  getParentRoute: () => ProfileRoute,
+} as any)
+const ProfileResumeRoute = ProfileResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => ProfileRoute,
+} as any)
+const ProfileTailoringRoute = ProfileTailoringRouteImport.update({
+  id: '/tailoring',
+  path: '/tailoring',
+  getParentRoute: () => ProfileRoute,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAccountRoute = SettingsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAlertsRoute = SettingsAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
+  id: '/preferences',
+  path: '/preferences',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsShortcutsRoute = SettingsShortcutsRouteImport.update({
+  id: '/shortcuts',
+  path: '/shortcuts',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SupportThanksRoute = SupportThanksRouteImport.update({
   id: '/support_/thanks',
   path: '/support/thanks',
@@ -267,9 +327,9 @@ export interface FileRoutesByFullPath {
   '/companies': typeof CompaniesRoute
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/resume': typeof ResumeRoute
-  '/settings': typeof SettingsRoute
+  '/settings': typeof SettingsRouteWithChildren
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -282,6 +342,14 @@ export interface FileRoutesByFullPath {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
+  '/profile/answers': typeof ProfileAnswersRoute
+  '/profile/resume': typeof ProfileResumeRoute
+  '/profile/tailoring': typeof ProfileTailoringRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/alerts': typeof SettingsAlertsRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
   '/you/account': typeof YouAccountRoute
@@ -294,6 +362,8 @@ export interface FileRoutesByFullPath {
   '/you/resume': typeof YouResumeRoute
   '/you/tailoring': typeof YouTailoringRoute
   '/admin/': typeof AdminIndexRoute
+  '/profile/': typeof ProfileIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
@@ -307,9 +377,7 @@ export interface FileRoutesByTo {
   '/companies': typeof CompaniesRoute
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
-  '/profile': typeof ProfileRoute
   '/resume': typeof ResumeRoute
-  '/settings': typeof SettingsRoute
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -321,6 +389,14 @@ export interface FileRoutesByTo {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
+  '/profile/answers': typeof ProfileAnswersRoute
+  '/profile/resume': typeof ProfileResumeRoute
+  '/profile/tailoring': typeof ProfileTailoringRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/alerts': typeof SettingsAlertsRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
   '/you/account': typeof YouAccountRoute
@@ -334,6 +410,8 @@ export interface FileRoutesByTo {
   '/you/tailoring': typeof YouTailoringRoute
   '/': typeof SplitIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/profile': typeof ProfileIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/you': typeof YouIndexRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
@@ -350,9 +428,9 @@ export interface FileRoutesById {
   '/companies': typeof CompaniesRoute
   '/library': typeof LibraryRoute
   '/privacy': typeof PrivacyRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/resume': typeof ResumeRoute
-  '/settings': typeof SettingsRoute
+  '/settings': typeof SettingsRouteWithChildren
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -365,6 +443,14 @@ export interface FileRoutesById {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
+  '/profile/answers': typeof ProfileAnswersRoute
+  '/profile/resume': typeof ProfileResumeRoute
+  '/profile/tailoring': typeof ProfileTailoringRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/alerts': typeof SettingsAlertsRoute
+  '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
+  '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support_/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
   '/you/account': typeof YouAccountRoute
@@ -378,6 +464,8 @@ export interface FileRoutesById {
   '/you/tailoring': typeof YouTailoringRoute
   '/_split/': typeof SplitIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/profile/': typeof ProfileIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
   '/_split/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/_split/library/applied': typeof SplitLibraryAppliedRoute
@@ -410,6 +498,14 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
+    | '/profile/answers'
+    | '/profile/resume'
+    | '/profile/tailoring'
+    | '/settings/account'
+    | '/settings/alerts'
+    | '/settings/appearance'
+    | '/settings/preferences'
+    | '/settings/shortcuts'
     | '/support/thanks'
     | '/tailor/$jobId'
     | '/you/account'
@@ -422,6 +518,8 @@ export interface FileRouteTypes {
     | '/you/resume'
     | '/you/tailoring'
     | '/admin/'
+    | '/profile/'
+    | '/settings/'
     | '/you/'
     | '/jobs/$jobId'
     | '/library/applied'
@@ -435,9 +533,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/library'
     | '/privacy'
-    | '/profile'
     | '/resume'
-    | '/settings'
     | '/shortcuts'
     | '/support'
     | '/terms'
@@ -449,6 +545,14 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
+    | '/profile/answers'
+    | '/profile/resume'
+    | '/profile/tailoring'
+    | '/settings/account'
+    | '/settings/alerts'
+    | '/settings/appearance'
+    | '/settings/preferences'
+    | '/settings/shortcuts'
     | '/support/thanks'
     | '/tailor/$jobId'
     | '/you/account'
@@ -462,6 +566,8 @@ export interface FileRouteTypes {
     | '/you/tailoring'
     | '/'
     | '/admin'
+    | '/profile'
+    | '/settings'
     | '/you'
     | '/jobs/$jobId'
     | '/library/applied'
@@ -492,6 +598,14 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
+    | '/profile/answers'
+    | '/profile/resume'
+    | '/profile/tailoring'
+    | '/settings/account'
+    | '/settings/alerts'
+    | '/settings/appearance'
+    | '/settings/preferences'
+    | '/settings/shortcuts'
     | '/support_/thanks'
     | '/tailor/$jobId'
     | '/you/account'
@@ -505,6 +619,8 @@ export interface FileRouteTypes {
     | '/you/tailoring'
     | '/_split/'
     | '/admin/'
+    | '/profile/'
+    | '/settings/'
     | '/you/'
     | '/_split/jobs/$jobId'
     | '/_split/library/applied'
@@ -521,9 +637,9 @@ export interface RootRouteChildren {
   CompaniesRoute: typeof CompaniesRoute
   LibraryRoute: typeof LibraryRoute
   PrivacyRoute: typeof PrivacyRoute
-  ProfileRoute: typeof ProfileRoute
+  ProfileRoute: typeof ProfileRouteWithChildren
   ResumeRoute: typeof ResumeRoute
-  SettingsRoute: typeof SettingsRoute
+  SettingsRoute: typeof SettingsRouteWithChildren
   ShortcutsRoute: typeof ShortcutsRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
@@ -720,6 +836,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyJobsSavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/': {
+      id: '/profile/'
+      path: '/'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof ProfileRoute
+    }
+    '/profile/answers': {
+      id: '/profile/answers'
+      path: '/answers'
+      fullPath: '/profile/answers'
+      preLoaderRoute: typeof ProfileAnswersRouteImport
+      parentRoute: typeof ProfileRoute
+    }
+    '/profile/resume': {
+      id: '/profile/resume'
+      path: '/resume'
+      fullPath: '/profile/resume'
+      preLoaderRoute: typeof ProfileResumeRouteImport
+      parentRoute: typeof ProfileRoute
+    }
+    '/profile/tailoring': {
+      id: '/profile/tailoring'
+      path: '/tailoring'
+      fullPath: '/profile/tailoring'
+      preLoaderRoute: typeof ProfileTailoringRouteImport
+      parentRoute: typeof ProfileRoute
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/account': {
+      id: '/settings/account'
+      path: '/account'
+      fullPath: '/settings/account'
+      preLoaderRoute: typeof SettingsAccountRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/alerts': {
+      id: '/settings/alerts'
+      path: '/alerts'
+      fullPath: '/settings/alerts'
+      preLoaderRoute: typeof SettingsAlertsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/appearance': {
+      id: '/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof SettingsAppearanceRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/preferences': {
+      id: '/settings/preferences'
+      path: '/preferences'
+      fullPath: '/settings/preferences'
+      preLoaderRoute: typeof SettingsPreferencesRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/shortcuts': {
+      id: '/settings/shortcuts'
+      path: '/shortcuts'
+      fullPath: '/settings/shortcuts'
+      preLoaderRoute: typeof SettingsShortcutsRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/support_/thanks': {
       id: '/support_/thanks'
       path: '/support/thanks'
@@ -862,6 +1048,45 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ProfileRouteChildren {
+  ProfileAnswersRoute: typeof ProfileAnswersRoute
+  ProfileResumeRoute: typeof ProfileResumeRoute
+  ProfileTailoringRoute: typeof ProfileTailoringRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
+}
+
+const ProfileRouteChildren: ProfileRouteChildren = {
+  ProfileAnswersRoute: ProfileAnswersRoute,
+  ProfileResumeRoute: ProfileResumeRoute,
+  ProfileTailoringRoute: ProfileTailoringRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
+}
+
+const ProfileRouteWithChildren =
+  ProfileRoute._addFileChildren(ProfileRouteChildren)
+
+interface SettingsRouteChildren {
+  SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsAlertsRoute: typeof SettingsAlertsRoute
+  SettingsAppearanceRoute: typeof SettingsAppearanceRoute
+  SettingsPreferencesRoute: typeof SettingsPreferencesRoute
+  SettingsShortcutsRoute: typeof SettingsShortcutsRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+}
+
+const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAccountRoute: SettingsAccountRoute,
+  SettingsAlertsRoute: SettingsAlertsRoute,
+  SettingsAppearanceRoute: SettingsAppearanceRoute,
+  SettingsPreferencesRoute: SettingsPreferencesRoute,
+  SettingsShortcutsRoute: SettingsShortcutsRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+}
+
+const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
+  SettingsRouteChildren,
+)
+
 interface YouRouteChildren {
   YouAccountRoute: typeof YouAccountRoute
   YouAlertsRoute: typeof YouAlertsRoute
@@ -900,9 +1125,9 @@ const rootRouteChildren: RootRouteChildren = {
   CompaniesRoute: CompaniesRoute,
   LibraryRoute: LibraryRoute,
   PrivacyRoute: PrivacyRoute,
-  ProfileRoute: ProfileRoute,
+  ProfileRoute: ProfileRouteWithChildren,
   ResumeRoute: ResumeRoute,
-  SettingsRoute: SettingsRoute,
+  SettingsRoute: SettingsRouteWithChildren,
   ShortcutsRoute: ShortcutsRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,

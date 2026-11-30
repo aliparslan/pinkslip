@@ -1,6 +1,7 @@
 import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { BookmarkSimple, Briefcase, CaretLeft, MagnifyingGlass, UserCircle, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { BookmarkSimple, Briefcase, Buildings, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { useSession } from "@pinkslip/data";
 import { IconButtonAnchor } from "../../kit";
 import { Tooltip } from "../../ui";
 import { installKeyboardMode } from "../keys/keyboard-mode";
@@ -14,15 +15,25 @@ import styles from "./Shell.module.css";
 
 interface Destination {
   label: string;
-  to: "/" | "/library/saved" | "/you";
-  root: "jobs" | "library" | "you";
+  to: "/" | "/library/saved" | "/you" | "/companies" | "/profile/resume";
+  /** Current when the page's root is this (Jobs, Tracker, You). */
+  root?: "jobs" | "library" | "you";
+  /** Or when the page marks this rail item (pages.ts `rail`). */
+  rail?: "companies" | "profile";
   icon: PhosphorIcon;
+  /** The tab bar and the rail differ (owner, 2026-11-30): You is a phone
+   * tab; Companies and Profile are places on the computer's rail. */
+  only?: "phone" | "wide";
+  /** A rule follows, setting the places below apart from these. */
+  rule?: boolean;
 }
 
 const destinations: Destination[] = [
   { label: "Jobs", to: "/", root: "jobs", icon: Briefcase },
-  { label: "Tracker", to: "/library/saved", root: "library", icon: BookmarkSimple },
-  { label: "You", to: "/you", root: "you", icon: UserCircle },
+  { label: "Tracker", to: "/library/saved", root: "library", icon: BookmarkSimple, rule: true },
+  { label: "You", to: "/you", root: "you", icon: UserCircle, only: "phone" },
+  { label: "Companies", to: "/companies", rail: "companies", icon: Buildings, only: "wide" },
+  { label: "Profile", to: "/profile/resume", rail: "profile", icon: UserCircle, only: "wide" },
 ];
 
 function SectionLinks({ paths, pathname }: { paths: readonly SectionPath[]; pathname: string }) {
@@ -31,6 +42,19 @@ function SectionLinks({ paths, pathname }: { paths: readonly SectionPath[]; path
       className={styles.sectionLink} aria-current={pathname.replace(/\/$/, "") === to ? "page" : undefined}
     >{pages[to].title}</Link></li>)}
   </ul>;
+}
+
+function FootLink({ to, label, icon: Glyph, current, shortcut }: {
+  to: "/admin" | "/you/feedback" | "/settings/account"; label: string; icon: PhosphorIcon; current: boolean; shortcut?: string;
+}) {
+  return <li>
+    <Tooltip content={label} shortcut={shortcut} side="right">
+      <Link to={to} className={styles.destination} data-active={current || undefined} aria-current={current ? "page" : undefined}>
+        <Glyph size={20} weight={current ? "fill" : "regular"} aria-hidden />
+        <span className={styles.label}>{label}</span>
+      </Link>
+    </Tooltip>
+  </li>;
 }
 
 /**
@@ -50,6 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const root = page?.root === "jobs" && page.depth > 0 && jobRoot(location.search) !== "/" ? "library" : page?.root;
   const admin = page?.shell === "admin";
   const searching = useSearching();
+  const isAdmin = Boolean(useSession().data?.me?.is_admin);
   // Stepping the list by key hides hover and row actions (keyboard-mode.ts).
   useEffect(installKeyboardMode, []);
   const goBack = () => {
@@ -84,9 +109,12 @@ export function Shell({ children }: { children: ReactNode }) {
           </Tooltip>
         </li>
         {destinations.map((destination) => {
-          const active = root === destination.root && !(searching && destination.root === "jobs");
+          const active = destination.root
+            ? root === destination.root && !(searching && destination.root === "jobs")
+            : page?.rail === destination.rail;
           const Glyph = destination.icon;
-          return <li key={destination.to}>
+          const place = destination.only === "phone" ? styles.phoneItem : destination.only === "wide" ? styles.wideItem : "";
+          return <li key={destination.to} className={destination.rule ? `${place} ${styles.ruled}` : place || undefined}>
             <Tooltip content={destination.label} side="right">
               <Link
                 to={destination.to}
@@ -102,6 +130,13 @@ export function Shell({ children }: { children: ReactNode }) {
             </Tooltip>
           </li>;
         })}
+      </ul>
+      {/* The rail's foot: Manage for admins, then Help and Settings. The tab
+          bar has none of these; You lists them. */}
+      <ul className={styles.foot}>
+        {isAdmin ? <FootLink to="/admin" label="Manage" icon={Wrench} current={admin} /> : null}
+        <FootLink to="/you/feedback" label="Help and feedback" icon={ChatCircleDots} current={page?.rail === "help"} />
+        <FootLink to="/settings/account" label="Settings" icon={GearSix} shortcut="⌘," current={page?.rail === "settings"} />
       </ul>
     </nav>
     <main id="main" tabIndex={-1} className={styles.main} data-split={page?.split || undefined}>

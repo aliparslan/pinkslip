@@ -151,8 +151,11 @@
   color: var(--ui-ink);
 }
 
-/* Search is a rail item only: the phone's tab bar keeps its three tabs. */
-.searchItem {
+/* Search, Companies, Profile and the foot are rail items only: the phone's
+   tab bar keeps Jobs, Tracker and You. */
+.searchItem,
+.wideItem,
+.foot {
   display: none;
 }
 
@@ -226,13 +229,28 @@
     height: var(--ui-desk-size-rail-icon);
   }
 
-  /* Search stands apart from the places, over a 24 by 1 rule with 6 above
-     and below. */
-  .searchItem {
+  .searchItem,
+  .wideItem {
     display: block;
   }
 
-  .searchItem::after {
+  .phoneItem {
+    display: none;
+  }
+
+  /* The foot sits at the bottom of the rail, its own group. */
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-desk-space-2);
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Jobs and Tracker stand apart from Companies and Profile, over a 24 by 1
+     rule with 6 above and below. */
+  .ruled::after {
     display: block;
     width: var(--ui-space-6);
     height: 1px;

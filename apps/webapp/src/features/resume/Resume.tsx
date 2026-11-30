@@ -66,11 +66,11 @@ function Editor({ initial }: { initial: ResumeProfile }) {
   const autosave = useAutosave({ value: profile, ready: true, save: (next) => save.mutateAsync(next) });
   const update = (change: (draft: ResumeProfile) => ResumeProfile) => setProfile((current) => change(current));
 
-  const open = (target: string) => void navigate({ to: "/you/resume", search: { edit: target } });
+  const open = (target: string) => void navigate({ to: ".", search: { edit: target } });
   const close = () => {
     setProfile(tidy);
     if (router.history.canGoBack()) router.history.back();
-    else void navigate({ to: "/you/resume", search: {}, replace: true });
+    else void navigate({ to: ".", search: {}, replace: true });
   };
 
   const remove = (section: Collection, id: string, label: string) => {

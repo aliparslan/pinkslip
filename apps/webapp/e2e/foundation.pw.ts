@@ -21,6 +21,8 @@ test.describe("against the real account API", () => {
   test("browser navigation uses the existing same-origin account API", async ({ page, request }) => {
   const html = await (await request.get("/you")).text();
   expect(html).not.toContain("Your account and preferences will live here.");
+  // The tab bar's You; the computer's rail has Profile and Settings instead.
+  await page.setViewportSize({ width: 390, height: 844 });
   const account = page.waitForResponse((response) => response.url().endsWith("/api/v2/me"));
   await page.goto("/");
   await page.getByRole("link", { name: "You", exact: true }).click();

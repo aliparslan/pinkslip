@@ -4,11 +4,14 @@ declare const styles: {
   readonly "content": string;
   readonly "destination": string;
   readonly "destinations": string;
+  readonly "foot": string;
   readonly "frame": string;
   readonly "label": string;
   readonly "main": string;
   readonly "mark": string;
   readonly "navigation": string;
+  readonly "phoneItem": string;
+  readonly "ruled": string;
   readonly "screenNav": string;
   readonly "screenTitle": string;
   readonly "searchItem": string;
@@ -16,6 +19,7 @@ declare const styles: {
   readonly "sectionNav": string;
   readonly "sections": string;
   readonly "skip": string;
+  readonly "wideItem": string;
 };
 
 export default styles;

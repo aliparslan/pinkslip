@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { redirectLegacyPath } from "../features/navigation/compatibility";
+import { SectionsLayout } from "../features/sections/SectionsLayout";
 
-export const Route = createFileRoute("/settings")({
-  ssr: true,
-  beforeLoad: ({ location }) => redirectLegacyPath("/settings", location),
-});
+// Matter's settings layout: its menu in the list pane, the page beside it.
+export const Route = createFileRoute("/settings")({ ssr: true, component: () => <SectionsLayout which="settings" /> });

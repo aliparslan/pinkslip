@@ -1,11 +1,14 @@
+export type Place = "jobs" | "tracker" | "companies" | "profile" | "settings";
+
 export interface GlobalKeyHandlers {
   palette: () => void;
-  go: (place: "jobs" | "tracker" | "you") => void;
+  go: (place: Place) => void;
   shortcuts: () => void;
 }
 
 const SEQUENCE_MS = 1000;
-const places = { j: "jobs", t: "tracker", y: "you" } as const;
+// G then one of these; Settings has ⌘, instead.
+const places = { j: "jobs", t: "tracker", c: "companies", p: "profile" } as const;
 
 /** A field, menu or dialog has the keyboard: single keys are its own. */
 export const holdsKeys = (target: EventTarget | null) =>
@@ -13,7 +16,7 @@ export const holdsKeys = (target: EventTarget | null) =>
 
 /**
  * The site-wide keys (owner, 2026-11-30, after Matter): ⌘K, ⌘, and "?", and
- * G then J, T or Y to go to Jobs, Tracker or You. ⌘ keys work anywhere; the
+ * G then J, T, C or P to go to Jobs, Tracker, Companies or Profile. ⌘ keys work anywhere; the
  * single keys wait for no field to have focus. Runs in capture so G's second
  * key doesn't also step the job list. Returns the way to take it off.
  */
@@ -25,7 +28,7 @@ export function installGlobalKeys(handlers: () => GlobalKeyHandlers): () => void
     const take = () => { event.preventDefault(); event.stopImmediatePropagation(); };
     if ((event.metaKey || event.ctrlKey) && !event.altKey) {
       if (key === "k" && !event.shiftKey) { take(); handlers().palette(); }
-      else if (key === ",") { take(); handlers().go("you"); }
+      else if (key === ",") { take(); handlers().go("settings"); }
       return;
     }
     const waiting = pendingUntil > Date.now();

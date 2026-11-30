@@ -11,6 +11,9 @@ export interface PageMetadata {
   access: "public" | "personal" | "admin";
   /** Shares the list-beside-job layout (features/split), full width on wide screens. */
   split?: boolean;
+  /** The rail item this page marks as current on wide screens, for places
+   * with no root of their own (the phone tab bar has only Jobs, Tracker and You). */
+  rail?: "companies" | "profile" | "settings" | "help";
 }
 
 export const pages = {
@@ -20,14 +23,26 @@ export const pages = {
   "/library/saved": { title: "Saved", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/library/applied": { title: "Applied", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/you": { title: "You", shell: "consumer", depth: 0, root: "you", access: "personal" },
-  "/you/preferences": { title: "Job preferences", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/alerts": { title: "Alerts", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/account": { title: "Account", shell: "consumer", depth: 1, root: "you", access: "personal" },
-  "/you/feedback": { title: "Help and feedback", shell: "consumer", depth: 1, root: "you", access: "personal" },
+  "/you/preferences": { title: "Job preferences", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
+  "/you/alerts": { title: "Alerts", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
+  "/you/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "companies" },
+  "/you/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
+  "/you/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
+  "/you/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
+  "/you/account": { title: "Account", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
+  "/you/feedback": { title: "Help and feedback", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "help" },
+  // The computer's split of You (owner, 2026-11-30): Companies and Profile
+  // in the rail, Settings at its foot. Every one also works on a phone, whose
+  // Back goes to You.
+  "/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "companies" },
+  "/profile/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
+  "/profile/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
+  "/profile/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
+  "/settings/account": { title: "Account", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "settings" },
+  "/settings/preferences": { title: "Job preferences", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "settings" },
+  "/settings/alerts": { title: "Alerts", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "settings" },
+  "/settings/appearance": { title: "Appearance", shell: "consumer", depth: 1, root: "you", access: "public", split: true, rail: "settings" },
+  "/settings/shortcuts": { title: "Keyboard shortcuts", shell: "consumer", depth: 1, root: "you", access: "public", split: true, rail: "settings" },
   "/admin": { title: "Manage", shell: "admin", depth: 1, root: "you", access: "admin" },
   "/admin/inbox": { title: "Inbox", shell: "admin", depth: 1, root: "you", access: "admin" },
   "/admin/sources": { title: "Sources", shell: "admin", depth: 1, root: "you", access: "admin" },
