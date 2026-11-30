@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../src/platform/autofill/scripts.generated";
 import { SUBMIT_BUTTON } from "../src/platform/autofill/submit-button";
+import { PLACE_MATCH_CASES } from "../../../shared/place-match-cases";
 
 /** A Greenhouse-style form: labelled inputs, a required marker, a select,
  * radios, a consent checkbox, a resume upload and a submit button. */
@@ -363,5 +364,26 @@ test("leaves a place search alone when no suggestion is the place", async ({ pag
   const city = controls.find((control) => control.label === "Location (City)")!;
   const { outcomes } = await fill(page, { steps: [{ ref: city.ref, kind: city.kind, value: "NYC", pick: true, place: true }], resume: null });
   expect(outcomes[city.ref]).toBe("no_match");
+  // The typed city is cleared too, so read-back can't take it for a pick.
   expect(await page.evaluate("window.picked ?? null")).toBeNull();
+  expect(await page.locator("#city").inputValue()).toBe("");
+});
+
+test("matches places the same way read-back does", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route("https://boards.example.com/**", (route) => {
+    const index = Number(new URL(route.request().url()).pathname.split("/").pop());
+    const item = PLACE_MATCH_CASES[index]!;
+    return route.fulfill({ contentType: "text/html", body: placeSearch([item.label]) });
+  });
+  for (const [index, item] of PLACE_MATCH_CASES.entries()) {
+    await page.goto(`https://boards.example.com/case/${index}`);
+    const { controls } = await read(page);
+    const city = controls.find((control) => control.label === "Location (City)")!;
+    const { outcomes } = await fill(page, { steps: [{ ref: city.ref, kind: city.kind, value: item.wanted, pick: true, place: true }], resume: null });
+    const where = `${item.wanted} vs ${item.label}`;
+    expect(outcomes[city.ref], where).toBe(item.matches ? "filled" : "no_match");
+    expect(await page.evaluate("window.picked ?? null"), where).toBe(item.matches ? item.label : null);
+    expect(await page.locator("#city").inputValue(), where).toBe(item.matches ? item.label : "");
+  }
 });
