@@ -259,8 +259,12 @@
     content: "";
   }
 
+  /* Pointed at, a rail item takes the hover grey under its icon (owner,
+     2026-11-30: colour alone read as no hover at all), easing in as rows do;
+     the current one keeps its stronger grey. */
   @media (hover: hover) and (pointer: fine) {
     .destination:hover {
+      background: var(--ui-desk-hover);
       color: var(--ui-ink);
     }
   }

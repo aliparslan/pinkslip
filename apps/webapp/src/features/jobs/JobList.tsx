@@ -108,7 +108,7 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
             menu={index === 0 && position === 0 ? sortMenu : undefined} menuLabel="Sort" />)}
           {sections
             ? <FeedRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId} onOpen={onOpen} actions={actions}
-              sendMark={sendMark} density={density}
+              sendMark={sendMark} density={density} from={from}
               last={index === jobs.length - 1 || sections.some((section) => section.start === index + 1)} />
             : <JobRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId}
               from={from} onOpen={onOpen} actions={actions} contextLabel={contextLabel?.(job)} />}

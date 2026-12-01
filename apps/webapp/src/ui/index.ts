@@ -15,6 +15,7 @@ export { JobRow, type JobRowDensity, type JobRowElementProps, type JobRowProps }
 export { LiveLine, type LiveLineProps } from "./LiveLine";
 export { Menu, MenuChoice, MenuItem, MenuSeparator, type MenuChoiceProps, type MenuGlyph, type MenuItemProps, type MenuProps } from "./Menu";
 export { PickList, type PickListProps } from "./PickList";
+export { RecentList, type RecentListProps } from "./RecentList";
 export { SearchField, type SearchFieldProps } from "./SearchField";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { TextField, type TextFieldProps } from "./TextField";

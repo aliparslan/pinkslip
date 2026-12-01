@@ -84,7 +84,7 @@ function Steps({ initial }: { initial: Profile }) {
         onboarding_completed_at: new Date().toISOString(),
       } });
       event("onboarding_completed", { notifications_enabled: push === "enabled" });
-      void navigate({ to: "/" });
+      void navigate({ to: "/jobs" });
     } catch {
       toast.error("Couldn't finish setup. Try again.");
     }
@@ -171,7 +171,7 @@ function Steps({ initial }: { initial: Profile }) {
       <Button variant="primary" fullWidth pending={save.isPending} disabled={enabling || resume.state === "importing"} onClick={() => void next()}>
         {step === STEPS ? "Show my jobs" : step === 3 && resume.state !== "done" ? "Skip for now" : "Continue"}
       </Button>
-      {step === 1 && <Button variant="secondary" fullWidth onClick={() => void navigate({ to: "/" })}>Not now</Button>}
+      {step === 1 && <Button variant="secondary" fullWidth onClick={() => void navigate({ to: "/jobs" })}>Not now</Button>}
     </footer>
   </div>;
 }

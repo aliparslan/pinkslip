@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("⌘K opens the palette, typing narrows it, Enter runs the command", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   const field = page.getByRole("combobox", { name: "Type a command or search" });
@@ -27,7 +27,7 @@ test("⌘K opens the palette, typing narrows it, Enter runs the command", async 
 });
 
 test("arrows move through the palette and Escape closes it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
@@ -47,7 +47,7 @@ test("the palette offers the open job's commands first", async ({ page }) => {
 });
 
 test("G then P goes to Profile, G then C to Companies, G then J and T to Jobs and Tracker", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("g");
   await page.keyboard.press("p");
@@ -60,11 +60,11 @@ test("G then P goes to Profile, G then C to Companies, G then J and T to Jobs an
   await expect(page).toHaveURL(/\/library\/saved/);
   await page.keyboard.press("g");
   await page.keyboard.press("j");
-  await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$|127\.0\.0\.1:\d+\/(\?.*)?$/);
+  await expect(page).toHaveURL(/\/jobs$/);
 });
 
 test("⌘, opens Settings", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("ControlOrMeta+,");
   await expect(page).toHaveURL(/\/settings\/account$/);
@@ -105,7 +105,7 @@ test("⌘A picks every loaded job, and ⌘K then acts on them", async ({ page })
 });
 
 test("? opens the Shortcuts page, which the palette also links", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("?");
   await expect(page).toHaveURL(/\/settings\/shortcuts$/);
@@ -117,7 +117,7 @@ test("? opens the Shortcuts page, which the palette also links", async ({ page }
 });
 
 test("single keys wait while a field has focus", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-two"]')).toBeVisible();
   await page.keyboard.press("/");
   const search = page.getByRole("searchbox", { name: "Search jobs or companies" });

@@ -110,7 +110,7 @@ test("direct links use safe Back destinations, including the Library origin afte
   for (const [path, target] of [
     ["/you/resume", "/you"], ["/admin/runs", "/admin"],
     ["/jobs/port-fixture-does-not-exist?from=library-applied", "/library/applied"],
-    ["/jobs/port-fixture-does-not-exist?from=https://example.com", "/"],
+    ["/jobs/port-fixture-does-not-exist?from=https://example.com", "/jobs"],
     ["/tailor/fixture?from=library-saved", "/jobs/fixture?from=library-saved"],
   ]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });

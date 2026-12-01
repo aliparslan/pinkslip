@@ -9,10 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as KitRouteImport } from './routes/[_]kit'
 import { Route as KitErrorRouteImport } from './routes/[_]kit-error'
 import { Route as KitListRouteImport } from './routes/[_]kit-list'
-import { Route as LandingRouteImport } from './routes/[_]landing'
 import { Route as SplitRouteImport } from './routes/_split'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -27,7 +27,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as YouRouteImport } from './routes/you'
-import { Route as SplitIndexRouteImport } from './routes/_split.index'
+import { Route as SplitSearchRouteImport } from './routes/_split.search'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminJevRouteImport } from './routes/admin.jev'
@@ -58,10 +58,16 @@ import { Route as YouOperationsRouteImport } from './routes/you.operations'
 import { Route as YouPreferencesRouteImport } from './routes/you.preferences'
 import { Route as YouResumeRouteImport } from './routes/you.resume'
 import { Route as YouTailoringRouteImport } from './routes/you.tailoring'
+import { Route as SplitJobsIndexRouteImport } from './routes/_split.jobs.index'
 import { Route as SplitJobsJobIdRouteImport } from './routes/_split.jobs.$jobId'
 import { Route as SplitLibraryAppliedRouteImport } from './routes/_split.library.applied'
 import { Route as SplitLibrarySavedRouteImport } from './routes/_split.library.saved'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KitRoute = KitRouteImport.update({
   id: '/_kit',
   path: '/_kit',
@@ -75,11 +81,6 @@ const KitErrorRoute = KitErrorRouteImport.update({
 const KitListRoute = KitListRouteImport.update({
   id: '/_kit-list',
   path: '/_kit-list',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LandingRoute = LandingRouteImport.update({
-  id: '/_landing',
-  path: '/_landing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SplitRoute = SplitRouteImport.update({
@@ -151,9 +152,9 @@ const YouRoute = YouRouteImport.update({
   path: '/you',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SplitIndexRoute = SplitIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SplitSearchRoute = SplitSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => SplitRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -307,6 +308,11 @@ const YouTailoringRoute = YouTailoringRouteImport.update({
   path: '/tailoring',
   getParentRoute: () => YouRoute,
 } as any)
+const SplitJobsIndexRoute = SplitJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => SplitRoute,
+} as any)
 const SplitJobsJobIdRoute = SplitJobsJobIdRouteImport.update({
   id: '/jobs/$jobId',
   path: '/jobs/$jobId',
@@ -324,11 +330,10 @@ const SplitLibrarySavedRoute = SplitLibrarySavedRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
-  '/_landing': typeof LandingRoute
-  '/': typeof SplitIndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/companies': typeof CompaniesRoute
@@ -342,6 +347,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
+  '/search': typeof SplitSearchRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
@@ -375,12 +381,13 @@ export interface FileRoutesByFullPath {
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
+  '/jobs/': typeof SplitJobsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
-  '/_landing': typeof LandingRoute
   '/about': typeof AboutRoute
   '/companies': typeof CompaniesRoute
   '/library': typeof LibraryRoute
@@ -390,6 +397,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/search': typeof SplitSearchRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
@@ -416,7 +424,6 @@ export interface FileRoutesByTo {
   '/you/preferences': typeof YouPreferencesRoute
   '/you/resume': typeof YouResumeRoute
   '/you/tailoring': typeof YouTailoringRoute
-  '/': typeof SplitIndexRoute
   '/admin': typeof AdminIndexRoute
   '/profile': typeof ProfileIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -424,13 +431,14 @@ export interface FileRoutesByTo {
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
+  '/jobs': typeof SplitJobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_kit': typeof KitRoute
   '/_kit-error': typeof KitErrorRoute
   '/_kit-list': typeof KitListRoute
-  '/_landing': typeof LandingRoute
   '/_split': typeof SplitRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
@@ -445,6 +453,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
+  '/_split/search': typeof SplitSearchRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
@@ -471,7 +480,6 @@ export interface FileRoutesById {
   '/you/preferences': typeof YouPreferencesRoute
   '/you/resume': typeof YouResumeRoute
   '/you/tailoring': typeof YouTailoringRoute
-  '/_split/': typeof SplitIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/profile/': typeof ProfileIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -479,15 +487,15 @@ export interface FileRoutesById {
   '/_split/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/_split/library/applied': typeof SplitLibraryAppliedRoute
   '/_split/library/saved': typeof SplitLibrarySavedRoute
+  '/_split/jobs/': typeof SplitJobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
-    | '/_landing'
-    | '/'
     | '/about'
     | '/admin'
     | '/companies'
@@ -501,6 +509,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/welcome'
     | '/you'
+    | '/search'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
@@ -534,12 +543,13 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
+    | '/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
-    | '/_landing'
     | '/about'
     | '/companies'
     | '/library'
@@ -549,6 +559,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/welcome'
+    | '/search'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
@@ -575,7 +586,6 @@ export interface FileRouteTypes {
     | '/you/preferences'
     | '/you/resume'
     | '/you/tailoring'
-    | '/'
     | '/admin'
     | '/profile'
     | '/settings'
@@ -583,12 +593,13 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
+    | '/jobs'
   id:
     | '__root__'
+    | '/'
     | '/_kit'
     | '/_kit-error'
     | '/_kit-list'
-    | '/_landing'
     | '/_split'
     | '/about'
     | '/admin'
@@ -603,6 +614,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/welcome'
     | '/you'
+    | '/_split/search'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
@@ -629,7 +641,6 @@ export interface FileRouteTypes {
     | '/you/preferences'
     | '/you/resume'
     | '/you/tailoring'
-    | '/_split/'
     | '/admin/'
     | '/profile/'
     | '/settings/'
@@ -637,13 +648,14 @@ export interface FileRouteTypes {
     | '/_split/jobs/$jobId'
     | '/_split/library/applied'
     | '/_split/library/saved'
+    | '/_split/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   KitRoute: typeof KitRoute
   KitErrorRoute: typeof KitErrorRoute
   KitListRoute: typeof KitListRoute
-  LandingRoute: typeof LandingRoute
   SplitRoute: typeof SplitRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -667,6 +679,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_kit': {
       id: '/_kit'
       path: '/_kit'
@@ -686,13 +705,6 @@ declare module '@tanstack/react-router' {
       path: '/_kit-list'
       fullPath: '/_kit-list'
       preLoaderRoute: typeof KitListRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_landing': {
-      id: '/_landing'
-      path: '/_landing'
-      fullPath: '/_landing'
-      preLoaderRoute: typeof LandingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_split': {
@@ -793,11 +805,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YouRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_split/': {
-      id: '/_split/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof SplitIndexRouteImport
+    '/_split/search': {
+      id: '/_split/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SplitSearchRouteImport
       parentRoute: typeof SplitRoute
     }
     '/admin/': {
@@ -1010,6 +1022,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YouTailoringRouteImport
       parentRoute: typeof YouRoute
     }
+    '/_split/jobs/': {
+      id: '/_split/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof SplitJobsIndexRouteImport
+      parentRoute: typeof SplitRoute
+    }
     '/_split/jobs/$jobId': {
       id: '/_split/jobs/$jobId'
       path: '/jobs/$jobId'
@@ -1035,17 +1054,19 @@ declare module '@tanstack/react-router' {
 }
 
 interface SplitRouteChildren {
-  SplitIndexRoute: typeof SplitIndexRoute
+  SplitSearchRoute: typeof SplitSearchRoute
   SplitJobsJobIdRoute: typeof SplitJobsJobIdRoute
   SplitLibraryAppliedRoute: typeof SplitLibraryAppliedRoute
   SplitLibrarySavedRoute: typeof SplitLibrarySavedRoute
+  SplitJobsIndexRoute: typeof SplitJobsIndexRoute
 }
 
 const SplitRouteChildren: SplitRouteChildren = {
-  SplitIndexRoute: SplitIndexRoute,
+  SplitSearchRoute: SplitSearchRoute,
   SplitJobsJobIdRoute: SplitJobsJobIdRoute,
   SplitLibraryAppliedRoute: SplitLibraryAppliedRoute,
   SplitLibrarySavedRoute: SplitLibrarySavedRoute,
+  SplitJobsIndexRoute: SplitJobsIndexRoute,
 }
 
 const SplitRouteWithChildren = SplitRoute._addFileChildren(SplitRouteChildren)
@@ -1136,10 +1157,10 @@ const YouRouteChildren: YouRouteChildren = {
 const YouRouteWithChildren = YouRoute._addFileChildren(YouRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   KitRoute: KitRoute,
   KitErrorRoute: KitErrorRoute,
   KitListRoute: KitListRoute,
-  LandingRoute: LandingRoute,
   SplitRoute: SplitRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,

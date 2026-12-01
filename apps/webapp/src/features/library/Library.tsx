@@ -43,7 +43,7 @@ export function Library({ view, selectedId, onOrderChange }: LibraryProps) {
       : jobs.length === 0 ? (view === "saved"
         ? <EmptyState icon={BookmarkSimple} title="No saved jobs"
           message="Save promising roles from their job page and they'll stay here."
-          actions={<LinkButton to="/" variant="secondary">Browse jobs</LinkButton>} />
+          actions={<LinkButton to="/jobs" variant="secondary">Browse jobs</LinkButton>} />
         : <EmptyState icon={CheckCircle} title="No applications yet"
           message="Jobs you mark as applied will become your application history." />)
       : <div className={styles.list}>

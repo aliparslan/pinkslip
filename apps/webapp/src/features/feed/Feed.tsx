@@ -1,12 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, SortDescending, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, MenuSeparator as UiMenuSeparator, SearchField, Text as UiText, Tooltip as UiTooltip } from "../../ui";
-import { setSearching, useSearching } from "./search-mode";
+import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Text as UiText, Tooltip as UiTooltip } from "../../ui";
 import { LinkButton } from "../navigation/LinkButton";
 import { JobList, type ListSection } from "../jobs/JobList";
 import { LiveSendsLine } from "../jobs/LiveSendsLine";
@@ -15,6 +14,7 @@ import { useJobActions } from "../jobs/useJobActions";
 import { useSplit } from "../jobs/split";
 import { useTrack } from "../jobs/track";
 import { PageFailure } from "../states/LoadStates";
+import { filtersOnly } from "../search/page-search";
 import { availableRoles, availableStages, feedParams, filterCount, profileLocations, withoutRefinements, type FeedSearch } from "./criteria";
 import { QuickFilters } from "./QuickFilters";
 import { useLastLook } from "./last-look";
@@ -27,13 +27,6 @@ const HEADING_HELD: readonly ListSection[] = [{ title: "", start: 0 }];
 
 // The poller runs every 15 minutes; past two hours it's clearly behind.
 const POLL_STALE_AFTER_MS = 2 * 60 * 60 * 1000;
-const SEARCH_DEBOUNCE_MS = 220;
-
-/** Visitors see the public preview; their search runs over it locally. */
-function matches(job: JobRowJob, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  return !needle || [job.title, job.company_name, job.location].some((field) => field?.toLowerCase().includes(needle));
-}
 
 export interface FeedProps {
   search: FeedSearch;
@@ -70,48 +63,8 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const features = useSession().data?.me?.features;
   const sendMark = personal && Boolean(features?.auto_apply_enabled);
 
-  // The search box answers each keystroke; the URL and the request follow
-  // once typing pauses (or at once on Enter).
-  const [text, setText] = useState(search.q ?? "");
-  const [lastQuery, setLastQuery] = useState(search.q);
-  if (search.q !== lastQuery) {
-    setLastQuery(search.q);
-    setText(search.q ?? "");
-  }
-  const timer = useRef<number | null>(null);
-  const commitSearch = (value: string) => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = null;
-    const next = { ...search };
-    if (value.trim()) next.q = value;
-    else delete next.q;
-    if ((next.q ?? "") !== (search.q ?? "")) onSearchChange(next);
-  };
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
-  const searchOpen = useSearching();
-  const searching = searchOpen || Boolean(search.q);
-  const closeSearch = () => {
-    setText("");
-    commitSearch("");
-    setSearching(false);
-  };
-  // "/" opens search, as in most mail and feed readers.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-      if ((event.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
-      event.preventDefault();
-      setSearching(true);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const personalJobs = useMemo(() => feed.data?.pages.flatMap((page) => page.jobs), [feed.data]);
-  const previewJobs = useMemo(
-    () => (preview.data?.jobs ?? []).filter((job) => matches(job, text)),
-    [preview.data, text],
-  );
+  const previewJobs = preview.data?.jobs ?? [];
   const showPersonal = reader && (personalJobs !== undefined || feed.isError);
   const jobs: readonly JobRowJob[] = showPersonal ? (personalJobs ?? []) : previewJobs;
   const total = showPersonal ? Math.max(feed.data?.pages[0]?.meta.total ?? 0, jobs.length) : jobs.length;
@@ -212,46 +165,22 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
 
   return <section className={styles.root} aria-labelledby="feed-title" data-pane={wide || undefined}>
     {/* One toolbar line, as each of Matter's panes has (owner, 2026-11-29):
-        the title and a search button. Search is its own mode, from here,
-        the rail or "/": the line becomes the field until it's closed. */}
-    <div className={styles.bar} role={searching ? "search" : undefined}>
-      {searching ? <>
-        <VisuallyHidden><h1 id="feed-title">Jobs</h1></VisuallyHidden>
-        <div className={styles.search}>
-          <SearchField
-            aria-label="Search jobs or companies"
-            placeholder="Search jobs or companies"
-            look="bare"
-            autoFocus
-            value={text}
-            onChange={(event) => {
-              const value = event.target.value;
-              setText(value);
-              if (!reader) return;
-              if (timer.current !== null) window.clearTimeout(timer.current);
-              timer.current = window.setTimeout(() => commitSearch(value), SEARCH_DEBOUNCE_MS);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") { event.preventDefault(); closeSearch(); return; }
-              if (event.key !== "Enter" || !reader) return;
-              event.preventDefault();
-              commitSearch(event.currentTarget.value);
-            }}
-          />
-        </div>
-        <UiTooltip content="Close search" shortcut="Esc"><UiIconButton icon={X} label="Close search" look="quiet" onClick={closeSearch} /></UiTooltip>
-      </> : <>
-        <UiText as="h1" role="section" id="feed-title">Jobs</UiText>
-        <span className={styles.spacer} />
-        <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet" onClick={() => setSearching(true)} /></UiTooltip>
-        {/* The list's own menu, wide only (the phone's list is the app's). */}
-        {wide && <UiMenu align="end" label="More" trigger={<UiIconButton icon={DotsThree} label="More" look="quiet" />}>
-          {/* Sort lives in the list's own menu on a computer, as Matter keeps
-              it in the toolbar; on a phone it stays on the first heading. */}
-          {reader && <>{sortChoices}<UiMenuSeparator /></>}
-          <UiMenuItem icon={SlidersHorizontal} onSelect={() => void navigate({ to: "/settings/preferences" })}>Edit your search…</UiMenuItem>
-        </UiMenu>}
-      </>}
+        the title, then its tools. Search is its own page (features/search),
+        reached from here, the rail or "/". */}
+    <div className={styles.bar}>
+      <UiText as="h1" role="section" id="feed-title">Jobs</UiText>
+      <span className={styles.spacer} />
+      {/* Sort is an icon with its menu on a computer, as Matter keeps it in
+          the toolbar; on a phone it stays on the first heading. */}
+      {reader && wide && <UiMenu align="end" label="Sort" tip={{ content: "Sort" }} trigger={<UiIconButton icon={SortDescending} label="Sort" look="quiet" />}>
+        {sortChoices}
+      </UiMenu>}
+      <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet"
+        onClick={() => void navigate({ to: "/search", search: filtersOnly(search) })} /></UiTooltip>
+      {/* The list's own menu, wide only (the phone's list is the app's). */}
+      {wide && <UiMenu align="end" label="More" trigger={<UiIconButton icon={DotsThree} label="More" look="quiet" />}>
+        <UiMenuItem icon={SlidersHorizontal} onSelect={() => void navigate({ to: "/settings/preferences" })}>Edit your search…</UiMenuItem>
+      </UiMenu>}
     </div>
 
     <div className={styles.head}>
@@ -276,9 +205,7 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
         : showPersonal && feed.isError && !feed.data ? <PageFailure title="Jobs didn't load" onRetry={() => void feed.refetch()} retrying={feed.isFetching} />
         : jobs.length === 0 ? <EmptyFeed search={search} refinements={refinements} live={reader}
           refreshing={feed.isRefetching} onRefresh={refresh}
-          onClear={() => onSearchChange(withoutRefinements(search))}
-          onClearSearch={() => { setText(""); onSearchChange({ ...search, q: undefined }); }}
-          text={text} />
+          onClear={() => onSearchChange(withoutRefinements(search))} />
         : <>
           <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId} density={wide ? "two" : undefined}
             onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark}
@@ -334,19 +261,11 @@ interface EmptyFeedProps {
   /** The real feed (not the locked preview): it can filter and refresh. */
   live: boolean;
   refreshing: boolean;
-  text: string;
   onRefresh: () => void;
   onClear: () => void;
-  onClearSearch: () => void;
 }
 
-function EmptyFeed({ search, refinements, live, refreshing, text, onRefresh, onClear, onClearSearch }: EmptyFeedProps) {
-  const searching = Boolean(live ? search.q : text.trim());
-  if (searching && refinements === 0) {
-    return <EmptyState icon={MagnifyingGlass} title="No matches"
-      message="Try a different company, title or city."
-      actions={<Button variant="secondary" onClick={onClearSearch}>Clear search</Button>} />;
-  }
+function EmptyFeed({ search, refinements, live, refreshing, onRefresh, onClear }: EmptyFeedProps) {
   const saved = Boolean(search.saved);
   const title = refinements > 0
     ? saved ? "No saved jobs match your filters" : "No jobs match your filters"

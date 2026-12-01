@@ -15,7 +15,7 @@ export type JobRowJob = Pick<Job, "id" | "title" | "company_name" | "company_dom
   | "posted_at" | "first_seen_at" | "evergreen">
   & Partial<Pick<Job, "description" | "source_type" | "saved" | "applied" | "applied_at">>;
 
-export type JobOrigin = "library-saved" | "library-applied";
+export type JobOrigin = "search" | "library-saved" | "library-applied";
 
 /** Row actions. Each is optional; the menu shows only what the owner wires. */
 export interface JobRowActions {
@@ -38,7 +38,7 @@ export interface JobRowProps {
   selected?: boolean;
   /** Replaces the timing label, e.g. "Applied 3d ago" in Library. */
   contextLabel?: string;
-  /** Library rows return to their tab from the job's Back. */
+  /** Search and Library rows return to their list from the job's Back. */
   from?: JobOrigin;
   /** Called when the row is opened (marks it read). */
   onOpen?: (job: JobRowJob) => void;

@@ -23,6 +23,7 @@ import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
 import type { JobOrigin } from "../jobs/JobRow";
 import { rememberedFeedSearch } from "../feed/criteria";
+import { rememberedPageSearch } from "../search/page-search";
 import { jobRoot } from "../navigation/back-target";
 import { useProvideCommands } from "../commands/registry";
 import { useNeighbours } from "../split/neighbours";
@@ -99,7 +100,9 @@ export function JobDetail() {
     onRetryDescription={() => void (access.personal ? personal.refetch() : publicJob.refetch())}
     leave={() => {
       const root = jobRoot(search);
-      void navigate(root === "/" ? { to: "/", search: rememberedFeedSearch(), replace: true } : { to: root, replace: true });
+      void navigate(root === "/jobs" ? { to: "/jobs", search: rememberedFeedSearch(), replace: true }
+        : root === "/search" ? { to: "/search", search: rememberedPageSearch(), replace: true }
+        : { to: root, replace: true });
     }}
     navigateTo={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: from ? { from } : {}, resetScroll: false })}
     access={access} promote={promote} outreachThread={outreachThread} />;

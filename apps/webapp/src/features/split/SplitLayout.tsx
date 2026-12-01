@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Feed } from "../feed/Feed";
 import { rememberedFeedSearch, rememberFeedSearch, type FeedSearch } from "../feed/criteria";
 import { Library, type LibraryView } from "../library/Library";
+import { rememberedPageSearch, rememberPageSearch, type PageSearch } from "../search/page-search";
+import { SearchPage } from "../search/SearchPage";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../kit";
@@ -13,10 +15,23 @@ import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
 import styles from "./Split.module.css";
 
-type Collection = "feed" | LibraryView;
+type Collection = "feed" | "search" | LibraryView;
 
 const none = (): Neighbours => ({});
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, index) => id === b[index]);
+
+/** A list's URL state, kept while a job is open beside it so the list
+ * doesn't change under the job (and returned to by the rail). */
+function useKept<T extends object>(url: T | undefined, remembered: () => T) {
+  const [kept, setKept] = useState<T>(() => url ?? remembered());
+  const key = url ? JSON.stringify(url) : null;
+  const [seen, setSeen] = useState(key);
+  if (url && key !== seen) {
+    setSeen(key);
+    setKept(url);
+  }
+  return [url ?? kept, setKept] as const;
+}
 
 /**
  * Jobs, Library and a job share this layout, so the list stays mounted while
@@ -26,8 +41,9 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
  * screens (owner, 2026-11-13): its list has the window until a job is picked,
  * then the job docks beside it (`data-lines` in Split.module.css).
  *
- * The feed's filters live in the Jobs URL. While a job is open they're kept
- * here (and in memory for the Jobs tab), so the list beside it doesn't change.
+ * The feed's filters live in the Jobs URL, and the search's text and scope in
+ * the Search URL. While a job is open they're kept here (and in memory for the
+ * rail), so the list beside it doesn't change.
  */
 export function SplitLayout() {
   const routeId = useMatches({ select: (matches) => matches.at(-1)?.routeId });
@@ -37,28 +53,32 @@ export function SplitLayout() {
   const access = useSessionAccess();
   const wide = useMediaQuery(SPLIT_QUERY);
   const detail = routeId === "/_split/jobs/$jobId";
-  const onFeed = routeId === "/_split/";
+  const onFeed = routeId === "/_split/jobs/";
+  const onSearch = routeId === "/_split/search";
 
   const from = "from" in search ? search.from : undefined;
   const requested: Collection = routeId === "/_split/library/saved" || from === "library-saved" ? "saved"
-    : routeId === "/_split/library/applied" || from === "library-applied" ? "applied" : "feed";
+    : routeId === "/_split/library/applied" || from === "library-applied" ? "applied"
+      : onSearch || from === "search" ? "search" : "feed";
   // Library needs a session; a shared job link opened by a visitor lists Jobs.
-  const collection: Collection = requested !== "feed" && detail && !access.personal ? "feed" : requested;
+  const collection: Collection = (requested === "saved" || requested === "applied") && detail && !access.personal ? "feed" : requested;
 
-  const urlSearch = onFeed ? (search as FeedSearch) : undefined;
-  const [kept, setKept] = useState<FeedSearch>(rememberedFeedSearch);
-  const urlKey = urlSearch ? JSON.stringify(urlSearch) : null;
-  const [seenKey, setSeenKey] = useState(urlKey);
-  if (urlSearch && urlKey !== seenKey) {
-    setSeenKey(urlKey);
-    setKept(urlSearch);
-  }
-  const feedSearch = urlSearch ?? kept;
+  const [feedSearch, setKept] = useKept<FeedSearch>(onFeed ? (search as FeedSearch) : undefined, rememberedFeedSearch);
   useEffect(() => rememberFeedSearch(feedSearch), [feedSearch]);
   const setFeedSearch = useCallback((next: FeedSearch) => {
-    if (onFeed) void navigate({ to: "/", search: next, replace: true, resetScroll: false });
+    if (onFeed) void navigate({ to: "/jobs", search: next, replace: true, resetScroll: false });
     else setKept(next);
-  }, [navigate, onFeed]);
+  }, [navigate, onFeed, setKept]);
+
+  const [pageSearch, setKeptPage] = useKept<PageSearch>(onSearch ? (search as PageSearch) : undefined, rememberedPageSearch);
+  useEffect(() => rememberPageSearch(pageSearch), [pageSearch]);
+  const setPageSearch = useCallback((next: PageSearch) => {
+    if (onSearch) void navigate({ to: "/search", search: next, replace: true, resetScroll: false });
+    else setKeptPage(next);
+  }, [navigate, onSearch, setKeptPage]);
+
+  // Jobs and its search share the two-pane look (Split.module.css).
+  const jobsLike = collection === "feed" || collection === "search";
 
   const [order, setOrder] = useState<readonly string[]>([]);
   const reportOrder = useCallback((ids: string[]) => setOrder((previous) => (same(previous, ids) ? previous : ids)), []);
@@ -75,7 +95,7 @@ export function SplitLayout() {
 
   // Several jobs picked in Jobs (wide only): Shift with the arrows or J and K
   // reaches from the open job; modified clicks are FeedRow's.
-  const selection = useSelectionState({ order, openId: jobId, enabled: wide && detail && collection === "feed" });
+  const selection = useSelectionState({ order, openId: jobId, enabled: wide && detail && jobsLike });
   const picked = selection.ids.length;
   const openNeighbours = jobId ? neighbours(jobId) : {};
   const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -116,16 +136,18 @@ export function SplitLayout() {
   if (!detail || wide) {
     list = collection === "feed"
       ? <Feed search={feedSearch} onSearchChange={setFeedSearch} selectedId={jobId} onOrderChange={reportOrder} />
-      : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
+      : collection === "search"
+        ? <SearchPage search={pageSearch} onSearchChange={setPageSearch} selectedId={jobId} onOrderChange={reportOrder} />
+        : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
   }
 
-  const leaveHidden = () => void navigate({ to: "/", search: rememberedFeedSearch(), replace: true });
+  const leaveHidden = () => void navigate({ to: "/jobs", search: rememberedFeedSearch(), replace: true });
 
   return <SplitContext.Provider value={wide}>
     <SelectionContext.Provider value={selection}>
-    <div className={styles.root} data-detail={detail || undefined} data-lines={collection === "feed" || undefined}>
+    <div className={styles.root} data-detail={detail || undefined} data-lines={jobsLike || undefined}>
       {list && <div className={styles.list}>{list}</div>}
-      {wide && collection === "feed" && <PaneDivider />}
+      {wide && jobsLike && <PaneDivider />}
       <div ref={detailPane} className={styles.detail}
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>
         <NeighboursContext.Provider value={wide ? neighbours : none}>

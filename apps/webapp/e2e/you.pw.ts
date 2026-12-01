@@ -145,7 +145,7 @@ test("feedback needs a subject, sends, and returns to You", async ({ page }) => 
 test("the feed offers setup until it's done; finishing saves the search and returns", async ({ page }) => {
   const writes: Write[] = [];
   await installApiMocks(page, { searchProfile: { onboarding_completed_at: null, onboarding_version: 0 }, onWrite: (write) => writes.push(write) });
-  await page.goto("/");
+  await page.goto("/jobs");
   await page.getByRole("link", { name: "Set up" }).click();
   await expect(page).toHaveURL("/welcome");
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toHaveCount(0);
@@ -159,7 +159,7 @@ test("the feed offers setup until it's done; finishing saves the search and retu
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("heading", { name: "Hear about new jobs first" })).toBeVisible();
   await page.getByRole("button", { name: "Show my jobs" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/jobs");
 
   const last = writes.filter((write) => write.path === "/preferences").at(-1)?.body as { search_profile: Record<string, unknown> };
   expect(last.search_profile.onboarding_version).toBe(3);

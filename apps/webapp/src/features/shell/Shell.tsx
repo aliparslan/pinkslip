@@ -9,13 +9,13 @@ import { adminPages, pages, type SectionPath } from "../navigation/pages";
 import { backTarget, jobRoot } from "../navigation/back-target";
 import { OfflineBanner } from "../states/OfflineBanner";
 import { rememberedFeedSearch } from "../feed/criteria";
-import { setSearching, useSearching } from "../feed/search-mode";
+import { filtersOnly } from "../search/page-search";
 import { BrandMark } from "./BrandMark";
 import styles from "./Shell.module.css";
 
 interface Destination {
   label: string;
-  to: "/" | "/library/saved" | "/you" | "/companies" | "/profile/resume";
+  to: "/jobs" | "/library/saved" | "/you" | "/companies" | "/profile/resume";
   /** Current when the page's root is this (Jobs, Tracker, You). */
   root?: "jobs" | "library" | "you";
   /** Or when the page marks this rail item (pages.ts `rail`). */
@@ -29,7 +29,7 @@ interface Destination {
 }
 
 const destinations: Destination[] = [
-  { label: "Jobs", to: "/", root: "jobs", icon: Briefcase },
+  { label: "Jobs", to: "/jobs", root: "jobs", icon: Briefcase },
   { label: "Tracker", to: "/library/saved", root: "library", icon: BookmarkSimple, rule: true },
   { label: "You", to: "/you", root: "you", icon: UserCircle, only: "phone" },
   { label: "Companies", to: "/companies", rail: "companies", icon: Buildings, only: "wide" },
@@ -73,9 +73,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const canGoBack = useCanGoBack();
   const location = useRouterState({ select: (state) => state.location });
   const page = useMatches({ select: (matches) => matches.at(-1)?.staticData.page });
-  const root = page?.root === "jobs" && page.depth > 0 && jobRoot(location.search) !== "/" ? "library" : page?.root;
+  // A job opened from Tracker marks Tracker; one opened from the search marks Search.
+  const origin = page?.root === "jobs" && page.depth > 0 ? jobRoot(location.search) : "/jobs";
+  const root = origin.startsWith("/library") ? "library" : page?.root;
+  const searching = page?.rail === "search" || origin === "/search";
   const admin = page?.shell === "admin";
-  const searching = useSearching();
   const isAdmin = Boolean(useSession().data?.me?.is_admin);
   // Stepping the list by key hides hover and row actions (keyboard-mode.ts).
   useEffect(installKeyboardMode, []);
@@ -98,13 +100,12 @@ export function Shell({ children }: { children: ReactNode }) {
         </Link>
       </Tooltip>
       <ul className={styles.destinations}>
-        {/* Search first, as Matter's rail has it (owner, 2026-11-29): it
-            opens Jobs' list as a search. Wide screens only. */}
+        {/* Search first, as Matter's rail has it (owner, 2026-11-29): its own
+            page, with the filters Jobs has now. Wide screens only. */}
         <li className={styles.searchItem}>
           <Tooltip content="Search" shortcut="/" side="right">
-            <Link to="/" search={rememberedFeedSearch()} className={styles.destination}
-              data-active={searching && root === "jobs" || undefined}
-              onClick={() => setSearching(true)}>
+            <Link to="/search" search={filtersOnly(rememberedFeedSearch())} className={styles.destination}
+              data-active={searching || undefined} aria-current={searching ? "page" : undefined}>
               <MagnifyingGlass size={20} aria-hidden />
               <span className={styles.label}>Search</span>
             </Link>
@@ -121,7 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 to={destination.to}
                 // Jobs returns to the filters it was left with.
-                search={destination.to === "/" ? rememberedFeedSearch() : undefined}
+                search={destination.to === "/jobs" ? rememberedFeedSearch() : undefined}
                 className={styles.destination}
                 data-active={active || undefined}
                 aria-current={active ? "page" : undefined}

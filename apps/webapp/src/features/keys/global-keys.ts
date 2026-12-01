@@ -4,6 +4,7 @@ export interface GlobalKeyHandlers {
   palette: () => void;
   go: (place: Place) => void;
   shortcuts: () => void;
+  search: () => void;
 }
 
 const SEQUENCE_MS = 1000;
@@ -15,7 +16,7 @@ export const holdsKeys = (target: EventTarget | null) =>
   Boolean((target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=menu], [role=dialog], [role=alertdialog]"));
 
 /**
- * The site-wide keys (owner, 2026-11-30, after Matter): ⌘K, ⌘, and "?", and
+ * The site-wide keys (owner, 2026-11-30, after Matter): ⌘K, ⌘, "?" and "/" (Search), and
  * G then J, T, C or P to go to Jobs, Tracker, Companies or Profile. ⌘ keys work anywhere; the
  * single keys wait for no field to have focus. Runs in capture so G's second
  * key doesn't also step the job list. Returns the way to take it off.
@@ -35,6 +36,7 @@ export function installGlobalKeys(handlers: () => GlobalKeyHandlers): () => void
     pendingUntil = 0;
     if (event.altKey || holdsKeys(event.target)) return;
     if (key === "?") { take(); handlers().shortcuts(); return; }
+    if (key === "/") { take(); handlers().search(); return; }
     if (event.shiftKey) return;
     if (waiting && key in places) { take(); handlers().go(places[key as keyof typeof places]); return; }
     if (key === "g") pendingUntil = Date.now() + SEQUENCE_MS;

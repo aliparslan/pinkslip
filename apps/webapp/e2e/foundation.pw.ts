@@ -12,6 +12,8 @@ test("public page renders without JavaScript and can be indexed; personal pages 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "One place for your whole job search." })).toBeVisible();
+  await page.goto("/jobs");
   await expect(page.getByRole("heading", { name: "Jobs", exact: true })).toBeVisible();
   await context.close();
 });
@@ -24,7 +26,7 @@ test.describe("against the real account API", () => {
   // The tab bar's You; the computer's rail has Profile and Settings instead.
   await page.setViewportSize({ width: 390, height: 844 });
   const account = page.waitForResponse((response) => response.url().endsWith("/api/v2/me"));
-  await page.goto("/");
+  await page.goto("/jobs");
   await page.getByRole("link", { name: "You", exact: true }).click();
   expect([200, 401]).toContain((await account).status());
   // A local ACCESS_CODE in .dev.vars locks personal pages behind the gate.
@@ -63,7 +65,7 @@ test("a local catalog job renders its title without client JavaScript", async ({
 
 test("applies stored and system appearance before hydration", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
   await page.evaluate(() => localStorage.setItem("pinkslip-theme", "dark"));
   await page.reload();
@@ -95,7 +97,7 @@ test("hydration, keyboard skip navigation and narrow layouts work", async ({ pag
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/jobs");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -113,7 +115,7 @@ test("server-loaded jobs hydrate without a second browser request", async ({ pag
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/v2/public/jobs") catalogRequests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.getByRole("heading", { name: "Jobs", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(catalogRequests).toEqual([]);

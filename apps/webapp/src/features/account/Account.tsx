@@ -76,7 +76,7 @@ export function Account() {
           const restarting = confirm === "restart";
           setConfirm(null);
           toast.success(restarting ? "Started over" : "Signed out");
-          void navigate({ to: restarting ? "/welcome" : "/" });
+          void navigate({ to: restarting ? "/welcome" : "/jobs" });
         },
         onError: () => toast.error("Couldn't sign out. Try again."),
       })}

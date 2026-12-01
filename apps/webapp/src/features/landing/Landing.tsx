@@ -68,8 +68,7 @@ function Reveal({ className, labelledBy, flip, children }: { className: string; 
  * pink button; it needs no account. */
 function Actions() {
   return <div className={styles.actions}>
-    {/* A plain anchor: `/jobs` is wired where this page is mounted. */}
-    <ButtonLink variant="primary" render={(props) => <a href="/jobs" {...props} />}>Browse jobs</ButtonLink>
+    <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
     <ButtonLink variant="secondary" render={(props) => <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...props} />}>Get the iPhone app</ButtonLink>
   </div>;
 }

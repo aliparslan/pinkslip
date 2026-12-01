@@ -31,7 +31,7 @@ async function open(page: Page, publicJobs: "ok" | "error" | "empty" = "ok") {
   await page.route("**/api/v2/public/jobs", (route) => publicJobs === "error"
     ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "down" }) })
     : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ jobs: publicJobs === "empty" ? [] : jobs }) }));
-  await page.goto("/_landing");
+  await page.goto("/?landing");
 }
 
 test.describe("landing", () => {

@@ -16,10 +16,10 @@ function summary(html: string | null | undefined): string | undefined {
 export const Route = createFileRoute("/_split/jobs/$jobId")({
   ssr: true,
   staticData: { page: pages["/jobs/$jobId"] },
-  // Library rows add their tab so Back returns there (features/navigation/back-target.ts).
+  // Search and Library rows add their origin so Back returns there (features/navigation/back-target.ts).
   // A follow-up reminder adds `outreach=<thread>` to open that email.
   validateSearch: (search: Record<string, unknown>): { from?: JobOrigin; outreach?: string } => ({
-    ...(search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
+    ...(search.from === "search" || search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
     ...(typeof search.outreach === "string" && search.outreach ? { outreach: search.outreach } : {}),
   }),
   loader: async ({ context, params }) => {

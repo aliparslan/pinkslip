@@ -9,7 +9,7 @@ const rail = (page: import("@playwright/test").Page) => page.getByRole("navigati
 test("the wide rail has Companies, Profile and Settings, and no You", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await installApiMocks(page, { jobs: [mockJob("job-one", { title: "Engineer 1" })] });
-  await page.goto("/");
+  await page.goto("/jobs");
   for (const name of ["Search", "Jobs", "Tracker", "Companies", "Profile", "Help and feedback", "Settings"]) {
     await expect(rail(page).getByRole("link", { name, exact: true })).toBeVisible();
   }
@@ -46,7 +46,7 @@ test("/settings/appearance changes the theme", async ({ page }) => {
 test("Jobs' … menu opens Job preferences", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await installApiMocks(page, { jobs: [mockJob("job-one", { title: "Engineer 1" })] });
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.locator('[data-job-id="job-one"]')).toBeVisible();
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit your search…" }).click();
@@ -57,7 +57,7 @@ test("Jobs' … menu opens Job preferences", async ({ page }) => {
 test("phones keep the three tabs and You, and the new pages still open", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await installApiMocks(page, { jobs: [mockJob("job-one", { title: "Engineer 1" })] });
-  await page.goto("/");
+  await page.goto("/jobs");
   const tabs = rail(page);
   for (const name of ["Jobs", "Tracker", "You"]) await expect(tabs.getByRole("link", { name, exact: true })).toBeVisible();
   for (const name of ["Search", "Companies", "Profile", "Settings", "Help and feedback"]) {

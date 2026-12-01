@@ -5,7 +5,7 @@ import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { JobRow as Row, type JobRowDensity } from "../../ui";
 import { extractSalaryFromHtml } from "./job-content";
-import type { JobRowActions, JobRowJob } from "./JobRow";
+import type { JobOrigin, JobRowActions, JobRowJob } from "./JobRow";
 import { hasRowMenu, RowMenu } from "./RowMenu";
 import { useSelection } from "../split/selection";
 import { useSplit } from "./split";
@@ -24,6 +24,8 @@ export interface FeedRowProps {
   density?: JobRowDensity;
   /** The last row of its section. */
   last?: boolean;
+  /** Search rows return to the search from the job's Back. */
+  from?: JobOrigin;
 }
 
 const exitMs = 160;
@@ -37,7 +39,7 @@ const SENDS_LABEL = "Pinkslip can apply for you";
  * ("New York", "$160–190K"). Unread is Medium, as in the app, and only for
  * an account, which is the only thing that knows what has been opened.
  */
-export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last }: FeedRowProps) {
+export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last, from }: FeedRowProps) {
   const [leaving, setLeaving] = useState(false);
   const split = useSplit();
   const selection = useSelection();
@@ -72,7 +74,7 @@ export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark,
       sends={sends ? SENDS_LABEL : undefined}
       last={last}
       density={density}
-      render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} search={{}} resetScroll={!split}
+      render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} search={from ? { from } : {}} resetScroll={!split}
         data-job-id={job.id} suppressHydrationWarning {...row}
         // With a job open beside the list a modified click picks rows
         // instead of opening one (Shift reaches, ⌘ or Ctrl adds or drops).

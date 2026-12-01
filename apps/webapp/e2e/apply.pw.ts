@@ -325,7 +325,7 @@ test("the progress line says what's applying and opens that job", async ({ page 
   await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
   await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true });
   await mockSends(page, { writes, sends: [aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", created_at: new Date().toISOString() })] });
-  await page.goto("/");
+  await page.goto("/jobs");
   const line = page.getByRole("button", { name: /^Applying to Northstar Labs · 4 of 9/ });
   await expect(line).toBeVisible();
   await line.click();

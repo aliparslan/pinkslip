@@ -135,9 +135,9 @@
   right: var(--ui-space-4);
   padding: var(--ui-space-1) var(--ui-space-3);
   /* The pink deepened toward ink, so the stamp reads on paper (AA). */
-  border: 2px solid color-mix(in oklch, var(--ui-accent) 72%, var(--ui-ink));
+  border: 2px solid color-mix(in oklch, var(--ui-accent) 76%, black);
   border-radius: var(--ui-radius-sm);
-  color: color-mix(in oklch, var(--ui-accent) 72%, var(--ui-ink));
+  color: color-mix(in oklch, var(--ui-accent) 76%, black);
   font-size: var(--ui-type-subhead-size);
   font-weight: 500;
   letter-spacing: 0.12em;

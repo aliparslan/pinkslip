@@ -12,7 +12,7 @@ export function NotFoundPage() {
     icon={Compass}
     title="Page not found"
     message="That link doesn't go anywhere. It may have moved."
-    actions={<LinkButton to="/" variant="primary">Back to Jobs</LinkButton>}
+    actions={<LinkButton to="/jobs" variant="primary">Back to Jobs</LinkButton>}
   />;
 }
 
@@ -23,7 +23,7 @@ export function JobNotFoundPage() {
     icon={Briefcase}
     title="This job isn't available"
     message="It may have closed or been taken down by the company."
-    actions={<LinkButton to="/" variant="primary">Browse jobs</LinkButton>}
+    actions={<LinkButton to="/jobs" variant="primary">Browse jobs</LinkButton>}
   />;
 }
 
@@ -46,7 +46,7 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
         reset();
         void router.invalidate();
       }}>Try again</Button>
-      <LinkButton to="/" variant="secondary">Back to Jobs</LinkButton>
+      <LinkButton to="/jobs" variant="secondary">Back to Jobs</LinkButton>
     </>}
   />;
 }

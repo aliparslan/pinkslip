@@ -13,11 +13,14 @@ export interface PageMetadata {
   split?: boolean;
   /** The rail item this page marks as current on wide screens, for places
    * with no root of their own (the phone tab bar has only Jobs, Tracker and You). */
-  rail?: "companies" | "profile" | "settings" | "help";
+  rail?: "search" | "companies" | "profile" | "settings" | "help";
 }
 
 export const pages = {
-  "/": { title: "Jobs", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true },
+  // The landing page; people with a session are sent on to Jobs.
+  "/": { title: "Pinkslip", shell: "focus", depth: 0, root: null, access: "public" },
+  "/jobs": { title: "Jobs", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true },
+  "/search": { title: "Search", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true, rail: "search" },
   "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },
   "/tailor/$jobId": { title: "Tailor resume", shell: "consumer", depth: 2, root: "jobs", access: "personal" },
   "/library/saved": { title: "Saved", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },

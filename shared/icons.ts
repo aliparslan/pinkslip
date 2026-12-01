@@ -129,6 +129,8 @@ export const ICONS = {
   themeLight: "Sun",
   themeDark: "Moon",
   themeSystem: "Desktop",
+  /** The website's Jobs toolbar: the sort menu. */
+  sort: "SortDescending",
 } as const;
 
 export type IconName = keyof typeof ICONS;

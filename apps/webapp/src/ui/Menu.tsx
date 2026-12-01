@@ -1,6 +1,7 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Check } from "@phosphor-icons/react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
+import { Tooltip } from "./Tooltip";
 import styles from "./Menu.module.css";
 
 export interface MenuProps {
@@ -9,6 +10,8 @@ export interface MenuProps {
   align?: "start" | "center" | "end";
   /** The open menu's name for screen readers. */
   label?: string;
+  /** A tooltip on the trigger, for an icon-only one. */
+  tip?: { content: string; shortcut?: string };
   children: ReactNode;
 }
 
@@ -19,9 +22,10 @@ export interface MenuProps {
  * compact 32 rows at 13.5 (docs/web-matter-audit-2026-11-30.md), each with its icon first and any key at the end,
  * in groups split by a hairline, the pointed-at row on a rounded fill.
  */
-export function Menu({ trigger, align = "start", label, children }: MenuProps) {
+export function Menu({ trigger, align = "start", label, tip, children }: MenuProps) {
+  const opener = <BaseMenu.Trigger render={trigger} />;
   return <BaseMenu.Root>
-    <BaseMenu.Trigger render={trigger} />
+    {tip ? <Tooltip content={tip.content} shortcut={tip.shortcut}>{opener}</Tooltip> : opener}
     <BaseMenu.Portal>
       <BaseMenu.Positioner className={styles.positioner} side="bottom" align={align} sideOffset={6} collisionPadding={12} positionMethod="fixed">
         <BaseMenu.Popup className={styles.popup} aria-label={label}>{children}</BaseMenu.Popup>

@@ -27,7 +27,7 @@ test("a locked deployment gates personal pages but not the catalog", async ({ pa
     return json(route, 200, { ok: true, required: true });
   });
 
-  await page.goto("/");
+  await page.goto("/jobs");
   await expect(page.getByRole("heading", { level: 1, name: "Jobs" })).toBeVisible();
 
   await page.goto("/you");
@@ -74,7 +74,7 @@ test("signing out confirms, adopts the new session and says so", async ({ page }
   await expect(confirm).toBeHidden();
   await expect(page.getByText("Signed out").first()).toBeVisible();
   // Like the current app, signing out returns to Jobs.
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/jobs");
 });
 
 test("a failed session load offers a retry", async ({ page }) => {

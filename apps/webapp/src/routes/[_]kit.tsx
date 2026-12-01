@@ -173,7 +173,7 @@ function Kit() {
     <Section title="Empty and failure states">
       <Surface variant="card">
         <EmptyState icon={BookmarksSimple} title="No saved jobs yet" message="Save jobs from the feed to keep them here."
-          actions={<LinkButton to="/" variant="primary">Browse jobs</LinkButton>} />
+          actions={<LinkButton to="/jobs" variant="primary">Browse jobs</LinkButton>} />
       </Surface>
       <Surface variant="list">
         <EmptyState compact title="No matches" message="Try fewer filters." />
@@ -211,7 +211,7 @@ function Actions() {
         setPending(true);
         window.setTimeout(() => setPending(false), 1500);
       }}>{pending ? "Saving…" : "Save (pending 1.5s)"}</Button>
-      <LinkButton to="/" icon={ArrowSquareOut}>Link button</LinkButton>
+      <LinkButton to="/jobs" icon={ArrowSquareOut}>Link button</LinkButton>
     </Inline>
     <Button variant="secondary" size="compact" fullWidth>Full-width compact (.btn-action)</Button>
     <Inline gap="2">

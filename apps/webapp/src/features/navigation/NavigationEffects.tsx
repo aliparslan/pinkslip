@@ -19,7 +19,9 @@ export function NavigationEffects() {
   }, [router]);
 
   useEffect(() => {
-    if (previousPath.current && pathname !== previousPath.current) {
+    // A page that put the caret in its own field (the search) keeps it.
+    const fielded = document.activeElement instanceof HTMLInputElement && document.activeElement.closest("#main");
+    if (previousPath.current && pathname !== previousPath.current && !fielded) {
       // The open job's pane when it sits beside its list, else the page.
       // Prevent focus from undoing the router's history scroll restoration.
       const target = document.querySelector<HTMLElement>("[data-route-focus]") ?? document.getElementById("main");
