@@ -27,5 +27,7 @@ export function Tooltip({ content, side = "top", children }: TooltipProps) {
 /** Mount once at the root so neighbouring tooltips open instantly after the
  * first one. */
 export function TooltipProvider({ children }: { children: ReactNode }) {
-  return <BaseTooltip.Provider delay={500} closeDelay={0}>{children}</BaseTooltip.Provider>;
+  // Moving from one tooltip to its neighbour within 600ms opens the next at
+  // once, as Matter's rail and toolbars do (`.tip.instant`).
+  return <BaseTooltip.Provider delay={500} closeDelay={0} timeout={600}>{children}</BaseTooltip.Provider>;
 }

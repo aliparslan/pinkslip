@@ -65,3 +65,9 @@
   box-shadow: none;
   color: color-mix(in oklch, var(--ui-desk-tip-ink) 62%, transparent);
 }
+
+/* Opened straight after a neighbour (the provider's timeout): no fade, so
+   moving along the rail or a toolbar reads as one tooltip following. */
+.popup[data-instant] {
+  transition: none;
+}
