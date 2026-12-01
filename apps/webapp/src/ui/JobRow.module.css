@@ -42,6 +42,13 @@
   padding: var(--ui-space-3) 0 0 var(--ui-size-gutter);
 }
 
+/* A stand-in for the logo, as big as one. */
+.leading {
+  display: block;
+  width: var(--_logo, var(--ui-size-logo));
+  height: var(--_logo, var(--ui-size-logo));
+}
+
 .text {
   display: flex;
   min-width: 0;

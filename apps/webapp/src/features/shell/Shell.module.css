@@ -216,6 +216,7 @@
      one you're on sits on the selected fill in ink. Hover changes the
      colour only. */
   .destination {
+    position: relative;
     justify-content: center;
     width: var(--ui-desk-size-rail-button-width);
     height: var(--ui-desk-size-rail-button-height);
@@ -227,6 +228,25 @@
   .destination svg {
     width: var(--ui-desk-size-rail-icon);
     height: var(--ui-desk-size-rail-icon);
+  }
+
+  /* What needs you, on Today's icon: the app's pink with white digits at
+     Footnote size, 16 high, "9+" past nine (owner, 2026-11-30). */
+  .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    min-width: var(--ui-space-4);
+    height: var(--ui-space-4);
+    padding: 0 var(--ui-desk-space-6);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-accent-fill);
+    color: var(--ui-accent-ink);
+    font-size: var(--ui-type-footnote-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: var(--ui-space-4);
+    text-align: center;
   }
 
   .searchItem,

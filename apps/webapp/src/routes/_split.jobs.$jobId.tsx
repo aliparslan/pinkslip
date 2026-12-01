@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_split/jobs/$jobId")({
   // Search and Library rows add their origin so Back returns there (features/navigation/back-target.ts).
   // A follow-up reminder adds `outreach=<thread>` to open that email.
   validateSearch: (search: Record<string, unknown>): { from?: JobOrigin; outreach?: string } => ({
-    ...(search.from === "search" || search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
+    ...(search.from === "today" || search.from === "search" || search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
     ...(typeof search.outreach === "string" && search.outreach ? { outreach: search.outreach } : {}),
   }),
   loader: async ({ context, params }) => {

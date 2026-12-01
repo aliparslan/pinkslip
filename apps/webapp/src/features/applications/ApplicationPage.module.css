@@ -1,0 +1,165 @@
+/* An application's page, in Matter's detail layout (docs/web-matter-audit-
+   2026-11-30.md): a 48 toolbar along the top, then a 640 column on the
+   app's page colour. */
+.root {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+.waiting {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-4);
+  color: var(--ui-ink-3);
+}
+
+.toolbar {
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  flex: none;
+  align-items: center;
+  padding: 0 var(--ui-space-2);
+  gap: var(--ui-desk-space-2);
+}
+
+/* Beside the list the toolbar keeps to the top of the pane, with no rule. */
+.root[data-pane] > .toolbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--ui-bg);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.column {
+  display: flex;
+  width: 100%;
+  max-width: var(--ui-desk-size-reading-column);
+  flex-direction: column;
+  padding: var(--ui-space-4) var(--ui-size-gutter) var(--ui-space-10);
+  gap: var(--ui-space-6);
+}
+
+.root[data-pane] > .column {
+  margin-inline: auto;
+  padding-block-start: var(--ui-space-6);
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+
+.heading {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--ui-space-1) / 2);
+}
+
+/* Matter's page heading: 26 over 32, the display face at Medium. */
+.title {
+  margin: 0;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-desk-type-heading-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-heading-line);
+  overflow-wrap: anywhere;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+/* A card like Matter's settings rows: the raised colour, radius 10, a
+   hairline edge. */
+.next {
+  display: flex;
+  min-height: var(--ui-desk-size-job-row);
+  align-items: center;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-desk-radius-card);
+  background: var(--ui-desk-raised);
+  box-shadow: var(--ui-shadow-card);
+  gap: var(--ui-space-3);
+}
+
+.tile {
+  display: block;
+  width: var(--ui-size-logo);
+  height: var(--ui-size-logo);
+  flex: none;
+}
+
+.emptyTile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--ui-ink-4);
+  border-radius: var(--ui-radius-sm);
+}
+
+.nextText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  min-height: var(--ui-size-list-row);
+  align-items: center;
+  color: var(--ui-ink-2);
+  gap: var(--ui-space-3);
+}
+
+.step[data-now] {
+  color: var(--ui-ink);
+}
+
+.dot {
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  flex: none;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-ink-4);
+}
+
+.step[data-now] .dot {
+  background: var(--ui-accent);
+}
+
+.stepText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}

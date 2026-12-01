@@ -15,7 +15,7 @@ export type JobRowJob = Pick<Job, "id" | "title" | "company_name" | "company_dom
   | "posted_at" | "first_seen_at" | "evergreen">
   & Partial<Pick<Job, "description" | "source_type" | "saved" | "applied" | "applied_at">>;
 
-export type JobOrigin = "search" | "library-saved" | "library-applied";
+export type JobOrigin = "today" | "search" | "library-saved" | "library-applied";
 
 /** Row actions. Each is optional; the menu shows only what the owner wires. */
 export interface JobRowActions {

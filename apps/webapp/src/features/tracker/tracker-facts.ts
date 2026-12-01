@@ -1,48 +1,19 @@
 import type { Application, ApplicationStage } from "@pinkslip/core/api";
-import { plainText } from "@pinkslip/core/job-facts";
+import { companyName, groupOf, jobTitle, stageGroupLabels, STAGE_GROUPS, type StageGroup } from "@pinkslip/core/tracker-facts";
 
 /**
- * Tracker's words and orders, as the app says them
- * (apps/native/src/features/redesign/tracker-facts.ts): the six stage groups
- * in the order an application moves, and the endings' own names.
+ * Tracker's words and orders come from the app's own (packages/core
+ * tracker-facts, shared since Today moved it there): the six stage groups in
+ * the order an application moves, the endings' names, and Move to's list.
+ * What only the table needs (sorting, the next step, the moved age) lives here.
  */
-export type StageGroup = "saved" | "applied" | "assessment" | "interview" | "offer" | "closed";
-
-export const STAGE_GROUPS: readonly StageGroup[] = ["saved", "applied", "assessment", "interview", "offer", "closed"];
-
-export const stageGroupLabels: Record<StageGroup, string> = {
-  saved: "Saved",
-  applied: "Applied",
-  assessment: "Assessment",
-  interview: "Interviewing",
-  offer: "Offer",
-  closed: "Closed",
-};
+export { companyName, groupOf, jobTitle, MOVE_TO, stageGroupLabels, STAGE_GROUPS, type StageGroup } from "@pinkslip/core/tracker-facts";
 
 export const isStageGroup = (value: unknown): value is StageGroup => STAGE_GROUPS.includes(value as StageGroup);
-
-export function groupOf(stage: ApplicationStage): StageGroup {
-  return stage === "rejected" || stage === "withdrawn" || stage === "ghosted" ? "closed" : stage;
-}
 
 /** What the Stage column says: the group, or for Closed how it ended. */
 export const stageLabel = (stage: ApplicationStage): string =>
   stage === "rejected" ? "Rejected" : stage === "withdrawn" ? "Withdrawn" : stage === "ghosted" ? "Ghosted" : stageGroupLabels[groupOf(stage)];
-
-/** The stages Move to offers, with the app's words. */
-export const MOVE_TO: readonly { stage: ApplicationStage; label: string }[] = [
-  { stage: "saved", label: "Saved" },
-  { stage: "applied", label: "Applied" },
-  { stage: "assessment", label: "Assessment" },
-  { stage: "interview", label: "Interviewing" },
-  { stage: "offer", label: "Offer" },
-  { stage: "rejected", label: "Rejected" },
-  { stage: "withdrawn", label: "Withdrawn" },
-  { stage: "ghosted", label: "Ghosted" },
-];
-
-export const companyName = (application: Application) => plainText(application.company_name);
-export const jobTitle = (application: Application) => plainText(application.title);
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

@@ -14,6 +14,8 @@ export interface TextFieldProps {
   /** Enter sends a one-line answer. */
   onSubmit?: () => void;
   invalid?: boolean;
+  /** Focus left the field: where a long answer is saved. */
+  onBlur?: () => void;
   ref?: Ref<HTMLInputElement & HTMLTextAreaElement>;
 }
 

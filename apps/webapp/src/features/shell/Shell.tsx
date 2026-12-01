@@ -1,6 +1,6 @@
 import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { AppleLogo, BookmarkSimple, Briefcase, Buildings, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { AppleLogo, BookmarkSimple, Briefcase, Buildings, CalendarBlank, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { useSession } from "@pinkslip/data";
 import { IconButtonAnchor } from "../../kit";
 import { Tooltip } from "../../ui";
@@ -10,16 +10,19 @@ import { backTarget, jobRoot } from "../navigation/back-target";
 import { OfflineBanner } from "../states/OfflineBanner";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { filtersOnly } from "../search/page-search";
+import { useNeedsYouCount } from "../today/plan";
 import { BrandMark } from "./BrandMark";
 import styles from "./Shell.module.css";
 
 interface Destination {
   label: string;
-  to: "/jobs" | "/library/saved" | "/you" | "/companies" | "/profile/resume";
-  /** Current when the page's root is this (Jobs, Tracker, You). */
+  to: "/today" | "/jobs" | "/tracker" | "/you" | "/companies" | "/profile/resume";
+  /** Current when the page's root is this (Today, Jobs, Tracker, You). */
   root?: "jobs" | "library" | "you";
   /** Or when the page marks this rail item (pages.ts `rail`). */
   rail?: "companies" | "profile";
+  /** Or when Today or what opens beside it is the page. */
+  place?: "today";
   icon: PhosphorIcon;
   /** The tab bar and the rail differ (owner, 2026-11-30): You is a phone
    * tab; Companies and Profile are places on the computer's rail. */
@@ -29,8 +32,10 @@ interface Destination {
 }
 
 const destinations: Destination[] = [
+  // Today is the rail's first place after Search (owner, 2026-11-30); the phone's tab bar gets it with the phone-size pass.
+  { label: "Today", to: "/today", place: "today", icon: CalendarBlank, only: "wide" },
   { label: "Jobs", to: "/jobs", root: "jobs", icon: Briefcase },
-  { label: "Tracker", to: "/library/saved", root: "library", icon: BookmarkSimple, rule: true },
+  { label: "Tracker", to: "/tracker", root: "library", icon: BookmarkSimple, rule: true },
   { label: "You", to: "/you", root: "you", icon: UserCircle, only: "phone" },
   { label: "Companies", to: "/companies", rail: "companies", icon: Buildings, only: "wide" },
   { label: "Profile", to: "/profile/resume", rail: "profile", icon: UserCircle, only: "wide" },
@@ -76,6 +81,8 @@ export function Shell({ children }: { children: ReactNode }) {
   // A job opened from Tracker marks Tracker; one opened from the search marks Search.
   const origin = page?.root === "jobs" && page.depth > 0 ? jobRoot(location.search) : "/jobs";
   const root = origin.startsWith("/library") ? "library" : page?.root;
+  const onToday = page?.place === "today" || origin === "/today";
+  const needsYou = useNeedsYouCount().count;
   const searching = page?.rail === "search" || origin === "/search";
   const admin = page?.shell === "admin";
   const isAdmin = Boolean(useSession().data?.me?.is_admin);
@@ -112,14 +119,18 @@ export function Shell({ children }: { children: ReactNode }) {
           </Tooltip>
         </li>
         {destinations.map((destination) => {
-          const active = destination.root
-            ? root === destination.root && !(searching && destination.root === "jobs")
+          const active = destination.place ? onToday
+            : destination.root
+            ? root === destination.root && !((searching || onToday) && destination.root === "jobs")
             : page?.rail === destination.rail;
           const Glyph = destination.icon;
+          // Today carries what needs you: a count on its icon, and in its name.
+          const badge = destination.to === "/today" && needsYou > 0 ? needsYou : 0;
           const place = destination.only === "phone" ? styles.phoneItem : destination.only === "wide" ? styles.wideItem : "";
           return <li key={destination.to} className={destination.rule ? `${place} ${styles.ruled}` : place || undefined}>
             <Tooltip content={destination.label} side="right">
               <Link
+                // /tracker is the Tracker task's route; the cast goes when it lands.
                 to={destination.to}
                 // Jobs returns to the filters it was left with.
                 search={destination.to === "/jobs" ? rememberedFeedSearch() : undefined}
@@ -128,7 +139,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
               >
                 <Glyph size={20} weight={active ? "fill" : "regular"} aria-hidden />
-                <span className={styles.label}>{destination.label}</span>
+                {badge > 0 && <span className={styles.badge} aria-hidden>{badge > 9 ? "9+" : badge}</span>}
+                <span className={styles.label}>{badge > 0 ? `${destination.label}, ${badge} need you` : destination.label}</span>
               </Link>
             </Tooltip>
           </li>;

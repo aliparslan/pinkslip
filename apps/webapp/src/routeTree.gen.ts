@@ -29,12 +29,12 @@ import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as SplitSearchRouteImport } from './routes/_split.search'
+import { Route as SplitTodayRouteImport } from './routes/_split.today'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminJevRouteImport } from './routes/admin.jev'
 import { Route as AdminRunsRouteImport } from './routes/admin.runs'
 import { Route as AdminSourcesRouteImport } from './routes/admin.sources'
-import { Route as ApplicationsApplicationIdRouteImport } from './routes/applications.$applicationId'
 import { Route as MyJobsAppliedRouteImport } from './routes/my-jobs.applied'
 import { Route as MyJobsSavedRouteImport } from './routes/my-jobs.saved'
 import { Route as ProfileIndexRouteImport } from './routes/profile.index'
@@ -59,6 +59,7 @@ import { Route as YouOperationsRouteImport } from './routes/you.operations'
 import { Route as YouPreferencesRouteImport } from './routes/you.preferences'
 import { Route as YouResumeRouteImport } from './routes/you.resume'
 import { Route as YouTailoringRouteImport } from './routes/you.tailoring'
+import { Route as SplitApplicationsApplicationIdRouteImport } from './routes/_split.applications.$applicationId'
 import { Route as SplitJobsIndexRouteImport } from './routes/_split.jobs.index'
 import { Route as SplitJobsJobIdRouteImport } from './routes/_split.jobs.$jobId'
 import { Route as SplitLibraryAppliedRouteImport } from './routes/_split.library.applied'
@@ -163,6 +164,11 @@ const SplitSearchRoute = SplitSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => SplitRoute,
 } as any)
+const SplitTodayRoute = SplitTodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => SplitRoute,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -188,12 +194,6 @@ const AdminSourcesRoute = AdminSourcesRouteImport.update({
   path: '/sources',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApplicationsApplicationIdRoute =
-  ApplicationsApplicationIdRouteImport.update({
-    id: '/applications/$applicationId',
-    path: '/applications/$applicationId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const MyJobsAppliedRoute = MyJobsAppliedRouteImport.update({
   id: '/my-jobs/applied',
   path: '/my-jobs/applied',
@@ -314,6 +314,12 @@ const YouTailoringRoute = YouTailoringRouteImport.update({
   path: '/tailoring',
   getParentRoute: () => YouRoute,
 } as any)
+const SplitApplicationsApplicationIdRoute =
+  SplitApplicationsApplicationIdRouteImport.update({
+    id: '/applications/$applicationId',
+    path: '/applications/$applicationId',
+    getParentRoute: () => SplitRoute,
+  } as any)
 const SplitJobsIndexRoute = SplitJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -355,11 +361,11 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
   '/search': typeof SplitSearchRoute
+  '/today': typeof SplitTodayRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
   '/admin/sources': typeof AdminSourcesRoute
-  '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
   '/profile/answers': typeof ProfileAnswersRoute
@@ -385,6 +391,7 @@ export interface FileRoutesByFullPath {
   '/profile/': typeof ProfileIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
+  '/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
@@ -406,11 +413,11 @@ export interface FileRoutesByTo {
   '/tracker': typeof TrackerRoute
   '/welcome': typeof WelcomeRoute
   '/search': typeof SplitSearchRoute
+  '/today': typeof SplitTodayRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
   '/admin/sources': typeof AdminSourcesRoute
-  '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
   '/profile/answers': typeof ProfileAnswersRoute
@@ -436,6 +443,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/you': typeof YouIndexRoute
+  '/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
@@ -463,11 +471,11 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
   '/_split/search': typeof SplitSearchRoute
+  '/_split/today': typeof SplitTodayRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jev': typeof AdminJevRoute
   '/admin/runs': typeof AdminRunsRoute
   '/admin/sources': typeof AdminSourcesRoute
-  '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/my-jobs/applied': typeof MyJobsAppliedRoute
   '/my-jobs/saved': typeof MyJobsSavedRoute
   '/profile/answers': typeof ProfileAnswersRoute
@@ -493,6 +501,7 @@ export interface FileRoutesById {
   '/profile/': typeof ProfileIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
+  '/_split/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
   '/_split/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/_split/library/applied': typeof SplitLibraryAppliedRoute
   '/_split/library/saved': typeof SplitLibrarySavedRoute
@@ -520,11 +529,11 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/you'
     | '/search'
+    | '/today'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
     | '/admin/sources'
-    | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
     | '/profile/answers'
@@ -550,6 +559,7 @@ export interface FileRouteTypes {
     | '/profile/'
     | '/settings/'
     | '/you/'
+    | '/applications/$applicationId'
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
@@ -571,11 +581,11 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/welcome'
     | '/search'
+    | '/today'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
     | '/admin/sources'
-    | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
     | '/profile/answers'
@@ -601,6 +611,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/you'
+    | '/applications/$applicationId'
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
@@ -627,11 +638,11 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/you'
     | '/_split/search'
+    | '/_split/today'
     | '/admin/inbox'
     | '/admin/jev'
     | '/admin/runs'
     | '/admin/sources'
-    | '/applications/$applicationId'
     | '/my-jobs/applied'
     | '/my-jobs/saved'
     | '/profile/answers'
@@ -657,6 +668,7 @@ export interface FileRouteTypes {
     | '/profile/'
     | '/settings/'
     | '/you/'
+    | '/_split/applications/$applicationId'
     | '/_split/jobs/$jobId'
     | '/_split/library/applied'
     | '/_split/library/saved'
@@ -683,7 +695,6 @@ export interface RootRouteChildren {
   TrackerRoute: typeof TrackerRoute
   WelcomeRoute: typeof WelcomeRoute
   YouRoute: typeof YouRouteWithChildren
-  ApplicationsApplicationIdRoute: typeof ApplicationsApplicationIdRoute
   MyJobsAppliedRoute: typeof MyJobsAppliedRoute
   MyJobsSavedRoute: typeof MyJobsSavedRoute
   SupportThanksRoute: typeof SupportThanksRoute
@@ -832,6 +843,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplitSearchRouteImport
       parentRoute: typeof SplitRoute
     }
+    '/_split/today': {
+      id: '/_split/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof SplitTodayRouteImport
+      parentRoute: typeof SplitRoute
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -866,13 +884,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/sources'
       preLoaderRoute: typeof AdminSourcesRouteImport
       parentRoute: typeof AdminRoute
-    }
-    '/applications/$applicationId': {
-      id: '/applications/$applicationId'
-      path: '/applications/$applicationId'
-      fullPath: '/applications/$applicationId'
-      preLoaderRoute: typeof ApplicationsApplicationIdRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/my-jobs/applied': {
       id: '/my-jobs/applied'
@@ -1042,6 +1053,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YouTailoringRouteImport
       parentRoute: typeof YouRoute
     }
+    '/_split/applications/$applicationId': {
+      id: '/_split/applications/$applicationId'
+      path: '/applications/$applicationId'
+      fullPath: '/applications/$applicationId'
+      preLoaderRoute: typeof SplitApplicationsApplicationIdRouteImport
+      parentRoute: typeof SplitRoute
+    }
     '/_split/jobs/': {
       id: '/_split/jobs/'
       path: '/jobs'
@@ -1075,6 +1093,8 @@ declare module '@tanstack/react-router' {
 
 interface SplitRouteChildren {
   SplitSearchRoute: typeof SplitSearchRoute
+  SplitTodayRoute: typeof SplitTodayRoute
+  SplitApplicationsApplicationIdRoute: typeof SplitApplicationsApplicationIdRoute
   SplitJobsJobIdRoute: typeof SplitJobsJobIdRoute
   SplitLibraryAppliedRoute: typeof SplitLibraryAppliedRoute
   SplitLibrarySavedRoute: typeof SplitLibrarySavedRoute
@@ -1083,6 +1103,8 @@ interface SplitRouteChildren {
 
 const SplitRouteChildren: SplitRouteChildren = {
   SplitSearchRoute: SplitSearchRoute,
+  SplitTodayRoute: SplitTodayRoute,
+  SplitApplicationsApplicationIdRoute: SplitApplicationsApplicationIdRoute,
   SplitJobsJobIdRoute: SplitJobsJobIdRoute,
   SplitLibraryAppliedRoute: SplitLibraryAppliedRoute,
   SplitLibrarySavedRoute: SplitLibrarySavedRoute,
@@ -1196,7 +1218,6 @@ const rootRouteChildren: RootRouteChildren = {
   TrackerRoute: TrackerRoute,
   WelcomeRoute: WelcomeRoute,
   YouRoute: YouRouteWithChildren,
-  ApplicationsApplicationIdRoute: ApplicationsApplicationIdRoute,
   MyJobsAppliedRoute: MyJobsAppliedRoute,
   MyJobsSavedRoute: MyJobsSavedRoute,
   SupportThanksRoute: SupportThanksRoute,

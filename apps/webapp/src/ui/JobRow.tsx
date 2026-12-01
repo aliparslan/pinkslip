@@ -43,6 +43,8 @@ export interface JobRowProps {
   picked?: boolean;
   /** Pinkslip can send this one: the bot mark, named for screen readers and on hover. */
   sends?: string;
+  /** Stands in the logo's place (Today's date tile for what is coming up). */
+  leading?: ReactNode;
   /** The last row of its section has no line under it. */
   last?: boolean;
   density?: JobRowDensity;
@@ -66,7 +68,7 @@ export interface JobRowProps {
  * cluster (`data-row-end`), so a screen can put the row's actions in its
  * place on hover.
  */
-export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, last, density = "line", render }: JobRowProps) {
+export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, leading, last, density = "line", render }: JobRowProps) {
   // The title fades out only when it's actually cut short (owner, 2026-11-30:
   // a fade on a title that fits read as a rendering fault). Checked again
   // whenever the title's box changes, so dragging the list wider unfades it.
@@ -93,7 +95,7 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
     "aria-current": selected ? "page" : undefined,
     "data-picked": picked || undefined,
     children: <>
-      <span className={styles.logo}><CompanyLogo name={company} domain={domain} /></span>
+      <span className={styles.logo}>{leading ? <span className={styles.leading}>{leading}</span> : <CompanyLogo name={company} domain={domain} />}</span>
       <span className={styles.text}>
         <span className={styles.lead}>
           <span ref={titleRef} className={styles.title}>{unread && <span className={styles.hidden}>Unread, </span>}{title}</span>

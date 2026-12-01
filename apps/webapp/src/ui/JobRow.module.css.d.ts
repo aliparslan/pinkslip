@@ -7,6 +7,7 @@ declare const styles: {
   readonly "facts": string;
   readonly "hidden": string;
   readonly "lead": string;
+  readonly "leading": string;
   readonly "logo": string;
   readonly "pay": string;
   readonly "place": string;

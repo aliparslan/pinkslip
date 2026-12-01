@@ -5,6 +5,7 @@ import { rememberedFeedSearch, rememberFeedSearch, type FeedSearch } from "../fe
 import { Library, type LibraryView } from "../library/Library";
 import { rememberedPageSearch, rememberPageSearch, type PageSearch } from "../search/page-search";
 import { SearchPage } from "../search/SearchPage";
+import { TodayList } from "../today/TodayList";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../kit";
@@ -15,7 +16,7 @@ import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
 import styles from "./Split.module.css";
 
-type Collection = "feed" | "search" | LibraryView;
+type Collection = "feed" | "search" | "today" | LibraryView;
 
 const none = (): Neighbours => ({});
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, index) => id === b[index]);
@@ -48,20 +49,24 @@ function useKept<T extends object>(url: T | undefined, remembered: () => T) {
 export function SplitLayout() {
   const routeId = useMatches({ select: (matches) => matches.at(-1)?.routeId });
   const jobId = useParams({ strict: false, select: (params) => params.jobId });
+  const applicationId = useParams({ strict: false, select: (params) => params.applicationId });
   const search = useSearch({ strict: false });
   const navigate = useNavigate();
   const access = useSessionAccess();
   const wide = useMediaQuery(SPLIT_QUERY);
-  const detail = routeId === "/_split/jobs/$jobId";
+  const jobOpen = routeId === "/_split/jobs/$jobId";
+  // An application opens beside Today's list, as a job opens beside Jobs'.
+  const detail = jobOpen || routeId === "/_split/applications/$applicationId";
   const onFeed = routeId === "/_split/jobs/";
   const onSearch = routeId === "/_split/search";
 
   const from = "from" in search ? search.from : undefined;
-  const requested: Collection = routeId === "/_split/library/saved" || from === "library-saved" ? "saved"
+  const requested: Collection = routeId === "/_split/today" || routeId === "/_split/applications/$applicationId" || from === "today" ? "today"
+    : routeId === "/_split/library/saved" || from === "library-saved" ? "saved"
     : routeId === "/_split/library/applied" || from === "library-applied" ? "applied"
       : onSearch || from === "search" ? "search" : "feed";
-  // Library needs a session; a shared job link opened by a visitor lists Jobs.
-  const collection: Collection = (requested === "saved" || requested === "applied") && detail && !access.personal ? "feed" : requested;
+  // Library and Today need a session; a shared job link opened by a visitor lists Jobs.
+  const collection: Collection = (requested === "saved" || requested === "applied" || requested === "today") && detail && !access.personal ? "feed" : requested;
 
   const [feedSearch, setKept] = useKept<FeedSearch>(onFeed ? (search as FeedSearch) : undefined, rememberedFeedSearch);
   useEffect(() => rememberFeedSearch(feedSearch), [feedSearch]);
@@ -78,7 +83,7 @@ export function SplitLayout() {
   }, [navigate, onSearch, setKeptPage]);
 
   // Jobs and its search share the two-pane look (Split.module.css).
-  const jobsLike = collection === "feed" || collection === "search";
+  const jobsLike = collection === "feed" || collection === "search" || collection === "today";
 
   const [order, setOrder] = useState<readonly string[]>([]);
   const reportOrder = useCallback((ids: string[]) => setOrder((previous) => (same(previous, ids) ? previous : ids)), []);
@@ -91,11 +96,11 @@ export function SplitLayout() {
   const detailPane = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (wide) detailPane.current?.scrollTo({ top: 0 });
-  }, [jobId, wide]);
+  }, [jobId, applicationId, wide]);
 
   // Several jobs picked in Jobs (wide only): Shift with the arrows or J and K
   // reaches from the open job; modified clicks are FeedRow's.
-  const selection = useSelectionState({ order, openId: jobId, enabled: wide && detail && jobsLike });
+  const selection = useSelectionState({ order, openId: jobId, enabled: wide && jobOpen && collection !== "today" && jobsLike });
   const picked = selection.ids.length;
   const openNeighbours = jobId ? neighbours(jobId) : {};
   const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -138,7 +143,9 @@ export function SplitLayout() {
       ? <Feed search={feedSearch} onSearchChange={setFeedSearch} selectedId={jobId} onOrderChange={reportOrder} />
       : collection === "search"
         ? <SearchPage search={pageSearch} onSearchChange={setPageSearch} selectedId={jobId} onOrderChange={reportOrder} />
-        : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
+        : collection === "today"
+          ? <TodayList selectedId={jobId ?? applicationId} />
+          : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
   }
 
   const leaveHidden = () => void navigate({ to: "/jobs", search: rememberedFeedSearch(), replace: true });

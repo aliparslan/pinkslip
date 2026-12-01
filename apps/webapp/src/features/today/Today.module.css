@@ -1,0 +1,73 @@
+/* Today's list pane: the toolbar's title, then the sections. */
+.root {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The empty notes centre in what's left of the pane. */
+.body > :only-child {
+  flex: 1;
+}
+
+.waiting {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-4);
+  color: var(--ui-ink-3);
+}
+
+/* Beside the application (Split.module.css): the same 48 toolbar as Jobs',
+   kept to the top with no rule under it. */
+.root[data-pane] > .bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: var(--ui-desk-size-toolbar);
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  background: var(--ui-bg);
+  gap: var(--ui-desk-space-2);
+}
+
+/* The list's title, Matter's "Queue": 15 at weight 500 (the Text role is the
+   app's Section 18). */
+.root[data-pane] > .bar > h1 {
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+}
+
+/* What's under the pane's toolbar fills the window beside the open page. */
+.root[data-pane] > .body {
+  min-height: calc(100dvh - var(--ui-desk-size-toolbar));
+}
+
+/* Phones and narrow windows: the title, then the sections at the app's
+   16 margins. */
+.root:not([data-pane]) > .bar {
+  min-height: var(--ui-size-icon-button);
+  padding: var(--ui-space-2) var(--ui-size-gutter) 0;
+}
+
+/* The empty pane on the right: one quiet line. */
+.pick {
+  display: grid;
+  min-height: 100%;
+  padding: var(--ui-space-8);
+  place-content: center;
+  text-align: center;
+}

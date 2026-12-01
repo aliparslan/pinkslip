@@ -1,5 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 import { createEmptyResumeProfile } from "../../../shared/resume-profile";
+import type { ApplicationDetail } from "../../../shared/application-stages";
+import type { TodayResponse } from "../../../shared/today";
 import {
   DEFAULT_SEARCH_PROFILE,
   ONBOARDING_VERSION,
@@ -83,6 +85,10 @@ export interface ApiMockOptions {
   applied?: MockJob[];
   /** The answers bank (Application answers). */
   answers?: { key: string; label: string; value: string | string[]; updated_at: string }[];
+  /** Today (GET /today); the default is a day with nothing tracked. */
+  today?: TodayResponse;
+  /** Applications by id, for their pages. A PATCH changes the stored copy. */
+  applications?: Record<string, ApplicationDetail>;
   /** Every write, for assertions. */
   onWrite?: (write: { method: string; path: string; body: unknown }) => void;
 }
@@ -183,6 +189,7 @@ export async function installApiMocks(page: Page, options: ApiMockOptions = {}):
   });
 
   // Writes to a job stick, so refetches after a change see it.
+  const applications = new Map(Object.entries(options.applications ?? {}));
   const writes = new Map<string, Record<string, unknown>>();
   const current = <Job extends { id: string }>(job: Job): Job => ({ ...job, ...writes.get(job.id) });
 
@@ -224,6 +231,18 @@ export async function installApiMocks(page: Page, options: ApiMockOptions = {}):
     if (path === "/companies") return json(route, { companies: smokeCompanies });
     if (path === "/metrics") return json(route, smokeMetrics);
     if (path === `/tailor/${smokeJob.id}`) return json(route, { tailoring: null });
+    if (path === "/today") {
+      return json(route, options.today ?? { needs_you: [], changed: [], coming_up: [], badge: 0, seen_at: null, tracking: 0 });
+    }
+    if (path === "/today/seen") return json(route, { seen_at: "2026-11-30T12:00:00.000Z" });
+    const applicationPath = /^\/applications\/([^/]+)$/.exec(path);
+    if (applicationPath) {
+      const id = decodeURIComponent(applicationPath[1]!);
+      const known = applications.get(id);
+      if (!known) return json(route, { error: "Application not found" }, 404);
+      if (request.method() === "PATCH") applications.set(id, { ...known, ...(request.postDataJSON() as Partial<ApplicationDetail>) });
+      return json(route, applications.get(id));
+    }
     if (path === "/stats") {
       return json(route, {
         totalJobs: 1,

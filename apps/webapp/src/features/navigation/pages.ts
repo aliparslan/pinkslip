@@ -14,11 +14,17 @@ export interface PageMetadata {
   /** The rail item this page marks as current on wide screens, for places
    * with no root of their own (the phone tab bar has only Jobs, Tracker and You). */
   rail?: "search" | "companies" | "profile" | "settings" | "help";
+  /** Today and what opens beside it: marks Today's rail item, which has no root
+   * of its own (the phone's tab bar has only Jobs, Tracker and You). */
+  place?: "today";
 }
 
 export const pages = {
   // The landing page; people with a session are sent on to Jobs.
   "/": { title: "Pinkslip", shell: "focus", depth: 0, root: null, access: "public" },
+  // Today and an application's page (owner, 2026-11-30): the rail's first place, after Search.
+  "/today": { title: "Today", shell: "consumer", depth: 0, root: null, access: "personal", split: true, place: "today" },
+  "/applications/$applicationId": { title: "Application", shell: "consumer", depth: 1, root: null, access: "personal", split: true, place: "today" },
   "/jobs": { title: "Jobs", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true },
   "/search": { title: "Search", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true, rail: "search" },
   "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },

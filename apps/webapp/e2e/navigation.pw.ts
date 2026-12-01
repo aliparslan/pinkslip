@@ -96,10 +96,11 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole("link", { name: width < 900 ? "You" : "Settings", exact: true })).toHaveAttribute("aria-current", "page");
     await page.getByRole("link", { name: "Back", exact: true }).click();
     await expect(page).toHaveURL("/you");
+    // Tracker is the table at every width now (the old Saved/Applied lists
+    // remain at /library for links into them).
     await page.getByRole("link", { name: "Tracker", exact: true }).click();
-    await page.getByRole("tab", { name: /Applied/ }).click();
-    await expect(page).toHaveURL("/library/applied");
-    await expect(page.getByRole("tab", { name: /Applied/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL("/tracker");
+    await expect(page.getByRole("link", { name: "Tracker", exact: true })).toHaveAttribute("aria-current", "page");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
