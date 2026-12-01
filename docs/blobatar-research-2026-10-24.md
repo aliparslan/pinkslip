@@ -1,8 +1,7 @@
 # Blobatars: Pinkslip's own default avatars (research, 2026-10-24)
 
-The owner asked to see Pinkslip's own default avatars, drawn in the mascot
-rounds' closest style (ink outline, lumpy body, expressive brows) rather than
-picked from a library (option B after the 2026-10-22 survey,
+The owner asked to see Pinkslip's own default avatars, drawn in an ink-outline
+style (lumpy body, expressive brows) rather than picked from a library (option B after the 2026-10-22 survey,
 [avatar-libraries-2026-10-22.md](avatar-libraries-2026-10-22.md)).
 
 ## The moment
@@ -30,13 +29,6 @@ asks for attention.
   ([BUCK, Notion Faces](https://buck.co/work/notion-faces)).
 - **One seed, one face.** From the survey: a part-based definition run by one
   engine gives the same face for the same person on web and iOS.
-
-## The mascot rounds' rules (2026-10-13/14)
-
-Rejected: animals, the slip with a face, shaded or two-tone blobs, flat
-clip-art, big glossy eyes, blush and "yay" arms. Closest: an ink outline
-with a slight hand wobble, a lumpy asymmetric body, eyebrows, eye whites with
-pupils, mouths with an inside. No figure inside list rows beyond the avatar.
 
 ## So the parts are
 

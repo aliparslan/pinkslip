@@ -43,16 +43,15 @@ emails to a third party.
   implementations share one PRNG, so a seed (say, the user ID) gives the same
   avatar everywhere.
 - **Our own set is possible.** A DiceBear 10 style is a JSON definition of
-  parts and colors. A set drawn in Paper (the mascot's ink-outline language,
-  for example) could run through the same engine, with no credit to give.
+  parts and colors. A set drawn in Paper (an ink-outline style, for example) could run through the same engine, with no credit to give.
 - **The Pinkslip take** swaps backgrounds for soft tints of the tile colors
   and clothes or shapes for pink, blue, green and amber; skin and hair keep
   the library's tones.
 
 ## Claude's first read
 
-Judged against the mascot notes (one flat shape, tiny face, ink outline,
-expressive brows) and the calm of the bar pages. A first read, for the owner
+Judged against one flat shape, a tiny face, an ink outline, expressive
+brows and the calm of the bar pages. A first read, for the owner
 to overrule:
 
 1. DiceBear Notionists Neutral: ink line faces with expressive brows. CC0.
