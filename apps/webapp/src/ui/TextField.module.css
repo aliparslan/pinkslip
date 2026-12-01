@@ -34,3 +34,24 @@
 .input::placeholder {
   color: var(--ui-ink-3);
 }
+
+/* The settings field: Matter's 32-high control at the page's 14. */
+.root[data-look="compact"] {
+  min-height: var(--ui-desk-size-nav-row);
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+}
+
+.root[data-look="compact"][data-long] {
+  min-height: calc(var(--ui-desk-size-nav-row) * 3);
+}
+
+.root[data-look="compact"] .input {
+  padding: var(--ui-desk-space-6) 0;
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.root:has([aria-invalid]) {
+  box-shadow: inset 0 0 0 1px var(--ui-bad);
+}

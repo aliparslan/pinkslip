@@ -1,56 +1,7 @@
-
-/* The column and its padding belong to the Settings layout. */
-.root {
-  color: var(--ui-ink);
-  font-family: var(--ui-font-text);
-}
-
-.title {
-  margin: 0;
-  font-size: var(--ui-desk-type-page-size);
-  font-weight: 500;
-  line-height: var(--ui-desk-type-page-line);
-}
-
+/* The one line of explanation that was already on the page. */
 .note {
-  margin: var(--ui-desk-space-6) 0 0;
+  margin: calc(var(--ui-space-1) * -2) 0 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-desk-type-base-size);
   line-height: var(--ui-desk-type-base-line);
-}
-
-.group {
-  margin-top: calc(var(--ui-desk-space-18) * 1.5);
-}
-
-.heading {
-  margin: 0 0 var(--ui-desk-space-10);
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
-  font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.card {
-  margin: 0;
-  padding: 0;
-  border-radius: var(--ui-desk-radius-card);
-  background: var(--ui-desk-raised);
-  box-shadow: 0 0 0 0.5px var(--ui-separator);
-  list-style: none;
-  overflow: hidden;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(var(--ui-desk-space-2) * 6.5) calc(var(--ui-desk-space-2) * 8);
-  font-size: var(--ui-desk-type-base-size);
-  gap: var(--ui-desk-space-14);
-  line-height: var(--ui-desk-type-base-line);
-}
-
-.row + .row {
-  border-top: 0.5px solid var(--ui-separator);
 }

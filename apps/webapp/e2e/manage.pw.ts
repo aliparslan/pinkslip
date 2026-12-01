@@ -27,10 +27,10 @@ test("companies: hide with Undo, the Hidden tab, and requesting a missing compan
   await expect.poll(() => writes.some((write) => write.method === "DELETE" && write.path === "/interactions/companies/smoke-company/block")).toBe(true);
 
   await page.getByRole("button", { name: "Hide Northstar Labs" }).click();
-  await page.getByRole("tab", { name: /Hidden/ }).click();
+  await page.getByRole("radio", { name: /Hidden/ }).click();
   await expect(page.getByRole("button", { name: "Restore Northstar Labs" })).toBeVisible();
 
-  await page.getByRole("tab", { name: "All" }).click();
+  await page.getByRole("radio", { name: "All" }).click();
   await page.getByRole("searchbox", { name: "Search companies" }).fill("Figma");
   await page.getByRole("button", { name: /Request “Figma”/ }).click();
   await expect(page.getByRole("dialog", { name: "Request a company" })).toBeVisible();

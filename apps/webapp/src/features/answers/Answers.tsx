@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ClipboardText, Trash, X } from "@phosphor-icons/react";
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
@@ -9,10 +9,8 @@ import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
 import {
   useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSession, useSetAnswer, useUpdatePreferences,
 } from "@pinkslip/data";
-import {
-  Button, EmptyState, Field, Heading, IconButton, Input, Separator, Stack, Surface, Text, Textarea, toast, ToggleGroup,
-  UNDO_TOAST_DURATION,
-} from "../../kit";
+import { EmptyState, toast, ToggleGroup, UNDO_TOAST_DURATION } from "../../kit";
+import { Button, IconButton, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
 import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Answers.module.css";
 
@@ -41,10 +39,9 @@ function samePronoun(value: string, option: string): boolean {
 export function Answers() {
   const session = useSession();
   if (!session.data?.me?.features?.auto_apply_enabled) {
-    return <Stack gap="6">
-      <Heading level={1} variant="screen">Application answers</Heading>
+    return <SettingsPage title="Application answers">
       <EmptyState icon={ClipboardText} title="Coming soon" message="Answers you give once will fill in every application." />
-    </Stack>;
+    </SettingsPage>;
   }
   return <AnswerBank />;
 }
@@ -62,10 +59,9 @@ function AnswerBank() {
 
   if (answers.isPending) return <PageLoading label="Loading answers" />;
   if (answers.isError) {
-    return <Stack gap="6">
-      <Heading level={1} variant="screen">Application answers</Heading>
+    return <SettingsPage title="Application answers">
       <InlineFailure title="Answers didn't load" onRetry={() => void answers.refetch()} retrying={answers.isFetching} />
-    </Stack>;
+    </SettingsPage>;
   }
 
   const bank = answers.data;
@@ -114,100 +110,91 @@ function AnswerBank() {
     });
   };
 
-  return <Stack gap="6">
-    <Heading level={1} variant="screen">Application answers</Heading>
+  return <SettingsPage title="Application answers">
+    <SettingsGroup title="Common questions">
+      <Question label="Visa sponsorship">
+        <ToggleGroup label="Visa sponsorship" value={sponsorship} onValueChange={chooseSponsorship}
+          options={[{ value: "authorized", label: "Not needed" }, { value: "sponsorship", label: "Needed" }, { value: "not_sure", label: "Not sure" }]} />
+      </Question>
+      <Question label="Days in an office">
+        <ToggleGroup label="Days in an office" value={office}
+          onValueChange={(choice) => {
+            if (choice === "hybrid") { setHybridOpen(true); return; }
+            setHybridOpen(false);
+            save("office_days", choice === "remote" ? "0" : "5");
+          }}
+          onClear={() => { setHybridOpen(false); clear("office_days"); }}
+          options={[{ value: "remote", label: "Remote only" }, { value: "hybrid", label: "Hybrid" }, { value: "onsite", label: "Fully onsite" }]} />
+        {hybrid && <ToggleGroup label="Most days a week in an office"
+          value={(HYBRID_DAYS as readonly string[]).includes(officeDays) ? officeDays as typeof HYBRID_DAYS[number] : undefined}
+          onValueChange={(days) => { setHybridOpen(false); save("office_days", days); }}
+          onClear={() => clear("office_days")}
+          options={HYBRID_DAYS.map((days) => ({ value: days, label: days === "1" ? "Up to 1 day" : `Up to ${days} days` }))} />}
+      </Question>
+      <Question label="Open to relocation">
+        <ToggleGroup label="Open to relocation" value={text("relocation") === "yes" || text("relocation") === "no" ? text("relocation") as "yes" | "no" : undefined}
+          onValueChange={(value) => save("relocation", value)} onClear={() => clear("relocation")}
+          options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} />
+      </Question>
+      <SettingsRow label="Earliest start" layout="field">
+        {startDate && !ISO_DATE.test(startDate)
+          ? <CommitText key={startDate} label="Earliest start" value={startDate} maxLength={60} onCommit={(raw) => commitText("start_date", raw)} />
+          : <TextField aria-label="Earliest start" look="compact" type="date" value={startDate} onChange={(value) => commitText("start_date", value)} />}
+      </SettingsRow>
+      <SettingsRow label="Graduation" layout="field">
+        <TextField aria-label="Graduation" look="compact" type="month" value={graduation}
+          onChange={(value) => commitText("graduation", value ? formatResumeDate(value) : "")} />
+      </SettingsRow>
+      <SettingsRow label="Salary expectation" layout="field">
+        <CommitText key={text("salary")} label="Salary expectation" value={text("salary")} maxLength={120} placeholder="$120,000"
+          onCommit={(raw) => commitText("salary", raw)} />
+      </SettingsRow>
+      <Question label="Pronouns">
+        <ToggleGroup label="Pronouns" value={showPronounInput ? "other" : pronounPreset}
+          onValueChange={(choice) => {
+            if (choice === "other") {
+              setPronounOther(true);
+              if (pronounPreset) clear("pronouns");
+              return;
+            }
+            setPronounOther(false);
+            save("pronouns", choice);
+          }}
+          onClear={() => { setPronounOther(false); clear("pronouns"); }}
+          options={[...PRONOUN_OPTIONS.map((option) => ({ value: option, label: option })), { value: "other" as const, label: "Other" }]} />
+        {showPronounInput && <CommitText label="Your pronouns" value={pronounPreset ? "" : pronouns} maxLength={40}
+          onCommit={(raw) => commitText("pronouns", raw)} />}
+      </Question>
+    </SettingsGroup>
 
-    <Stack as="section" gap="2">
-      <Heading level={2} variant="section">Common questions</Heading>
-      <Surface variant="card">
-        <Stack gap="5">
-          <Question label="Visa sponsorship">
-            <ToggleGroup label="Visa sponsorship" value={sponsorship} onValueChange={chooseSponsorship}
-              options={[{ value: "authorized", label: "Not needed" }, { value: "sponsorship", label: "Needed" }, { value: "not_sure", label: "Not sure" }]} />
-          </Question>
-          <Question label="Days in an office">
-            <ToggleGroup label="Days in an office" value={office}
-              onValueChange={(choice) => {
-                if (choice === "hybrid") { setHybridOpen(true); return; }
-                setHybridOpen(false);
-                save("office_days", choice === "remote" ? "0" : "5");
-              }}
-              onClear={() => { setHybridOpen(false); clear("office_days"); }}
-              options={[{ value: "remote", label: "Remote only" }, { value: "hybrid", label: "Hybrid" }, { value: "onsite", label: "Fully onsite" }]} />
-            {hybrid && <ToggleGroup label="Most days a week in an office"
-              value={(HYBRID_DAYS as readonly string[]).includes(officeDays) ? officeDays as typeof HYBRID_DAYS[number] : undefined}
-              onValueChange={(days) => { setHybridOpen(false); save("office_days", days); }}
-              onClear={() => clear("office_days")}
-              options={HYBRID_DAYS.map((days) => ({ value: days, label: days === "1" ? "Up to 1 day" : `Up to ${days} days` }))} />}
-          </Question>
-          <Question label="Open to relocation">
-            <ToggleGroup label="Open to relocation" value={text("relocation") === "yes" || text("relocation") === "no" ? text("relocation") as "yes" | "no" : undefined}
-              onValueChange={(value) => save("relocation", value)} onClear={() => clear("relocation")}
-              options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} />
-          </Question>
-          <div className={styles.pair}>
-            <Field label="Earliest start">
-              {startDate && !ISO_DATE.test(startDate)
-                ? <Input defaultValue={startDate} maxLength={60} onBlur={(event) => commitText("start_date", event.target.value)} />
-                : <Input type="date" value={startDate} onChange={(event) => commitText("start_date", event.target.value)} />}
-            </Field>
-            <Field label="Graduation">
-              <Input type="month" value={graduation}
-                onChange={(event) => commitText("graduation", event.target.value ? formatResumeDate(event.target.value) : "")} />
-            </Field>
-          </div>
-          <Field label="Salary expectation">
-            <Input defaultValue={text("salary")} maxLength={120} placeholder="$120,000" onBlur={(event) => commitText("salary", event.target.value)} />
-          </Field>
-          <Question label="Pronouns">
-            <ToggleGroup label="Pronouns" value={showPronounInput ? "other" : pronounPreset}
-              onValueChange={(choice) => {
-                if (choice === "other") {
-                  setPronounOther(true);
-                  if (pronounPreset) clear("pronouns");
-                  return;
-                }
-                setPronounOther(false);
-                save("pronouns", choice);
-              }}
-              onClear={() => { setPronounOther(false); clear("pronouns"); }}
-              options={[...PRONOUN_OPTIONS.map((option) => ({ value: option, label: option })), { value: "other" as const, label: "Other" }]} />
-            {showPronounInput && <Input aria-label="Your pronouns" defaultValue={pronounPreset ? "" : pronouns} maxLength={40}
-              onBlur={(event) => commitText("pronouns", event.target.value)} />}
-          </Question>
-        </Stack>
-      </Surface>
-    </Stack>
-
-    <Stack as="section" gap="2">
-      <Heading level={2} variant="section">Remembered</Heading>
-      {remembered.length === 0
-        ? <Text tone="ink-3">Answers from your applications show up here.</Text>
-        : <Surface variant="list" bleedOnPhone as="ul">
-          {remembered.map((answer, index) => <li key={answer.key} className={styles.item}>
-            {index > 0 && <Separator />}
-            <div className={styles.row}>
-              <button type="button" className={styles.rowMain} aria-expanded={editing === answer.key}
-                onClick={() => setEditing(editing === answer.key ? null : answer.key)}>
-                <Text as="span" weight="medium">{answer.label || "Untitled question"}</Text>
-                <Text as="span" size="sm" tone="ink-3" truncate>{display(answer.value)}</Text>
-              </button>
-              <IconButton icon={Trash} label={`Delete answer to ${answer.label || "this question"}`} size="sm" iconSize={16} onClick={() => remove(answer)} />
-            </div>
-            {editing === answer.key && <div className={styles.editor}>
-              <AnswerEditor answer={answer} onSave={(value) => save(answer.key, value)} onDone={() => setEditing(null)} />
-            </div>}
-          </li>)}
-        </Surface>}
-    </Stack>
-  </Stack>;
+    <SettingsGroup title="Remembered" list={remembered.length > 0}>
+      {remembered.length === 0 && <SettingsRow label="Answers from your applications show up here." />}
+      {remembered.map((answer) => <SettingsRow key={answer.key} as="li" label={answer.label || "Untitled question"}
+        detail={editing === answer.key ? undefined : truncate(display(answer.value))}
+        below={editing === answer.key
+          ? <AnswerEditor answer={answer} onSave={(value) => save(answer.key, value)} onDone={() => setEditing(null)} />
+          : undefined}>
+        <Button size="small" aria-label={`${editing === answer.key ? "Close" : "Edit"} answer to ${answer.label || "this question"}`}
+          onClick={() => setEditing(editing === answer.key ? null : answer.key)}>{editing === answer.key ? "Done" : "Edit"}</Button>
+        <IconButton look="quiet" icon={Trash} label={`Delete answer to ${answer.label || "this question"}`} onClick={() => remove(answer)} />
+      </SettingsRow>)}
+    </SettingsGroup>
+  </SettingsPage>;
 }
 
+const truncate = (value: string) => (value.length > 140 ? `${value.slice(0, 140)}…` : value);
+
 function Question({ label, children }: { label: string; children: React.ReactNode }) {
-  return <Stack gap="2">
-    <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
-    {children}
-  </Stack>;
+  return <SettingsRow label={label} layout="stack"><div className={styles.stack}>{children}</div></SettingsRow>;
+}
+
+/** A text field that saves when it loses focus, as the old defaultValue ones did. */
+function CommitText({ label, value, placeholder, maxLength, onCommit }: {
+  label: string; value: string; placeholder?: string; maxLength: number; onCommit: (value: string) => void;
+}) {
+  const [text, setText] = useState(value);
+  return <TextField aria-label={label} look="compact" value={text} placeholder={placeholder} maxLength={maxLength}
+    onChange={setText} onBlur={() => onCommit(text)} />;
 }
 
 /** Edits one remembered answer in place: yes/no as chips, lists as
@@ -220,17 +207,19 @@ function AnswerEditor({ answer, onSave, onDone }: { answer: SavedApplicationAnsw
   }
   if (Array.isArray(value)) {
     return <div className={styles.chips}>
-      {value.map((item) => <Button key={item} variant="secondary" size="compact" icon={X} aria-label={`Remove ${item}`}
+      {value.map((item) => <Button key={item} size="small" icon={X} aria-label={`Remove ${item}`}
         onClick={() => onSave(value.filter((candidate) => candidate !== item))}>{item}</Button>)}
     </div>;
   }
+  return <TextEditor answer={answer} value={value} onSave={onSave} onDone={onDone} />;
+}
+
+function TextEditor({ answer, value, onSave, onDone }: { answer: SavedApplicationAnswer; value: string; onSave: (value: ApplicationAnswerValue) => void; onDone: () => void }) {
   const long = value.length > 80 || value.includes("\n");
-  const commit = (raw: string) => { const next = raw.trim(); if (next && next !== value) onSave(next); };
-  return long
-    ? <Textarea aria-label={answer.label || "Answer"} defaultValue={value} maxLength={10000} autoFocus
-      onBlur={(event) => commit(event.target.value)} />
-    : <Input aria-label={answer.label || "Answer"} defaultValue={value === "decline" ? "" : value} maxLength={10000} autoFocus
-      placeholder={value === "decline" ? "Prefer not to say" : undefined}
-      onBlur={(event) => commit(event.target.value)}
-      onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); onDone(); } }} />;
+  const [text, setText] = useState(value === "decline" ? "" : value);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const commit = () => { const next = text.trim(); if (next && next !== value) onSave(next); };
+  return <TextField ref={field} aria-label={answer.label || "Answer"} look="compact" multiline={long} autoFocus maxLength={10000}
+    value={text} placeholder={value === "decline" ? "Prefer not to say" : undefined} onChange={setText} onBlur={commit}
+    onSubmit={long ? undefined : () => { field.current?.blur(); onDone(); }} />;
 }

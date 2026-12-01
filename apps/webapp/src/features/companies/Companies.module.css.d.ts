@@ -6,6 +6,7 @@ declare const styles: {
   readonly "count": string;
   readonly "error": string;
   readonly "filters": string;
+  readonly "find": string;
   readonly "item": string;
   readonly "meta": string;
   readonly "more": string;

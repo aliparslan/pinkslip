@@ -1,16 +1,14 @@
-import { useState } from "react";
-import { ArrowUUpLeft } from "@phosphor-icons/react";
+import { Fragment, useState } from "react";
 import { normalizeSearchProfile } from "@pinkslip/domain/search-profile";
 import { useApi, usePreferences, useUpdatePreferences } from "@pinkslip/data";
-import { Button, Heading, SaveStatus, Stack, Surface } from "../../kit";
+import { SaveStatus } from "../../kit";
+import { SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
 import { useAutosave } from "../settings/useAutosave";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import {
   ExperienceFields, MetroField, OtherLocations, RoleField, StageField, TitleFields, WorkFields,
-} from "./ProfileFields";
+} from "./PreferenceRows";
 import { resetProfile, type Profile } from "./profile";
-import settings from "../settings/Settings.module.css";
-import styles from "./Preferences.module.css";
 
 /** Job preferences (`JobsSection` + `SearchProfileFields`): roles, career
  * stage and experience, then where and how. Every change autosaves; the feed
@@ -41,40 +39,27 @@ function PreferencesForm({ initial }: { initial: Profile }) {
     },
   });
 
-  return <Stack gap="6">
-    <div className={settings.titleRow}>
-      <Heading level={1} variant="screen">Job preferences</Heading>
-      <SaveStatus phase={autosave.phase} onRetry={autosave.retry} />
-    </div>
-    <div key={generation} className={styles.sections}>
-      <Surface variant="card">
-        <Stack gap="5">
-          <Heading level={2} variant="section">What</Heading>
-          <RoleField profile={profile} onChange={change} />
-          <TitleFields profile={profile} onChange={change} />
-        </Stack>
-      </Surface>
-      <Surface variant="card">
-        <Stack gap="5">
-          <Heading level={2} variant="section">Experience</Heading>
-          <StageField profile={profile} onChange={change} />
-          <ExperienceFields profile={profile} onChange={change} />
-        </Stack>
-      </Surface>
-      <Surface variant="card">
-        <Stack gap="5">
-          <Heading level={2} variant="section">Where</Heading>
-          <WorkFields profile={profile} onChange={change} />
-          <MetroField profile={profile} onChange={change} />
-          <OtherLocations profile={profile} onChange={change} />
-        </Stack>
-      </Surface>
-    </div>
-    <div>
-      <Button variant="secondary" icon={ArrowUUpLeft} onClick={() => {
+  return <SettingsPage title="Job preferences" aside={<SaveStatus phase={autosave.phase} onRetry={autosave.retry} />}>
+    <Fragment key={generation}>
+      <SettingsGroup title="What">
+        <RoleField profile={profile} onChange={change} />
+        <TitleFields profile={profile} onChange={change} />
+      </SettingsGroup>
+      <SettingsGroup title="Experience">
+        <StageField profile={profile} onChange={change} />
+        <ExperienceFields profile={profile} onChange={change} />
+      </SettingsGroup>
+      <SettingsGroup title="Where">
+        <WorkFields profile={profile} onChange={change} />
+        <MetroField profile={profile} onChange={change} />
+        <OtherLocations profile={profile} onChange={change} />
+      </SettingsGroup>
+    </Fragment>
+    <SettingsGroup>
+      <SettingsRow label="Reset to defaults" tone="plain" onClick={() => {
         setProfile(resetProfile(profile));
         setGeneration((value) => value + 1);
-      }}>Reset to defaults</Button>
-    </div>
-  </Stack>;
+      }} />
+    </SettingsGroup>
+  </SettingsPage>;
 }

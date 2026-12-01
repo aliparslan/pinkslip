@@ -1,13 +1,11 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { EnvelopeSimple } from "@phosphor-icons/react";
 import { ApiError } from "@pinkslip/core/api";
 import { useDeleteAccount, useSession, useSignOut, useStartEmailCode, useUpdateName, useVerifyEmailCode } from "@pinkslip/data";
-import { Alert, AlertDialog, Badge, Button, Field, Heading, Input, SaveStatus, Stack, Surface, Text, toast } from "../../kit";
+import { AlertDialog, Badge, SaveStatus, toast } from "../../kit";
+import { Button, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
 import { useAutosave } from "../settings/useAutosave";
 import { clearResumeFile } from "../resume/resume-file";
-import settings from "../settings/Settings.module.css";
-import styles from "./Account.module.css";
 import { AppleMark } from "./AppleMark";
 
 const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -37,27 +35,21 @@ export function Account() {
     void navigate({ to: ".", search: (previous) => ({ ...previous, apple: undefined }), replace: true });
   }, [apple, navigate]);
 
-  return <Stack gap="6">
-    <Heading level={1} variant="screen">Account</Heading>
+  return <SettingsPage title="Account">
     {hasSession && <NameCard initial={session?.me?.user?.name ?? ""} />}
 
-    <Surface variant="card">
-      {signedIn ? <Stack gap="4">
-        <div className={settings.titleRow}>
-          <Stack gap="1">
-            <Text weight="medium">Signed in</Text>
-            <Text size="sm" tone="ink-3">
-              {account?.email ?? "Your account is active"}{account?.provider && ` · ${providerLabel[account.provider]}`}
-            </Text>
-          </Stack>
+    {signedIn ? <>
+      <SettingsGroup>
+        <SettingsRow label="Signed in"
+          detail={`${account?.email ?? "Your account is active"}${account?.provider ? ` · ${providerLabel[account.provider]}` : ""}`}>
           <Badge>Synced</Badge>
-        </div>
-        <div className={styles.actions}>
-          <Button variant="secondary" onClick={() => setConfirm("logout")}>Log out</Button>
-          <Button variant="danger" onClick={() => setConfirm("delete")}>Delete account</Button>
-        </div>
-      </Stack> : <EmailSignIn appleEnabled={session?.me?.features?.web_apple_sign_in_enabled ?? false} onRestart={hasSession ? () => setConfirm("restart") : undefined} />}
-    </Surface>
+        </SettingsRow>
+        <SettingsRow label="Log out" tone="plain" onClick={() => setConfirm("logout")} />
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingsRow label="Delete account" tone="danger" onClick={() => setConfirm("delete")} />
+      </SettingsGroup>
+    </> : <EmailSignIn appleEnabled={session?.me?.features?.web_apple_sign_in_enabled ?? false} onRestart={hasSession ? () => setConfirm("restart") : undefined} />}
 
     <AlertDialog
       open={confirm === "logout" || confirm === "restart"}
@@ -100,7 +92,7 @@ export function Account() {
         onError: () => toast.error("Couldn't delete your account. Try again."),
       })}
     />
-  </Stack>;
+  </SettingsPage>;
 }
 
 function NameCard({ initial }: { initial: string }) {
@@ -112,16 +104,12 @@ function NameCard({ initial }: { initial: string }) {
     ready: true,
     save: (next) => (next ? updateName.mutateAsync(next) : Promise.resolve()),
   });
-  return <Surface variant="card">
-    <Stack gap="2">
-      <div className={settings.titleRow}>
-        <Text size="sm" weight="medium" tone="ink-2">Name</Text>
-        <SaveStatus phase={autosave.phase} onRetry={autosave.retry} />
-      </div>
-      <Input aria-label="Name" autoComplete="name" placeholder="Your name" value={name} maxLength={80}
-        onChange={(event) => setName(event.target.value)} />
-    </Stack>
-  </Surface>;
+  return <SettingsGroup>
+    <SettingsRow label="Name" layout="field">
+      <TextField aria-label="Name" look="compact" autoComplete="name" placeholder="Your name" value={name} maxLength={80} onChange={setName} />
+      <SaveStatus phase={autosave.phase} onRetry={autosave.retry} />
+    </SettingsRow>
+  </SettingsGroup>;
 }
 
 function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appleEnabled: boolean }) {
@@ -137,57 +125,55 @@ function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appl
     onError: () => setError("Couldn't send the code. Try again."),
   });
 
-  return <Stack gap="4">
-    <Stack gap="1">
-      <Text weight="medium">Browsing as a guest</Text>
-      <Text size="sm" tone="ink-3">Sign in to keep your jobs and preferences on every device.</Text>
-    </Stack>
+  const submitEmail = () => {
+    const value = email.trim();
+    if (!looksLikeEmail(value)) {
+      setError(value ? "Enter a valid email address." : "Enter your email address.");
+      return;
+    }
+    setError(null);
+    send(value);
+  };
+  const submitCode = () => {
+    const value = code.trim();
+    if (!/^\d{6}$/.test(value)) {
+      setError("Enter the 6-digit code.");
+      return;
+    }
+    setError(null);
+    verify.mutate({ email: sentTo ?? "", code: value }, {
+      onError: (failure) => setError(failure instanceof ApiError && failure.status < 500 ? failure.message : "Couldn't sign in. Try again."),
+    });
+  };
+
+  return <>
+    <SettingsGroup>
+      <SettingsRow label="Browsing as a guest" detail="Sign in to keep your jobs and preferences on every device." />
+    </SettingsGroup>
     {appleEnabled && <form method="post" action="/api/v2/auth/apple/web/start">
-      <Button type="submit" variant="secondary" icon={AppleMark} fullWidth>Sign in with Apple</Button>
+      <Button type="submit" size="small" icon={AppleMark} fullWidth>Sign in with Apple</Button>
     </form>}
     {sentTo === null
-      ? <form className={styles.emailForm} noValidate onSubmit={(event) => {
-        event.preventDefault();
-        const value = email.trim();
-        if (!looksLikeEmail(value)) {
-          setError(value ? "Enter a valid email address." : "Enter your email address.");
-          return;
-        }
-        setError(null);
-        send(value);
-      }}>
-        <Field label="Email" error={error}>
-          <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false}
-            placeholder="you@example.com" value={email}
-            onChange={(event) => { setEmail(event.target.value); setError(null); }} />
-        </Field>
-        <Button type="submit" variant="primary" icon={EnvelopeSimple} pending={start.isPending}>Send code</Button>
+      ? <form noValidate onSubmit={(event) => { event.preventDefault(); submitEmail(); }}>
+        <SettingsGroup>
+          <SettingsRow label="Email" layout="field" error={error}>
+            <TextField aria-label="Email" look="compact" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
+              value={email} invalid={Boolean(error)} onChange={(value) => { setEmail(value); setError(null); }} />
+            <Button type="submit" variant="primary" size="small" disabled={start.isPending}>Send code</Button>
+          </SettingsRow>
+        </SettingsGroup>
       </form>
-      : <Stack gap="3">
-        <form className={styles.emailForm} noValidate onSubmit={(event) => {
-          event.preventDefault();
-          const value = code.trim();
-          if (!/^\d{6}$/.test(value)) {
-            setError("Enter the 6-digit code.");
-            return;
-          }
-          setError(null);
-          verify.mutate({ email: sentTo, code: value }, {
-            onError: (failure) => setError(failure instanceof ApiError && failure.status < 500 ? failure.message : "Couldn't sign in. Try again."),
-          });
-        }}>
-          <Field label="Code" error={error}>
-            <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits" value={code}
-              onChange={(event) => { setCode(event.target.value); setError(null); }} />
-          </Field>
-          <Button type="submit" variant="primary" pending={verify.isPending}>Sign in</Button>
-        </form>
-        {!error && <Alert tone="success">Code sent to {sentTo}.</Alert>}
-        <div className={styles.codeActions}>
-          <Button variant="secondary" size="compact" pending={start.isPending} onClick={() => send(sentTo)}>Resend code</Button>
-          <Button variant="secondary" size="compact" onClick={() => { setSentTo(null); setError(null); }}>Use another email</Button>
-        </div>
-      </Stack>}
-    {onRestart && <div><Button variant="secondary" size="compact" onClick={onRestart}>Start over</Button></div>}
-  </Stack>;
+      : <form noValidate onSubmit={(event) => { event.preventDefault(); submitCode(); }}>
+        <SettingsGroup note={!error && `Code sent to ${sentTo}.`}>
+          <SettingsRow label="Code" layout="field" error={error}>
+            <TextField aria-label="Code" look="compact" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits"
+              value={code} invalid={Boolean(error)} onChange={(value) => { setCode(value); setError(null); }} />
+            <Button type="submit" variant="primary" size="small" disabled={verify.isPending}>Sign in</Button>
+          </SettingsRow>
+          <SettingsRow label="Resend code" tone="plain" onClick={() => { if (!start.isPending) send(sentTo); }} />
+          <SettingsRow label="Use another email" tone="plain" onClick={() => { setSentTo(null); setError(null); }} />
+        </SettingsGroup>
+      </form>}
+    {onRestart && <SettingsGroup><SettingsRow label="Start over" tone="plain" onClick={onRestart} /></SettingsGroup>}
+  </>;
 }

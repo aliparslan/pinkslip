@@ -1,0 +1,21 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-6);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--ui-desk-type-page-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-page-line);
+}

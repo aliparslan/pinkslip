@@ -32,15 +32,34 @@ test("the wide rail has Companies, Profile and Settings, and no You", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Companies");
 });
 
-test("/settings/appearance changes the theme", async ({ page }) => {
+test("/settings/appearance's switch changes the theme", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/settings/appearance");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Appearance");
-  const theme = page.getByLabel("Theme", { exact: true });
-  await theme.selectOption("dark");
+  const theme = page.getByRole("radiogroup", { name: "Theme" });
+  await theme.getByRole("radio", { name: "Dark" }).click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.mode)).toBe("dark");
-  await theme.selectOption("light");
+  await expect(theme.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+  await theme.getByRole("radio", { name: "Light" }).click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.mode)).toBe("light");
+});
+
+test("the account's delete action asks first, and cancelling deletes nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const writes: { method: string; path: string }[] = [];
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await page.route("**/api/v2/me", (route) => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ user: { id: "u1", name: "Avery", role: "user", created_at: "2026-01-01" }, session: { state: "authenticated" },
+      account: { email: "avery@example.com", provider: "email" }, is_admin: false }),
+  }));
+  await page.goto("/settings/account");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const confirm = page.getByRole("alertdialog", { name: "Delete your account?" });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirm).toHaveCount(0);
+  expect(writes.filter((write) => write.method === "DELETE")).toEqual([]);
 });
 
 test("Jobs' … menu opens Job preferences", async ({ page }) => {

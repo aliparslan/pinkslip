@@ -1,0 +1,38 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-desk-space-10);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+/* Rows carry their own hairlines; the card clips their hover fills. */
+.card {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ui-desk-radius-card);
+  background: var(--ui-desk-raised);
+  box-shadow: 0 0 0 0.5px var(--ui-separator);
+  list-style: none;
+}
+
+.note {
+  margin: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}

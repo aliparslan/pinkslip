@@ -21,8 +21,8 @@
 
 .name {
   overflow: hidden;
-  color: var(--color-ink);
-  font-weight: 500;
+  color: var(--ui-ink);
+  font-weight: 400;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -149,4 +149,17 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
+}
+
+/* The Companies page: the search takes the line, the switch beside it. */
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.find > :first-child {
+  min-width: 0;
+  flex: 1 1 calc(var(--ui-desk-space-18) * 10);
 }

@@ -4,10 +4,9 @@ import type { Company } from "@pinkslip/core/api";
 import { companyCareersUrl } from "@pinkslip/domain/company-sources";
 import { useCompanies, useReportCompany, useRequestCompany, useSetCompanyHidden } from "@pinkslip/data";
 import {
-  Button, Dialog, EmptyState, Field, Heading, IconButton, Input, SearchInput, Separator, Stack, Surface, Tabs, Text,
-  Textarea, toast, UNDO_TOAST_DURATION,
+  Button as KitButton, Dialog, EmptyState, Field, Input, Stack, Textarea, toast, UNDO_TOAST_DURATION,
 } from "../../kit";
-import { CompanyLogo } from "../jobs/CompanyLogo";
+import { Button, CompanyLogo, IconButton, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Companies.module.css";
 
@@ -62,16 +61,15 @@ export function Companies() {
     onError: () => toast.error(hidden ? "Couldn't hide that company. Try again." : "Couldn't restore that company. Try again."),
   });
 
-  return <Stack gap="5">
-    <Heading level={1} variant="screen">Companies</Heading>
-    <Stack gap="3">
-      <SearchInput aria-label="Search companies" placeholder="Search companies" value={query}
-        onChange={(event) => search(event.target.value)} />
-      <Tabs<View> label="Companies" value={view} onValueChange={(next) => { setView(next); setLimit(COMPANY_PAGE_SIZE); }} tabs={[
+  return <SettingsPage title="Companies">
+    <div className={styles.find}>
+      <SearchField aria-label="Search companies" placeholder="Search companies" value={query}
+        onChange={(event) => search(event.target.value)} onClear={() => search("")} />
+      <Segmented label="Companies" value={view} onChange={(next) => { setView(next); setLimit(COMPANY_PAGE_SIZE); }} options={[
         { value: "all", label: "All" },
-        { value: "hidden", label: "Hidden", count: hiddenCount || undefined },
+        { value: "hidden", label: hiddenCount ? `Hidden ${hiddenCount}` : "Hidden" },
       ]} />
-    </Stack>
+    </div>
 
     {companies.isPending ? <PageLoading label="Loading companies" />
       : companies.isError && !companies.data
@@ -79,43 +77,33 @@ export function Companies() {
       : shown.length === 0 && !offerRequest
         ? <EmptyState icon={view === "hidden" ? EyeSlash : Buildings} title={view === "hidden" ? "No hidden companies" : "No companies found"}
           message={view === "hidden" ? "Companies you hide from jobs show up here." : "Try a different name."} />
-      : <Stack gap="4">
-        <Surface variant="list" bleedOnPhone as="ul">
-          {shown.slice(0, limit).map((company, index) => <li key={company.id} className={styles.item}>
-            {index > 0 && <Separator />}
-            <div className={styles.row}>
-              <CompanyLogo name={company.name} domain={company.website} size={32} />
-              <CompanyName company={company} />
-              {company.blocked
-                ? <Button variant="secondary" size="compact" icon={ArrowUUpLeft} aria-label={`Restore ${company.name}`}
-                  onClick={() => hide(company, false)}>Restore</Button>
-                : <span className={styles.actions}>
-                  <IconButton icon={Flag} label={`Report a problem with ${company.name}`} size="sm" iconSize={16} onClick={() => setReporting(company)} />
-                  <IconButton icon={EyeSlash} label={`Hide ${company.name}`} size="sm" iconSize={16} onClick={() => hide(company, true)} />
-                </span>}
-            </div>
-          </li>)}
-          {offerRequest && <li className={styles.item}>
-            {shown.length > 0 && <Separator />}
-            <button type="button" className={styles.request} onClick={() => setRequesting(candidate)}>
-              <span className={styles.copy}>
-                <Text as="span" weight="medium">Request “{candidate}”</Text>
-                <Text as="span" size="sm" tone="ink-3">Not seeing it? Pinkslip will look into adding it.</Text>
-              </span>
-              <Plus size={17} weight="bold" aria-hidden />
-            </button>
-          </li>}
-        </Surface>
+      : <>
+        <SettingsGroup list>
+          {shown.slice(0, limit).map((company) => <SettingsRow key={company.id} as="li"
+            leading={<CompanyLogo name={company.name} domain={company.website} size="card" />}
+            label={<CompanyName company={company} />}>
+            {company.blocked
+              ? <Button size="small" icon={ArrowUUpLeft} aria-label={`Restore ${company.name}`} onClick={() => hide(company, false)}>Restore</Button>
+              : <>
+                <IconButton look="quiet" icon={Flag} label={`Report a problem with ${company.name}`} onClick={() => setReporting(company)} />
+                <IconButton look="quiet" icon={EyeSlash} label={`Hide ${company.name}`} onClick={() => hide(company, true)} />
+              </>}
+          </SettingsRow>)}
+          {offerRequest && <SettingsRow as="li" tone="plain" label={`Request “${candidate}”`}
+            detail="Not seeing it? Pinkslip will look into adding it." onClick={() => setRequesting(candidate)}>
+            <Plus size={16} weight="bold" aria-hidden />
+          </SettingsRow>}
+        </SettingsGroup>
         {shown.length > limit && <div className={styles.more}>
-          <Button variant="secondary" onClick={() => setLimit(limit + COMPANY_PAGE_SIZE)}>
+          <Button size="small" onClick={() => setLimit(limit + COMPANY_PAGE_SIZE)}>
             Show {Math.min(COMPANY_PAGE_SIZE, shown.length - limit)} more
           </Button>
         </div>}
-      </Stack>}
+      </>}
 
     <ReportCompanyDialog company={reporting} onClose={() => setReporting(null)} />
     <RequestCompanyDialog name={requesting} onClose={() => setRequesting(null)} />
-  </Stack>;
+  </SettingsPage>;
 }
 
 function ReportCompanyDialog({ company, onClose }: { company: Company | null; onClose: () => void }) {
@@ -127,10 +115,10 @@ function ReportCompanyDialog({ company, onClose }: { company: Company | null; on
       <Field label="What's wrong?" optional>
         <Textarea value={notes} maxLength={1000} placeholder="Jobs are missing or out of date" onChange={(event) => setNotes(event.target.value)} />
       </Field>
-      <Button variant="primary" fullWidth pending={report.isPending} onClick={() => company && report.mutate({ companyId: company.id, notes: notes.trim() }, {
+      <KitButton variant="primary" fullWidth pending={report.isPending} onClick={() => company && report.mutate({ companyId: company.id, notes: notes.trim() }, {
         onSuccess: () => { toast.success(`Report sent for ${company.name}`); setNotes(""); onClose(); },
         onError: () => toast.error("Couldn't send that report. Try again."),
-      })}>Send report</Button>
+      })}>Send report</KitButton>
     </Stack>
   </Dialog>;
 }
@@ -167,6 +155,6 @@ function RequestCompanyForm({ initialName, onClose }: { initialName: string; onC
     <Field label="Notes" optional>
       <Textarea value={details} maxLength={1000} onChange={(event) => setDetails(event.target.value)} />
     </Field>
-    <Button variant="primary" fullWidth pending={request.isPending} onClick={submit}>Send request</Button>
+    <KitButton variant="primary" fullWidth pending={request.isPending} onClick={submit}>Send request</KitButton>
   </Stack>;
 }

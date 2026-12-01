@@ -1,48 +1,4 @@
-/* The resume overview's record rows and the record editors. */
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-  min-height: var(--control-height);
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-.row:active {
-  background: var(--color-bg-sunken);
-  transition-duration: 0ms;
-  transition-delay: calc(var(--duration-instant) / 2);
-}
-
-.row:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover {
-    background: var(--color-bg-sunken);
-  }
-}
-
-.rowCopy {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.chevron {
-  color: var(--color-ink-4);
-}
-
+/* The record editors. */
 .pair {
   display: grid;
   gap: var(--space-4);
@@ -104,4 +60,19 @@
 
 .hidden {
   display: none;
+}
+
+/* The overview's record rows put detail and a bullet on lines of their own. */
+.line {
+  display: block;
+}
+
+/* A PDF dropped on the import row reads it, as Import from PDF does. */
+.drop {
+  border-radius: var(--ui-desk-radius-card);
+  transition: box-shadow var(--ui-desk-motion-hover) ease-out;
+}
+
+.drop[data-over] {
+  box-shadow: 0 0 0 2px var(--ui-accent);
 }

@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Bell, Export } from "@phosphor-icons/react";
+import { Bell } from "@phosphor-icons/react";
 import { useApi, usePreferences, usePushSettings, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
-import { Alert, Button, Heading, Separator, Stack, Surface, Switch, Text, toast } from "../../kit";
+import { toast } from "../../kit";
+import { Button, SettingsGroup, SettingsPage, SettingsRow, Switch } from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { enablePush, usePushStatus, type PushStatus } from "./push";
-import styles from "../settings/Settings.module.css";
 
-const statusLabel: Record<PushStatus, { text: string; tone?: "good" | "warn" }> = {
-  enabled: { text: "On", tone: "good" },
+const statusLabel: Record<PushStatus, { text: string }> = {
+  enabled: { text: "On" },
   disabled: { text: "Off" },
   promptable: { text: "Off" },
-  denied: { text: "Blocked", tone: "warn" },
+  denied: { text: "Blocked" },
   "requires-install": { text: "Add to Home Screen first" },
   unsupported: { text: "Not available in this browser" },
 };
@@ -70,40 +70,24 @@ export function Alerts() {
     ).finally(() => setTesting(null));
   };
 
-  const device = registrationFailed ? { text: "Needs setup", tone: "warn" as const } : status ? statusLabel[status] : null;
+  const device = registrationFailed ? { text: "Needs setup" } : status ? statusLabel[status] : null;
   const canEnable = registrationFailed || status === "promptable" || status === "disabled";
 
-  return <Stack gap="6">
-    <Heading level={1} variant="screen">Alerts</Heading>
-    <Surface variant="list" bleedOnPhone>
-      <div className={styles.row}>
-        <Text weight="medium">Job alerts</Text>
+  return <SettingsPage title="Alerts">
+    <SettingsGroup note={status === "requires-install" ? "Add Pinkslip to your Home Screen: on iPhone, tap Share, then Add to Home Screen. Open Pinkslip from there to turn on alerts."
+      : status === "denied" ? "Notifications are blocked for this site. Allow them in your browser’s site settings, then come back." : undefined}>
+      <SettingsRow label="Job alerts">
         <Switch label="Job alerts" checked={alertsOn} onCheckedChange={setAlerts} />
-      </div>
-      <Separator />
-      <div className={styles.row}>
-        <div className={styles.copy}>
-          <Text weight="medium">This device</Text>
-          {device && <span className={styles.status} data-tone={device.tone}>{device.text}</span>}
-        </div>
-        {canEnable && <Button variant="secondary" size="compact" icon={Bell} pending={enabling} onClick={() => void enableDevice()}>
+      </SettingsRow>
+      <SettingsRow label="This device" detail={device?.text}>
+        {canEnable && <Button size="small" icon={Bell} disabled={enabling} onClick={() => void enableDevice()}>
           {registrationFailed ? "Retry" : "Turn on"}
         </Button>}
-      </div>
-      {status === "enabled" && !registrationFailed && <>
-        <Separator />
-        <div className={styles.row}>
-          <Text weight="medium">Send a test</Text>
-          <div className={styles.actions}>
-            <Button variant="secondary" size="compact" pending={testing === 0} disabled={testing !== null} onClick={() => sendTest(0)}>Now</Button>
-            <Button variant="secondary" size="compact" pending={testing === 5} disabled={testing !== null} onClick={() => sendTest(5)}>In 5 seconds</Button>
-          </div>
-        </div>
-      </>}
-    </Surface>
-    {status === "requires-install" && <Alert tone="warning" icon={Export} title="Add Pinkslip to your Home Screen">
-      On iPhone, tap Share, then Add to Home Screen. Open Pinkslip from there to turn on alerts.
-    </Alert>}
-    {status === "denied" && <Alert tone="warning">Notifications are blocked for this site. Allow them in your browser’s site settings, then come back.</Alert>}
-  </Stack>;
+      </SettingsRow>
+      {status === "enabled" && !registrationFailed && <SettingsRow label="Send a test">
+        <Button size="small" disabled={testing !== null} onClick={() => sendTest(0)}>Now</Button>
+        <Button size="small" disabled={testing !== null} onClick={() => sendTest(5)}>In 5 seconds</Button>
+      </SettingsRow>}
+    </SettingsGroup>
+  </SettingsPage>;
 }

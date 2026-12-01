@@ -1,0 +1,43 @@
+/* A control at Matter's 30: the value, a faint caret, the hover tint. */
+.trigger {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--ui-desk-size-control);
+  align-items: center;
+  padding: 0 var(--ui-space-2) 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-fill);
+  color: var(--ui-ink);
+  cursor: pointer;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-menu-size);
+  gap: var(--ui-desk-space-6);
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.trigger svg {
+  flex: none;
+  color: var(--ui-ink-3);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.trigger[data-popup-open] {
+  background: var(--ui-desk-selected);
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    background: color-mix(in oklch, var(--ui-fill) 70%, var(--ui-ink-4));
+  }
+}
