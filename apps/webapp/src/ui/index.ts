@@ -38,3 +38,4 @@ export { SettingsGroup, type SettingsGroupProps } from "./SettingsGroup";
 export { SettingsRow, type SettingsRowLinkProps, type SettingsRowProps } from "./SettingsRow";
 export { Switch, type SwitchProps } from "./Switch";
 export { MultiSelect, Select, type MultiSelectProps, type SelectOption, type SelectProps } from "./Select";
+export { StageMark, type StageMarkKind } from "./StageMark";

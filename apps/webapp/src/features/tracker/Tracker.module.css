@@ -74,24 +74,30 @@
   width: calc(var(--ui-desk-size-control) + var(--ui-size-gutter) + var(--ui-space-1));
 }
 
+/* Shares, so a wide window spreads every column a little rather than
+   leaving one long gap after Role. */
 .table col[data-col="company"] {
-  width: 22%;
+  width: 25%;
+}
+
+.table col[data-col="role"] {
+  width: 29%;
 }
 
 .table col[data-col="stage"] {
-  width: 128px;
+  width: 14%;
 }
 
 .table col[data-col="moved"] {
-  width: 112px;
+  width: 9%;
 }
 
 .table col[data-col="next"] {
-  width: 220px;
+  width: 14%;
 }
 
 .table col[data-col="applied"] {
-  width: 112px;
+  width: 9%;
 }
 
 .table th {
@@ -223,5 +229,25 @@
 
   .table col[data-col="company"] {
     width: auto;
+  }
+}
+
+/* The stage's ring beside its name, as the app's Tracker shows it. */
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-desk-space-6);
+}
+
+/* Pick boxes wait until a row is pointed at, focused or picking has begun,
+   as Matter's do. */
+@media (hover: hover) and (pointer: fine) {
+  .table:not([data-picking]) .pick > * {
+    opacity: 0;
+    transition: opacity var(--ui-desk-motion-row-actions) ease-out;
+  }
+
+  .table tr:is(:hover, :focus-within) .pick > * {
+    opacity: 1;
   }
 }

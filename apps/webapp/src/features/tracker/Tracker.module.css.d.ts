@@ -16,6 +16,7 @@ declare const styles: {
   readonly "role": string;
   readonly "root": string;
   readonly "spacer": string;
+  readonly "stage": string;
   readonly "table": string;
   readonly "title": string;
 };

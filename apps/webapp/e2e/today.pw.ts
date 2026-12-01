@@ -109,7 +109,10 @@ test("the next step's date is saved from its field", async ({ page }) => {
   await open(page, busyDay, (write) => writes.push(write));
   await page.goto("/applications/app-upcoming?from=today");
   await expect(page.getByRole("heading", { level: 1, name: "New Grad Engineer" })).toBeVisible();
-  await page.getByLabel("Assessment due date").fill("2026-12-15");
+  // The date reads as words on its button; the browser's picker sets the
+  // input underneath, so the test sets it the same way.
+  await expect(page.getByRole("button", { name: /^Assessment due date: / })).toBeVisible();
+  await page.getByRole("button", { name: /^Assessment due date: / }).locator("xpath=following-sibling::input").fill("2026-12-15");
   await expect.poll(() => writes.find((write) => write.path === "/applications/app-upcoming")?.body).toEqual({ stage_date: "2026-12-15" });
 });
 

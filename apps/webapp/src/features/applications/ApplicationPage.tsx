@@ -142,17 +142,15 @@ function NextStep({ application }: { application: ApplicationDetail }) {
   return <section className={styles.section} aria-labelledby="next-title">
     <Text as="h2" role="footnote" weight="medium" tone="ink-2" id="next-title">Next</Text>
     <div className={styles.next}>
-      <span className={styles.tile}>{facts ? <DateTile month={facts.month} day={facts.day} /> : <span className={styles.emptyTile} aria-hidden />}</span>
+      {/* With a date: its tile, the step, and the date as words to change it.
+          Without: what to add, and Add date (owner, 2026-11-30: no empty
+          placeholders). */}
+      {facts && <span className={styles.tile}><DateTile month={facts.month} day={facts.day} /></span>}
       <div className={styles.nextText}>
-        {facts
-          ? <>
-            <Text weight="medium">{title}</Text>
-            <Text role="subhead" tone="ink-2">{facts.time ? `${facts.when} · ${facts.time}` : facts.when}</Text>
-          </>
-          : <Text tone="ink-2">{addLabel}</Text>}
+        <Text role="subhead" weight={facts ? "medium" : "regular"} tone={facts ? "ink" : "ink-2"}>{facts ? title : addLabel}</Text>
       </div>
       <DateField aria-label={facts ? `${title} date` : addLabel} time={stage === "interview"} value={stageDateField(stage, stored)}
-        onChange={(value) => { if (value) save(stageDateFromField(stage, value)); }} />
+        look={facts ? "quiet" : "field"} onChange={(value) => { if (value) save(stageDateFromField(stage, value)); }} />
       {stored && <Button variant="plain" size="small" onClick={() => save(null)}>Remove</Button>}
     </div>
   </section>;
@@ -188,12 +186,12 @@ function Timeline({ application, stamps }: { application: ApplicationDetail; sta
       {stamps.map((stamp, index) => <li key={`${stamp.stage}-${index}`} className={styles.step} data-now={stamp === latest || undefined}>
         <span className={styles.dot} aria-hidden />
         <span className={styles.stepText}>
-          <Text weight={stamp === latest ? "medium" : "regular"}>{stageLabel(stamp.stage)}</Text>
+          <Text role="subhead" weight={stamp === latest ? "medium" : "regular"}>{stageLabel(stamp.stage)}</Text>
           {stamp.email && <Text role="footnote" tone="ink-3">From an email</Text>}
         </span>
         {stamp.email && stamp === latest && <Button variant="text" size="small" onClick={() => setAsking(stamp as Stamp & { email: NonNullable<Stamp["email"]> })}>Not right?</Button>}
         {stamp.eventId
-          ? <DateField aria-label={`${stageLabel(stamp.stage)} date`} value={stepDayField(stamp.occurredAt)}
+          ? <DateField aria-label={`${stageLabel(stamp.stage)} date`} value={stepDayField(stamp.occurredAt)} look="quiet"
             onChange={(value) => {
               const day = stepDayFromField(value);
               if (day && stamp.eventId) stepDate.mutate({ id: application.id, eventId: stamp.eventId, day }, { onError: () => toast.error("Couldn't change the date. Try again.") });

@@ -4,7 +4,7 @@ import { Path } from "@phosphor-icons/react";
 import type { Application } from "@pinkslip/core/api";
 import { useApplications, useRemoveApplication, useUpdateApplication } from "@pinkslip/data";
 import { AlertDialog, toast, VisuallyHidden } from "../../kit";
-import { ButtonLink, CompanyLogo, Menu, MenuChoice, MenuItem, PickBox, SortButton, Text, ToolbarButton } from "../../ui";
+import { ButtonLink, CompanyLogo, Menu, MenuChoice, MenuItem, PickBox, SortButton, StageMark, Text, ToolbarButton } from "../../ui";
 import { useProvideCommands } from "../commands/registry";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";
@@ -176,7 +176,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
           <ButtonLink size="small" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
         </div>
       </div>
-      : <table className={styles.table} aria-label="Applications">
+      : <table className={styles.table} aria-label="Applications" data-picking={picked.length > 0 || undefined}>
         <colgroup>
           <col className={styles.colPick} />
           {columns.map((column) => <col key={column.key} data-col={column.key} />)}
@@ -209,7 +209,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
                 </span>
               </td>
               <td data-col="role" className={styles.role}>{jobTitle(application)}</td>
-              <td data-col="stage" className={styles.quiet}>{stageLabel(application.stage)}</td>
+              <td data-col="stage" className={styles.quiet}><span className={styles.stage}><StageMark stage={application.stage} />{stageLabel(application.stage)}</span></td>
               <td data-col="moved" className={styles.quiet} title={shortDate(application.stage_changed_at)}>{movedAge(application.stage_changed_at, now)}</td>
               <td data-col="next" className={styles.quiet}>{next ? `${next.label} · ${next.date}` : ""}</td>
               <td data-col="applied" className={styles.quiet}>{application.applied_at ? shortDate(application.applied_at) : ""}</td>

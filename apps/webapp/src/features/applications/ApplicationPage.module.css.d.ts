@@ -2,7 +2,6 @@
 declare const styles: {
   readonly "column": string;
   readonly "dot": string;
-  readonly "emptyTile": string;
   readonly "heading": string;
   readonly "identity": string;
   readonly "next": string;

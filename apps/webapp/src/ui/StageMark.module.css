@@ -1,0 +1,22 @@
+/* Colour only where something's happening; Saved and Applied in ink-2, the
+   endings in ink-3, as the app's marks. */
+.root {
+  flex: none;
+  color: var(--ui-ink-2);
+}
+
+.root[data-stage="assessment"] {
+  color: var(--ui-stage-assessment);
+}
+
+.root[data-stage="interview"] {
+  color: var(--ui-stage-interview);
+}
+
+.root[data-stage="offer"] {
+  color: var(--ui-good);
+}
+
+.root:is([data-stage="closed"], [data-stage="rejected"], [data-stage="withdrawn"], [data-stage="ghosted"]) {
+  color: var(--ui-ink-3);
+}
