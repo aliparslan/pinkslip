@@ -29,13 +29,23 @@ export interface PickedCommands {
   clear: () => void;
 }
 
+/** Applications picked in Tracker's table. */
+export interface TrackerCommands {
+  count: number;
+  /** The stages Move to offers; running one moves every picked application. */
+  moveTo: readonly { label: string; run: () => void }[];
+  remove: () => void;
+  clear: () => void;
+}
+
 interface Slots {
   job: JobCommands;
   picked: PickedCommands;
+  tracker: TrackerCommands;
 }
 type Slot = keyof Slots;
 
-const providers: { [S in Slot]: Array<() => Slots[S]> } = { job: [], picked: [] };
+const providers: { [S in Slot]: Array<() => Slots[S]> } = { job: [], picked: [], tracker: [] };
 const listeners = new Set<() => void>();
 let version = 0;
 const emit = () => { version += 1; for (const listener of listeners) listener(); };

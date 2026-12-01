@@ -20,12 +20,15 @@ export function Commands() {
   const navigate = useNavigate();
   const open = usePaletteOpen();
   const picked = useCommandSlot("picked");
+  const tracker = useCommandSlot("tracker");
   const job = useCommandSlot("job");
   const page = useMatches({ select: (matches) => matches.at(-1)?.staticData?.page });
 
   const go = (place: Place) => {
     if (place === "jobs") return navigate({ to: "/jobs", search: rememberedFeedSearch() });
-    const to = { tracker: "/library/saved", companies: "/companies", profile: "/profile/resume", settings: "/settings/account" } as const;
+    // Today is another worker's route; an href needs no route tree entry of its own.
+    if (place === "today") return navigate({ href: "/today" });
+    const to = { tracker: "/tracker", companies: "/companies", profile: "/profile/resume", settings: "/settings/account" } as const;
     return navigate({ to: to[place] });
   };
   // Search is its own page, carrying Jobs' filters.
@@ -38,11 +41,11 @@ export function Commands() {
 
   // The palette is built as it opens, from what the page offers then.
   const groups = useMemo(
-    () => (open ? commandGroups({ go: (place) => void go(place), search, shortcuts, job, picked }) : []),
+    () => (open ? commandGroups({ go: (place) => void go(place), search, shortcuts, job, picked, tracker }) : []),
     // The closures are remade every render; opening is the cue to take them.
     [open],
   );
-  const crumb = picked ? `${picked.count} jobs` : job ? job.company
+  const crumb = tracker ? `${tracker.count} picked` : picked ? `${picked.count} jobs` : job ? job.company
     : page?.rail ? rails[page.rail] : page?.root ? roots[page.root] : page?.title ?? "Pinkslip";
   return <CommandPalette open={open} onOpenChange={setPaletteOpen} crumb={crumb} groups={groups} />;
 }

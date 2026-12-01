@@ -25,6 +25,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShortcutsRouteImport } from './routes/shortcuts'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as YouRouteImport } from './routes/you'
 import { Route as SplitSearchRouteImport } from './routes/_split.search'
@@ -140,6 +141,11 @@ const SupportRoute = SupportRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackerRoute = TrackerRouteImport.update({
+  id: '/tracker',
+  path: '/tracker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/tracker': typeof TrackerRoute
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
   '/search': typeof SplitSearchRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/tracker': typeof TrackerRoute
   '/welcome': typeof WelcomeRoute
   '/search': typeof SplitSearchRoute
   '/admin/inbox': typeof AdminInboxRoute
@@ -451,6 +459,7 @@ export interface FileRoutesById {
   '/shortcuts': typeof ShortcutsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/tracker': typeof TrackerRoute
   '/welcome': typeof WelcomeRoute
   '/you': typeof YouRouteWithChildren
   '/_split/search': typeof SplitSearchRoute
@@ -507,6 +516,7 @@ export interface FileRouteTypes {
     | '/shortcuts'
     | '/support'
     | '/terms'
+    | '/tracker'
     | '/welcome'
     | '/you'
     | '/search'
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/shortcuts'
     | '/support'
     | '/terms'
+    | '/tracker'
     | '/welcome'
     | '/search'
     | '/admin/inbox'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/shortcuts'
     | '/support'
     | '/terms'
+    | '/tracker'
     | '/welcome'
     | '/you'
     | '/_split/search'
@@ -668,6 +680,7 @@ export interface RootRouteChildren {
   ShortcutsRoute: typeof ShortcutsRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  TrackerRoute: typeof TrackerRoute
   WelcomeRoute: typeof WelcomeRoute
   YouRoute: typeof YouRouteWithChildren
   ApplicationsApplicationIdRoute: typeof ApplicationsApplicationIdRoute
@@ -789,6 +802,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracker': {
+      id: '/tracker'
+      path: '/tracker'
+      fullPath: '/tracker'
+      preLoaderRoute: typeof TrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -1173,6 +1193,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShortcutsRoute: ShortcutsRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  TrackerRoute: TrackerRoute,
   WelcomeRoute: WelcomeRoute,
   YouRoute: YouRouteWithChildren,
   ApplicationsApplicationIdRoute: ApplicationsApplicationIdRoute,

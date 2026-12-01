@@ -1,0 +1,63 @@
+/* A toolbar's text button, Matter's quiet kind. */
+.root {
+  display: inline-flex;
+  height: var(--ui-desk-size-control);
+  flex: none;
+  align-items: center;
+  padding: 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-desk-radius-control);
+  background: transparent;
+  color: var(--ui-ink-2);
+  cursor: pointer;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-menu-size);
+  font-weight: 500;
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-menu-line);
+  transition:
+    background-color var(--ui-desk-motion-hover) ease-out,
+    color var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-press) ease-out;
+  white-space: nowrap;
+}
+
+.root:active:not(:disabled) {
+  transform: scale(var(--ui-desk-motion-press-scale));
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.root[data-tone="danger"] {
+  color: var(--ui-bad);
+}
+
+.root:disabled {
+  color: var(--ui-ink-3);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover:not(:disabled),
+  .root[data-popup-open] {
+    background: var(--ui-desk-hover);
+    color: var(--ui-ink);
+  }
+
+  .root[data-tone="danger"]:hover:not(:disabled) {
+    color: var(--ui-bad);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+
+  .root:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,4 +1,4 @@
-export type Place = "jobs" | "tracker" | "companies" | "profile" | "settings";
+export type Place = "today" | "jobs" | "tracker" | "companies" | "profile" | "settings";
 
 export interface GlobalKeyHandlers {
   palette: () => void;
@@ -9,7 +9,7 @@ export interface GlobalKeyHandlers {
 
 const SEQUENCE_MS = 1000;
 // G then one of these; Settings has ⌘, instead.
-const places = { j: "jobs", t: "tracker", c: "companies", p: "profile" } as const;
+const places = { d: "today", j: "jobs", t: "tracker", c: "companies", p: "profile" } as const;
 
 /** A field, menu or dialog has the keyboard: single keys are its own. */
 export const holdsKeys = (target: EventTarget | null) =>
@@ -17,7 +17,7 @@ export const holdsKeys = (target: EventTarget | null) =>
 
 /**
  * The site-wide keys (owner, 2026-11-30, after Matter): ⌘K, ⌘, "?" and "/" (Search), and
- * G then J, T, C or P to go to Jobs, Tracker, Companies or Profile. ⌘ keys work anywhere; the
+ * G then D, J, T, C or P to go to Today, Jobs, Tracker, Companies or Profile. ⌘ keys work anywhere; the
  * single keys wait for no field to have focus. Runs in capture so G's second
  * key doesn't also step the job list. Returns the way to take it off.
  */

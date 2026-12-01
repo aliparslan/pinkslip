@@ -23,6 +23,9 @@ export const pages = {
   "/search": { title: "Search", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true, rail: "search" },
   "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },
   "/tailor/$jobId": { title: "Tailor resume", shell: "consumer", depth: 2, root: "jobs", access: "personal" },
+  // Tracker as a table (owner, 2026-11-30): the whole window, no list beside a
+  // job. `split` here only gives it the full-bleed main column.
+  "/tracker": { title: "Tracker", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/library/saved": { title: "Saved", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/library/applied": { title: "Applied", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/you": { title: "You", shell: "consumer", depth: 0, root: "you", access: "personal" },
@@ -74,7 +77,7 @@ export type SectionPath = typeof youPages[number] | typeof libraryPages[number] 
 
 export function pageHead(page: PageMetadata) {
   const title = page.shell === "admin" ? `Admin · ${page.title}`
-    : page.root === "library" ? `Tracker · ${page.title}` : page.title;
+    : page.root === "library" && page.title !== "Tracker" ? `Tracker · ${page.title}` : page.title;
   return { meta: [{ title: `${title} · Pinkslip` }] };
 }
 

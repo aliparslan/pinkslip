@@ -12,6 +12,7 @@ export interface ShortcutGroup {
 export const shortcutGroups: readonly ShortcutGroup[] = [
   { title: "Go to", shortcuts: [
     { action: "Command palette", keys: ["⌘", "K"] },
+    { action: "Today", keys: ["G", "D"] },
     { action: "Jobs", keys: ["G", "J"] },
     { action: "Tracker", keys: ["G", "T"] },
     { action: "Companies", keys: ["G", "C"] },
@@ -31,6 +32,15 @@ export const shortcutGroups: readonly ShortcutGroup[] = [
     { action: "Save or unsave", keys: ["S"] },
     { action: "Not interested", keys: ["H"] },
     { action: "Undo not interested", keys: ["Z"] },
+  ] },
+  { title: "Tracker", shortcuts: [
+    { action: "Next application", keys: ["J"] },
+    { action: "Previous application", keys: ["K"] },
+    { action: "Open the application", keys: ["↩"] },
+    { action: "Pick the application", keys: ["X"] },
+    { action: "Pick a range", keys: ["⇧", "Click"] },
+    { action: "Pick every application shown", keys: ["⌘", "A"] },
+    { action: "Clear the picked", keys: ["Esc"] },
   ] },
   { title: "Select", shortcuts: [
     { action: "Pick the open job", keys: ["X"] },

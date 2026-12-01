@@ -57,7 +57,7 @@ test("G then P goes to Profile, G then C to Companies, G then J and T to Jobs an
   await expect(page).toHaveURL(/\/companies$/);
   await page.keyboard.press("g");
   await page.keyboard.press("t");
-  await expect(page).toHaveURL(/\/library\/saved/);
+  await expect(page).toHaveURL(/\/tracker$/);
   await page.keyboard.press("g");
   await page.keyboard.press("j");
   await expect(page).toHaveURL(/\/jobs$/);
