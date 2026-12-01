@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { BotMark } from "./BotMark";
 import { CompanyLogo } from "./CompanyLogo";
 import styles from "./JobRow.module.css";
@@ -67,6 +67,23 @@ export interface JobRowProps {
  * place on hover.
  */
 export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, last, density = "line", render }: JobRowProps) {
+  // The title fades out only when it's actually cut short (owner, 2026-11-30:
+  // a fade on a title that fits read as a rendering fault). Checked again
+  // whenever the title's box changes, so dragging the list wider unfades it.
+  const titleRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = titleRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const check = () => {
+      const cut = node.scrollWidth > node.clientWidth + 1;
+      if (cut) node.dataset.cut = "";
+      else delete node.dataset.cut;
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [title]);
   const bot = sends ? <span className={styles.bot} title={sends}><BotMark size={16} label={sends} /></span> : null;
   return render({
     className: styles.row,
@@ -79,7 +96,7 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
       <span className={styles.logo}><CompanyLogo name={company} domain={domain} /></span>
       <span className={styles.text}>
         <span className={styles.lead}>
-          <span className={styles.title}>{unread && <span className={styles.hidden}>Unread, </span>}{title}</span>
+          <span ref={titleRef} className={styles.title}>{unread && <span className={styles.hidden}>Unread, </span>}{title}</span>
           <span className={styles.end} data-row-end="">
             {bot}
             {age && <span className={styles.age}>

@@ -264,8 +264,12 @@
   .row[data-density="two"] .title {
     display: block;
     overflow: hidden;
-    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - 54px), transparent calc(100% - 14px));
     white-space: nowrap;
+  }
+
+  /* Only a title that's cut short fades (JobRow marks it `data-cut`). */
+  .row[data-density="two"] .title[data-cut] {
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - 54px), transparent calc(100% - 14px));
   }
 
   .row[data-density="two"] :is(.facts, .end) {
