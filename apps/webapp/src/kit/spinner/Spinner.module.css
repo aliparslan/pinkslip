@@ -1,9 +1,11 @@
+/* Wears the new kit's look: the glyph in the text's own colour (ink-3 beside quiet text), after a 280ms beat so a
+   quick wait never flashes one. */
 .root {
   flex-shrink: 0;
   opacity: 0;
   animation:
     spin 1s linear infinite,
-    reveal var(--duration-instant) var(--ease-standard) 280ms both;
+    reveal var(--ui-desk-motion-hover) var(--ui-desk-motion-fade-in) 280ms both;
 }
 
 @keyframes spin {

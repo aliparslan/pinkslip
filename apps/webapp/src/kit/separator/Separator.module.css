@@ -1,8 +1,9 @@
+/* Wears the new kit's look: a 0.5px --ui-separator. */
 .root {
   flex-shrink: 0;
   margin: 0;
   border: 0;
-  background: var(--color-line);
+  background: var(--ui-separator);
 }
 
 .root[data-orientation="horizontal"] {

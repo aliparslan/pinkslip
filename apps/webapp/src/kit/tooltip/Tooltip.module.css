@@ -1,31 +1,49 @@
-/* New in the port: the Svelte app had no tooltips. An inverted label in the
-   primary button's colors, so it reads as a label rather than a surface. */
+/* Wears the new kit's look (src/ui/Tooltip, Matter's in
+   docs/web-matter-audit-2026-11-30.md): a 26-high chip, 12 at weight 500, on
+   its own dark colour in both themes. */
 .positioner {
-  z-index: var(--z-toast);
+  z-index: 70;
 }
 
 .popup {
-  max-width: min(240px, calc(100vw - 24px));
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-ink);
-  color: var(--color-bg);
-  font-size: var(--fs-xs);
+  display: flex;
+  min-height: var(--ui-desk-size-tooltip);
+  max-width: min(240px, calc(100vw - var(--ui-space-6)));
+  align-items: center;
+  /* 5 above and below: 4 and half of 2. */
+  padding: calc(var(--ui-space-1) + var(--ui-desk-space-2) / 2) var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-item);
+  background: var(--ui-desk-tip);
+  box-shadow: var(--ui-desk-tip-shadow);
+  color: var(--ui-desk-tip-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-tip-size);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--ui-desk-type-tip-line);
   transform-origin: var(--transform-origin);
   transition:
-    opacity var(--duration-instant) var(--ease-standard),
-    transform var(--duration-instant) var(--ease-standard);
+    opacity var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-hover) ease-out;
 }
 
 .popup[data-starting-style],
 .popup[data-ending-style] {
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 /* Tooltips that open within the provider's timeout skip the animation. */
 .popup[data-instant] {
   transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    transition: opacity var(--ui-desk-motion-fade) linear;
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+  }
 }

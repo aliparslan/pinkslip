@@ -2,47 +2,47 @@
    summary, chevron. Wide screens put the groups in two columns. */
 .groups {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--ui-space-6);
   align-items: start;
 }
 
 @media (min-width: 900px) {
   .groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-8);
+    column-gap: var(--ui-space-8);
   }
 }
 
 .row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
-  min-height: var(--control-height);
-  padding: var(--space-3) var(--space-4);
-  color: var(--color-ink-2);
+  min-height: var(--ui-desk-size-nav-row);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  color: var(--ui-ink-2);
   text-decoration: none;
   list-style: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--ui-desk-motion-menu-in) var(--ui-desk-motion-enter);
 }
 
 /* Pressed, after the same short delay as job rows so a scroll doesn't
    flash the row it starts on. */
 .row:not([data-static]):active {
-  background: var(--color-bg-sunken);
+  background: var(--ui-fill);
   transition-duration: 0ms;
-  transition-delay: calc(var(--duration-instant) / 2);
+  transition-delay: calc(var(--ui-desk-motion-hover) / 2);
 }
 
 .copy {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--ui-space-1);
   min-width: 0;
 }
 
 .chevron {
   display: grid;
-  color: var(--color-ink-4);
+  color: var(--ui-ink-4);
 }
 
 .select {
@@ -51,6 +51,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   .row:not([data-static]):hover {
-    background: var(--color-bg-sunken);
+    background: var(--ui-fill);
   }
 }

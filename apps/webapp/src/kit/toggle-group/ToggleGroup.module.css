@@ -1,25 +1,26 @@
-/* `variant="chips"` is `.chip-wrap` + `.chip`/`.chip-active` (feed filters).
-   `variant="segmented"` replaces `.segmented-control` with the `Tabs` look,
-   so both view switchers share one design (docs/kit-design-review.md). */
+/* Wears the new kit's look. `variant="chips"` is the multi-choice chip row
+   (src/ui/FilterChip: outlined, ink-filled when chosen) at the desk scale;
+   `variant="segmented"` is src/ui/Segmented's track and chosen pill, the
+   same look as `Tabs`. */
 .root[data-variant="chips"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  padding-block-end: var(--space-1);
+  gap: var(--ui-space-2);
+  padding-block-end: var(--ui-space-1);
 }
 
 .root[data-variant="segmented"] {
   display: inline-flex;
   flex: 0 1 auto;
   align-self: flex-start;
-  gap: var(--space-1);
+  gap: calc(var(--ui-space-1) / 2);
   min-width: 0;
   max-width: 100%;
-  padding: var(--space-1);
+  padding: calc(var(--ui-space-1) / 2);
   overflow: auto visible;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
   scrollbar-width: none;
 }
 
@@ -31,66 +32,79 @@
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-meta-size);
   font-weight: 500;
-  color: var(--color-ink-2);
-  transition-property: background-color, border-color, color, box-shadow, transform;
-  transition-duration: var(--duration-instant);
-  transition-timing-function: var(--ease-standard);
+  line-height: var(--ui-desk-type-meta-line);
+  color: var(--ui-ink-2);
+  transition:
+    background-color var(--ui-desk-motion-hover) ease-out,
+    border-color var(--ui-desk-motion-hover) ease-out,
+    color var(--ui-desk-motion-hover) ease-out,
+    box-shadow var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-press) ease-out;
 }
 
-.item:active {
-  transform: scale(0.96);
+.item:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.item:active:not([data-disabled]) {
+  transform: scale(var(--ui-desk-motion-press-scale));
 }
 
 .item[data-disabled] {
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.45;
 }
 
 .chip {
-  gap: var(--space-2);
-  height: var(--control-height-small);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-2);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-elev);
+  gap: var(--ui-desk-space-6);
+  height: var(--ui-desk-size-control);
+  padding: 0 var(--ui-space-3);
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-bg);
 }
 
 .chip[data-pressed] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-soft-ink);
+  border-color: var(--ui-ink);
+  background: var(--ui-ink);
+  color: var(--ui-bg);
 }
 
-/* The track is the compact control height; each segment sits inside its
-   4px inset, concentric with the track. Same track and pill as `Tabs`. */
+/* 26 high inside the 2 inset, concentric with the track. */
 .segment {
   justify-content: center;
   min-width: max-content;
-  height: calc(var(--control-height-compact) - 2 * var(--space-1));
-  padding: 0 var(--space-3);
+  height: calc(var(--ui-size-chip) - var(--ui-space-1) - var(--ui-space-1) / 2);
+  padding: 0 calc(var(--ui-space-2) + var(--ui-space-1) / 2);
   border: 0;
-  border-radius: var(--radius-xs);
+  /* intentional: the track's 8 less its 2 inset, so the corners nest */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: calc(var(--ui-radius-sm) - var(--ui-space-1) / 2);
   background: transparent;
 }
 
 .segment[data-pressed] {
-  background: var(--color-bg-elev);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-control-active);
+  background: var(--ui-sheet);
+  color: var(--ui-ink);
+  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 1px 2px color-mix(in oklch, var(--ui-ink) 8%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .chip:not([data-pressed]):hover {
-    background: var(--color-bg-sunken);
+    background: var(--ui-fill);
+  }
+
+  .segment:not([data-pressed]):hover {
+    color: var(--ui-ink);
   }
 }
 
-/* Phones keep chips at the 32px pill rather than the 44px tap height. */
-@media (max-width: 56.249rem) {
-  .chip {
-    height: var(--pill-height);
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
   }
 }

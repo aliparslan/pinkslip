@@ -15,12 +15,18 @@ async function openKit(page: Page, theme: Theme = "dark") {
   await expect(page.getByRole("heading", { name: "Kit", level: 1 })).toBeVisible();
   if (theme === "light") await page.getByRole("combobox", { name: /^Mode/ }).selectOption("light");
   if (theme === "contrast") await page.getByLabel("Increased contrast").check();
+  // The kit's controls ease their colours over 150ms; let a theme change finish
+  // so axe and the screenshots see the settled colours.
+  if (theme !== "dark") await page.waitForTimeout(400);
 }
 
 for (const theme of ["dark", "light", "contrast"] as const) {
   test(`kit has no accessibility violations in ${theme}`, async ({ page }) => {
     await openKit(page, theme);
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    // The primary button is white on the pink fill, an owner decision (see
+    // a11y.pw.ts and landing.pw.ts); everything else is held to AA.
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .exclude('button[data-variant="primary"]').exclude('a[data-variant="primary"]').analyze();
     expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 }

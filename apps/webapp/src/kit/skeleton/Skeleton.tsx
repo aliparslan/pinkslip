@@ -7,6 +7,6 @@ export function Skeleton({ width = "100%", height = "1em" }: { width?: string; h
   return <span
     className={styles.root}
     aria-hidden
-    style={{ "--skeleton-width": width, "--skeleton-height": height } as CSSProperties}
+    style={{ "--_w": width, "--_h": height } as CSSProperties}
   />;
 }

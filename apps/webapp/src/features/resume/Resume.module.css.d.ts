@@ -2,6 +2,7 @@
 declare const styles: {
   readonly "chips": string;
   readonly "drop": string;
+  readonly "fields": string;
   readonly "group": string;
   readonly "hidden": string;
   readonly "line": string;

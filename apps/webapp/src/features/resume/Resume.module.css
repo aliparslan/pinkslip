@@ -1,7 +1,7 @@
 /* The record editors. */
 .pair {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--ui-space-4);
 }
 
 @media (min-width: 600px) {
@@ -12,32 +12,32 @@
 
 .group {
   display: grid;
-  gap: var(--space-3);
-  padding-block-end: var(--space-4);
-  border-block-end: 0.5px solid var(--color-line);
+  gap: var(--ui-space-3);
+  padding-block-end: var(--ui-space-4);
+  border-block-end: 0.5px solid var(--ui-separator);
 }
 
 /* A field with its remove button beside it. */
 .removable {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
   align-items: end;
 }
 
 .switchRow {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
   justify-content: space-between;
-  min-height: var(--control-height-compact);
+  min-height: var(--ui-desk-size-control);
 }
 
 /* Remove on the left, Done on the right. */
 .viewActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
   justify-content: flex-end;
 }
 
@@ -48,14 +48,14 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
 }
 
 .review {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--ui-space-1);
   margin: 0;
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--ui-space-5);
 }
 
 .hidden {
@@ -75,4 +75,12 @@
 
 .drop[data-over] {
   box-shadow: 0 0 0 2px var(--ui-accent);
+}
+
+/* The editor's fields have no label row above them, so the card gets its own
+   top breathing room (the stacked row only pads the bottom). */
+.fields {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding-block-start: var(--ui-space-3);
 }

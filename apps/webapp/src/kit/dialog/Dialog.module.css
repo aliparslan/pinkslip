@@ -1,31 +1,24 @@
-/* `.modal-backdrop`/`.modal-card` (Modal.svelte) and `.sheet`/`.filter-sheet`
-   from the Svelte app.css. Dialogs are centered cards that become bottom
-   sheets at 640px and below; sheets are bottom sheets at every width. Base
-   UI's Drawer supplies the swipe-down dismissal through the
-   `--drawer-swipe-*` variables. */
+/* Wears the new kit's look (Matter's dialog, docs/web-matter-audit-2026-11-30.md,
+   "Menus, palette, tooltips, toasts"): a raised card, radius 14, the palette's
+   ring and shadow, over a scrim; in 200ms on the enter curve from 0.97 and
+   out a little quicker. Dialogs are centred cards that become bottom sheets
+   at 640px and below; sheets are bottom sheets at every width. Base UI's
+   Drawer supplies the swipe-down dismissal through `--drawer-swipe-*`. */
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-overlay);
+  z-index: 50;
   min-height: 100dvh;
-  background: var(--color-scrim);
+  background: var(--ui-scrim);
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity var(--duration-fast) var(--ease-standard);
+  transition: opacity var(--ui-desk-motion-menu-in) var(--ui-desk-motion-fade-in);
 }
 
-.backdrop[data-variant="dialog"] {
-  backdrop-filter: blur(5px);
-}
-
-/* Reduced transparency: no blur, and a near-solid page-coloured backdrop
-   instead of the see-through scrim. */
+/* Reduced transparency: a near-solid page-coloured backdrop instead of the
+   see-through scrim. */
 @media (prefers-reduced-transparency: reduce) {
   .backdrop {
-    background: color-mix(in oklch, var(--color-bg) 92%, transparent);
-  }
-
-  .backdrop[data-variant="dialog"] {
-    backdrop-filter: none;
+    background: color-mix(in oklch, var(--ui-bg) 92%, transparent);
   }
 }
 
@@ -35,7 +28,7 @@
 }
 
 .backdrop[data-ending-style] {
-  transition-duration: var(--duration-instant);
+  transition-duration: var(--ui-desk-motion-menu-out);
 }
 
 .backdrop[data-swiping] {
@@ -45,11 +38,11 @@
 .viewport {
   position: fixed;
   inset: 0;
-  z-index: var(--z-overlay);
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
+  padding: var(--ui-space-6);
 }
 
 .viewport[data-variant="sheet"] {
@@ -59,35 +52,39 @@
 
 /* Dialog card */
 .card {
+  --_width: 380px;
+
   position: relative;
-  width: min(100%, var(--dialog-width, 380px));
-  max-height: calc(100dvh - 2 * var(--space-6));
-  padding: var(--space-6);
+  width: min(100%, var(--_width));
+  max-height: calc(100dvh - 2 * var(--ui-space-6));
+  padding: var(--ui-space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--color-line-2);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elev);
-  box-shadow: var(--shadow-overlay-lg);
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-desk-raised);
+  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 24px 64px oklch(0 0 0 / 0.5);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
   outline: none;
-  transform: translateY(var(--drawer-swipe-movement-y, 0));
+  transform: translateY(var(--drawer-swipe-movement-y, 0)) scale(1);
   transition:
-    opacity var(--duration-standard) var(--ease-standard),
-    transform var(--duration-standard) var(--ease-standard);
+    opacity 200ms var(--ui-desk-motion-enter),
+    transform 200ms var(--ui-desk-motion-enter);
 }
 
-.card[data-size="sm"] { --dialog-width: 340px; }
-.card[data-size="lg"] { --dialog-width: 560px; }
+.card[data-size="sm"] { --_width: 340px; }
+.card[data-size="lg"] { --_width: 560px; }
 
 .card[data-starting-style] {
   opacity: 0;
-  transform: translateY(12px);
+  transform: scale(0.97);
 }
 
+/* Out is quicker and settles a little less far than it came from. */
 .card[data-ending-style] {
   opacity: 0;
-  transform: translateY(10px);
-  transition-duration: var(--duration-instant);
+  transform: scale(0.98);
+  transition-duration: 150ms;
 }
 
 .card[data-swiping] {
@@ -99,40 +96,52 @@
 }
 
 .header {
-  padding-inline-end: calc(var(--tap-min) - var(--space-1));
+  padding-inline-end: var(--ui-space-8);
 }
 
 .title {
-  margin-block-end: var(--space-2);
+  margin-block-end: var(--ui-space-2);
 }
 
 .subtitle {
-  margin-block-end: var(--space-4);
-  color: var(--color-ink-3);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
+  margin-block-end: var(--ui-space-4);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
 }
 
 .close {
   position: absolute;
-  inset-block-start: var(--space-3);
-  inset-inline-end: var(--space-3);
+  inset-block-start: var(--ui-space-3);
+  inset-inline-end: var(--ui-space-3);
 }
 
-/* Confirmation dialogs: equal-width Cancel and confirm buttons. The row
+/* Confirmation dialogs: Cancel and the confirm action at the end. The row
    sticks to the bottom of the scrolling card so both buttons stay in reach
    on short screens; the negative margins cancel the card padding it
-   covers. */
+   covers. A danger confirm is filled red. */
 .actions {
   position: sticky;
-  inset-block-end: calc(-1 * var(--space-6));
-  margin-block: calc(-1 * var(--space-3)) calc(-1 * var(--space-6));
-  padding-block: var(--space-3) var(--space-6);
-  background: var(--color-bg-elev);
+  inset-block-end: calc(-1 * var(--ui-space-5));
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: max-content;
   grid-auto-flow: column;
-  gap: var(--space-2);
+  justify-content: end;
+  margin-block: calc(-1 * var(--ui-space-3)) calc(-1 * var(--ui-space-5));
+  padding-block: var(--ui-space-3) var(--ui-space-5);
+  background: var(--ui-desk-raised);
+  gap: var(--ui-space-2);
+}
+
+.actions [data-variant="danger"] {
+  background: var(--ui-bad);
+  color: var(--ui-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actions [data-variant="danger"]:not([data-disabled]):hover {
+    background: color-mix(in oklch, var(--ui-bad) 88%, var(--ui-ink));
+  }
 }
 
 @media (max-width: 40rem) {
@@ -143,18 +152,16 @@
 
   .card {
     width: 100%;
-    max-height: calc(100dvh - var(--safe-top) - var(--space-3));
-    padding: var(--space-5) var(--space-5) calc(var(--safe-bottom) + var(--space-5));
-    border-inline: 0;
-    border-block-end: 0;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    box-shadow: var(--shadow-sheet);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--ui-space-3));
+    padding: var(--ui-space-5) var(--ui-space-5) calc(env(safe-area-inset-bottom, 0px) + var(--ui-space-5));
+    border-radius: var(--ui-desk-radius-panel) var(--ui-desk-radius-panel) 0 0;
   }
 
   .actions {
-    inset-block-end: calc(-1 * (var(--safe-bottom) + var(--space-5)));
-    margin-block-end: calc(-1 * (var(--safe-bottom) + var(--space-5)));
-    padding-block-end: calc(var(--safe-bottom) + var(--space-5));
+    inset-block-end: calc(-1 * (env(safe-area-inset-bottom, 0px) + var(--ui-space-5)));
+    grid-auto-columns: minmax(0, 1fr);
+    margin-block-end: calc(-1 * (env(safe-area-inset-bottom, 0px) + var(--ui-space-5)));
+    padding-block-end: calc(env(safe-area-inset-bottom, 0px) + var(--ui-space-5));
   }
 
   .card[data-starting-style],
@@ -169,14 +176,14 @@
     width: 36px;
     /* intentional: the iOS grabber is a fixed 36 by 4 */
     height: 4px;
-    margin: calc(-1 * var(--space-2)) auto var(--space-4);
-    border-radius: var(--radius-full);
-    background: var(--color-line-2);
+    margin: calc(-1 * var(--ui-space-2)) auto var(--ui-space-4);
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-ink-4);
   }
 
   .close {
-    inset-block-start: var(--space-2);
-    inset-inline-end: var(--space-2);
+    inset-block-start: var(--ui-space-2);
+    inset-inline-end: var(--ui-space-2);
   }
 }
 
@@ -186,19 +193,23 @@
   flex-direction: column;
   width: min(100%, 480px);
   max-height: 92dvh;
-  border: 1px solid var(--color-line-2);
-  border-block-end: 0;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--color-bg-elev);
-  box-shadow: var(--shadow-sheet);
+  border-radius: var(--ui-desk-radius-panel) var(--ui-desk-radius-panel) 0 0;
+  background: var(--ui-desk-raised);
+  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 -8px 32px oklch(0 0 0 / 0.3);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
   outline: none;
   transform: translateY(var(--drawer-swipe-movement-y, 0));
-  transition: transform var(--duration-standard) var(--ease-standard);
+  transition: transform 200ms var(--ui-desk-motion-enter);
 }
 
 .sheet[data-starting-style],
 .sheet[data-ending-style] {
   transform: translateY(100%);
+}
+
+.sheet[data-ending-style] {
+  transition-duration: 150ms;
 }
 
 .sheet[data-swiping] {
@@ -212,26 +223,26 @@
   width: 36px;
   /* intentional: the iOS grabber is a fixed 36 by 4 */
   height: 4px;
-  margin: var(--space-2) auto 0;
-  border-radius: var(--radius-full);
-  background: var(--color-line-2);
+  margin: var(--ui-space-2) auto 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-ink-4);
 }
 
 .sheetHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-3);
-  border-block-end: 0.5px solid var(--color-line);
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-3);
+  border-block-end: 0.5px solid var(--ui-separator);
 }
 
 .sheetBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--ui-space-4);
   min-height: 0;
-  padding: var(--space-4) var(--space-5) var(--space-2);
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-2);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -240,13 +251,26 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) calc(var(--safe-bottom) + var(--space-4));
-  border-block-start: 0.5px solid var(--color-line);
-  background: color-mix(in oklch, var(--color-bg-elev) 96%, transparent);
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-5) calc(env(safe-area-inset-bottom, 0px) + var(--ui-space-4));
+  border-block-start: 0.5px solid var(--ui-separator);
+  background: color-mix(in oklch, var(--ui-desk-raised) 96%, transparent);
 }
 
 /* Reset and Apply: the secondary action is the narrower one. */
 .sheetFooter:has(> :nth-child(2)) {
   grid-template-columns: 0.8fr 1.2fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card[data-starting-style],
+  .card[data-ending-style] {
+    transform: none;
+    transition: opacity var(--ui-desk-motion-fade) linear;
+  }
+
+  .sheet {
+    transition: none;
+  }
 }

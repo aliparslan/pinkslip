@@ -18,12 +18,14 @@ export interface EmptyStateProps {
   compact?: boolean;
 }
 
-/** A centered message for an empty list, a missing page or a failed load. */
+/** A centered note (the new kit's EmptyNote grid) for an empty list, a missing page or a failed load. */
 export function EmptyState({ title, message, icon: Glyph, actions, level = 2, alert, compact }: EmptyStateProps) {
   return <section className={styles.root} role={alert ? "alert" : undefined} data-compact={compact || undefined}>
-    {Glyph && <div className={styles.icon} aria-hidden><Glyph size={24} weight="bold" /></div>}
-    <Heading level={level} variant={compact ? "section" : "display-sm"}>{title}</Heading>
-    {message && <div className={styles.message}><Text size="sm" tone="ink-3">{message}</Text></div>}
-    {actions && <div className={styles.actions}>{actions}</div>}
+    <div className={styles.note}>
+      {Glyph && <div className={styles.icon} aria-hidden><Glyph size={20} /></div>}
+      <Heading level={level} variant={compact ? "section" : "display-sm"}>{title}</Heading>
+      {message && <div className={styles.message}><Text size="md" tone="ink-2">{message}</Text></div>}
+      {actions && <div className={styles.actions}>{actions}</div>}
+    </div>
   </section>;
 }

@@ -1,52 +1,43 @@
-/* Values match `.h-display*`, `.section-title`, `.screen-large-title` and the
-   root header title in the Svelte app. */
+/* Wears the new kit's look (src/ui/Text's display roles at Matter's desktop
+   scale, docs/web-matter-audit-2026-11-30.md): the page title is 24/32
+   Medium, a section 15. Every variant is Medium in the display face, so
+   headings lead by size, not weight. */
 .root {
   margin: 0;
-  color: var(--color-ink);
-  /* Medium, as the app kit's display roles on the website (owner,
-     2026-11-29: Untitled Sans headings that lead by size, not weight). */
+  color: var(--ui-ink);
+  font-family: var(--ui-font-display);
   font-weight: 500;
   text-wrap: balance;
 }
 
 .root[data-variant="root"] {
-  font-family: var(--font-heading);
-  font-size: var(--fs-root-title);
-  line-height: var(--leading-root-title);
-  letter-spacing: var(--tracking-root-title);
+  font-size: var(--ui-desk-type-heading-size);
+  line-height: var(--ui-desk-type-heading-line);
 }
 
 .root[data-variant="screen"] {
-  font-family: var(--font-heading);
-  font-size: var(--fs-4xl);
-  line-height: var(--leading-screen-title);
-  letter-spacing: var(--tracking-screen-title);
+  font-size: var(--ui-desk-type-page-size);
+  line-height: var(--ui-desk-type-page-line);
   overflow-wrap: anywhere;
 }
 
-.root[data-variant^="display-"] {
-  font-family: var(--font-display);
-  line-height: 1.05;
-}
-
 .root[data-variant="display-lg"] {
-  font-size: var(--fs-4xl);
-  letter-spacing: -0.022em;
+  font-size: var(--ui-desk-type-page-size);
+  line-height: var(--ui-desk-type-page-line);
 }
 
 .root[data-variant="display-md"] {
-  font-size: var(--fs-2xl);
-  letter-spacing: -0.015em;
+  font-size: var(--ui-type-section-size);
+  line-height: var(--ui-type-section-line);
 }
 
 .root[data-variant="display-sm"] {
-  font-size: var(--fs-xl);
-  letter-spacing: -0.01em;
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
 }
 
 .root[data-variant="section"] {
-  color: var(--color-ink-2);
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  letter-spacing: -0.01em;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
 }

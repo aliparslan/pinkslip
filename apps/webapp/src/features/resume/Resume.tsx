@@ -150,7 +150,7 @@ function Editor({ initial }: { initial: ResumeProfile }) {
 function View({ title, heading, done, remove, children }: { title: ReactNode; heading: string; done: ReactNode; remove?: () => void; children: ReactNode }) {
   return <SettingsPage title="Resume" aside={title}>
     <SettingsGroup title={heading}>
-      <SettingsRow layout="stack">{children}</SettingsRow>
+      <SettingsRow layout="stack"><div className={styles.fields}>{children}</div></SettingsRow>
     </SettingsGroup>
     <div className={styles.viewActions}>
       {remove && <SettingsGroup><SettingsRow label="Remove" tone="danger" onClick={remove} /></SettingsGroup>}

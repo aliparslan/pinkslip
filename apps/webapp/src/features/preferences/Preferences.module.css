@@ -1,12 +1,12 @@
 .sections {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--ui-space-4);
 }
 
 .switchRow {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
   justify-content: space-between;
-  min-height: var(--control-height-compact);
+  min-height: var(--ui-desk-size-control);
 }

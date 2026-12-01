@@ -67,3 +67,31 @@
     color: var(--ui-ink);
   }
 }
+
+/* In the narrow list beside a job (two panes): Matter's control size, on
+   one line that scrolls sideways rather than wrapping a lone chip onto a
+   second row; the end fades where more chips wait. */
+@container joblines (max-width: 559px) {
+  .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--ui-size-gutter));
+    padding-inline: var(--ui-size-gutter);
+    gap: var(--ui-desk-space-6);
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-6)), transparent);
+    scrollbar-width: none;
+  }
+
+  .chip {
+    flex: none;
+    height: var(--ui-desk-size-control);
+    padding: 0 var(--ui-desk-space-10) 0 var(--ui-space-3);
+    font-size: var(--ui-desk-type-menu-size);
+    line-height: var(--ui-desk-type-menu-line);
+  }
+
+  .clear {
+    flex: none;
+    height: var(--ui-desk-size-control);
+  }
+}

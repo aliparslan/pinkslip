@@ -1,29 +1,49 @@
-/* A failed autosave beside a settings header; nothing shows otherwise. */
+/* Wears the new kit's look: a failed autosave beside a settings header, red
+   at 13; nothing shows otherwise. */
 .root {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  color: var(--color-bad);
-  font-size: var(--fs-xs);
+  color: var(--ui-bad);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
 }
 
 .content {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--ui-space-1);
 }
 
 .retry {
-  min-height: var(--control-height-small);
-  margin-inline-start: var(--space-1);
-  padding-inline: var(--space-2);
+  min-height: var(--ui-desk-size-nav-row);
+  margin-inline-start: var(--ui-space-1);
+  padding-inline: var(--ui-space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--ui-desk-radius-control);
   background: transparent;
   color: currentColor;
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
+  transition: background-color var(--ui-desk-motion-hover) ease-out;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .retry:hover {
+    background: var(--ui-desk-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retry {
+    transition: none;
+  }
 }

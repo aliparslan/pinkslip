@@ -83,6 +83,7 @@
     {
       "files": [
         "src/ui/**/*.css",
+        "src/kit/**/*.css",
         "src/features/jobs/FeedRow.module.css",
         "src/features/job-detail/JobDetail.module.css"
       ],
@@ -140,7 +141,7 @@
             "/\\ball\\b/"
           ],
           "/.+/": [
-            "/var\\(--(?!ui-|_|available-|transform-origin|anchor-)/"
+            "/var\\(--(?!ui-|_|available-|transform-origin|anchor-|drawer-swipe-|toast-|active-tab-|collapsible-panel-)/"
           ]
         }
       }
