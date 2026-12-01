@@ -13,6 +13,7 @@ import { ToastProvider, TooltipProvider } from "../kit";
 import type { RouterContext } from "../platform/router-context";
 import themeCss from "@pinkslip/tokens/tokens.css?url";
 import fontsCss from "@pinkslip/tokens/fonts.css?url";
+import untitledRoman from "../../../../packages/tokens/fonts/untitled-sans-vf-roman.woff2?url";
 import resetCss from "../styles/reset.css?url";
 import baseCss from "../styles/base.css?url";
 import navigationCss from "../styles/navigation.css?url";
@@ -27,6 +28,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { title: "Pinkslip" },
     ],
     links: [
+      // The one face nearly every page sets, fetched with the CSS rather than
+      // after it, so text doesn't reflow when it arrives (italic and the
+      // share images' face load on demand).
+      { rel: "preload", href: untitledRoman, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       ...[themeCss, fontsCss, resetCss, baseCss, navigationCss].map((href) => ({ rel: "stylesheet", href })),
       // The installable-app metadata the Svelte site shipped (apps/web/src/app.html).
       // Tab icons are the bare mark only: browsers that also saw the 192px

@@ -5,6 +5,7 @@ declare const styles: {
   readonly "block": string;
   readonly "body": string;
   readonly "dot": string;
+  readonly "example": string;
   readonly "file": string;
   readonly "label": string;
   readonly "proof": string;

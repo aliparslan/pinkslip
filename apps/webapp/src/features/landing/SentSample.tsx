@@ -40,7 +40,11 @@ export function SentSample() {
     return () => window.clearTimeout(timer);
   }, [shown]);
   return <div ref={ref} className={styles.root} data-shown={shown || undefined}>
-    <div className={layout.toolbar}><Text role="subhead" weight="medium">Northwind · Software Engineer</Text></div>
+    {/* Says it's an example, so a made-up record never passes for a real one. */}
+    <div className={layout.toolbar}>
+      <Text role="subhead" weight="medium">Northwind · Software Engineer</Text>
+      <span className={styles.example}>Example</span>
+    </div>
     <div className={styles.body}>
       <Ticket rows={TICKET_ROWS} stub="Posted 2d ago · Greenhouse" torn={torn} />
       <section className={styles.section} aria-labelledby="sample-sent">

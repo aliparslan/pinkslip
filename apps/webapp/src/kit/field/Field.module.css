@@ -152,3 +152,11 @@
     transition: none;
   }
 }
+
+/* On a touch screen a field under 16px makes iPhone Safari zoom in when
+   tapped (and stay zoomed); there, fields take the app's Body size. */
+@media (pointer: coarse) {
+  .control {
+    font-size: var(--ui-type-body-size);
+  }
+}
