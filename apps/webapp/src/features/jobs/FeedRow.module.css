@@ -115,3 +115,15 @@
     background: var(--ui-desk-hover);
   }
 }
+
+/* The menu button lies over the row's end, outside the row's link, so
+   pointing at it un-hovers the link: the whole row keeps the tint while the
+   pointer is anywhere in it (owner, 2026-12-04: only the button's strip was
+   lit). Where and when JobRow tints its own hover. */
+@media (hover: hover) and (pointer: fine) {
+  @container joblines (max-width: 559px) {
+    :where(:root:not([data-list-keys])) .root:where([data-density="two"]):hover > [data-job-id]:not([aria-current], [data-picked]) {
+      background: var(--ui-desk-hover);
+    }
+  }
+}
