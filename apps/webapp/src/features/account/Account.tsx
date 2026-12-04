@@ -117,11 +117,13 @@ function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appl
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // A local server with no email service hands the code back instead.
+  const [local, setLocal] = useState(false);
   const start = useStartEmailCode();
   const verify = useVerifyEmailCode();
 
   const send = (address: string) => start.mutate(address, {
-    onSuccess: () => { setSentTo(address); setCode(""); setError(null); },
+    onSuccess: (result) => { setSentTo(address); setCode(result.local_code ?? ""); setLocal(Boolean(result.local_code)); setError(null); },
     onError: () => setError("Couldn't send the code. Try again."),
   });
 
@@ -164,7 +166,7 @@ function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appl
         </SettingsGroup>
       </form>
       : <form noValidate onSubmit={(event) => { event.preventDefault(); submitCode(); }}>
-        <SettingsGroup note={!error && `Code sent to ${sentTo}.`}>
+        <SettingsGroup note={!error && (local ? "Local server: no email sent, the code is filled in." : `Code sent to ${sentTo}.`)}>
           <SettingsRow label="Code" layout="field" error={error}>
             <TextField aria-label="Code" look="compact" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits"
               value={code} invalid={Boolean(error)} onChange={(value) => { setCode(value); setError(null); }} />

@@ -902,7 +902,8 @@ function createEndpoints(context: ClientContext) {
       }),
     /** Mails a 6-digit code: sign in without a password, sign up, or reset one. */
     startEmailCode: (email: string) =>
-      request<{ ok: boolean; expires_at: string }>("/auth/email/code/start", {
+      // `local_code` only from a local server with no email service.
+      request<{ ok: boolean; expires_at: string; local_code?: string }>("/auth/email/code/start", {
         method: "POST",
         body: JSON.stringify({ email }),
       }),

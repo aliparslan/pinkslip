@@ -479,6 +479,8 @@ function signInCode(): string {
  * password, creating an account with one, and "Forgot password?". The code
  * proves the email is theirs.
  */
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 auth.post("/email/code/start", async (c) => {
   const body = await c.req.json<{ email?: string }>().catch(() => null);
   const email = normalizeEmail(body?.email ?? "");
@@ -495,6 +497,11 @@ auth.post("/email/code/start", async (c) => {
     `INSERT INTO email_login_tokens (id, email, token_hash, expires_at, redirect_uri, request_ip, created_at, kind)
      VALUES (?, ?, ?, ?, NULL, ?, ?, 'code')`
   ).bind(tokenId, email, await sha256Hex(`code:${tokenId}:${code}`), expiresAt, requestIp, new Date().toISOString()).run();
+  // Local development has no email service, so on localhost the code comes
+  // back for the site to fill in. Production has EMAIL and isn't localhost.
+  if (!c.env.EMAIL && LOCAL_HOSTS.has(new URL(c.req.url).hostname)) {
+    return c.json({ ok: true, expires_at: expiresAt, local_code: code });
+  }
   try {
     await sendSignInCodeEmail(c.env, { to: email, code });
   } catch (error) {
