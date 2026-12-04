@@ -92,11 +92,12 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
     check();
     const observer = new ResizeObserver(check);
     observer.observe(node);
-    // The web font changes the text's width but not the title's box.
+    // The web font, unread's medium weight and the density change the
+    // text's width but not the title's box, so each measures again.
     let live = true;
     void document.fonts?.ready.then(() => { if (live) check(); });
     return () => { live = false; observer.disconnect(); };
-  }, [title]);
+  }, [title, unread, density]);
   const bot = sends ? <span className={styles.bot} title={sends}><BotMark size={16} label={sends} /></span> : null;
   return render({
     className: styles.row,
