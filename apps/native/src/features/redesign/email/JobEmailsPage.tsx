@@ -7,7 +7,7 @@ import { Alert, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import {
-  Button, Choice, Choices, EmptyState, JobRow, PAGE_BAR, PageBar, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, Text, useSheet,
+  Button, Choice, Choices, EmptyState, JobRow, PAGE_BAR, PageBar, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetScroll, SheetStep, Text, useSheet,
   useTabBarScroll, useTabBarSpace, LastInSection } from "../../../ui";
 import { plainText } from "../job-facts";
 import { groupOf, stageGroupLabels } from "../tracker-facts";
@@ -135,11 +135,13 @@ function WhichApplication({ email, actions }: { email: InboundEmail; actions: Pi
       <SheetHeader title="Which application?" />
       <Text tone="ink-2">{`${emailCompany(email)} wrote ${emailSubject(email)} and didn't name the role. ${said[email.detected_stage]}`}</Text>
     </View>
-    <Choices>
-      {email.candidates.map((candidate) => <Choice key={candidate.id} multiple title={plainText(candidate.title)}
-        detail={stageGroupLabels[groupOf(candidate.stage)]}
-        selected={picked.has(candidate.id)} onPress={() => toggle(candidate.id)} />)}
-    </Choices>
+    <SheetScroll style={styles.scroll}>
+      <Choices>
+        {email.candidates.map((candidate) => <Choice key={candidate.id} multiple title={plainText(candidate.title)}
+          detail={stageGroupLabels[groupOf(candidate.stage)]}
+          selected={picked.has(candidate.id)} onPress={() => toggle(candidate.id)} />)}
+      </Choices>
+    </SheetScroll>
     <View style={styles.answers}>
       <Button variant="primary" fullWidth disabled={picked.size === 0} pending={busy}
         onPress={() => void run(() => actions.assign(email.id, [...picked]))}>Save</Button>
@@ -169,5 +171,6 @@ const styles = StyleSheet.create((theme) => ({
   title: { paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["2"] },
   empty: { minHeight: 320, alignItems: "center", justifyContent: "center", paddingHorizontal: theme.ui.space["8"] },
   lead: { gap: theme.ui.space["2"] },
+  scroll: { flexShrink: 1 },
   answers: { gap: theme.ui.space["2"] },
 }));
