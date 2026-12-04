@@ -21,6 +21,11 @@ describe("formatJobLocation", () => {
     expect(formatJobLocation("London, UK; Dublin, Ireland; Berlin, Germany")).toBe("London, UK +2");
   });
 
+  it("writes a title-cased state code in capitals", () => {
+    expect(formatJobLocation("San Francisco, Ca")).toBe("San Francisco, CA");
+    expect(formatJobLocation("Paris, Fr")).toBe("Paris, Fr");
+  });
+
   it("keeps two short locations readable", () => {
     expect(formatJobLocation("Chicago, IL; Boston, MA")).toBe("Chicago, IL + Boston, MA");
   });

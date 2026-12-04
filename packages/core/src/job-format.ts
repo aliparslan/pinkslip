@@ -1,9 +1,13 @@
 /* Display formatting for job fields, shared by the web and iOS apps. Pure
    string work only: no DOM, so it runs in a Worker or under React Native. */
 
+import { US_STATES } from "./resume-fields";
+
 export function normalizeText(value: string): string {
   return value.replace(/ /g, " ").replace(/\s+/g, " ").trim();
 }
+
+const STATE_CODES = new Set(US_STATES.map((state) => state.value));
 
 const LOCATION_ABBREVIATIONS: Record<string, string> = {
   California: "CA",
@@ -50,6 +54,9 @@ function normalizeLocationPart(value: string): string {
   for (const [state, abbreviation] of Object.entries(LOCATION_ABBREVIATIONS)) {
     part = part.replace(new RegExp(`,\\s*${state}$`, "i"), `, ${abbreviation}`);
   }
+  // A state code some feeds write in title case: "San Francisco, Ca".
+  part = part.replace(/,\s*([A-Z][a-z])$/, (match, code: string) =>
+    STATE_CODES.has(code.toUpperCase()) ? `, ${code.toUpperCase()}` : match);
 
   return part;
 }
