@@ -1,0 +1,59 @@
+/* The list pane's width on the other side, a hairline between: Matter's
+   reading pane at a record's scale. Narrower than the split the page has no
+   room for a second column, so the pane lies over the table's right side,
+   raised as a menu is. */
+.root {
+  position: fixed;
+  z-index: 10;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  width: var(--ui-desk-size-list-pane);
+  height: 100dvh;
+  box-sizing: border-box;
+  flex-direction: column;
+  border-inline-start: 0.5px solid var(--ui-separator);
+  background: var(--ui-bg);
+  box-shadow: var(--ui-desk-menu-shadow);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+@media (min-width: 1100px) {
+  .root {
+    position: sticky;
+    z-index: auto;
+    top: 0;
+    box-shadow: none;
+  }
+}
+
+.bar {
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  gap: var(--ui-space-2);
+}
+
+.title {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--ui-space-2) var(--ui-size-gutter) var(--ui-space-10);
+  gap: var(--ui-space-6);
+  overflow-y: auto;
+}

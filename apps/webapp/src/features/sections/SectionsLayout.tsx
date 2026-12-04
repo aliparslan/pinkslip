@@ -1,5 +1,6 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useSession } from "@pinkslip/data";
+import { useCompanies, useFeedbackInbox, useJobReviews, useReports, useSession } from "@pinkslip/data";
+import { sourceNeedsAttention } from "@pinkslip/core/admin-format";
 import { tailoringShown } from "../tailoring/shown";
 import styles from "./SectionsLayout.module.css";
 
@@ -10,6 +11,10 @@ interface Section {
     | "/profile/resume" | "/profile/answers" | "/profile/tailoring"
     | "/admin" | "/admin/inbox" | "/admin/sources" | "/admin/runs" | "/admin/jev";
   label: string;
+  /** A table across the whole page rather than the 640 column. */
+  wide?: boolean;
+  /** How many wait on the admin, beside the name. */
+  count?: () => number | undefined;
 }
 
 const settings: Section[] = [
@@ -23,11 +28,29 @@ const settings: Section[] = [
 // Manage (admins): the same frame as Settings, rather than the phone's tab row.
 const admin: Section[] = [
   { to: "/admin", label: "Overview" },
-  { to: "/admin/inbox", label: "Inbox" },
-  { to: "/admin/sources", label: "Sources" },
+  { to: "/admin/inbox", label: "Inbox", count: useInboxCount },
+  { to: "/admin/sources", label: "Sources", wide: true, count: useSourcesCount },
   { to: "/admin/runs", label: "Runs" },
   { to: "/admin/jev", label: "Jev" },
 ];
+
+function useInboxCount() {
+  const feedback = useFeedbackInbox();
+  const reports = useReports();
+  const reviews = useJobReviews();
+  if (!feedback.data && !reports.data && !reviews.data) return undefined;
+  return (feedback.data?.length ?? 0) + (reports.data?.length ?? 0) + (reviews.data?.pages[0]?.meta.total ?? 0);
+}
+
+function useSourcesCount() {
+  const companies = useCompanies();
+  return companies.data?.filter(sourceNeedsAttention).length;
+}
+
+function Count({ of }: { of: () => number | undefined }) {
+  const count = of();
+  return count ? <span className={styles.count}>{count}</span> : null;
+}
 
 const titles: Record<Which, string> = { settings: "Settings", profile: "Profile", admin: "Manage" };
 
@@ -38,6 +61,7 @@ const titles: Record<Which, string> = { settings: "Settings", profile: "Profile"
  * menu becomes a row above the page, from 900 where the rail has no You to
  * go back through; on a phone it is absent and You lists the same pages.
  *
+ * Manage's Sources is a table (`wide`): it takes the page's whole width.
  * The pages inside are the older ones; their own title is restyled here to
  * the desktop page title until each is rebuilt.
  */
@@ -51,16 +75,19 @@ export function SectionsLayout({ which }: { which: Which }) {
     ...(tailoringShown ? [{ to: "/profile/tailoring", label: "Tailoring" } as const] : []),
   ];
   const sections = which === "settings" ? settings : which === "admin" ? admin : profile;
+  const wide = sections.some((section) => section.wide && section.to === pathname);
 
   return <div className={styles.root} data-which={which}>
     <nav className={styles.menu} aria-label={titles[which]}>
       <div className={styles.toolbar}><span className={styles.title}>{titles[which]}</span></div>
       <ul className={styles.list}>
         {sections.map((section) => <li key={section.to}>
-          <Link to={section.to} className={styles.row} activeOptions={{ exact: true }} aria-current={pathname === section.to ? "page" : undefined}>{section.label}</Link>
+          <Link to={section.to} className={styles.row} activeOptions={{ exact: true }} aria-current={pathname === section.to ? "page" : undefined}>
+            {section.label}{section.count && <Count of={section.count} />}
+          </Link>
         </li>)}
       </ul>
     </nav>
-    <div className={styles.page}><Outlet /></div>
+    <div className={styles.page} data-wide={wide || undefined}><Outlet /></div>
   </div>;
 }

@@ -48,11 +48,13 @@ test("sources: the enable switch saves, and a new source verifies before it's ad
   await page.goto("/admin/sources");
   await expect(page.getByLabel("Source status")).toContainText("2 active");
 
-  await page.getByRole("switch", { name: "Enable Northstar Labs" }).click();
+  await page.getByRole("button", { name: "Northstar Labs" }).click();
+  const pane = page.getByRole("complementary", { name: "Northstar Labs" });
+  await pane.getByRole("switch", { name: "Enable Northstar Labs" }).click();
   await expect.poll(() => writes.find((write) => write.method === "PATCH")).toEqual({ method: "PATCH", path: "/companies/smoke-company-two", body: { enabled: false } });
 
   await page.getByRole("button", { name: "Add source" }).click();
-  const dialog = page.getByRole("dialog", { name: "Add a source" });
+  const dialog = page.getByRole("complementary", { name: "Add a source" });
   await dialog.getByLabel("Company name").fill("Figma");
   await dialog.getByLabel("ATS slug").fill("figma");
   await dialog.getByRole("button", { name: "Verify" }).click();

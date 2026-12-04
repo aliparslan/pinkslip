@@ -4,7 +4,7 @@ import { Path } from "@phosphor-icons/react";
 import type { Application } from "@pinkslip/core/api";
 import { useApplications, useRemoveApplication, useUpdateApplication } from "@pinkslip/data";
 import { AlertDialog, toast, VisuallyHidden } from "../../kit";
-import { ButtonLink, CompanyLogo, Menu, MenuChoice, MenuItem, PickBox, SortButton, StageMark, Text, ToolbarButton } from "../../ui";
+import { ButtonLink, CompanyLogo, DataTable, Menu, MenuChoice, MenuItem, PickBox, SortButton, StageMark, Text, ToolbarButton } from "../../ui";
 import { useProvideCommands } from "../commands/registry";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";
@@ -179,14 +179,14 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
           <ButtonLink size="small" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
         </div>
       </div>
-      : <table className={styles.table} aria-label="Applications" data-picking={picked.length > 0 || undefined}>
+      : <DataTable label="Applications" picking={picked.length > 0}>
         <colgroup>
-          <col className={styles.colPick} />
+          <col data-pick />
           {columns.map((column) => <col key={column.key} data-col={column.key} />)}
         </colgroup>
         <thead>
           <tr>
-            <th scope="col" className={styles.pickHead}><VisuallyHidden>Pick</VisuallyHidden></th>
+            <th scope="col" data-pick><VisuallyHidden>Pick</VisuallyHidden></th>
             {columns.map((column) => <th key={column.key} scope="col" data-col={column.key}
               aria-sort={sort.key === column.key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
               <SortButton direction={sort.key === column.key ? sort.direction : null} onClick={() => sortBy(column.key)}>{column.label}</SortButton>
@@ -202,7 +202,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
               data-current={currentId === application.id || undefined}
               onMouseEnter={() => setCurrentId(application.id)}
               onClick={(event) => { if (!(event.target as HTMLElement).closest("a, button")) open(application.id); }}>
-              <td className={styles.pick}>
+              <td data-pick>
                 <PickBox checked={isPicked} label={`Pick ${company}`} onToggle={({ shift }) => toggle(application.id, shift)} />
               </td>
               <td data-col="company">
@@ -219,7 +219,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
             </tr>;
           })}
         </tbody>
-      </table>}
+      </DataTable>}
 
     <AlertDialog open={confirming} onOpenChange={setConfirming} tone="danger" pending={remove.isPending}
       title={picked.length === 1 ? "Remove this application?" : `Remove ${picked.length} ${plural(picked.length)}?`}

@@ -1,0 +1,109 @@
+/* A desktop table in Matter's restraint (docs/web-matter-audit-2026-11-30.md):
+   44 high rows at the UI's 14 with hairlines between them, a 30 header that
+   stays under the page's 48 toolbar, hover on the soft fill, the open row on
+   the selected fill, picked rows on the accent tint. Screens size their own
+   columns through `col[data-col]`. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+  table-layout: fixed;
+}
+
+.table col[data-pick] {
+  width: calc(var(--ui-desk-size-control) + var(--ui-size-gutter) + var(--ui-space-1));
+}
+
+.table th {
+  position: sticky;
+  z-index: 2;
+  top: var(--ui-desk-size-toolbar);
+  height: var(--ui-desk-size-control);
+  padding: 0 var(--ui-desk-space-14) 0 0;
+  border-block-end: 0.5px solid var(--ui-separator);
+  background: var(--ui-bg);
+  text-align: start;
+}
+
+.table td {
+  overflow: hidden;
+  height: var(--ui-desk-size-list-row);
+  padding: 0 var(--ui-desk-space-14) 0 0;
+  border-block-end: 0.5px solid var(--ui-separator);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table :is(th, td)[data-pick] {
+  padding: 0 0 0 var(--ui-size-gutter);
+}
+
+.table tbody tr {
+  cursor: default;
+  /* A stepped-to row comes into view under the sticky bar and header. */
+  scroll-margin-block-start: calc(var(--ui-desk-size-toolbar) + var(--ui-desk-size-control));
+}
+
+/* The row open in a pane beside the table. */
+.table tbody tr[data-open]:not([data-picked]) td {
+  background: var(--ui-desk-selected);
+}
+
+/* Stepping with J and K (features/keys/keyboard-mode.ts): the brighter fill. */
+:where(:root[data-list-keys]) .table tbody tr[data-current]:not([data-picked]) td {
+  background: var(--ui-desk-selected-keys);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-list-keys])) .table tbody tr:hover:not([data-picked], [data-open]) td {
+    background: var(--ui-desk-hover);
+  }
+}
+
+/* Picked together: Matter's accent tint, 14%, 18% under the pointer. Last,
+   so it wins over the row's own fills. */
+.table tbody tr[data-picked] td {
+  background: color-mix(in oklch, var(--ui-accent) 14%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(:root:not([data-list-keys])) .table tbody tr[data-picked]:hover td {
+    background: color-mix(in oklch, var(--ui-accent) 18%, transparent);
+  }
+}
+
+/* Pick boxes wait until a row is pointed at, focused or picking has begun,
+   as Matter's do. */
+@media (hover: hover) and (pointer: fine) {
+  .table:not([data-picking]) td[data-pick] > * {
+    opacity: 0;
+    transition: opacity var(--ui-desk-motion-row-actions) ease-out;
+  }
+
+  .table tr:is(:hover, :focus-within) td[data-pick] > * {
+    opacity: 1;
+  }
+}
+
+/* DataTableOpen: the row's title, medium, in ink. */
+.open {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  cursor: default;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open:focus-visible {
+  border-radius: var(--ui-desk-radius-key);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}

@@ -39,6 +39,15 @@
   }
 }
 
+/* What waits in a section, at the row's end. */
+.count {
+  margin-inline-start: auto;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
 .row[aria-current="page"],
 .row[aria-current="page"]:hover {
   background: var(--ui-desk-selected);
@@ -81,6 +90,11 @@
     min-height: 100dvh;
   }
 
+  /* Manage's five pages need a menu's width, not a list's. */
+  .root[data-which="admin"] {
+    grid-template-columns: var(--ui-desk-size-menu) minmax(0, 1fr);
+  }
+
   .menu {
     position: sticky;
     inset-block-start: 0;
@@ -109,5 +123,10 @@
     box-sizing: border-box;
     margin-inline: auto;
     padding: calc(var(--ui-desk-space-18) * 2) var(--ui-desk-space-18);
+  }
+
+  .page[data-wide] {
+    max-width: none;
+    padding: 0;
   }
 }

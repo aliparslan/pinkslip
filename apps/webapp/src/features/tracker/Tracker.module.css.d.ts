@@ -3,13 +3,10 @@ declare const styles: {
   readonly "bar": string;
   readonly "choice": string;
   readonly "choiceCount": string;
-  readonly "colPick": string;
   readonly "company": string;
   readonly "empty": string;
   readonly "name": string;
   readonly "note": string;
-  readonly "pick": string;
-  readonly "pickHead": string;
   readonly "picked": string;
   readonly "picks": string;
   readonly "quiet": string;
@@ -17,7 +14,6 @@ declare const styles: {
   readonly "root": string;
   readonly "spacer": string;
   readonly "stage": string;
-  readonly "table": string;
   readonly "title": string;
 };
 

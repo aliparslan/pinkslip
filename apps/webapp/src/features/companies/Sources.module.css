@@ -1,0 +1,343 @@
+/* Manage's Sources at a computer: Tracker's 48 toolbar and table across the
+   whole page, and a source's pane as a second column when one is open. The
+   table drops columns as its column narrows (the pane takes 380). */
+.root {
+  display: grid;
+  min-height: 100dvh;
+  align-items: start;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.root[data-pane] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.main {
+  min-width: 0;
+  min-height: 100dvh;
+  container: sources / inline-size;
+}
+
+.bar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  align-items: center;
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  background: var(--ui-bg);
+  gap: var(--ui-desk-space-2);
+}
+
+.title {
+  margin: 0;
+  padding-inline-end: var(--ui-space-2);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.search {
+  width: calc(var(--ui-desk-space-18) * 12);
+  min-width: 0;
+  flex-shrink: 1;
+  margin-inline-start: var(--ui-space-1);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* A choice in a filter menu, its count at the end. */
+.choice {
+  display: flex;
+  flex: 1;
+  gap: var(--ui-space-3);
+  justify-content: space-between;
+}
+
+.choiceCount {
+  color: var(--ui-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary,
+.picks {
+  display: flex;
+  align-items: center;
+  margin-inline-end: var(--ui-space-2);
+  gap: var(--ui-desk-space-2);
+}
+
+.summary > span {
+  padding-inline: var(--ui-space-2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-menu-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.attention {
+  color: var(--ui-bad);
+}
+
+.picked {
+  padding-inline-end: var(--ui-space-2);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-menu-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+/* Shares of the row after the pick box. */
+.main col[data-col="company"] {
+  width: 34%;
+}
+
+.main col[data-col="source"] {
+  width: 26%;
+}
+
+.main col[data-col="status"] {
+  width: 22%;
+}
+
+.main col[data-col="checked"] {
+  width: 18%;
+}
+
+.quiet {
+  color: var(--ui-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.slug {
+  color: var(--ui-ink-3);
+}
+
+.company {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ui-desk-space-10);
+  --_logo: var(--ui-space-6);
+}
+
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-desk-space-6);
+}
+
+/* Working is green, failing red; paused a red ring (retried once a day),
+   not checked yet and off a gray ring. */
+.dot {
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 1.5px solid var(--ui-ink-4);
+  border-radius: var(--ui-radius-full);
+}
+
+.dot[data-health="working"] {
+  border-color: var(--ui-good);
+  background: var(--ui-good);
+}
+
+.dot[data-health="failing"] {
+  border-color: var(--ui-bad);
+  background: var(--ui-bad);
+}
+
+.dot[data-health="paused"] {
+  border-color: var(--ui-bad);
+}
+
+.foot {
+  display: flex;
+  min-height: var(--ui-desk-size-list-row);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.empty {
+  padding: calc(var(--ui-desk-space-18) * 4) var(--ui-size-gutter);
+}
+
+/* A narrower column: the slug and the count go first, then the check's
+   age, then the source. */
+@container sources (width < 760px) {
+  .slug,
+  .summary {
+    display: none;
+  }
+}
+
+@container sources (width < 560px) {
+  .main [data-col="checked"] {
+    display: none;
+  }
+}
+
+@container sources (width < 440px) {
+  .main [data-col="source"] {
+    display: none;
+  }
+}
+
+/* The pane. */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  --_logo: var(--ui-space-10);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-4);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-menu-size);
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-menu-line);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--ui-ink);
+  }
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  font-size: var(--ui-desk-type-base-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.facts > div {
+  display: grid;
+  gap: var(--ui-space-3);
+  grid-template-columns: calc(var(--ui-desk-space-18) * 6) minmax(0, 1fr);
+}
+
+.facts dt {
+  color: var(--ui-ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  display: grid;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-desk-radius-card);
+  background: color-mix(in oklch, var(--ui-bad) 10%, transparent);
+  gap: var(--ui-space-1);
+}
+
+.errorTitle {
+  margin: 0;
+  color: var(--ui-bad);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.errorRaw {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: grid;
+  padding-block: var(--ui-space-4);
+  border-block: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-3);
+  justify-items: start;
+}
+
+.onRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.form {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.formTitle {
+  margin: 0;
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.field {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+.field > button {
+  justify-self: start;
+}
+
+.label {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.notice {
+  margin: 0;
+  color: var(--ui-good);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.notice[data-tone="bad"] {
+  color: var(--ui-bad);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--ui-space-1);
+  gap: var(--ui-space-2);
+}
+
+.danger {
+  padding-block-start: var(--ui-space-4);
+  border-block-start: 0.5px solid var(--ui-separator);
+}

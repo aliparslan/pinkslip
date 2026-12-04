@@ -1,5 +1,4 @@
-/* Companies (the rail's) and Sources (Manage's), at the desktop scale:
-   rows measured as SettingsRow is, 14 names and 13 meta. */
+/* Companies (the rail's) at the desktop scale. */
 
 .name {
   overflow: hidden;
@@ -32,108 +31,6 @@
 .find > :first-child {
   min-width: 0;
   flex: 1 1 calc(var(--ui-desk-space-18) * 10);
-}
-
-/* Sources. */
-.summary {
-  display: flex;
-  flex-wrap: wrap;
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-base-size);
-  gap: var(--ui-space-4);
-  line-height: var(--ui-desk-type-base-line);
-}
-
-.summary strong {
-  color: var(--ui-ink);
-  font-weight: 500;
-}
-
-.attention strong {
-  color: var(--ui-bad);
-}
-
-.count {
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.item {
-  list-style: none;
-}
-
-.item + .item {
-  border-top: 0.5px solid var(--ui-separator);
-}
-
-.row {
-  display: grid;
-  align-items: center;
-  padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-2) var(--ui-space-4);
-  font-size: var(--ui-desk-type-base-size);
-  gap: var(--ui-space-3);
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  line-height: var(--ui-desk-type-base-line);
-}
-
-.copy {
-  display: grid;
-  min-width: 0;
-  gap: var(--ui-desk-space-2);
-}
-
-.meta {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.slug {
-  overflow: hidden;
-  max-width: calc(var(--ui-desk-space-18) * 12);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.bad {
-  color: var(--ui-bad);
-  font-weight: 500;
-}
-
-.error {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  color: var(--ui-bad);
-  font-size: var(--ui-desk-type-meta-size);
-  gap: var(--ui-space-1);
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.errorText {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-1);
-}
-
-/* Two fields or buttons side by side in Add and Edit. */
-.pair {
-  display: grid;
-  gap: var(--ui-space-3);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* The rail's Companies on wide screens: Tracker's 48 toolbar with the

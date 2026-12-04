@@ -1,7 +1,5 @@
-/* Tracker as a table, in Matter's restraint (docs/web-matter-audit-
-   2026-11-30.md): a 48 toolbar with no rule, 44 high rows at the UI's 14
-   with hairlines between them, hover on the soft fill, picked rows on the
-   accent tint. */
+/* Tracker as a table (ui/DataTable), in Matter's restraint (docs/web-matter-
+   audit-2026-11-30.md): a 48 toolbar with no rule over the table. */
 .root {
   min-height: 100dvh;
   background: var(--ui-bg);
@@ -61,74 +59,30 @@
   font-variant-numeric: tabular-nums;
 }
 
-.table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
-  table-layout: fixed;
-}
-
-.colPick {
-  width: calc(var(--ui-desk-size-control) + var(--ui-size-gutter) + var(--ui-space-1));
-}
-
 /* Shares, so a wide window spreads every column a little rather than
    leaving one long gap after Role. */
-.table col[data-col="company"] {
+.root col[data-col="company"] {
   width: 25%;
 }
 
-.table col[data-col="role"] {
+.root col[data-col="role"] {
   width: 29%;
 }
 
-.table col[data-col="stage"] {
+.root col[data-col="stage"] {
   width: 14%;
 }
 
-.table col[data-col="moved"] {
+.root col[data-col="moved"] {
   width: 9%;
 }
 
-.table col[data-col="next"] {
+.root col[data-col="next"] {
   width: 14%;
 }
 
-.table col[data-col="applied"] {
+.root col[data-col="applied"] {
   width: 9%;
-}
-
-.table th {
-  position: sticky;
-  z-index: 2;
-  top: var(--ui-desk-size-toolbar);
-  height: var(--ui-desk-size-control);
-  padding: 0 var(--ui-desk-space-14) 0 0;
-  border-block-end: 0.5px solid var(--ui-separator);
-  background: var(--ui-bg);
-  text-align: start;
-}
-
-.table td {
-  overflow: hidden;
-  height: var(--ui-desk-size-list-row);
-  padding: 0 var(--ui-desk-space-14) 0 0;
-  border-block-end: 0.5px solid var(--ui-separator);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.table :is(th, td).pick,
-.table th.pickHead {
-  padding: 0 0 0 var(--ui-size-gutter);
-}
-
-.table tbody tr {
-  cursor: default;
-  /* A stepped-to row comes into view under the sticky bar and header. */
-  scroll-margin-block-start: calc(var(--ui-desk-size-toolbar) + var(--ui-desk-size-control));
 }
 
 .quiet {
@@ -162,29 +116,6 @@
   border-radius: var(--ui-desk-radius-key);
 }
 
-/* Stepping with J and K (features/keys/keyboard-mode.ts): the brighter fill. */
-:where(:root[data-list-keys]) .table tbody tr[data-current]:not([data-picked]) td {
-  background: var(--ui-desk-selected-keys);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :where(:root:not([data-list-keys])) .table tbody tr:hover:not([data-picked]) td {
-    background: var(--ui-desk-hover);
-  }
-}
-
-/* Picked together: Matter's accent tint, 14%, 18% under the pointer. Last,
-   so it wins over the row's own fills. */
-.table tbody tr[data-picked] td {
-  background: color-mix(in oklch, var(--ui-accent) 14%, transparent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :where(:root:not([data-list-keys])) .table tbody tr[data-picked]:hover td {
-    background: color-mix(in oklch, var(--ui-accent) 18%, transparent);
-  }
-}
-
 /* Nothing to show: the note rests a little above the middle, on Matter's
    45fr / auto / 55fr grid. */
 .empty {
@@ -211,23 +142,23 @@
 
 /* A narrower window drops the dates, then the role. */
 @media (max-width: 56.249rem) {
-  .table [data-col="next"],
-  .table [data-col="applied"] {
+  .root [data-col="next"],
+  .root [data-col="applied"] {
     display: none;
   }
 }
 
 @media (max-width: 40rem) {
-  .table [data-col="role"] {
+  .root [data-col="role"] {
     display: none;
   }
 
-  .table col[data-col="stage"],
-  .table col[data-col="moved"] {
+  .root col[data-col="stage"],
+  .root col[data-col="moved"] {
     width: 88px;
   }
 
-  .table col[data-col="company"] {
+  .root col[data-col="company"] {
     width: auto;
   }
 }
@@ -237,17 +168,4 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-desk-space-6);
-}
-
-/* Pick boxes wait until a row is pointed at, focused or picking has begun,
-   as Matter's do. */
-@media (hover: hover) and (pointer: fine) {
-  .table:not([data-picking]) .pick > * {
-    opacity: 0;
-    transition: opacity var(--ui-desk-motion-row-actions) ease-out;
-  }
-
-  .table tr:is(:hover, :focus-within) .pick > * {
-    opacity: 1;
-  }
 }
