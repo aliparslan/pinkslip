@@ -101,9 +101,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <nav aria-label="Main navigation" className={styles.navigation}>
       <Tooltip content="Pinkslip" side="right">
         <Link to="/" className={styles.brand} aria-label="Pinkslip home">
-          {/* The app icon's drawing without its tile, 22 and centred in the
+          {/* The app icon's drawing without its tile, centred in the
               toolbars' 48 as Matter's mark is. */}
-          <BrandMark size={22} />
+          <BrandMark size={28} />
         </Link>
       </Tooltip>
       <ul className={styles.destinations}>
