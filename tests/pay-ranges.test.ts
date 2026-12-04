@@ -26,6 +26,14 @@ describe("a range's title", () => {
     ]);
     expect(greenhousePayRanges([])).toBeNull();
   });
+
+  test("a note about the pay isn't a place, and a typo'd top is dropped", () => {
+    expect(readRangeTitle("Annual base salary range (excluding equity and bonus):")).toEqual({ label: null, places: [] });
+    expect(readRangeTitle("Zone 1 (USD) (New York, NY)")).toEqual({ label: "Zone 1", places: ["New York, NY"] });
+    expect(greenhousePayRanges([
+      { min_cents: 15_240_500, max_cents: 17_930_015_200, currency_type: "USD", title: "Annual base salary range (excluding equity and bonus):" },
+    ])).toEqual([]);
+  });
 });
 
 describe("formatting and matching", () => {

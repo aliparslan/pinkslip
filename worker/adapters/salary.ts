@@ -53,12 +53,17 @@ export function formatGreenhouseSalary(range: GreenhousePayRange | undefined): s
   return `${prefix}${min} – ${prefix}${max}`;
 }
 
+/** A top more than ten times the bottom is a typo in the posting, not a
+ * range: Coinbase once listed "$152,405 — $179,300,152" (Dec 2026). */
+const MOST_SPREAD = 10;
+
 /** Every range Greenhouse lists, each with the zone or places its title
  * names (pay by place, owner 2026-10-19). Null when it lists none. */
 export function greenhousePayRanges(ranges: GreenhousePayRange[] | undefined): PayRange[] | null {
   if (!ranges?.length) return null;
   return ranges
     .filter((range) => Number.isFinite(range.min_cents) && Number.isFinite(range.max_cents) && range.max_cents > 0)
+    .filter((range) => range.min_cents <= 0 || range.max_cents <= range.min_cents * MOST_SPREAD)
     .map((range) => ({
       ...readRangeTitle(range.title),
       min: Math.round(range.min_cents / 100),

@@ -17,14 +17,17 @@ export interface PayRange {
 
 // The words around a range's name that aren't the name.
 const FILLER = /\b(?:annual(?:ized)?|base|salary|pay|range|compensation|ote|hourly|wage|rate|target)\b|:/gi;
-const ZONE_ONLY = /^(?:[A-Z]{2,3}\s+)?(?:zone|tier|level|band|region|geo|location)\s*[\w-]*$/i;
+// A bracketed note about the pay itself, not where it applies: "(excluding
+// equity and bonus)", "(USD)", "(base)". Coinbase's titles carry the first.
+const NOT_PLACES = /\((?:[^)]*\b(?:excluding|including|plus|equity|bonus|benefits|commission|ote|base|usd|eur|gbp|cad)\b[^)]*)\)/gi;
+const ZONE_ONLY =/^(?:[A-Z]{2,3}\s+)?(?:zone|tier|level|band|region|geo|location)\s*[\w-]*$/i;
 
 /** What a range's title says it covers: "Zone 1 (Menlo Park, CA; New York,
  * NY)" names its places; "France Annual Pay Range" is a place; "Zone 2 Pay
  * Range" and "US Zone 3" are zones with no places; "Annual Salary:" is
  * nothing. */
 export function readRangeTitle(title: string | null | undefined): { label: string | null; places: string[] } {
-  const text = (title ?? "").replace(/\s+/g, " ").trim();
+  const text = (title ?? "").replace(/\s+/g, " ").replace(NOT_PLACES, "").replace(/\s+/g, " ").trim();
   const listed = /^(.*?)\s*\(([^)]*)\)/.exec(text);
   if (listed) {
     const places = listed[2]!.split(/\s*[;|]\s*/).map((place) => place.trim()).filter(Boolean);
