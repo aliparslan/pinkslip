@@ -97,11 +97,13 @@ describe("planning a page", () => {
 
     expect(step("p1")?.value).toBe("Ali");
     expect(step("p4")?.value).toBe("United States");
-    expect(step("p6")).toEqual({ ref: "p6", kind: "combobox", value: "Austin, TX", pick: true });
+    expect(step("p6")).toEqual({ ref: "p6", kind: "combobox", value: "Austin, TX", pick: true, place: true });
     expect(step("p7")?.value).toBe("resume");
     expect(step("p8")).toBeUndefined();
     expect(step("p9")).toMatchObject({ value: "University of Texas at Austin", pick: true });
+    expect(step("p9")).not.toHaveProperty("place");
     expect(step("p10")).toMatchObject({ value: "Bachelor's", pick: true });
+    expect(step("p10")).not.toHaveProperty("place");
     expect(step("p14")?.value).toBe("Yes");
     expect(step("p15")?.value).toBe("No");
     expect(step("p17")?.value).toBe("Roblox Careers Site");

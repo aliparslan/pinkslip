@@ -57,6 +57,91 @@ export function bestOption(options: string[], wanted: string): string | undefine
 /** A suggestion or option that could be the one picked for this answer. */
 const couldBe = (wanted: string, shown: string) => bestOption([shown], wanted) !== undefined;
 
+const PLACE_ALIASES: Record<string, string> = {
+  nyc: "New York", "new york city": "New York", sf: "San Francisco", "san fran": "San Francisco",
+  la: "Los Angeles", dc: "Washington", philly: "Philadelphia", atx: "Austin",
+};
+const COUNTRY_ALIASES: Record<string, string> = {
+  us: "united states", "u.s.": "united states", usa: "united states", "u.s.a.": "united states",
+  america: "united states", "united states": "united states", "united states of america": "united states",
+  uk: "united kingdom", "u.k.": "united kingdom", "great britain": "united kingdom", "united kingdom": "united kingdom",
+  canada: "canada", mexico: "mexico", ireland: "ireland", australia: "australia", "new zealand": "new zealand",
+  france: "france", germany: "germany", spain: "spain", italy: "italy", netherlands: "netherlands",
+  sweden: "sweden", norway: "norway", denmark: "denmark", india: "india", china: "china", japan: "japan",
+  "south korea": "south korea", brazil: "brazil", singapore: "singapore", switzerland: "switzerland",
+};
+const STATE_NAMES: Record<string, string> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
+  CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia",
+  HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas",
+  KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts",
+  MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana",
+  NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico",
+  NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
+  OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+  TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+  WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
+const STATE_CODES = new Map(Object.entries(STATE_NAMES).map(([code, name]) => [name.toLowerCase(), code] as const));
+/** A region the tables know: a US state or a country. Anything else (a
+ * Canadian province, an Australian state) is neutral, not a contradiction. */
+function recognisedRegion(part: string): { kind: "state" | "country"; name: string } | null {
+  if (STATE_NAMES[part.toUpperCase()]) return { kind: "state", name: STATE_NAMES[part.toUpperCase()]!.toLowerCase() };
+  if (STATE_CODES.has(part)) return { kind: "state", name: part };
+  const country = COUNTRY_ALIASES[part];
+  return country ? { kind: "country", name: country } : null;
+}
+const expandCity = (part: string) => norm(PLACE_ALIASES[norm(part)] ?? part);
+/** "NYC, NY" → "New York, NY", and "Austin TX" → "Austin, TX". */
+function placeParts(value: string): string[] {
+  const trimmed = value.trim();
+  if (trimmed.includes(",")) return trimmed.split(",").map((part) => norm(part)).filter(Boolean);
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const last = words[words.length - 1] ?? "";
+  const lastTwo = words.slice(-2).join(" ");
+  if (words.length > 2 && COUNTRY_ALIASES[norm(lastTwo)]) {
+    return [norm(words.slice(0, -2).join(" ")), norm(lastTwo)];
+  }
+  if (words.length > 1 && (recognisedRegion(norm(last)) || /^[A-Z]{2,3}$/.test(last))) {
+    return [norm(words.slice(0, -1).join(" ")), norm(last)];
+  }
+  return [norm(trimmed)];
+}
+
+/**
+ * Whether the suggestion a place search picked is the place it was given: the
+ * city (or a short form of it) must be the same whole word, not merely the
+ * start of the name, and the state or country after the city mustn't name a
+ * different region. A province the tables don't know doesn't contradict the
+ * answer. "NYC" is New York, never Nycklebyn. The same rule is inside
+ * `fillForm` in apps/native/autofill/form-filler.ts; shared/place-match-cases.ts
+ * runs the same table through both copies.
+ */
+export function placeMatch(wanted: string, label: string): boolean {
+  const want = placeParts(wanted);
+  const have = placeParts(label);
+  if (want.length === 0 || have.length === 0) return false;
+  if (expandCity(want[0]!) !== expandCity(have[0]!)) return false;
+  const regions = have.slice(1)
+    .map((part) => recognisedRegion(part))
+    .filter((region): region is NonNullable<ReturnType<typeof recognisedRegion>> => Boolean(region));
+  for (const part of want.slice(1)) {
+    const region = recognisedRegion(part);
+    // A region the tables don't know is neutral, and so is a label that names
+    // no region at all: the city alone decides.
+    if (!region || regions.length === 0) continue;
+    if (region.kind === "state") {
+      if (regions.some((entry) => entry.kind === "state" && entry.name === region.name)) continue;
+      if (regions.some((entry) => entry.kind === "state")) return false;
+      if (regions.some((entry) => entry.kind === "country" && entry.name !== "united states")) return false;
+      continue;
+    }
+    if (regions.some((entry) => entry.kind === "country" && entry.name === region.name)) continue;
+    if (regions.some((entry) => entry.kind === "country")) return false;
+  }
+  return true;
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** A date's numbers, months as numbers and years as their last two digits,
@@ -121,7 +206,9 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected
+          ? norm(entry) === norm(expected)
+          : step.place && step.pick ? placeMatch(value, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
@@ -134,8 +221,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "url":
       return bareUrl(wanted.join(", ")) === bareUrl(showing.join(", "));
     default: {
-      // A search typed and picked shows the suggestion, which may say more.
-      if (step.pick) return couldBe(wanted[0]!, showing.join(", "));
+      // A search typed and picked shows the suggestion, which may say more. A
+      // place pick has to name the same place, not just start the same way.
+      if (step.pick) {
+        return step.place
+          ? placeMatch(wanted[0]!, showing.join(", "))
+          : couldBe(wanted[0]!, showing.join(", "));
+      }
       const want = wanted.join(", ");
       const have = showing.join(", ");
       // Plain text boxes that hold a phone number, a link or a date, which
