@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@pinkslip/core/api";
 import { useDeleteAccount, useSession, useSignOut, useStartEmailCode, useUpdateName, useVerifyEmailCode } from "@pinkslip/data";
 import { AlertDialog, Badge, SaveStatus, toast } from "../../kit";
@@ -7,6 +7,7 @@ import { Button, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../
 import { useAutosave } from "../settings/useAutosave";
 import { clearResumeFile } from "../resume/resume-file";
 import { AppleMark } from "./AppleMark";
+import styles from "./Account.module.css";
 
 const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const providerLabel = { apple: "Apple", email: "email", google: "Google" } as const;
@@ -36,9 +37,8 @@ export function Account() {
   }, [apple, navigate]);
 
   return <SettingsPage title="Account">
-    {hasSession && <NameCard initial={session?.me?.user?.name ?? ""} />}
-
     {signedIn ? <>
+      <NameCard initial={session?.me?.user?.name ?? ""} />
       <SettingsGroup>
         <SettingsRow label="Signed in"
           detail={`${account?.email ?? "Your account is active"}${account?.provider ? ` · ${providerLabel[account.provider]}` : ""}`}>
@@ -49,7 +49,13 @@ export function Account() {
       <SettingsGroup>
         <SettingsRow label="Delete account" tone="danger" onClick={() => setConfirm("delete")} />
       </SettingsGroup>
-    </> : <EmailSignIn appleEnabled={session?.me?.features?.web_apple_sign_in_enabled ?? false} onRestart={hasSession ? () => setConfirm("restart") : undefined} />}
+    </> : <>
+      <EmailSignIn appleEnabled={session?.me?.features?.web_apple_sign_in_enabled ?? false} />
+      {/* A guest's own name and a fresh start, under the way in. */}
+      {hasSession && <NameCard initial={session?.me?.user?.name ?? ""}>
+        <SettingsRow label="Start over" tone="plain" onClick={() => setConfirm("restart")} />
+      </NameCard>}
+    </>}
 
     <AlertDialog
       open={confirm === "logout" || confirm === "restart"}
@@ -95,7 +101,7 @@ export function Account() {
   </SettingsPage>;
 }
 
-function NameCard({ initial }: { initial: string }) {
+function NameCard({ initial, children }: { initial: string; children?: ReactNode }) {
   const [name, setName] = useState(initial);
   const updateName = useUpdateName();
   const trimmed = name.trim();
@@ -109,10 +115,12 @@ function NameCard({ initial }: { initial: string }) {
       <TextField aria-label="Name" look="compact" autoComplete="name" placeholder="Your name" value={name} maxLength={80} onChange={setName} />
       <SaveStatus phase={autosave.phase} onRetry={autosave.retry} />
     </SettingsRow>
+    {children}
   </SettingsGroup>;
 }
 
-function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appleEnabled: boolean }) {
+/** One way in for a guest: Apple, or an emailed code, stacked in one card. */
+function EmailSignIn({ appleEnabled }: { appleEnabled: boolean }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -148,34 +156,38 @@ function EmailSignIn({ onRestart, appleEnabled }: { onRestart?: () => void; appl
     });
   };
 
-  return <>
-    <SettingsGroup>
-      <SettingsRow label="Browsing as a guest" detail="Sign in to keep your jobs and preferences on every device." />
-    </SettingsGroup>
-    {appleEnabled && <form method="post" action="/api/v2/auth/apple/web/start">
-      <Button type="submit" size="small" icon={AppleMark} fullWidth>Sign in with Apple</Button>
-    </form>}
-    {sentTo === null
-      ? <form noValidate onSubmit={(event) => { event.preventDefault(); submitEmail(); }}>
-        <SettingsGroup>
-          <SettingsRow label="Email" layout="field" error={error}>
-            <TextField aria-label="Email" look="compact" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
-              value={email} invalid={Boolean(error)} onChange={(value) => { setEmail(value); setError(null); }} />
-            <Button type="submit" variant="primary" size="small" disabled={start.isPending}>Send code</Button>
-          </SettingsRow>
-        </SettingsGroup>
-      </form>
-      : <form noValidate onSubmit={(event) => { event.preventDefault(); submitCode(); }}>
-        <SettingsGroup note={!error && (local ? "Local server: no email sent, the code is filled in." : `Code sent to ${sentTo}.`)}>
-          <SettingsRow label="Code" layout="field" error={error}>
-            <TextField aria-label="Code" look="compact" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits"
-              value={code} invalid={Boolean(error)} onChange={(value) => { setCode(value); setError(null); }} />
-            <Button type="submit" variant="primary" size="small" disabled={verify.isPending}>Sign in</Button>
-          </SettingsRow>
-          <SettingsRow label="Resend code" tone="plain" onClick={() => { if (!start.isPending) send(sentTo); }} />
-          <SettingsRow label="Use another email" tone="plain" onClick={() => { setSentTo(null); setError(null); }} />
-        </SettingsGroup>
-      </form>}
-    {onRestart && <SettingsGroup><SettingsRow label="Start over" tone="plain" onClick={onRestart} /></SettingsGroup>}
-  </>;
+  const codeNote = local ? "Local server: no email sent, the code is filled in." : `Code sent to ${sentTo}.`;
+  return <SettingsGroup>
+    <div className={styles.signIn}>
+      <div className={styles.intro}>
+        <h2 className={styles.title}>Browsing as a guest</h2>
+        <p className={styles.lede}>Sign in to keep your jobs and preferences on every device.</p>
+      </div>
+      {appleEnabled && sentTo === null && <>
+        <form method="post" action="/api/v2/auth/apple/web/start">
+          <Button type="submit" size="small" icon={AppleMark} fullWidth>Sign in with Apple</Button>
+        </form>
+        <p className={styles.or} aria-hidden>or</p>
+      </>}
+      {sentTo === null
+        ? <form className={styles.form} noValidate onSubmit={(event) => { event.preventDefault(); submitEmail(); }}>
+          <span className={styles.label} aria-hidden>Email</span>
+          <TextField aria-label="Email" look="compact" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
+            value={email} invalid={Boolean(error)} onChange={(value) => { setEmail(value); setError(null); }} />
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <Button type="submit" variant="primary" size="small" fullWidth disabled={start.isPending}>{start.isPending ? "Sending…" : "Send code"}</Button>
+        </form>
+        : <form className={styles.form} noValidate onSubmit={(event) => { event.preventDefault(); submitCode(); }}>
+          <span className={styles.label} aria-hidden>Code</span>
+          <TextField aria-label="Code" look="compact" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits"
+            value={code} invalid={Boolean(error)} autoFocus={!local} onChange={(value) => { setCode(value); setError(null); }} />
+          {error ? <p className={styles.error} role="alert">{error}</p> : <p className={styles.hint}>{codeNote}</p>}
+          <Button type="submit" variant="primary" size="small" fullWidth disabled={verify.isPending}>{verify.isPending ? "Signing in…" : "Sign in"}</Button>
+          <div className={styles.links}>
+            <Button size="small" variant="plain" disabled={start.isPending} onClick={() => send(sentTo)}>Resend code</Button>
+            <Button size="small" variant="plain" onClick={() => { setSentTo(null); setCode(""); setError(null); }}>Use another email</Button>
+          </div>
+        </form>}
+    </div>
+  </SettingsGroup>;
 }
