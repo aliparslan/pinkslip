@@ -27,11 +27,11 @@ const settings: Section[] = [
 
 // Manage (admins): the same frame as Settings, rather than the phone's tab row.
 const admin: Section[] = [
-  { to: "/admin", label: "Overview" },
+  { to: "/admin", label: "Overview", wide: true },
   { to: "/admin/inbox", label: "Inbox", wide: true, count: useInboxCount },
   { to: "/admin/sources", label: "Sources", wide: true, count: useSourcesCount },
   { to: "/admin/runs", label: "Runs", wide: true },
-  { to: "/admin/jev", label: "Jev" },
+  { to: "/admin/jev", label: "Jev", wide: true },
 ];
 
 function useInboxCount() {

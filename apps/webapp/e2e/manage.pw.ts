@@ -135,7 +135,11 @@ test("overview, runs and Jev render their data; a Jev verdict saves", async ({ p
   await page.goto("/admin/jev");
   await expect(page.getByText("40 of 45")).toBeVisible();
   await expect(page.getByText("Exclude · too senior")).toBeVisible();
-  await page.getByRole("button", { name: "Rules right" }).click();
-  await expect(page.getByRole("radio", { name: /Reviewed/ })).toContainText("1");
+  await page.getByRole("button", { name: "Platform Engineer" }).click();
+  await page.getByRole("complementary", { name: "Platform Engineer" }).getByRole("button", { name: "Rules right" }).click();
+  // Judged, it leaves To review for Reviewed.
+  await expect(page.getByRole("button", { name: "Platform Engineer" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Disagreements: To review" }).click();
+  await expect(page.getByRole("menuitemcheckbox", { name: /^Reviewed\s*1$/ })).toBeVisible();
   expect(writes.find((write) => write.path === "/metrics/classification/reviews/k1")?.body).toEqual({ verdict: "rules" });
 });

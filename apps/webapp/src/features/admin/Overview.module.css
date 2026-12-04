@@ -1,0 +1,69 @@
+/* Product health: groups of figures in columns across the page, each a
+   title over hairline rows, the figure at the row's end. */
+.period {
+  padding-inline: var(--ui-space-2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-menu-size);
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.groups {
+  display: grid;
+  align-items: start;
+  padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-10);
+  gap: var(--ui-space-8) var(--ui-space-10);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 16), 1fr));
+}
+
+.group {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+
+.title {
+  margin: 0;
+  padding-block-end: var(--ui-space-1);
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  min-height: var(--ui-desk-size-nav-row);
+  align-items: center;
+  justify-content: space-between;
+  border-block-start: 0.5px solid var(--ui-separator);
+  font-size: var(--ui-desk-type-base-size);
+  gap: var(--ui-space-3);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.row dt {
+  color: var(--ui-ink-2);
+}
+
+.row dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.empty {
+  margin: 0;
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 0.5px solid var(--ui-separator);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.failure {
+  padding: var(--ui-space-2) var(--ui-size-gutter);
+}

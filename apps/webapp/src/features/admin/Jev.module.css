@@ -1,0 +1,245 @@
+/* Manage's Jev in a TableScreen: the figures in a line, the disagreements
+   as a table, one in the pane with both answers side by side. */
+.choice {
+  display: flex;
+  flex: 1;
+  gap: var(--ui-space-3);
+  justify-content: space-between;
+}
+
+.choiceCount {
+  color: var(--ui-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.spend {
+  padding-inline: var(--ui-space-2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-menu-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+/* The figures: label over number, side by side. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-size-gutter) var(--ui-space-5);
+  gap: var(--ui-space-4) var(--ui-space-10);
+}
+
+.figures > div {
+  display: grid;
+  gap: var(--ui-desk-space-2);
+}
+
+.figures dt {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.figures dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-title-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.note {
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-size-gutter);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.failure {
+  padding: var(--ui-space-2) var(--ui-size-gutter);
+}
+
+/* The header's words, as SortButton sets them, for columns that don't sort. */
+.head {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.list :is(th, td):first-child {
+  padding-inline-start: var(--ui-size-gutter);
+}
+
+.list col[data-col="job"] {
+  width: 32%;
+}
+
+.list col[data-col="company"] {
+  width: 16%;
+}
+
+.list col[data-col="rules"],
+.list col[data-col="jev"] {
+  width: 19%;
+}
+
+.list col[data-col="verdict"] {
+  width: 14%;
+}
+
+.quiet {
+  color: var(--ui-ink-2);
+}
+
+/* An include reads green, as the app's matching marks do. */
+.call {
+  color: var(--ui-ink-2);
+}
+
+.call[data-include] {
+  color: var(--ui-good);
+}
+
+@container (width < 720px) {
+  .list [data-col="company"],
+  .list [data-col="verdict"] {
+    display: none;
+  }
+}
+
+/* The pane. */
+.meta {
+  margin: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.calls {
+  display: grid;
+  margin: 0;
+  gap: var(--ui-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.callBox {
+  display: grid;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-desk-radius-row);
+  background: var(--ui-fill);
+  gap: var(--ui-desk-space-2);
+}
+
+.callBox dt {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.callBox dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.callBox[data-include] dd {
+  color: var(--ui-good);
+  font-weight: 500;
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.compare th,
+.compare td {
+  padding: var(--ui-space-1) var(--ui-space-2) var(--ui-space-1) 0;
+  border-block-end: 0.5px solid var(--ui-separator);
+  text-align: start;
+  vertical-align: top;
+}
+
+.compare thead th,
+.compare tbody th {
+  color: var(--ui-ink-3);
+  font-weight: 500;
+}
+
+.compare td {
+  color: var(--ui-ink);
+}
+
+.compare tr[data-mismatch] td {
+  color: var(--ui-bad);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-menu-size);
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-menu-line);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--ui-ink);
+  }
+}
+
+.decide {
+  display: grid;
+  padding-block-start: var(--ui-space-4);
+  border-block-start: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-3);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}
+
+/* The four verdicts two by two, the keys under them. */
+.verdicts {
+  display: grid;
+  gap: var(--ui-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.verdict {
+  margin-inline-end: auto;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  gap: var(--ui-space-1) var(--ui-space-4);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+}
