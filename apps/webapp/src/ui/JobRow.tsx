@@ -72,19 +72,30 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
   // The title fades out only when it's actually cut short (owner, 2026-11-30:
   // a fade on a title that fits read as a rendering fault). Checked again
   // whenever the title's box changes, so dragging the list wider unfades it.
+  // The fade grows with how much is hidden (`--_cut`, full from 40 hidden),
+  // so it eases away as the title comes to fit rather than vanishing at the
+  // last pixel (owner, 2026-12-04).
   const titleRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const node = titleRef.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     const check = () => {
-      const cut = node.scrollWidth > node.clientWidth + 1;
-      if (cut) node.dataset.cut = "";
-      else delete node.dataset.cut;
+      const hidden = node.scrollWidth - node.clientWidth;
+      if (hidden > 1) {
+        node.dataset.cut = "";
+        node.style.setProperty("--_cut", String(Math.min(hidden / 40, 1)));
+      } else {
+        delete node.dataset.cut;
+        node.style.removeProperty("--_cut");
+      }
     };
     check();
     const observer = new ResizeObserver(check);
     observer.observe(node);
-    return () => observer.disconnect();
+    // The web font changes the text's width but not the title's box.
+    let live = true;
+    void document.fonts?.ready.then(() => { if (live) check(); });
+    return () => { live = false; observer.disconnect(); };
   }, [title]);
   const bot = sends ? <span className={styles.bot} title={sends}><BotMark size={16} label={sends} /></span> : null;
   return render({
