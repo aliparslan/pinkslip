@@ -39,12 +39,15 @@ export function Commands() {
   handlers.current = { palette: togglePalette, go: (place) => void go(place), shortcuts, search };
   useEffect(() => installGlobalKeys(() => handlers.current), []);
 
-  // The palette is built as it opens, from what the page offers then.
-  const groups = useMemo(
-    () => (open ? commandGroups({ go: (place) => void go(place), search, shortcuts, job, picked, tracker }) : []),
+  // The palette is built as it opens, from what the page offers then, and
+  // keeps that list while it fades out (it flashed "Nothing matches").
+  const built = useRef<ReturnType<typeof commandGroups>>([]);
+  const groups = useMemo(() => {
+    if (open) built.current = commandGroups({ go: (place) => void go(place), search, shortcuts, job, picked, tracker });
+    return built.current;
     // The closures are remade every render; opening is the cue to take them.
-    [open],
-  );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  }, [open]);
   const crumb = tracker ? `${tracker.count} picked` : picked ? `${picked.count} jobs` : job ? job.company
     : page?.rail ? rails[page.rail] : page?.root ? roots[page.root] : page?.title ?? "Pinkslip";
   return <CommandPalette open={open} onOpenChange={setPaletteOpen} crumb={crumb} groups={groups} />;

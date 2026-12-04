@@ -12,6 +12,7 @@ import {
   companyName, firstDirection, groupOf, jobTitle, MOVE_TO, movedAge, nextStep, shortDate, sortApplications, stageGroupLabels, stageLabel,
   STAGE_GROUPS, type SortDirection, type SortKey, type StageGroup,
 } from "./tracker-facts";
+import { rememberTrackerOrder } from "./tracker-order";
 import styles from "./Tracker.module.css";
 
 const columns: readonly { key: SortKey; label: string }[] = [
@@ -80,7 +81,9 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
     setAnchor(id);
   }, [anchor, order]);
 
-  const open = useCallback((id: string) => void navigate({ to: "/applications/$applicationId", params: { applicationId: id } }), [navigate]);
+  const open = useCallback((id: string) => void navigate({ to: "/tracker/$applicationId", params: { applicationId: id } }), [navigate]);
+  // The application page steps through these rows (tracker-order.ts).
+  useEffect(() => rememberTrackerOrder(order), [order]);
 
   const moveTo = useCallback((target: { stage: Application["stage"]; label: string }) => {
     const ids = picked.map((application) => application.id);
@@ -205,7 +208,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
               <td data-col="company">
                 <span className={styles.company}>
                   <CompanyLogo name={company} domain={application.company_domain ?? application.job?.company_domain} size="card" />
-                  <Link to="/applications/$applicationId" params={{ applicationId: application.id }} className={styles.name}>{company}</Link>
+                  <Link to="/tracker/$applicationId" params={{ applicationId: application.id }} className={styles.name}>{company}</Link>
                 </span>
               </td>
               <td data-col="role" className={styles.role}>{jobTitle(application)}</td>

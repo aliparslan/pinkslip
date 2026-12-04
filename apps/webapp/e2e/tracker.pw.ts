@@ -46,6 +46,8 @@ async function open(page: Page, path = "/tracker", list = applications()) {
       current.delete(id);
       return route.fulfill({ status: 204, body: "" });
     }
+    // One application's page asks for it alone.
+    if (current.has(id)) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...current.get(id)!, events: [] }) });
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ applications: [...current.values()] }) });
   });
   await page.goto(path);
@@ -150,15 +152,20 @@ test("J and K step the rows, X picks one, Enter opens it", async ({ page }) => {
   const visited: string[] = [];
   page.on("framenavigated", (frame) => visited.push(frame.url()));
   await page.keyboard.press("Enter");
-  await expect.poll(() => visited.some((url) => url.includes("/applications/a-2"))).toBe(true);
+  await expect.poll(() => visited.some((url) => url.includes("/tracker/a-2"))).toBe(true);
 });
 
-test("a row opens its application", async ({ page }) => {
+test("a row opens its application in the Tracker, which J steps and Escape leaves", async ({ page }) => {
   await open(page);
-  const visited: string[] = [];
-  page.on("framenavigated", (frame) => visited.push(frame.url()));
   await page.locator("tbody tr", { hasText: "Orbit Works" }).locator("td:nth-child(3)").click();
-  await expect.poll(() => visited.some((url) => url.includes("/applications/a-3"))).toBe(true);
+  await expect(page).toHaveURL(/\/tracker\/a-3$/);
+  // The rail keeps Tracker, not Today (live check, 2026-12-03).
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).locator('[aria-current="page"]')).toHaveAttribute("href", "/tracker");
+  await expect(page.getByRole("button", { name: "Back to Tracker" })).toBeVisible();
+  await page.keyboard.press("j");
+  await expect(page).not.toHaveURL(/\/tracker\/a-3$/);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/tracker$/);
 });
 
 test("G then T opens Tracker, and the palette moves the picked", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowSquareOut, CaretDown, CloudSlash, DotsThree, Trash } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowSquareOut, CaretDown, CaretLeft, CaretUp, CloudSlash, DotsThree, Trash } from "@phosphor-icons/react";
 import { ApiError, type ApplicationDetail, type ApplicationStage } from "@pinkslip/core/api";
 import {
   addStageDateLabels, asksForDate, nextRowFacts, stageDateTitles, stageDateValue, stubStamps, type Stamp,
@@ -14,10 +14,11 @@ import {
 } from "@pinkslip/data";
 import { AlertDialog, Spinner, toast } from "../../kit";
 import {
-  Button, CompanyLogo, DateField, DateTile, EmptyNote, IconButton, Menu, MenuChoice, MenuItem, MenuSeparator, Text, TextField,
+  Button, CompanyLogo, DateField, DateTile, EmptyNote, IconButton, Menu, MenuChoice, MenuItem, MenuSeparator, Text, TextField, Tooltip,
 } from "../../ui";
 import { SentSection } from "../apply/SentSection";
 import { useSplit } from "../jobs/split";
+import { trackerNeighbours } from "../tracker/tracker-order";
 import { stageDateField, stageDateFromField, stepDayField, stepDayFromField } from "./dates";
 import styles from "./ApplicationPage.module.css";
 
@@ -34,7 +35,7 @@ const stageLabel = (stage: ApplicationStage) => MOVE_TO.find((option) => option.
  * the date that goes with the stage a field where the app opens its picker,
  * the stamps a timeline, and a send Pinkslip made shows what it sent.
  */
-export function ApplicationPage() {
+export function ApplicationPage({ from = "today" }: { from?: "today" | "tracker" }) {
   const { applicationId } = useParams({ strict: false }) as { applicationId: string };
   const query = useApplication(applicationId);
   const wide = useSplit();
@@ -43,6 +44,7 @@ export function ApplicationPage() {
   if (!application) {
     const gone = query.error instanceof ApiError && query.error.status === 404;
     return <div className={styles.root} data-pane={wide || undefined}>
+      {from === "tracker" && <div className={styles.toolbar}><TrackerSteps applicationId={applicationId} /></div>}
       {query.isPending
         ? <div className={styles.waiting}><Spinner label="Loading application" /></div>
         : <EmptyNote icon={CloudSlash} title={gone ? "This isn't in Tracker anymore" : "This application didn't load"}
@@ -51,10 +53,45 @@ export function ApplicationPage() {
         </EmptyNote>}
     </div>;
   }
-  return <ApplicationView application={application} wide={wide} />;
+  return <ApplicationView application={application} wide={wide} from={from} />;
 }
 
-function ApplicationView({ application, wide }: { application: ApplicationDetail; wide: boolean }) {
+/**
+ * Opened from the Tracker: back to it, and the rows above and below, as the
+ * job page steps through the list beside it. K and J (or the arrows) step,
+ * Escape goes back; a field, menu or dialog keeps its own keys.
+ */
+function TrackerSteps({ applicationId }: { applicationId: string }) {
+  const navigate = useNavigate();
+  const { previous, next } = trackerNeighbours(applicationId);
+  const go = (id: string | undefined) => {
+    if (id) void navigate({ to: "/tracker/$applicationId", params: { applicationId: id }, replace: true });
+  };
+  const back = () => void navigate({ to: "/tracker" });
+  const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
+  keys.current = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=alertdialog]")) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const step = key === "j" || key === "ArrowDown" ? next : key === "k" || key === "ArrowUp" ? previous : undefined;
+    if (step) { event.preventDefault(); go(step); }
+    else if (key === "Escape") { event.preventDefault(); back(); }
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keys.current(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return <>
+    <Tooltip content="Back to Tracker" shortcut="Esc"><IconButton icon={CaretLeft} label="Back to Tracker" look="quiet" onClick={back} /></Tooltip>
+    <Tooltip content="Previous application" shortcut="K"><IconButton icon={CaretUp} label="Previous application" look="quiet" disabled={!previous} onClick={() => go(previous)} /></Tooltip>
+    <Tooltip content="Next application" shortcut="J"><IconButton icon={CaretDown} label="Next application" look="quiet" disabled={!next} onClick={() => go(next)} /></Tooltip>
+  </>;
+}
+
+function ApplicationView({ application, wide, from }: { application: ApplicationDetail; wide: boolean; from: "today" | "tracker" }) {
   const navigate = useNavigate();
   const update = useUpdateApplication();
   const removal = useRemoveApplication();
@@ -74,7 +111,7 @@ function ApplicationView({ application, wide }: { application: ApplicationDetail
   const remove = () => removal.mutate({ id: application.id, jobId: application.job_id }, {
     onSuccess: () => {
       setRemoving(false);
-      void navigate({ to: "/today", replace: true });
+      void navigate({ to: from === "tracker" ? "/tracker" : "/today", replace: true });
       toast.success("Removed from Tracker");
     },
     onError: () => toast.error("Couldn't remove it. Try again."),
@@ -93,6 +130,7 @@ function ApplicationView({ application, wide }: { application: ApplicationDetail
 
   return <article className={styles.root} aria-labelledby="application-title" data-pane={wide || undefined}>
     <div className={styles.toolbar}>
+      {from === "tracker" && <TrackerSteps applicationId={application.id} />}
       <span className={styles.spacer} />
       {more}
     </div>
@@ -228,6 +266,6 @@ function Notes({ application }: { application: ApplicationDetail }) {
   };
   return <section className={styles.section} aria-labelledby="notes-title">
     <Text as="h2" role="footnote" weight="medium" tone="ink-2" id="notes-title">Notes</Text>
-    <TextField multiline aria-label="Notes" placeholder="Anything worth remembering" maxLength={10000} value={text} onChange={setText} onBlur={save} />
+    <TextField multiline look="compact" aria-label="Notes" placeholder="Anything worth remembering" maxLength={10000} value={text} onChange={setText} onBlur={save} />
   </section>;
 }

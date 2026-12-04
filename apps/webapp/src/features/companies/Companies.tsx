@@ -32,8 +32,10 @@ export function CompanyName({ company }: { company: Company }) {
 
 /** `Companies.svelte` (user mode): every company Pinkslip follows, with Hide
  * (Undo) and Report on each, and the hidden ones under their own tab with
- * Restore. A search with no exact match offers to request that company. */
-export function Companies() {
+ * Restore. A search with no exact match offers to request that company.
+ * `desk` is the rail's page: a toolbar with the title and the list in the
+ * reading column, as Tracker has, rather than the phone's screen with Back. */
+export function Companies({ desk = false }: { desk?: boolean }) {
   const companies = useCompanies();
   const setHidden = useSetCompanyHidden();
   const [view, setView] = useState<View>("all");
@@ -61,7 +63,7 @@ export function Companies() {
     onError: () => toast.error(hidden ? "Couldn't hide that company. Try again." : "Couldn't restore that company. Try again."),
   });
 
-  return <SettingsPage title="Companies">
+  const content = <>
     <div className={styles.find}>
       <SearchField aria-label="Search companies" placeholder="Search companies" value={query}
         onChange={(event) => search(event.target.value)} onClear={() => search("")} />
@@ -103,7 +105,13 @@ export function Companies() {
 
     <ReportCompanyDialog company={reporting} onClose={() => setReporting(null)} />
     <RequestCompanyDialog name={requesting} onClose={() => setRequesting(null)} />
-  </SettingsPage>;
+  </>;
+
+  if (!desk) return <SettingsPage title="Companies">{content}</SettingsPage>;
+  return <div className={styles.desk}>
+    <div className={styles.bar}><h1 className={styles.title}>Companies</h1></div>
+    <div className={styles.column}>{content}</div>
+  </div>;
 }
 
 function ReportCompanyDialog({ company, onClose }: { company: Company | null; onClose: () => void }) {

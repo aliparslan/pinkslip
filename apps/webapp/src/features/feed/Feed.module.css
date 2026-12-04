@@ -3,7 +3,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--ui-space-4);
 }
 
 /* The toolbar line: the title, then the search filling the rest. */
@@ -25,7 +25,7 @@
 .head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--ui-space-4);
 }
 
 .head:empty {
@@ -75,59 +75,59 @@
 /* Rows carry their own inset, so the list bleeds by one gutter and each
    row's logo lines up with the heading. */
 .list {
-  margin-inline: calc(-1 * var(--screen-gutter));
-  border-block-start: 0.5px solid var(--color-line);
+  margin-inline: calc(-1 * var(--ui-size-gutter));
+  border-block-start: 0.5px solid var(--ui-separator);
 }
 
 .more,
 .end {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
   align-items: center;
   justify-content: center;
-  min-height: var(--control-height);
-  margin: var(--space-4) 0 0;
-  color: var(--color-ink-3);
-  font-size: var(--fs-sm);
+  min-height: var(--ui-desk-size-toolbar);
+  margin: var(--ui-space-4) 0 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
   text-align: center;
 }
 
 .skeletonRow {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
-  padding: var(--space-3) var(--space-4);
-  border-block-end: 0.5px solid var(--color-line);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-block-end: 0.5px solid var(--ui-separator);
 }
 
 .skeletonCopy {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
 }
 
 /* Filter sheet. */
 .salary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
 }
 
 .toggleRow {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
   justify-content: space-between;
-  min-height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-2);
-  border-radius: var(--radius-md);
+  min-height: var(--ui-desk-size-toolbar);
+  padding: 0 var(--ui-space-3);
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-desk-radius-card);
 }
 
 .sheetActions {
   display: grid;
   grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
 }
 
 .sheetActions[data-single] {
@@ -138,16 +138,16 @@
 .setup {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elev);
+  padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4);
+  border: 1px solid var(--ui-separator);
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-bg-elev);
 }
 
 .setupIcon {
-  color: var(--color-accent);
+  color: var(--ui-accent);
 }
 
 /* The app's stale note: a quiet line, not a box. */

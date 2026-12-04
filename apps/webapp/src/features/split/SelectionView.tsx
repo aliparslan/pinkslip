@@ -38,7 +38,8 @@ export function SelectionView({ ids, onClear, onOpen, onHidden }: {
   const queryClient = useQueryClient();
   const access = useSessionAccess();
   const features = useSession().data?.me?.features;
-  const autoApply = access.personal && Boolean(features?.auto_apply_enabled);
+  // Several sends at once need the sending switch, not only Apply for me.
+  const autoApply = access.personal && Boolean(features?.auto_apply_enabled) && Boolean(features?.auto_apply_send_enabled);
   const sends = useApplySends(autoApply);
   const startSends = useStartSends(autoApply);
   const save = useSaveJob();

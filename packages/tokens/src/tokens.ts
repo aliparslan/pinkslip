@@ -583,6 +583,10 @@ export const deskSize = {
   /** The app's toolbar icon (IconButton's 20), so the rail reads at the
    * same weight as the app's chrome. */
   railIcon: 20,
+  /** Below the rail's breakpoint the website keeps the app's bars: the tab
+   * bar along the bottom (58, the app's) and the screen bar with Back (56). */
+  tabBar: 58,
+  screenBar: 56,
 } as const;
 
 /** Matter's half steps between the app's 4pt grid. */

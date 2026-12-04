@@ -49,6 +49,7 @@ import { Route as SettingsPreferencesRouteImport } from './routes/settings.prefe
 import { Route as SettingsShortcutsRouteImport } from './routes/settings.shortcuts'
 import { Route as SupportThanksRouteImport } from './routes/support_.thanks'
 import { Route as TailorJobIdRouteImport } from './routes/tailor.$jobId'
+import { Route as TrackerApplicationIdRouteImport } from './routes/tracker_.$applicationId'
 import { Route as YouIndexRouteImport } from './routes/you.index'
 import { Route as YouAccountRouteImport } from './routes/you.account'
 import { Route as YouAlertsRouteImport } from './routes/you.alerts'
@@ -264,6 +265,11 @@ const TailorJobIdRoute = TailorJobIdRouteImport.update({
   path: '/tailor/$jobId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackerApplicationIdRoute = TrackerApplicationIdRouteImport.update({
+  id: '/tracker_/$applicationId',
+  path: '/tracker/$applicationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const YouIndexRoute = YouIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -378,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
+  '/tracker/$applicationId': typeof TrackerApplicationIdRoute
   '/you/account': typeof YouAccountRoute
   '/you/alerts': typeof YouAlertsRoute
   '/you/answers': typeof YouAnswersRoute
@@ -430,6 +437,7 @@ export interface FileRoutesByTo {
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
+  '/tracker/$applicationId': typeof TrackerApplicationIdRoute
   '/you/account': typeof YouAccountRoute
   '/you/alerts': typeof YouAlertsRoute
   '/you/answers': typeof YouAnswersRoute
@@ -488,6 +496,7 @@ export interface FileRoutesById {
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/support_/thanks': typeof SupportThanksRoute
   '/tailor/$jobId': typeof TailorJobIdRoute
+  '/tracker_/$applicationId': typeof TrackerApplicationIdRoute
   '/you/account': typeof YouAccountRoute
   '/you/alerts': typeof YouAlertsRoute
   '/you/answers': typeof YouAnswersRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/settings/shortcuts'
     | '/support/thanks'
     | '/tailor/$jobId'
+    | '/tracker/$applicationId'
     | '/you/account'
     | '/you/alerts'
     | '/you/answers'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/settings/shortcuts'
     | '/support/thanks'
     | '/tailor/$jobId'
+    | '/tracker/$applicationId'
     | '/you/account'
     | '/you/alerts'
     | '/you/answers'
@@ -655,6 +666,7 @@ export interface FileRouteTypes {
     | '/settings/shortcuts'
     | '/support_/thanks'
     | '/tailor/$jobId'
+    | '/tracker_/$applicationId'
     | '/you/account'
     | '/you/alerts'
     | '/you/answers'
@@ -699,6 +711,7 @@ export interface RootRouteChildren {
   MyJobsSavedRoute: typeof MyJobsSavedRoute
   SupportThanksRoute: typeof SupportThanksRoute
   TailorJobIdRoute: typeof TailorJobIdRoute
+  TrackerApplicationIdRoute: typeof TrackerApplicationIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -983,6 +996,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TailorJobIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tracker_/$applicationId': {
+      id: '/tracker_/$applicationId'
+      path: '/tracker/$applicationId'
+      fullPath: '/tracker/$applicationId'
+      preLoaderRoute: typeof TrackerApplicationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/you/': {
       id: '/you/'
       path: '/'
@@ -1222,6 +1242,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyJobsSavedRoute: MyJobsSavedRoute,
   SupportThanksRoute: SupportThanksRoute,
   TailorJobIdRoute: TailorJobIdRoute,
+  TrackerApplicationIdRoute: TrackerApplicationIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

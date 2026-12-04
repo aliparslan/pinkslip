@@ -138,6 +138,9 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   const track = useTrack();
   const features = useSession().data?.me?.features;
   const autoApply = access.personal && Boolean(features?.auto_apply_enabled);
+  // Sending is its own switch (admins only while it's proven): without it,
+  // Apply for me is the preparation sheet, not a send the API would refuse.
+  const canSend = autoApply && Boolean(features?.auto_apply_send_enabled);
   const outreach = access.personal && Boolean(features?.outreach_enabled);
   const [preparing, setPreparing] = useState(false);
   // A follow-up reminder links here with ?outreach=<thread>.
@@ -255,7 +258,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   // for me: the one button follows the job's send. Anything else keeps
   // today's Apply on the employer's site.
   const flow = useSendFlow(job, {
-    enabled: autoApply, applied, closed, company, applyMyself: () => apply(null),
+    enabled: canSend, applied, closed, company, applyMyself: () => apply(null),
     reveal: () => document.getElementById("send-questions")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
     revealSent: () => document.getElementById("what-it-sent")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
   });

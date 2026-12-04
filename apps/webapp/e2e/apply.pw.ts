@@ -155,7 +155,7 @@ async function mockSends(page: Page, { sends = [], resume = true, writes }: { se
 
 const withSends = async (page: Page, writes: Write[]) => {
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
-  await withFeatures(page, { auto_apply_enabled: true });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true });
 };
 
 test("a Greenhouse job says Apply for me; pressing it starts a send that fills the button", async ({ page }) => {
@@ -282,7 +282,7 @@ test("Shift+ArrowDown twice picks three jobs; Enter sends to each and clears the
   const writes: Write[] = [];
   await page.setViewportSize({ width: 1440, height: 900 });
   await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
-  await withFeatures(page, { auto_apply_enabled: true });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true });
   await mockSends(page, { writes });
   await page.goto("/jobs/job-one");
   await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
@@ -306,7 +306,7 @@ test("a modified click adds a row without opening it; Escape clears the picks be
   const writes: Write[] = [];
   await page.setViewportSize({ width: 1440, height: 900 });
   await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
-  await withFeatures(page, { auto_apply_enabled: true });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true });
   await mockSends(page, { writes });
   await page.goto("/jobs/job-one");
   await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();

@@ -22,12 +22,19 @@ export function useViewedJobs(enabled = true) {
 
 /** Opening a job marks it read immediately; persistence is best effort, as in
  * the current app, so a failed write never interrupts navigation. */
+/** Jobs already marked viewed this visit. Opening a job from a row and the
+ * job page itself both mark it, so the API hears it once (live check,
+ * 2026-12-03: three requests per open). Marking a job unread clears it. */
+const markedViewed = new Set<string>();
+
 export function useMarkViewed() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useCallback((id: string) => {
     setJobViewed(queryClient, id, true);
-    void api.interactions.markViewed(id).catch(() => undefined);
+    if (markedViewed.has(id)) return;
+    markedViewed.add(id);
+    void api.interactions.markViewed(id).catch(() => { markedViewed.delete(id); });
   }, [api, queryClient]);
 }
 
@@ -38,7 +45,11 @@ export function useSetViewed() {
   return useMutation({
     mutationFn: ({ id, viewed }: { id: string; viewed: boolean }) =>
       viewed ? api.interactions.markViewed(id) : api.interactions.markUnviewed(id),
-    onMutate: ({ id, viewed }) => setJobViewed(queryClient, id, viewed),
+    onMutate: ({ id, viewed }) => {
+      if (viewed) markedViewed.add(id);
+      else markedViewed.delete(id);
+      return setJobViewed(queryClient, id, viewed);
+    },
     onError: (_error, _input, rollback) => rollback?.(),
   });
 }

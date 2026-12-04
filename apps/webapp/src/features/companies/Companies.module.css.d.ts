@@ -2,8 +2,11 @@
 declare const styles: {
   readonly "actions": string;
   readonly "attention": string;
+  readonly "bar": string;
+  readonly "column": string;
   readonly "copy": string;
   readonly "count": string;
+  readonly "desk": string;
   readonly "error": string;
   readonly "filters": string;
   readonly "find": string;
@@ -16,6 +19,7 @@ declare const styles: {
   readonly "row": string;
   readonly "slug": string;
   readonly "summary": string;
+  readonly "title": string;
   readonly "toolbar": string;
 };
 

@@ -20,6 +20,7 @@ export function backTarget(page: PageMetadata, pathname: string, search: Record<
     return `/jobs/${jobId}${from ? `?from=${from}` : ""}`;
   }
   if (page.place === "today" && page.depth > 0) return "/today";
+  if (pathname.startsWith("/tracker/")) return "/tracker";
   if (page.root === "jobs") return jobRoot(search);
   if (page.shell === "admin" && pathname !== "/admin" && pathname !== "/admin/") return "/admin";
   return "/you";

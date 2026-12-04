@@ -7,5 +7,5 @@ export const Route = createFileRoute("/companies")({
   ssr: false,
   staticData: { page: pages["/companies"] },
   head: () => pageHead(pages["/companies"]),
-  component: Companies,
+  component: () => <Companies desk />,
 });

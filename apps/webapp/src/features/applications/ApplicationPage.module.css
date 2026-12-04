@@ -46,11 +46,11 @@
   max-width: var(--ui-desk-size-reading-column);
   flex-direction: column;
   padding: var(--ui-space-4) var(--ui-size-gutter) var(--ui-space-10);
+  margin-inline: auto;
   gap: var(--ui-space-6);
 }
 
 .root[data-pane] > .column {
-  margin-inline: auto;
   padding-block-start: var(--ui-space-6);
 }
 

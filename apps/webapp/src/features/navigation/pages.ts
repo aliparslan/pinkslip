@@ -32,6 +32,7 @@ export const pages = {
   // Tracker as a table (owner, 2026-11-30): the whole window, no list beside a
   // job. `split` here only gives it the full-bleed main column.
   "/tracker": { title: "Tracker", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
+  "/tracker/$applicationId": { title: "Application", shell: "consumer", depth: 1, root: "library", access: "personal", split: true },
   "/library/saved": { title: "Saved", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/library/applied": { title: "Applied", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/you": { title: "You", shell: "consumer", depth: 0, root: "you", access: "personal" },
@@ -46,7 +47,7 @@ export const pages = {
   // The computer's split of You (owner, 2026-11-30): Companies and Profile
   // in the rail, Settings at its foot. Every one also works on a phone, whose
   // Back goes to You.
-  "/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "companies" },
+  "/companies": { title: "Companies", shell: "consumer", depth: 0, root: null, access: "personal", split: true, rail: "companies" },
   "/profile/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
   "/profile/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
   "/profile/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },

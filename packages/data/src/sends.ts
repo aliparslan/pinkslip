@@ -2,17 +2,21 @@ import { ApiError, SEND_IN_PROGRESS, type ApplySend } from "@pinkslip/core/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./keys";
 import { useApi } from "./provider";
+import { useSession } from "./session";
 
 /** While a send is going it's asked about every few seconds. */
 const POLL_MS = 3_000;
 
-/** Auto-apply's sends, newest first, with how each went. */
+/** Auto-apply's sends, newest first, with how each went. Only asked for when
+ * the account can send: the API answers 404 otherwise (live check,
+ * 2026-12-03: accounts with Apply for me but not sending asked anyway). */
 export function useApplySends(enabled = true) {
   const api = useApi();
+  const canSend = Boolean(useSession().data?.me?.features?.auto_apply_send_enabled);
   return useQuery({
     queryKey: queryKeys.personal.sends(),
     queryFn: async () => (await api.apply.sends()).sends,
-    enabled,
+    enabled: enabled && canSend,
     refetchInterval: (query) => (query.state.data?.some((send) => SEND_IN_PROGRESS.has(send.status)) ? POLL_MS : false),
   });
 }

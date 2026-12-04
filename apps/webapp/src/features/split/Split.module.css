@@ -20,8 +20,8 @@
 
   .list {
     min-width: 0;
-    padding: var(--space-10) var(--screen-gutter) var(--space-10);
-    border-inline-end: 1px solid var(--color-line);
+    padding: var(--ui-space-10) var(--ui-size-gutter) var(--ui-space-10);
+    border-inline-end: 1px solid var(--ui-separator);
   }
 
   .root:not([data-detail]) > .detail,
@@ -32,7 +32,7 @@
     height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--color-bg-sunken);
+    background: var(--ui-bg);
   }
 
   /* Jobs (owner, 2026-11-29, after Matter): two panes from the start, the

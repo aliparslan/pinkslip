@@ -78,7 +78,8 @@
     margin-inline: calc(-1 * var(--ui-size-gutter));
     padding-inline: var(--ui-size-gutter);
     gap: var(--ui-desk-space-6);
-    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-6)), transparent);
+    /* 40: the gutter (16) and 24 of chip, so a cut chip visibly fades. */
+    mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-10)), transparent);
     scrollbar-width: none;
   }
 

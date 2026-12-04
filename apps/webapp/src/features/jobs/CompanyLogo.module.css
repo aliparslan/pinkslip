@@ -1,15 +1,15 @@
-/* `.logo-mark`: a sunken tile with a hairline, the favicon contained inside,
-   or the company's initials in mono. Radii are concentric with the size. */
+/* `.logo-mark`: a filled tile with a hairline, the favicon contained inside,
+   or the company's initial in Medium. Radii are concentric with the size. */
 .root {
   display: grid;
   flex: none;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--color-image-outline);
-  background: var(--color-bg-sunken);
-  color: var(--color-ink-2);
-  font-family: var(--font-mono);
-  font-weight: 600;
+  border: 1px solid var(--ui-image-outline);
+  background: var(--ui-fill);
+  color: var(--ui-ink-2);
+  font-family: var(--ui-font-text);
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 
@@ -17,7 +17,7 @@
    own margins), so a real logo always sits on white, in dark mode too, the
    way LinkedIn and Wellfound show them. Initials keep the sunken tile. */
 .root[data-image] {
-  background: var(--color-logo-tile);
+  background: var(--ui-logo-tile);
 }
 
 .root img {
@@ -29,7 +29,7 @@
 .root[data-size="24"] {
   width: 24px;
   height: 24px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--ui-desk-radius-item);
 
   /* intentional: initials sized to a 24px tile, below the text scale */
   /* stylelint-disable-next-line declaration-property-value-allowed-list */
@@ -39,13 +39,13 @@
 .root[data-size="32"] {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-3xs);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-desk-type-key-size);
 }
 
 .root[data-size="44"] {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
-  font-size: var(--fs-md);
+  border-radius: var(--ui-desk-radius-card);
+  font-size: var(--ui-desk-type-reading-size);
 }

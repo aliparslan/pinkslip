@@ -2,51 +2,51 @@
    menu in the top-right corner. */
 .root {
   position: relative;
-  border-block-end: 0.5px solid var(--color-line);
-  background: var(--color-bg);
+  border-block-end: 0.5px solid var(--ui-separator);
+  background: var(--ui-bg);
   transition:
-    opacity var(--duration-instant) var(--ease-standard),
-    transform var(--duration-instant) var(--ease-standard);
+    opacity var(--ui-desk-motion-hover) var(--ui-desk-motion-enter),
+    transform var(--ui-desk-motion-hover) var(--ui-desk-motion-enter);
 }
 
 .root[data-leaving] {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(calc(-1 * var(--space-6)));
+  transform: translateX(calc(-1 * var(--ui-space-6)));
 }
 
 .link {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--ui-space-3);
   align-items: center;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--ui-space-3) var(--ui-space-4);
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--ui-desk-motion-press) var(--ui-desk-motion-enter);
 }
 
 /* Pressed: the row lights up once the touch is clearly a tap (the short
    delay keeps rows from flashing as a scroll starts, as iOS lists do), and
    fades back on release. */
 .link:active {
-  background: var(--color-bg-elev);
+  background: var(--ui-bg-elev);
   transition-duration: 0ms;
-  transition-delay: calc(var(--duration-instant) / 2);
+  transition-delay: calc(var(--ui-desk-motion-hover) / 2);
 }
 
 .link[data-has-menu] {
-  padding-inline-end: calc(var(--control-height-small) + var(--space-3));
+  padding-inline-end: calc(var(--ui-desk-size-nav-row) + var(--ui-space-3));
 }
 
 /* The job open beside the list: a raised row with the accent edge. */
 .link[aria-current="page"] {
-  background: var(--color-bg-elev);
-  box-shadow: inset 2px 0 0 var(--color-accent);
+  background: var(--ui-bg-elev);
+  box-shadow: inset 2px 0 0 var(--ui-accent);
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--ui-accent);
   outline-offset: -2px;
 }
 
@@ -57,12 +57,14 @@
   opacity: 0.5;
 }
 
+/* Read rows step down the ink ramp, keeping the meta at ink-3: the app's
+   ink-4 is a disabled grey and fails contrast as text. */
 .link[data-viewed] :is(.company, .title) {
-  color: var(--color-ink-3);
+  color: var(--ui-ink-2);
 }
 
 .link[data-viewed] :is(.meta, .sub, .dot) {
-  color: var(--color-ink-4);
+  color: var(--ui-ink-3);
 }
 
 .body {
@@ -74,27 +76,27 @@
 .sub {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--ui-space-2);
   min-width: 0;
   white-space: nowrap;
 }
 
 .meta {
-  color: var(--color-ink-3);
-  font-size: var(--fs-2xs);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-tip-size);
 }
 
 .company {
   overflow: hidden;
-  color: var(--color-ink);
+  color: var(--ui-ink);
   font-weight: 500;
   text-overflow: ellipsis;
 }
 
 .dot {
   flex: none;
-  color: var(--color-ink-2);
-  font-weight: 600;
+  color: var(--ui-ink-2);
+  font-weight: 500;
 }
 
 .time,
@@ -106,15 +108,15 @@
   width: 6px;
   height: 6px;
   flex: none;
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-accent);
+  box-shadow: 0 0 0 3px var(--ui-accent-soft);
 }
 
 .title {
   overflow: hidden;
-  color: var(--color-ink);
-  font-size: var(--fs-base);
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-reading-size);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -123,8 +125,8 @@
 }
 
 .sub {
-  color: var(--color-ink-3);
-  font-size: var(--fs-xs);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
 }
 
 .location {
@@ -135,6 +137,6 @@
 
 .accessory {
   position: absolute;
-  inset-block-start: var(--space-1);
-  inset-inline-end: var(--space-1);
+  inset-block-start: var(--ui-space-1);
+  inset-inline-end: var(--ui-space-1);
 }
