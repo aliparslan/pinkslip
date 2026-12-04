@@ -30,7 +30,7 @@ const admin: Section[] = [
   { to: "/admin", label: "Overview" },
   { to: "/admin/inbox", label: "Inbox", wide: true, count: useInboxCount },
   { to: "/admin/sources", label: "Sources", wide: true, count: useSourcesCount },
-  { to: "/admin/runs", label: "Runs" },
+  { to: "/admin/runs", label: "Runs", wide: true },
   { to: "/admin/jev", label: "Jev" },
 ];
 

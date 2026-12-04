@@ -8,10 +8,7 @@ declare const styles: {
   readonly "empty": string;
   readonly "entry": string;
   readonly "entryCopy": string;
-  readonly "entryHead": string;
-  readonly "issue": string;
   readonly "item": string;
-  readonly "line": string;
   readonly "link": string;
   readonly "links": string;
   readonly "list": string;
@@ -21,11 +18,9 @@ declare const styles: {
   readonly "metricList": string;
   readonly "name": string;
   readonly "reasons": string;
-  readonly "runTitle": string;
   readonly "status": string;
   readonly "summary": string;
   readonly "table": string;
-  readonly "tag": string;
 };
 
 export default styles;

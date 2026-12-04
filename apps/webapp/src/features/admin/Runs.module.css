@@ -1,0 +1,229 @@
+/* Manage's Runs in a TableScreen: two tables under their section titles,
+   a run's details in the pane. */
+.status {
+  padding-inline: var(--ui-space-2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-menu-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.section + .section {
+  margin-block-start: var(--ui-space-8);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-1);
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.sectionNote {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 400;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* The header's words, as SortButton sets them, for columns that don't sort. */
+.head {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.tiers :is(th, td):first-child,
+.runs :is(th, td):first-child {
+  padding-inline-start: var(--ui-size-gutter);
+}
+
+.tiers col[data-col="tier"] {
+  width: 24%;
+}
+
+.tiers col[data-col="mode"] {
+  width: 10%;
+}
+
+.tiers col[data-col="gap"],
+.tiers col[data-col="delay"] {
+  width: 19%;
+}
+
+.tiers col[data-col="worst"],
+.tiers col[data-col="sources"] {
+  width: 14%;
+}
+
+.runs col[data-col="started"] {
+  width: 17%;
+}
+
+.runs col[data-col="status"] {
+  width: 21%;
+}
+
+.runs col[data-col="duration"] {
+  width: 12%;
+}
+
+.runs col[data-col="sources"] {
+  width: 10%;
+}
+
+.runs col[data-col="found"],
+.runs col[data-col="pushes"] {
+  width: 9%;
+}
+
+.runs col[data-col="failing"] {
+  width: 22%;
+}
+
+.quiet {
+  color: var(--ui-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.bad {
+  color: var(--ui-bad);
+}
+
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-desk-space-6);
+}
+
+/* Green when it went well, red with errors or overdue, a gray ring while running. */
+.dot {
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 1.5px solid var(--ui-good);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-good);
+}
+
+.dot[data-bad] {
+  border-color: var(--ui-bad);
+  background: var(--ui-bad);
+}
+
+.dot[data-running] {
+  border-color: var(--ui-ink-4);
+  background: none;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-size-gutter);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.failure {
+  padding: var(--ui-space-2) var(--ui-size-gutter);
+}
+
+/* A narrower column: the counts go before the failing source. */
+@container (width < 760px) {
+  .runs [data-col="pushes"],
+  .runs [data-col="duration"],
+  .tiers [data-col="mode"],
+  .tiers [data-col="worst"] {
+    display: none;
+  }
+}
+
+@container (width < 600px) {
+  .runs [data-col="failing"],
+  .tiers [data-col="delay"] {
+    display: none;
+  }
+}
+
+/* The pane. */
+.facts {
+  display: grid;
+  margin: 0;
+  font-size: var(--ui-desk-type-base-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.facts > div {
+  display: grid;
+  gap: var(--ui-space-3);
+  grid-template-columns: calc(var(--ui-desk-space-18) * 5) minmax(0, 1fr);
+}
+
+.facts dt {
+  color: var(--ui-ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.issues {
+  display: grid;
+  padding-block-start: var(--ui-space-4);
+  border-block-start: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-3);
+}
+
+.issuesTitle {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.issueList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-3);
+  list-style: none;
+}
+
+.issueList > li {
+  display: grid;
+  gap: var(--ui-desk-space-2);
+}
+
+.issueName {
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.issueError {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.log {
+  display: grid;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-variant-numeric: tabular-nums;
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-meta-line);
+  overflow-wrap: anywhere;
+}

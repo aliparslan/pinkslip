@@ -57,13 +57,6 @@
   outline-offset: -2px;
 }
 
-.entryHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ui-space-3);
-}
-
 .entryCopy {
   display: grid;
   min-width: 0;
@@ -82,26 +75,8 @@
   line-height: var(--ui-desk-type-meta-line);
 }
 
-.line {
-  color: var(--ui-ink-2);
-}
-
 .bad {
   color: var(--ui-bad);
-}
-
-/* A small label beside a run's title. */
-.tag {
-  display: inline-flex;
-  height: calc(var(--ui-desk-space-10) * 2);
-  align-items: center;
-  padding: 0 var(--ui-desk-space-6);
-  border-radius: var(--ui-desk-radius-item);
-  background: var(--ui-fill);
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .actions {
@@ -158,18 +133,6 @@
 
 .status[data-bad] {
   background: var(--ui-bad);
-}
-
-.runTitle {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-}
-
-.issue {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1) var(--ui-space-2);
 }
 
 .log {
