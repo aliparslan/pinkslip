@@ -136,6 +136,17 @@ checked for which toggle-set or instruction files it opened.
 **Known limit.** Neither task is UI work, so the kit catalogs are tested
 only by whether a non-UI change ever reaches for them.
 
+## Deviations
+
+- **Root text delivery (before any graded run).** Headless runs don't load a
+  fresh clone's `CLAUDE.md`, under any `--setting-sources`. So each run gets
+  its condition's root text through `--append-system-prompt-file`: today's
+  `CLAUDE.md` for A, the concise root for B and C. `AGENTS.md` in the tree
+  differs as planned.
+- **First attempt, 2026-12-04.** All 18 runs stopped on the account's 5-hour
+  usage limit, none finished, and nothing was graded. The rule and the tasks
+  are unchanged for the rerun.
+
 ## Results
 
 (Added after the runs.)
