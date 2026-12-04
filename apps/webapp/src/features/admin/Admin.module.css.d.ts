@@ -5,7 +5,6 @@ declare const styles: {
   readonly "bad": string;
   readonly "call": string;
   readonly "calls": string;
-  readonly "detail": string;
   readonly "empty": string;
   readonly "entry": string;
   readonly "entryCopy": string;
@@ -20,7 +19,6 @@ declare const styles: {
   readonly "meta": string;
   readonly "metric": string;
   readonly "metricList": string;
-  readonly "more": string;
   readonly "name": string;
   readonly "reasons": string;
   readonly "runTitle": string;
@@ -28,8 +26,6 @@ declare const styles: {
   readonly "summary": string;
   readonly "table": string;
   readonly "tag": string;
-  readonly "tags": string;
-  readonly "textButton": string;
 };
 
 export default styles;

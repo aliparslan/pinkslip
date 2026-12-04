@@ -90,14 +90,7 @@
   color: var(--ui-bad);
 }
 
-/* Small labels beside a record's name: its kind, Planned, Queue. */
-.tags {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: var(--ui-space-1);
-}
-
+/* A small label beside a run's title. */
 .tag {
   display: inline-flex;
   height: calc(var(--ui-desk-space-10) * 2);
@@ -109,12 +102,6 @@
   font-size: var(--ui-desk-type-meta-size);
   font-weight: 500;
   white-space: nowrap;
-}
-
-.detail {
-  color: var(--ui-ink-2);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 .actions {
@@ -141,19 +128,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .link:hover,
-  .textButton:hover {
+  .link:hover {
     color: var(--ui-ink);
   }
-}
-
-.textButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ui-ink-2);
-  cursor: pointer;
-  font: inherit;
 }
 
 .reasons {
@@ -253,7 +230,6 @@
   color: var(--ui-bad);
 }
 
-
 /* Jev's summary sentence inside its card. */
 .summary {
   display: grid;
@@ -268,9 +244,3 @@
   padding: 0;
 }
 
-.more {
-  display: flex;
-  justify-content: center;
-  padding: var(--ui-space-3);
-  border-top: 0.5px solid var(--ui-separator);
-}

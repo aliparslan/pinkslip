@@ -14,7 +14,7 @@ import {
 } from "@pinkslip/data";
 import { AlertDialog, toast, VisuallyHidden } from "../../kit";
 import {
-  Button, CompanyLogo, DataTable, DataTableOpen, DetailPane, EmptyNote, Menu, MenuChoice, PickBox, SearchField, Select, SortButton, Switch, TextField, ToolbarButton,
+  Button, CompanyLogo, DataTable, DataTableOpen, DetailPane, EmptyNote, Menu, MenuChoice, PickBox, SearchField, Select, SortButton, Switch, TableScreen, TextField, ToolbarButton,
 } from "../../ui";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";
@@ -167,49 +167,53 @@ export function Sources() {
   const statusLabel = STATUSES.find((option) => option.value === status)?.label ?? "";
   const atsLabel = ats === "all" ? "All sources" : companySourceLabel(ats);
 
-  return <div className={styles.root} data-pane={open ? "" : undefined}>
-    <section className={styles.main} aria-labelledby="sources-title">
-      <div className={styles.bar}>
-        <h1 id="sources-title" className={styles.title}>Sources</h1>
-        <Menu label="Status" trigger={<ToolbarButton menu aria-label={`Status: ${statusLabel}`}>{statusLabel}</ToolbarButton>}>
-          {STATUSES.map((option) => <MenuChoice key={option.value} on={status === option.value} onSelect={() => filter(() => setStatus(option.value))}>
-            <span className={styles.choice}>{option.label}<span className={styles.choiceCount}>{statusCounts.get(option.value)}</span></span>
-          </MenuChoice>)}
-        </Menu>
-        <Menu label="Source" trigger={<ToolbarButton menu aria-label={`Source: ${atsLabel}`}>{atsLabel}</ToolbarButton>}>
-          <MenuChoice on={ats === "all"} onSelect={() => filter(() => setAts("all"))}>
-            <span className={styles.choice}>All sources<span className={styles.choiceCount}>{all.length}</span></span>
-          </MenuChoice>
-          {COMPANY_SOURCE_TYPES.filter((type) => atsCounts.has(type) || ats === type).map((type) => <MenuChoice key={type} on={ats === type} onSelect={() => filter(() => setAts(type))}>
-            <span className={styles.choice}>{companySourceLabel(type)}<span className={styles.choiceCount}>{atsCounts.get(type) ?? 0}</span></span>
-          </MenuChoice>)}
-        </Menu>
-        <div className={styles.search}>
-          <SearchField look="compact" aria-label="Search sources" placeholder="Search" value={query}
-            onChange={(event) => filter(() => setQuery(event.target.value))} onClear={() => filter(() => setQuery(""))} />
-        </div>
-        <span className={styles.spacer} />
-        {picked.length > 0
-          ? <div className={styles.picks} role="toolbar" aria-label="Picked sources">
-            <span className={styles.picked} role="status">{picked.length} picked</span>
-            <ToolbarButton onClick={() => switchPicked(true)}>Turn on</ToolbarButton>
-            <ToolbarButton onClick={() => switchPicked(false)}>Turn off</ToolbarButton>
-            <ToolbarButton onClick={clear}>Clear</ToolbarButton>
-          </div>
-          : companies.data && <div className={styles.summary} aria-label="Source status">
-            <span>{statusCounts.get("active")} active</span>
-            {attention > 0 && <ToolbarButton onClick={() => filter(() => { setStatus("attention"); setSort({ key: "status", direction: "asc" }); })}>
-              <span className={styles.attention}>{attention} need attention</span>
-            </ToolbarButton>}
-          </div>}
-        <Button size="small" icon={Plus} onClick={() => setOpen({ kind: "add" })}>Add source</Button>
-      </div>
+  const pane = open?.kind === "add"
+    ? <DetailPane title="Add a source" onClose={() => setOpen(null)}>
+      <AddSource onAdded={(created) => show(created.id)} />
+    </DetailPane>
+    : opened && <DetailPane title={opened.name} onClose={() => setOpen(null)}>
+      <SourceDetail key={opened.id} company={opened} onEnabled={(enabled) => setEnabled(opened, enabled)} onRemoved={() => setOpen(null)} />
+    </DetailPane>;
 
+  return <TableScreen title="Sources" pane={pane} tools={<>
+    <Menu label="Status" trigger={<ToolbarButton menu aria-label={`Status: ${statusLabel}`}>{statusLabel}</ToolbarButton>}>
+      {STATUSES.map((option) => <MenuChoice key={option.value} on={status === option.value} onSelect={() => filter(() => setStatus(option.value))}>
+        <span className={styles.choice}>{option.label}<span className={styles.choiceCount}>{statusCounts.get(option.value)}</span></span>
+      </MenuChoice>)}
+    </Menu>
+    <Menu label="Source" trigger={<ToolbarButton menu aria-label={`Source: ${atsLabel}`}>{atsLabel}</ToolbarButton>}>
+      <MenuChoice on={ats === "all"} onSelect={() => filter(() => setAts("all"))}>
+        <span className={styles.choice}>All sources<span className={styles.choiceCount}>{all.length}</span></span>
+      </MenuChoice>
+      {COMPANY_SOURCE_TYPES.filter((type) => atsCounts.has(type) || ats === type).map((type) => <MenuChoice key={type} on={ats === type} onSelect={() => filter(() => setAts(type))}>
+        <span className={styles.choice}>{companySourceLabel(type)}<span className={styles.choiceCount}>{atsCounts.get(type) ?? 0}</span></span>
+      </MenuChoice>)}
+    </Menu>
+    <div className={styles.search}>
+      <SearchField look="compact" aria-label="Search sources" placeholder="Search" value={query}
+        onChange={(event) => filter(() => setQuery(event.target.value))} onClear={() => filter(() => setQuery(""))} />
+    </div>
+  </>} actions={<>
+    {picked.length > 0
+      ? <div className={styles.picks} role="toolbar" aria-label="Picked sources">
+        <span className={styles.picked} role="status">{picked.length} picked</span>
+        <ToolbarButton onClick={() => switchPicked(true)}>Turn on</ToolbarButton>
+        <ToolbarButton onClick={() => switchPicked(false)}>Turn off</ToolbarButton>
+        <ToolbarButton onClick={clear}>Clear</ToolbarButton>
+      </div>
+      : companies.data && <div className={styles.summary} aria-label="Source status">
+        <span>{statusCounts.get("active")} active</span>
+        {attention > 0 && <ToolbarButton onClick={() => filter(() => { setStatus("attention"); setSort({ key: "status", direction: "asc" }); })}>
+          <span className={styles.attention}>{attention} need attention</span>
+        </ToolbarButton>}
+      </div>}
+    <Button size="small" icon={Plus} onClick={() => setOpen({ kind: "add" })}>Add source</Button>
+  </>}>
       {companies.isPending ? <PageLoading label="Loading sources" />
         : companies.isError && !companies.data
           ? <PageFailure title="Sources didn't load" onRetry={() => void companies.refetch()} retrying={companies.isFetching} />
         : shown.length === 0 ? <div className={styles.empty}><EmptyNote icon={Buildings} title="No sources found" message="Adjust the filters or add a source." /></div>
-        : <>
+        : <div className={styles.list}>
           <DataTable label="Sources" picking={picked.length > 0}>
             <colgroup>
               <col data-pick />
@@ -260,16 +264,8 @@ export function Sources() {
               Show {Math.min(PAGE, shown.length - limit)} more
             </Button>}
           </div>
-        </>}
-    </section>
-
-    {open?.kind === "add" && <DetailPane title="Add a source" onClose={() => setOpen(null)}>
-      <AddSource onAdded={(created) => show(created.id)} />
-    </DetailPane>}
-    {opened && <DetailPane title={opened.name} onClose={() => setOpen(null)}>
-      <SourceDetail key={opened.id} company={opened} onEnabled={(enabled) => setEnabled(opened, enabled)} onRemoved={() => setOpen(null)} />
-    </DetailPane>}
-  </div>;
+        </div>}
+  </TableScreen>;
 }
 
 /** A source in its pane: how it's doing, then its fields to fix it. */

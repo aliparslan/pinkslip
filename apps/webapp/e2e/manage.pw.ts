@@ -79,21 +79,24 @@ test("inbox: a decision leaves the list and Undo restores it; reviews take a not
   }], meta: { total: 1, count: 1, has_more: false, next_offset: 1 } });
   await page.goto("/admin/inbox");
 
-  await expect(page.getByText("Dark mode for the resume")).toBeVisible();
-  await expect(page.getByText("No open reports.")).toBeVisible();
+  // The queue opens on its first entry; a decision leaves it and opens the next.
+  await expect(page.getByRole("complementary", { name: "Dark mode for the resume" })).toBeVisible();
   await page.getByRole("button", { name: "Resolve" }).click();
-  await expect(page.getByText("Dark mode for the resume")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dark mode for the resume" })).toHaveCount(0);
+  const review = page.getByRole("complementary", { name: "Engineer II" });
+  await expect(review).toBeVisible();
   // Focus doesn't fall to the page when the entry (and its button) leaves.
-  await expect(page.getByText("No active feedback.")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Engineer II" })).toBeFocused();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => writes.filter((write) => write.path === "/interactions/feedback/f1").map((write) => write.body))
     .toEqual([{ status: "resolved" }, { status: "new" }]);
 
-  await expect(page.getByText("Title level is ambiguous")).toBeVisible();
-  await page.getByRole("button", { name: "Add note" }).click();
-  await page.getByLabel("Review note").fill("Level II is early career here");
-  await page.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText("Nothing needs review.")).toBeVisible();
+  await expect(review.getByText("Title level is ambiguous")).toBeVisible();
+  await review.getByLabel("Review note").fill("Level II is early career here");
+  // The note stays with the entry; A approves once focus leaves the field.
+  await page.getByRole("button", { name: "Engineer II" }).click();
+  await page.keyboard.press("a");
+  await expect(page.getByRole("button", { name: "Engineer II" })).toHaveCount(0);
   expect(writes.find((write) => write.path === "/interactions/job-reviews/j1")?.body)
     .toEqual({ state: "approved", admin_note: "Level II is early career here" });
 });

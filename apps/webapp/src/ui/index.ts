@@ -26,6 +26,7 @@ export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
 export { TextField, type TextFieldProps } from "./TextField";
 export { TextPlaceholders } from "./TextPlaceholders";
 export { Ticket, type TicketFact, type TicketProps } from "./Ticket";
+export { TableScreen, type TableScreenProps } from "./TableScreen";
 export { Text, typeset, type TextProps, type TextRole, type TextTone } from "./Text";
 export { Tooltip, type TooltipProps } from "./Tooltip";
 export { Segmented, type SegmentedProps } from "./Segmented";
