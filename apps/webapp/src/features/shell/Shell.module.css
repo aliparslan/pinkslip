@@ -47,8 +47,15 @@
   white-space: nowrap;
 }
 
+/* Manage's pages on a phone; from 900 its menu is Settings' (SectionsLayout). */
 .sectionNav {
   margin-block-end: var(--ui-space-6);
+}
+
+@media (min-width: 900px) {
+  .sectionNav {
+    display: none;
+  }
 }
 
 .sections {

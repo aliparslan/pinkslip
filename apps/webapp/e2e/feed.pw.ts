@@ -228,23 +228,15 @@ test.describe("job page", () => {
 });
 
 test.describe("library", () => {
-  test("tabs show counts; removing a saved job offers Undo", async ({ page }) => {
-    const saved = [mockJob("saved-1", { title: "Saved Role", company_name: "Acme Corporation", company_id: "acme", saved: true })];
-    const applied = [mockJob("applied-1", { title: "Applied Role", company_name: "Northstar Labs", company_id: "northstar", applied: true, applied_at: "2026-10-01T12:00:00.000Z" } as Partial<MockJob>)];
-    await installApiMocks(page, { saved, applied });
+  // The old Saved and Applied lists send links on to the Tracker, which
+  // lists the same jobs under those stages (2026-12-04).
+  test("the old Saved and Applied lists open the Tracker at that stage", async ({ page }) => {
+    await installApiMocks(page);
     await page.goto("/library/saved");
-    await expect(page.getByRole("tab", { name: /Saved/ })).toContainText("1");
-    await expect(page.getByRole("tab", { name: /Applied/ })).toContainText("1");
-
-    await page.getByRole("button", { name: "Actions for Saved Role at Acme Corporation" }).click();
-    await page.getByRole("menuitem", { name: "Remove from saved" }).click();
-    await expect(page.locator('[data-job-id="saved-1"]')).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "No saved jobs" })).toBeVisible();
-
-    await page.getByRole("tab", { name: /Applied/ }).click();
-    await expect(page).toHaveURL("/library/applied");
-    await expect(page.locator('[data-job-id="applied-1"]')).toContainText(/Applied \d+(d|mo) ago/);
-    await expect(page.locator('[data-job-id="applied-1"]')).toHaveAttribute("href", "/jobs/applied-1?from=library-applied");
+    await expect(page).toHaveURL("/tracker?stage=saved");
+    await page.goto("/library/applied");
+    await expect(page).toHaveURL("/tracker?stage=applied");
+    await expect(page.getByRole("button", { name: "Stage: Applied" })).toBeVisible();
   });
 });
 

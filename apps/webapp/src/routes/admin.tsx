@@ -1,4 +1,6 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { SectionsLayout } from "../features/sections/SectionsLayout";
 
-// Placeholders have no private data or actions. The admin guard lands in 3.2.
-export const Route = createFileRoute("/admin")({ ssr: false, component: Outlet });
+// Manage, in Settings' frame: its pages in the list pane, each beside it.
+// The admin guard is each page's (pages.ts `access: "admin"`).
+export const Route = createFileRoute("/admin")({ ssr: false, component: () => <SectionsLayout which="admin" /> });

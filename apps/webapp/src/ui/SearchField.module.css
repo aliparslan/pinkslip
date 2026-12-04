@@ -28,6 +28,26 @@
   outline: 0;
 }
 
+/* On a desktop page, beside its other controls: Matter's 30-high field at
+   the page's 14, on the gray fill with a small radius. */
+.root[data-look="compact"] {
+  height: var(--ui-desk-size-control);
+  padding: 0 var(--ui-desk-space-10);
+  border-radius: var(--ui-desk-radius-control);
+  gap: var(--ui-desk-space-6);
+}
+
+.root[data-look="compact"] .input {
+  font-size: var(--ui-desk-type-base-size);
+}
+
+/* Under 16 a tapped field zooms iPhone Safari; touch keeps the Body size. */
+@media (pointer: coarse) {
+  .root[data-look="compact"] .input {
+    font-size: var(--ui-type-body-size);
+  }
+}
+
 .icon {
   flex: none;
   color: var(--ui-ink-3);

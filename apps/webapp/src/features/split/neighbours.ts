@@ -10,3 +10,7 @@ export interface Neighbours {
 export const NeighboursContext = createContext<(id: string) => Neighbours>(() => ({}));
 
 export const useNeighbours = (id: string) => useContext(NeighboursContext)(id);
+
+/** How many jobs the list beside shows: the empty pane only asks for a pick
+ * when there's something to pick (live check, 2026-12-03). */
+export const ListLengthContext = createContext(0);

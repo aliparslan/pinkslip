@@ -1,11 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { pages, pageHead } from "../features/navigation/pages";
-import { SelectJob } from "../features/split/SelectJob";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-// The list renders in the shared layout (features/split).
+// The old Library page: the Tracker lists the same jobs under its Applied
+// stage (live check, 2026-12-04), so links here open it there.
 export const Route = createFileRoute("/_split/library/applied")({
-  ssr: false,
-  staticData: { page: pages["/library/applied"] },
-  head: () => pageHead(pages["/library/applied"]),
-  component: SelectJob,
+  beforeLoad: () => { throw redirect({ to: "/tracker", search: { stage: "applied" }, replace: true }); },
 });

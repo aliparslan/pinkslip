@@ -10,7 +10,7 @@ import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../kit";
 import { SPLIT_QUERY, useMediaQuery } from "./media";
-import { NeighboursContext, type Neighbours } from "./neighbours";
+import { ListLengthContext, NeighboursContext, type Neighbours } from "./neighbours";
 import { SelectionContext, useSelectionState } from "./selection";
 import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
@@ -158,10 +158,12 @@ export function SplitLayout() {
       <div ref={detailPane} className={styles.detail}
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>
         <NeighboursContext.Provider value={wide ? neighbours : none}>
+          <ListLengthContext.Provider value={order.length}>
           {picked >= 2
             ? <SelectionView ids={selection.ids} onClear={selection.clear} onHidden={leaveHidden}
               onOpen={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: {}, resetScroll: false })} />
             : <Outlet />}
+          </ListLengthContext.Provider>
         </NeighboursContext.Provider>
       </div>
     </div>

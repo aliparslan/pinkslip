@@ -2,25 +2,24 @@
 declare const styles: {
   readonly "actions": string;
   readonly "attention": string;
+  readonly "bad": string;
   readonly "bar": string;
   readonly "column": string;
   readonly "copy": string;
   readonly "count": string;
   readonly "desk": string;
   readonly "error": string;
-  readonly "filters": string;
+  readonly "errorText": string;
   readonly "find": string;
   readonly "item": string;
   readonly "meta": string;
   readonly "more": string;
   readonly "name": string;
   readonly "pair": string;
-  readonly "request": string;
   readonly "row": string;
   readonly "slug": string;
   readonly "summary": string;
   readonly "title": string;
-  readonly "toolbar": string;
 };
 
 export default styles;

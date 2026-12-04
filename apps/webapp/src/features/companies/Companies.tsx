@@ -65,7 +65,7 @@ export function Companies({ desk = false }: { desk?: boolean }) {
 
   const content = <>
     <div className={styles.find}>
-      <SearchField aria-label="Search companies" placeholder="Search companies" value={query}
+      <SearchField look="compact" aria-label="Search companies" placeholder="Search companies" value={query}
         onChange={(event) => search(event.target.value)} onClear={() => search("")} />
       <Segmented label="Companies" value={view} onChange={(next) => { setView(next); setLimit(COMPANY_PAGE_SIZE); }} options={[
         { value: "all", label: "All" },

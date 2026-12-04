@@ -1,0 +1,10 @@
+/* SectionsLayout's page column (36 above, 18 at the sides), from the split. */
+@media (min-width: 1100px) {
+  .root {
+    width: 100%;
+    max-width: var(--ui-desk-size-reading-column);
+    box-sizing: border-box;
+    padding: calc(var(--ui-desk-space-18) * 2) var(--ui-desk-space-18);
+    margin-inline: auto;
+  }
+}

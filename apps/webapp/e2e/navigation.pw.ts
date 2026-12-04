@@ -3,8 +3,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { installApiMocks } from "./api-mocks";
 
 const routes = [
-  ["/library/saved", "Tracker", "Tracker · Saved"],
-  ["/library/applied", "Tracker", "Tracker · Applied"],
   ["/you/preferences", "Job preferences"], ["/you/alerts", "Alerts"],
   ["/you/companies", "Companies"], ["/you/resume", "Resume"],
   ["/you/tailoring", "Tailoring"], ["/you/answers", "Application answers"],
@@ -60,15 +58,17 @@ test("all compatibility redirects preserve search and anchors", async ({ request
 });
 
 test("legacy hash migration preserves both queries and replaces the history entry", async ({ page }) => {
+  // The old Applied list now opens the Tracker at Applied (2026-12-04).
   await page.goto("/?login=success#/my-jobs/applied?from=email");
-  await expect(page).toHaveURL("/library/applied?login=success&from=email");
+  await expect(page).toHaveURL("/tracker?stage=applied");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tracker");
-  await expect(page.getByRole("tab", { name: /Applied/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Stage: Applied" })).toBeVisible();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
   await page.goBack();
-  await expect(page).toHaveURL("/library/applied?login=success&from=email");
+  await expect(page).toHaveURL("/tracker?stage=applied");
   await page.evaluate(() => { window.location.hash = "/resume"; });
-  await expect(page).toHaveURL("/you/resume?login=success&from=email");
+  // A hash route keeps the query it finds (here the Tracker's stage).
+  await expect(page).toHaveURL("/you/resume?stage=applied");
 });
 
 test("ordinary anchors and unsafe hash targets are not migrated", async ({ page }) => {
@@ -97,7 +97,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole("link", { name: "Back", exact: true }).click();
     await expect(page).toHaveURL("/you");
     // Tracker is the table at every width now (the old Saved/Applied lists
-    // remain at /library for links into them).
+    // at /library send links on to it).
     await page.getByRole("link", { name: "Tracker", exact: true }).click();
     await expect(page).toHaveURL("/tracker");
     await expect(page.getByRole("link", { name: "Tracker", exact: true })).toHaveAttribute("aria-current", "page");
@@ -110,7 +110,7 @@ for (const width of [320, 390, 1280]) {
 test("direct links use safe Back destinations, including the Library origin after reload", async ({ browser }) => {
   for (const [path, target] of [
     ["/you/resume", "/you"], ["/admin/runs", "/admin"],
-    ["/jobs/port-fixture-does-not-exist?from=library-applied", "/library/applied"],
+    ["/jobs/port-fixture-does-not-exist?from=library-applied", "/tracker?stage=applied"],
     ["/jobs/port-fixture-does-not-exist?from=https://example.com", "/jobs"],
     ["/tailor/fixture?from=library-saved", "/jobs/fixture?from=library-saved"],
   ]) {
@@ -141,7 +141,8 @@ test("Back has a usable destination before JavaScript loads", async ({ browser }
   const back = page.getByRole("link", { name: "Back", exact: true });
   await expect(back).toHaveAttribute("href", "/library/saved");
   await back.click();
-  await expect(page).toHaveURL("/library/saved");
+  // The server sends the old Saved list on to the Tracker at Saved.
+  await expect(page).toHaveURL("/tracker?stage=saved");
   await context.close();
 });
 

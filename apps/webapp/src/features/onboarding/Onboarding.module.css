@@ -11,7 +11,7 @@
 .header {
   position: sticky;
   inset-block-start: 0;
-  z-index: var(--z-navigation);
+  z-index: 20;
   display: grid;
   gap: var(--ui-space-3);
   padding: calc(env(safe-area-inset-top, 0px) + var(--ui-space-3)) var(--ui-size-gutter) var(--ui-space-3);

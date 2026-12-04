@@ -2,9 +2,9 @@
 .control {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-ink-2);
-  font-size: var(--fs-sm);
+  gap: var(--ui-space-2);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-base-size);
 }
 
 .narrow {
@@ -12,19 +12,19 @@
 }
 
 .row {
-  min-height: var(--tap-min);
-  padding: var(--space-3) var(--space-4);
+  min-height: var(--ui-size-icon-button);
+  padding: var(--ui-space-3) var(--ui-space-4);
 }
 
 /* Job rows carry their own inset; bleed by one gutter like the feed. */
 .bleed {
-  margin-inline: calc(-1 * var(--screen-gutter));
+  margin-inline: calc(-1 * var(--ui-size-gutter));
 }
 
 /* /_kit-list, the app kit's rows: stands in for the wide Jobs list's
    container (Split.module.css), so the rows lay out as they do there. */
 .lines {
-  margin-inline: calc(-1 * var(--screen-gutter));
+  margin-inline: calc(-1 * var(--ui-size-gutter));
   background: var(--ui-bg);
   container: joblines / inline-size;
 }

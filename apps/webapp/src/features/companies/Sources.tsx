@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DotsThree, PencilSimple, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
+import { Buildings, DotsThree, PencilSimple, Plus, Trash, WarningCircle } from "@phosphor-icons/react";
 import {
   friendlyPollError, matchesSourceStatus as matchesStatus, SOURCE_STATUSES as STATUSES, sourceNeedsAttention as needsAttention, type SourceStatus as Status,
 } from "@pinkslip/core/admin-format";
@@ -11,11 +11,10 @@ import {
 import {
   useCompanies, useCreateCompany, useDeleteCompany, usePollCompany, useToggleCompany, useUpdateCompany, useVerifySource,
 } from "@pinkslip/data";
+import { Alert, AlertDialog, Button, Dialog, Field, Input, Select as KitSelect, Stack, toast } from "../../kit";
 import {
-  Alert, AlertDialog, Button, Dialog, EmptyState, Field, Heading, Input, Menu, MenuItem, SearchInput, Select, Separator,
-  Stack, Surface, Switch, Text, toast,
-} from "../../kit";
-import { CompanyLogo } from "../jobs/CompanyLogo";
+  Button as DeskButton, CompanyLogo, EmptyNote, IconButton, Menu, MenuItem, SearchField, Select, SettingsGroup, SettingsPage, Switch,
+} from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { COMPANY_PAGE_SIZE, CompanyName, matchesQuery } from "./Companies";
 import styles from "./Companies.module.css";
@@ -41,51 +40,39 @@ export function Sources() {
   const filter = (apply: () => void) => { apply(); setLimit(COMPANY_PAGE_SIZE); };
   const attention = all.filter(needsAttention).length;
 
-  return <Stack gap="5">
-    <Heading level={1} variant="screen">Sources</Heading>
+  return <SettingsPage title="Sources" aside={<DeskButton variant="primary" size="small" icon={Plus} onClick={() => setAdding(true)}>Add source</DeskButton>}>
     {companies.data && <div className={styles.summary} aria-label="Source status">
       <span><strong>{all.filter((company) => company.enabled).length}</strong> active</span>
       {attention > 0 && <span className={styles.attention}><strong>{attention}</strong> need attention</span>}
       <span>{all.length} total</span>
     </div>}
-    <Stack gap="3">
-      <div className={styles.toolbar}>
-        <SearchInput aria-label="Search sources" placeholder="Search sources" value={query} onChange={(event) => filter(() => setQuery(event.target.value))} />
-        <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>Add source</Button>
-      </div>
-      <div className={styles.filters}>
-        <Field label="Source">
-          <Select value={ats} onChange={(event) => filter(() => setAts(event.target.value))}>
-            <option value="all">All sources</option>
-            {COMPANY_SOURCE_TYPES.map((type) => <option key={type} value={type}>{companySourceLabel(type)}</option>)}
-          </Select>
-        </Field>
-        <Field label="Status">
-          <Select value={status} onChange={(event) => filter(() => setStatus(event.target.value as Status))}>
-            {STATUSES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </Select>
-        </Field>
-        {companies.data && <span className={styles.count}>{shown.length} shown</span>}
-      </div>
-    </Stack>
+    <div className={styles.find}>
+      <SearchField look="compact" aria-label="Search sources" placeholder="Search sources" value={query}
+        onChange={(event) => filter(() => setQuery(event.target.value))} onClear={() => filter(() => setQuery(""))} />
+      <Select label="Source" value={ats} onChange={(next) => filter(() => setAts(next))} options={[
+        { value: "all", label: "All sources" },
+        ...COMPANY_SOURCE_TYPES.map((type) => ({ value: type as string, label: companySourceLabel(type) })),
+      ]} />
+      <Select<Status> label="Status" value={status} onChange={(next) => filter(() => setStatus(next))}
+        options={STATUSES.map((option) => ({ value: option.value, label: option.label }))} />
+    </div>
 
     {companies.isPending ? <PageLoading label="Loading sources" />
       : companies.isError && !companies.data
         ? <PageFailure title="Sources didn't load" onRetry={() => void companies.refetch()} retrying={companies.isFetching} />
-      : shown.length === 0 ? <EmptyState title="No sources found" message="Adjust the filters or add a source." />
-      : <Stack gap="4">
-        <Surface variant="list" bleedOnPhone as="ul">
-          {shown.slice(0, limit).map((company, index) => <li key={company.id} className={styles.item}>
-            {index > 0 && <Separator />}
+      : shown.length === 0 ? <EmptyNote icon={Buildings} title="No sources found" message="Adjust the filters or add a source." />
+      : <>
+        <SettingsGroup list action={<span className={styles.count}>{shown.length} shown</span>}>
+          {shown.slice(0, limit).map((company) => <li key={company.id} className={styles.item}>
             <SourceRow company={company}
               onToggle={(enabled) => toggle.mutate({ id: company.id, enabled }, { onError: () => toast.error("Couldn't update that source. Try again.") })}
               onEdit={() => setEditing(company)} onRemove={() => setRemoving(company)} />
           </li>)}
-        </Surface>
+        </SettingsGroup>
         {shown.length > limit && <div className={styles.more}>
-          <Button variant="secondary" onClick={() => setLimit(limit + COMPANY_PAGE_SIZE)}>Show {Math.min(COMPANY_PAGE_SIZE, shown.length - limit)} more</Button>
+          <DeskButton size="small" onClick={() => setLimit(limit + COMPANY_PAGE_SIZE)}>Show {Math.min(COMPANY_PAGE_SIZE, shown.length - limit)} more</DeskButton>
         </div>}
-      </Stack>}
+      </>}
 
     <Dialog open={adding} onOpenChange={setAdding} title="Add a source" size="sm">
       {adding && <AddSourceForm onDone={() => setAdding(false)} />}
@@ -94,7 +81,7 @@ export function Sources() {
       {editing && <EditSourceForm key={editing.id} company={editing} onDone={() => setEditing(null)} />}
     </Dialog>
     <RemoveSource company={removing} onClose={() => setRemoving(null)} />
-  </Stack>;
+  </SettingsPage>;
 }
 
 function SourceRow({ company, onToggle, onEdit, onRemove }: {
@@ -105,25 +92,26 @@ function SourceRow({ company, onToggle, onEdit, onRemove }: {
 }) {
   const failing = needsAttention(company);
   return <div className={styles.row}>
-    <CompanyLogo name={company.name} domain={company.website} size={32} />
+    <CompanyLogo name={company.name} domain={company.website} size="card" />
     <span className={styles.copy}>
       <CompanyName company={company} />
       <span className={styles.meta}>
         <span>{companySourceLabel(company.ats_type)}</span>
         <span className={styles.slug} title={company.ats_slug}>{company.ats_slug}</span>
-        {company.quarantined_at ? <Text as="span" size="sm" tone="bad" weight="medium">Paused</Text>
-          : company.last_poll_status === "error" ? <Text as="span" size="sm" tone="bad" weight="medium">Error</Text> : null}
+        {company.quarantined_at ? <span className={styles.bad}>Paused</span>
+          : company.last_poll_status === "error" ? <span className={styles.bad}>Error</span> : null}
       </span>
       {failing && company.last_poll_error && <span className={styles.error} title={company.last_poll_error}>
         <WarningCircle size={14} weight="fill" aria-hidden />
-        <Text as="span" size="sm" tone="bad" truncate>
+        <span className={styles.errorText}>
           {friendlyPollError(company.last_poll_error)}{company.quarantined_at ? ` · since ${shortDate(company.quarantined_at)}` : ""}
-        </Text>
+        </span>
       </span>}
     </span>
     <span className={styles.actions}>
       <Switch label={`Enable ${company.name}`} checked={Boolean(company.enabled)} onCheckedChange={onToggle} />
-      <Menu trigger={{ icon: DotsThree, label: `More actions for ${company.name}`, size: "sm" }}>
+      <Menu align="end" label={`More actions for ${company.name}`}
+        trigger={<IconButton icon={DotsThree} label={`More actions for ${company.name}`} look="quiet" />}>
         <MenuItem icon={PencilSimple} onSelect={onEdit}>Edit source</MenuItem>
         <MenuItem icon={Trash} tone="danger" onSelect={onRemove}>Remove source</MenuItem>
       </Menu>
@@ -158,10 +146,10 @@ function SourceFields({ atsType, slug, onAtsType, onSlug, legacy }: {
   const input = companySourceInput(atsType);
   return <div className={styles.pair}>
     <Field label="ATS" error={legacy ? "Choose a supported ATS to migrate this source." : undefined}>
-      <Select value={atsType} onChange={(event) => onAtsType(event.target.value as PollableCompanySourceType)}>
+      <KitSelect value={atsType} onChange={(event) => onAtsType(event.target.value as PollableCompanySourceType)}>
         {legacy && <option value={atsType} disabled>{companySourceLabel(atsType)} (legacy)</option>}
         {POLLABLE_COMPANY_SOURCE_TYPES.map((type) => <option key={type} value={type}>{companySourceLabel(type)}</option>)}
-      </Select>
+      </KitSelect>
     </Field>
     <Field label={input.label}>
       <Input type={input.type} value={slug} placeholder={input.placeholder} onChange={(event) => onSlug(event.target.value)} />

@@ -131,6 +131,6 @@ test("overview, runs and Jev render their data; a Jev verdict saves", async ({ p
   await expect(page.getByText("40 of 45")).toBeVisible();
   await expect(page.getByText("Exclude · too senior")).toBeVisible();
   await page.getByRole("button", { name: "Rules right" }).click();
-  await expect(page.getByRole("tab", { name: /Reviewed/ })).toContainText("1");
+  await expect(page.getByRole("radio", { name: /Reviewed/ })).toContainText("1");
   expect(writes.find((write) => write.path === "/metrics/classification/reviews/k1")?.body).toEqual({ verdict: "rules" });
 });

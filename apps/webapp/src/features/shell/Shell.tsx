@@ -168,7 +168,7 @@ export function Shell({ children }: { children: ReactNode }) {
           page; outside it, the group animated from below the old page's top
           and looked like the content being pushed down. */}
       <div className={styles.content}>
-      {page && page.depth > 0 && <header className={styles.screenNav}>
+      {page && page.depth > 0 && !page.ownBack && <header className={styles.screenNav}>
         <IconButtonAnchor icon={CaretLeft} label="Back" iconSize={22} tone="strong"
           href={backTarget(page, location.pathname, location.search)}
           onClick={(event) => {

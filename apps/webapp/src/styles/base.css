@@ -3,19 +3,21 @@
    lands in Phase 2. */
 @layer base {
   body {
-    background: var(--color-bg);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: var(--fs-md);
-    line-height: var(--leading-body);
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    font-family: var(--ui-font-text);
+    font-size: var(--ui-desk-type-reading-size);
+    /* Unitless, as before: every text that inherits it scales its own line
+       (a fixed 26 here spread small text apart). */
+    line-height: 1.46;
   }
 
+  /* A bare h1 takes the desktop page title (Settings' 24/32). */
   h1 {
-    font-family: var(--font-heading);
-    font-size: var(--fs-xl);
+    font-family: var(--ui-font-text);
+    font-size: var(--ui-desk-type-page-size);
     font-weight: 500;
-    line-height: var(--leading-screen-title);
-    letter-spacing: var(--tracking-screen-title);
+    line-height: var(--ui-desk-type-page-line);
   }
 
   a {
@@ -24,13 +26,14 @@
   }
 
   :where(button, a, input, textarea, select, summary, [role="button"]):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--ui-accent);
     outline-offset: 2px;
   }
 
+  /* The app's selection: the accent's soft tint under ink. */
   ::selection {
-    background: var(--color-selection-bg);
-    color: var(--color-selection-ink);
+    background: var(--ui-accent-soft);
+    color: var(--ui-ink);
   }
 
   /* Below the wide breakpoint compact and small controls grow to the tap
@@ -48,7 +51,7 @@
     textarea,
     select {
       /* stylelint-disable-next-line declaration-property-value-allowed-list */
-      font-size: max(16px, var(--fs-base));
+      font-size: max(16px, var(--ui-desk-type-reading-size));
     }
   }
 }

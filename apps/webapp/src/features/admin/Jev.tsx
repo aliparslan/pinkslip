@@ -3,7 +3,8 @@ import { ArrowSquareOut } from "@phosphor-icons/react";
 import { describeCall, readableCode as readable } from "@pinkslip/core/admin-format";
 import type { ClassificationDisagreement, ClassificationVerdict } from "@pinkslip/core/api";
 import { useClassificationReport, useClassificationVerdict } from "@pinkslip/data";
-import { Button, Disclosure, Heading, Separator, Stack, Surface, Tabs, Text, toast } from "../../kit";
+import { Disclosure, toast } from "../../kit";
+import { Button, Segmented, SettingsGroup, SettingsPage } from "../../ui";
 import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Admin.module.css";
 
@@ -23,14 +24,13 @@ export function Jev() {
   const verdict = useClassificationVerdict();
   const [view, setView] = useState<View>("open");
 
-  const header = <Heading level={1} variant="screen">Jev</Heading>;
-  if (report.isPending) return <Stack gap="5">{header}<PageLoading label="Loading Jev comparisons" /></Stack>;
+  if (report.isPending) return <SettingsPage title="Jev"><PageLoading label="Loading Jev comparisons" /></SettingsPage>;
   if (report.isError) {
-    return <Stack gap="5">{header}<InlineFailure title="Comparisons didn't load" onRetry={() => void report.refetch()} retrying={report.isFetching} /></Stack>;
+    return <SettingsPage title="Jev"><InlineFailure title="Comparisons didn't load" onRetry={() => void report.refetch()} retrying={report.isFetching} /></SettingsPage>;
   }
   const data = report.data;
   if (!data.available) {
-    return <Stack gap="5">{header}<Text tone="ink-3">Run the latest database migration to review Jev comparisons.</Text></Stack>;
+    return <SettingsPage title="Jev"><p className={styles.aside}>Run the latest database migration to review Jev comparisons.</p></SettingsPage>;
   }
 
   const rows = data.disagreements ?? [];
@@ -43,49 +43,42 @@ export function Jev() {
     verdict.mutate({ cacheKey: row.cache_key, verdict: id }, { onError: () => toast.error("Couldn't save that. Try again.") });
   const visible = view === "open" ? open : reviewed;
 
-  return <Stack gap="6">
-    {header}
-    <Stack as="section" gap="2">
-      <div className={styles.sectionHead}>
-        <Heading level={2} variant="section">Rules vs Jev</Heading>
-        <Text size="sm" tone="ink-3">${(data.month_spent_usd ?? 0).toFixed(2)} of ${(data.monthly_budget_usd ?? 0).toFixed(2)} this month</Text>
-      </div>
-      <Surface variant="card">
+  return <SettingsPage title="Jev">
+    <SettingsGroup title="Rules vs Jev"
+      action={<span className={styles.aside}>${(data.month_spent_usd ?? 0).toFixed(2)} of ${(data.monthly_budget_usd ?? 0).toFixed(2)} this month</span>}>
+      <div className={styles.summary}>
         {compared === 0
-          ? <Text>No jobs compared yet. Jev checks a sample of new listings four times an hour.</Text>
-          : <Stack gap="2">
-            <Text><strong>{counts?.agree ?? 0} of {compared}</strong> compared jobs got the same call. The rules took {counts?.rules_only ?? 0} that Jev would skip, and Jev took {counts?.jev_only ?? 0} that the rules skipped.</Text>
-            <Text size="sm" tone="ink-3">
+          ? <span>No jobs compared yet. Jev checks a sample of new listings four times an hour.</span>
+          : <>
+            <span><strong className={styles.name}>{counts?.agree ?? 0} of {compared}</strong> compared jobs got the same call. The rules took {counts?.rules_only ?? 0} that Jev would skip, and Jev took {counts?.jev_only ?? 0} that the rules skipped.</span>
+            <span className={styles.meta}>
               {reviewed.length > 0
                 ? `You've reviewed ${reviewed.length}: rules right ${tally("rules")}, Jev right ${tally("jev")}, both wrong ${tally("neither")}.`
                 : "Review the disagreements below to measure who's more often right."}
               {counts && counts.jev_unsure > 0 && ` Jev was unsure on ${counts.jev_unsure}.`}
-            </Text>
-          </Stack>}
-      </Surface>
-    </Stack>
+            </span>
+          </>}
+      </div>
+    </SettingsGroup>
 
-    <Stack as="section" gap="3">
-      <Heading level={2} variant="section">Disagreements</Heading>
-      <Tabs<View> label="Disagreements" value={view} onValueChange={setView} tabs={[
-        { value: "open", label: "To review", count: open.length },
-        { value: "reviewed", label: "Reviewed", count: reviewed.length },
-      ]} />
+    <SettingsGroup title="Disagreements" action={<Segmented<View> label="Disagreements" value={view} onChange={setView} options={[
+      { value: "open", label: `To review ${open.length}` },
+      { value: "reviewed", label: `Reviewed ${reviewed.length}` },
+    ]} />}>
       {visible.length === 0
-        ? <Surface variant="list"><div className={styles.empty}>{view === "open" ? "Nothing to review." : "No reviews yet."}</div></Surface>
-        : <Surface variant="list" bleedOnPhone as="ul">
-          {visible.map((row, index) => <li key={row.cache_key} className={styles.item}>
-            {index > 0 && <Separator />}
+        ? <p className={styles.empty}>{view === "open" ? "Nothing to review." : "No reviews yet."}</p>
+        : <ul className={styles.list}>
+          {visible.map((row) => <li key={row.cache_key} className={styles.item}>
             <div className={styles.entry} aria-busy={verdict.isPending && verdict.variables?.cacheKey === row.cache_key ? true : undefined}>
               <span className={styles.entryCopy}>
-                <Text weight="medium">{row.title ?? "Untitled listing"}</Text>
-                <Text size="sm" tone="ink-3">{row.location ? `${row.company} · ${row.location}` : row.company}</Text>
+                <span className={styles.name}>{row.title ?? "Untitled listing"}</span>
+                <span className={styles.meta}>{row.location ? `${row.company} · ${row.location}` : row.company}</span>
               </span>
               <dl className={styles.calls}>
                 <div className={styles.call} data-include={row.rules.decision === "include" || undefined}><dt>Rules</dt><dd>{describeCall(row.rules)}</dd></div>
                 <div className={styles.call} data-include={row.jev.decision === "include" || undefined}><dt>Jev</dt><dd>{describeCall(row.jev)}</dd></div>
               </dl>
-              {row.truncated && <Text size="sm" tone="ink-3">Jev only saw the first 12,000 characters of this posting.</Text>}
+              {row.truncated && <span className={styles.meta}>Jev only saw the first 12,000 characters of this posting.</span>}
               <Disclosure summary="Compare answers">
                 <table className={styles.table}>
                   <thead><tr><th scope="col"><span hidden>Field</span></th><th scope="col">Rules</th><th scope="col">Jev</th></tr></thead>
@@ -103,15 +96,15 @@ export function Jev() {
               </div>}
               {row.review
                 ? <div className={styles.actions}>
-                  <Text size="sm" weight="medium">{VERDICTS.find((option) => option.id === row.review?.verdict)?.label}</Text>
-                  <Button size="compact" disabled={verdict.isPending} onClick={() => judge(row, null)}>Change</Button>
+                  <span className={styles.name}>{VERDICTS.find((option) => option.id === row.review?.verdict)?.label}</span>
+                  <Button size="small" disabled={verdict.isPending} onClick={() => judge(row, null)}>Change</Button>
                 </div>
                 : <div className={styles.actions} role="group" aria-label="Who got it right?">
-                  {VERDICTS.map((option) => <Button key={option.id} size="compact" disabled={verdict.isPending} onClick={() => judge(row, option.id)}>{option.label}</Button>)}
+                  {VERDICTS.map((option) => <Button key={option.id} size="small" disabled={verdict.isPending} onClick={() => judge(row, option.id)}>{option.label}</Button>)}
                 </div>}
             </div>
           </li>)}
-        </Surface>}
-    </Stack>
-  </Stack>;
+        </ul>}
+    </SettingsGroup>
+  </SettingsPage>;
 }

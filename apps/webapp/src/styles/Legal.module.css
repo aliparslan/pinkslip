@@ -1,79 +1,80 @@
-/* Long-form legal text, matching the current app's screen titles, section
-   titles and job-description prose. Body markup is shared HTML, so its
+/* Long-form legal text at the desktop scale: the Settings page title over
+   the job page's reading text (16/26). Body markup is shared HTML, so its
    elements are styled through the `.body` container. */
 .page {
-  max-width: var(--app-reading-width);
+  max-width: var(--ui-desk-size-reading-column);
+  margin-inline: auto;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
 }
 
 .header {
-  margin-block-end: var(--space-8);
+  margin-block-end: var(--ui-space-8);
 }
 
 .eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--color-ink-4);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
 }
 
 .title {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-heading);
-  font-size: var(--fs-root-title);
-  font-weight: 600;
-  line-height: var(--leading-root-title);
-  letter-spacing: var(--tracking-root-title);
+  margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-desk-type-page-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-page-line);
 }
 
 .subtitle {
   margin: 0;
-  color: var(--color-ink-3);
-  font-size: var(--fs-sm);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
 }
 
 .body {
-  color: var(--color-ink-2);
-  font-size: var(--fs-md);
-  line-height: var(--leading-body);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-reading-size);
+  line-height: var(--ui-desk-type-reading-line);
 }
 
 .body h2 {
-  margin: var(--space-8) 0 var(--space-2);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  margin: var(--ui-space-8) 0 var(--ui-space-2);
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-reading-size);
+  font-weight: 500;
 }
 
 .body p,
 .body ul {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--ui-space-3);
   text-wrap: pretty;
 }
 
 .body ul {
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--ui-space-5);
   list-style: disc;
 }
 
 .body li + li {
-  margin-block-start: var(--space-2);
+  margin-block-start: var(--ui-space-2);
 }
 
 .body strong {
-  color: var(--color-ink);
-  font-weight: 600;
+  color: var(--ui-ink);
+  font-weight: 500;
 }
 
 .body a {
-  color: var(--color-ink);
+  color: var(--ui-ink);
   text-decoration: underline;
 }
 
 .body nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--ui-space-6);
+  gap: var(--ui-space-3) var(--ui-space-5);
 }
