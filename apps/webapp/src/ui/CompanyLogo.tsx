@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./CompanyLogo.module.css";
 
 /** The app's sizes: a job row's 40, a page's 48, a card's 32, a stack's 28. */
@@ -49,11 +49,17 @@ function ask(host: string): Promise<void> {
   return request;
 }
 
+const subscribeNever = () => () => {};
+
 /** Whether the logo is a full square that fills its tile, as the iPhone app
  * asks (apps/native/src/ui/CompanyLogo.tsx): the API's `/logo/shape` looks,
  * the browser keeps the answer. Inset until it knows. */
 function useFills(host: string | null): boolean {
-  const [fills, setFills] = useState(() => (host ? known.get(host) ?? false : false));
+  // While the page hydrates, inset, as the server drew it (it can't know
+  // the shape), so the two agree; after that, what this browser already
+  // knows applies from the first render, so later lists don't flash.
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [fills, setFills] = useState(() => (hydrated && host ? known.get(host) ?? false : false));
   useEffect(() => {
     if (!host) return setFills(false);
     const answer = remembered(host);

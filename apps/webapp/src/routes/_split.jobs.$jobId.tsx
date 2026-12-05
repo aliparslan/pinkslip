@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { publicJobQueryOptions } from "@pinkslip/data";
+import { jobQueryOptions, publicJobQueryOptions, queryKeys, type Session } from "@pinkslip/data";
 import { JobDetail } from "../features/job-detail/JobDetail";
 import type { JobOrigin } from "../features/jobs/JobRow";
 import { pages } from "../features/navigation/pages";
@@ -32,8 +32,16 @@ export const Route = createFileRoute("/_split/jobs/$jobId")({
       void context.queryClient.prefetchQuery(options);
       return null;
     }
-    const job = await context.queryClient.ensureQueryData(options);
-    if (!job) throw notFound();
+    // Signed in, the person's own copy too (its source, what fits their
+    // search), so the ticket is whole from the first frame (owner,
+    // 2026-12-05). The session is already in the cache (routes/__root.tsx).
+    const session = context.queryClient.getQueryData<Session>(queryKeys.session());
+    const personal = session?.state === "guest" || session?.state === "authenticated";
+    const [job, own] = await Promise.all([
+      context.queryClient.ensureQueryData(options),
+      personal ? context.queryClient.fetchQuery(jobQueryOptions(context.api, params.jobId)).catch(() => null) : null,
+    ]);
+    if (!job && !own) throw notFound();
     return job;
   },
   head: ({ loaderData, params }) => {

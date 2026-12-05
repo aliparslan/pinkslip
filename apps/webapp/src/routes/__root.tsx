@@ -1,4 +1,7 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { sessionQueryOptions } from "@pinkslip/data";
+import { SPLIT_HINT_KEY } from "../features/split/media";
+import { readRequestHints, REQUEST_HINTS_KEY, SERVER_RENDERS_SIGNED_OUT } from "../platform/request-hints";
 import { Shell } from "../features/shell/Shell";
 import { NavigationEffects } from "../features/navigation/NavigationEffects";
 import { NotFoundPage, RouteErrorPage } from "../features/states/PageStates";
@@ -42,6 +45,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "manifest", href: "/manifest.json" },
     ],
   }),
+  // On the server only: the visitor's last layout and their session (signed
+  // in, a guest, or none), so the first frame is drawn as they'll see it
+  // rather than drawn signed out and then redrawn (owner, 2026-12-05). Both
+  // reach the browser with the page (router.tsx's SSR query integration).
+  beforeLoad: async ({ context }) => {
+    if (typeof window !== "undefined") return;
+    const hints = await readRequestHints();
+    context.queryClient.setQueryData(SPLIT_HINT_KEY, hints.split);
+    if (!SERVER_RENDERS_SIGNED_OUT) await context.queryClient.prefetchQuery(sessionQueryOptions(context.api));
+    const sessionDrawn = context.queryClient.getQueryData(sessionQueryOptions(context.api).queryKey) !== undefined;
+    context.queryClient.setQueryData(REQUEST_HINTS_KEY, { ...hints, sessionDrawn });
+  },
   component: Root,
   notFoundComponent: NotFoundPage,
   errorComponent: RouteErrorPage,

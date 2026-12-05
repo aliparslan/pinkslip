@@ -9,7 +9,7 @@ import { TodayList } from "../today/TodayList";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../kit";
-import { SPLIT_QUERY, useMediaQuery } from "./media";
+import { useWideLayout } from "./media";
 import { ListLengthContext, NeighboursContext, type Neighbours } from "./neighbours";
 import { SelectionContext, useSelectionState } from "./selection";
 import { PaneDivider } from "./PaneDivider";
@@ -53,7 +53,7 @@ export function SplitLayout() {
   const search = useSearch({ strict: false });
   const navigate = useNavigate();
   const access = useSessionAccess();
-  const wide = useMediaQuery(SPLIT_QUERY);
+  const wide = useWideLayout();
   const jobOpen = routeId === "/_split/jobs/$jobId";
   // An application opens beside Today's list, as a job opens beside Jobs'.
   const detail = jobOpen || routeId === "/_split/applications/$applicationId";

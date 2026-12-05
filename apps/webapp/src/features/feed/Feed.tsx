@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { REQUEST_HINTS_KEY, SETUP_DISMISSED_COOKIE, type RequestHints } from "../../platform/request-hints";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, SortDescending, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
@@ -67,8 +69,12 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const showPersonal = reader && (personalJobs !== undefined || feed.isError);
   const jobs: readonly JobRowJob[] = showPersonal ? (personalJobs ?? []) : previewJobs;
   const total = showPersonal ? Math.max(feed.data?.pages[0]?.meta.total ?? 0, jobs.length) : jobs.length;
-  // A first feed load with filters set has nothing honest to show yet.
-  const waiting = reader && !showPersonal && (feed.isPending && Object.keys(search).length > 0);
+  // Nothing honest to show yet: a first load with filters set, or an empty
+  // list while anything it draws from is still on its way (owner,
+  // 2026-12-05: "No jobs right now" flashed before the jobs arrived).
+  const loading = (reader && !showPersonal && (feed.isPending || preferences.isPending)) || (!showPersonal && preview.isPending)
+    || access.state === undefined;
+  const waiting = loading && (Object.keys(search).length > 0 || jobs.length === 0);
 
   useEffect(() => { onOrderChange?.(jobs.map((job) => job.id)); }, [jobs, onOrderChange]);
 
@@ -223,12 +229,19 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
 
 const SETUP_DISMISSED = "pinkslip-setup-dismissed";
 
-/** Until onboarding is done, the feed offers it; it never blocks browsing.
- * Dismissing hides it in this browser. */
 function SetupPrompt() {
-  const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(SETUP_DISMISSED) === "1"; } catch { return false; }
-  });
+  // Dismissed is kept in a cookie the server reads (platform/request-hints.ts),
+  // so it isn't drawn on the server and then taken away (owner, 2026-12-05);
+  // an older dismissal kept only in this browser's storage still counts.
+  const hints = useQueryClient().getQueryData<RequestHints>(REQUEST_HINTS_KEY);
+  const [dismissed, setDismissed] = useState(() => Boolean(hints?.setupDismissed));
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SETUP_DISMISSED) !== "1") return;
+      document.cookie = `${SETUP_DISMISSED_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
+      setDismissed(true);
+    } catch { /* stays shown */ }
+  }, []);
   if (dismissed) return null;
   // A quiet row on the list's fill (owner, 2026-12-05: the bordered card
   // was the old kit's), its words at the desktop scale.
@@ -240,7 +253,10 @@ function SetupPrompt() {
     </span>
     <ButtonLink variant="primary" size="small" render={(props) => <Link to="/welcome" {...props} />}>Set up</ButtonLink>
     <UiIconButton icon={X} label="Dismiss" look="quiet" onClick={() => {
-      try { localStorage.setItem(SETUP_DISMISSED, "1"); } catch { /* still hides for now */ }
+      try {
+        localStorage.setItem(SETUP_DISMISSED, "1");
+        document.cookie = `${SETUP_DISMISSED_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
+      } catch { /* still hides for now */ }
       setDismissed(true);
     }} />
   </div>;

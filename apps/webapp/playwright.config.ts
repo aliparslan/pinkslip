@@ -13,6 +13,9 @@ export default defineConfig({
   },
   webServer: {
     command: "bun run dev",
+    // The tests fake the API in the browser only, so the server draws pages
+    // signed out, as before server-side sessions (src/platform/request-hints.ts).
+    env: { VITE_SERVER_RENDERS_SIGNED_OUT: "1" },
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

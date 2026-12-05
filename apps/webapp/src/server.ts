@@ -34,6 +34,13 @@ export default {
     if (card && ["GET", "HEAD"].includes(request.method)) {
       return withNoIndex(await jobCard(request, env.API, ctx, decodeURIComponent(card[1]!)));
     }
-    return withPageSecurity(await handler.fetch(request), indexing && isIndexablePath(pathname));
+    const page = withPageSecurity(await handler.fetch(request), indexing && isIndexablePath(pathname));
+    // Drawn with the visitor's own session (platform/api.ts): never cached
+    // by anything between here and their browser.
+    if (/(?:^|;\s*)psid=/.test(request.headers.get("cookie") ?? "")) {
+      page.headers.set("Cache-Control", "private, no-store");
+      page.headers.append("Vary", "Cookie");
+    }
+    return page;
   },
 } satisfies ExportedHandler<WebBindings>;

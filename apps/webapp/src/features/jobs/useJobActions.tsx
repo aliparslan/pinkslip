@@ -7,6 +7,7 @@ import {
 } from "@pinkslip/data";
 import { AlertDialog, toast, UNDO_TOAST_DURATION } from "../../kit";
 import type { JobRowActions, JobRowJob } from "./JobRow";
+import { REQUEST_HINTS_KEY, type RequestHints } from "../../platform/request-hints";
 
 export type JobListContext = "feed" | "saved" | "applied";
 
@@ -18,15 +19,20 @@ const subscribeNever = () => () => {};
 
 export function useSessionAccess() {
   const session = useSession().data;
-  // The server never knows the session, so the first browser render doesn't
-  // either: personal controls appear right after hydration, not during it.
+  // The server loads the session and hands it over with the page
+  // (routes/__root.tsx), so the server's render and the browser's first one
+  // agree on it and personal controls are there from the first frame. When
+  // the server didn't (it failed, or the end-to-end tests' server), the
+  // browser's first render stays without it, as the server's was, and uses
+  // it right after hydration.
+  const drawn = Boolean(useQueryClient().getQueryData<RequestHints>(REQUEST_HINTS_KEY)?.sessionDrawn);
   const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
-  const state = hydrated ? session?.state : undefined;
+  const state = drawn || hydrated ? session?.state : undefined;
   return {
     state,
     personal: state === "guest" || state === "authenticated",
     canRead: state === "guest" || state === "authenticated" || state === "anonymous",
-    admin: hydrated && Boolean(session?.me?.is_admin),
+    admin: (drawn || hydrated) && Boolean(session?.me?.is_admin),
   };
 }
 
