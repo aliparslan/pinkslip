@@ -44,6 +44,12 @@
   visibility: hidden;
 }
 
+/* Room under the fixed bar: its top padding, the capsule, its bottom
+   padding (`.header`, `.capsule`). */
+.main {
+  padding-block-start: calc(var(--ui-space-3) + var(--ui-desk-size-toolbar) + var(--ui-space-2) + var(--ui-space-4));
+}
+
 /* Every block shares one width and gutter. */
 .main > section,
 .footer {
@@ -56,10 +62,13 @@
 
 /* The capsule (airbnb.tech): floating, inset from the window's edges, on
    the raised colour with a soft shadow, the page passing under it. */
+/* Fixed, not sticky: iOS Safari jittered the sticky blurred bar while
+   scrolling (owner, 2026-12-05). The page keeps its room at the top
+   (`.main`), so nothing moves under it. */
 .header {
-  position: sticky;
+  position: fixed;
   z-index: 20;
-  top: 0;
+  inset: 0 0 auto;
   padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-4);
   /* intentional: page colour fading out under the capsule, so what scrolls
      beneath it is gone before it reaches the bar */
@@ -483,31 +492,5 @@
     filter: blur(4px);
     opacity: 0;
     transform: translateY(var(--ui-space-3));
-  }
-}
-
-/* The bar lifts off the page as it scrolls: its shadow tied 1:1 to the
-   scroll, where the browser can. */
-.capsule::after {
-  position: absolute;
-  border-radius: var(--ui-radius-full);
-  box-shadow: 0 14px 36px -14px oklch(0 0 0 / 0.3);
-  content: "";
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  .capsule::after {
-    animation: lift linear both;
-    animation-range: 0 calc(var(--ui-space-10) * 3);
-    animation-timeline: scroll(root);
-  }
-}
-
-@keyframes lift {
-  to {
-    opacity: 1;
   }
 }
