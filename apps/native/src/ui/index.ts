@@ -1,4 +1,4 @@
-// The October 2026 redesign kit (docs/redesign-wireframes.md). Screens move
+// The October 2026 redesign kit. Screens move
 // here from src/kit one at a time; read only `theme.ui` inside this folder.
 export { Badge } from "./Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";

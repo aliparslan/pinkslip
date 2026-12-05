@@ -389,7 +389,7 @@ export const sizing = {
   "pill-height": 32,
 } as const;
 
-/** The October 2026 redesign (docs/redesign-wireframes.md), native-only. */
+/** The October 2026 redesign, native-only. */
 export const ui = {
   color: {
     dark: {

@@ -13,9 +13,8 @@ cover-letter tailoring.
 - A React web app (TanStack Start, Base UI, CSS Modules) runs as a second
   Worker (`pinkslip-web`), owns the hostnames and forwards API paths to the API
   through a service binding.
-- An Expo iOS app with native screens is planned (Phase 6 of
-  `docs/REACT_EXPO_PORT_PLAN.md`). The earlier Svelte web app and Capacitor iOS
-  app are preserved at the `svelte-final` tag.
+- An Expo iOS app with native screens (`apps/native`). The earlier Svelte web
+  app and Capacitor iOS app are preserved at the `svelte-final` tag.
 
 `user_search_profiles` is the canonical source for matching and notification
 preferences. The old `user_preferences` table is read only as an import path for

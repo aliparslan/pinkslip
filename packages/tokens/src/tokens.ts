@@ -16,7 +16,7 @@
 
 /**
  * Tokens that deliberately differ from the frozen Svelte design, with why.
- * The equivalence check skips these names. See docs/kit-design-review.md.
+ * The equivalence check skips these names.
  */
 export const intentionalDivergences: Record<string, string> = {
   "--font-heading": "Untitled Sans for now (owner, 2026-11-29): Founders Grotesk's semibold headings pulled too hard on the website",
@@ -308,7 +308,7 @@ export const singleGroups = {
 export type CssTokenName = keyof typeof base | keyof typeof dark;
 
 // ---------------------------------------------------------------------------
-// The October 2026 redesign (Take A in docs/redesign-wireframes.md)
+// The October 2026 redesign (Take A)
 
 /**
  * The redesign's palette, iOS first. The generator emits it as `ui` in

@@ -269,7 +269,7 @@ function renderUi(): string {
   const byMode = (render: (mode: keyof typeof uiModes) => string) =>
     modeNames.map((mode) => `${indent(2)}${tsKey(mode)}: ${render(mode)},`);
   return [
-    `/** The October 2026 redesign (docs/redesign-wireframes.md), native-only. */`,
+    `/** The October 2026 redesign, native-only. */`,
     `export const ui = {`,
     `${indent(1)}color: {`,
     ...byMode((mode) => tsValue(uiValues(uiModes[mode], uiColorNames, UI_PREFIX, oklchToNative), 2)),

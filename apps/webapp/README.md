@@ -45,8 +45,7 @@ native values and kit unions are generated from `packages/tokens/src/tokens.ts`.
 The current semantic CSS and font assets are preserved, with computed-value
 equivalence against the frozen Svelte styles and a glyph-coverage check for the
 Klim trials. The tiny theme bootstrap preserves the existing `pinkslip-theme`
-preference before first paint. Foundation compositions remain in
-[Quarantine](src/kit/COMPONENTS.md).
+preference before first paint.
 
 The data layer is `@pinkslip/data`: Query defaults, the public/personal key
 factory, the `/me` session hook, job/Library query options and optimistic

@@ -9,8 +9,7 @@ import { firstSentAt, nextFollowUp } from "./outreach-facts";
 import { companyName, jobTitle, shortDate, trackerAge } from "./tracker-facts";
 
 /**
- * Today at release (Paper "Approved", T1r and T3r; docs/redesign-wireframes.md,
- * "Today on the current kit"): what needs you, what changed while you were
+ * Today at release (Paper "Approved", T1r and T3r): what needs you, what changed while you were
  * away, and what's coming up. The live screen reads the server's Today
  * (GET /today, planFromToday), which applies these rules; the samples still
  * plan from applications, emails and threads (planToday). Both lay out rows
