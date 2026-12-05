@@ -18,7 +18,7 @@ export { FilterChip, FilterChips, type FilterChipProps } from "./FilterChip";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { JobRow, type JobRowDensity, type JobRowElementProps, type JobRowProps } from "./JobRow";
 export { LiveLine, type LiveLineProps } from "./LiveLine";
-export { Menu, MenuChoice, MenuItem, MenuSeparator, type MenuChoiceProps, type MenuGlyph, type MenuItemProps, type MenuProps } from "./Menu";
+export { Menu, MenuChoice, MenuItem, MenuSeparator, MenuSubmenu, type MenuSubmenuProps, type MenuChoiceProps, type MenuGlyph, type MenuItemProps, type MenuProps } from "./Menu";
 export { PickList, type PickListProps } from "./PickList";
 export { RecentList, type RecentListProps } from "./RecentList";
 export { SearchField, type SearchFieldProps } from "./SearchField";
@@ -42,3 +42,5 @@ export { SettingsRow, type SettingsRowLinkProps, type SettingsRowProps } from ".
 export { Switch, type SwitchProps } from "./Switch";
 export { MultiSelect, Select, type MultiSelectProps, type SelectOption, type SelectProps } from "./Select";
 export { StageMark, type StageMarkKind } from "./StageMark";
+export { ContextMenu, type ContextMenuProps } from "./ContextMenu";
+export { CellButton, type CellButtonProps } from "./CellButton";

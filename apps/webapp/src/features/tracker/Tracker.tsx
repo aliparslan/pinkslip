@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Path } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretRight, Check, Copy, Trash } from "@phosphor-icons/react";
 import type { Application } from "@pinkslip/core/api";
 import { useApplications, useRemoveApplication, useUpdateApplication } from "@pinkslip/data";
 import { AlertDialog, toast, VisuallyHidden } from "../../kit";
-import { ButtonLink, CompanyLogo, DataTable, Menu, MenuChoice, MenuItem, PickBox, SortButton, StageMark, Text, ToolbarButton } from "../../ui";
+import { ButtonLink, CellButton, CompanyLogo, ContextMenu, DataTable, Menu, MenuChoice, MenuItem, MenuSeparator, MenuSubmenu, PickBox, SortButton, StageMark, Text, ToolbarButton, type MenuGlyph } from "../../ui";
 import { useProvideCommands } from "../commands/registry";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";
@@ -13,6 +13,7 @@ import {
   STAGE_GROUPS, type SortDirection, type SortKey, type StageGroup,
 } from "./tracker-facts";
 import { rememberTrackerOrder } from "./tracker-order";
+import { ColumnResizer, useColumnWidths } from "./column-widths";
 import styles from "./Tracker.module.css";
 
 const columns: readonly { key: SortKey; label: string }[] = [
@@ -25,6 +26,13 @@ const columns: readonly { key: SortKey; label: string }[] = [
 ];
 
 const plural = (count: number) => (count === 1 ? "application" : "applications");
+
+/** Each stage's own ring as its menu icon (owner, 2026-12-05: "Move to…"
+ * showed the old Tracker icon on every row). */
+const STAGE_GLYPHS = new Map<Application["stage"], MenuGlyph>(MOVE_TO.map((target) => [
+  target.stage,
+  function Glyph({ size = 16 }: { size?: number }) { return <StageMark stage={target.stage} size={size} />; },
+]));
 
 /**
  * Tracker as a table for the weekly tidy (docs/web-people-and-tasks-2026-11-12.md,
@@ -95,6 +103,23 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
     });
   }, [picked, update, clear]);
 
+  // One row, from its stage cell or its right-click menu.
+  const moveOne = useCallback((application: Application, target: { stage: Application["stage"]; label: string }) => {
+    if (application.stage === target.stage) return;
+    update.mutate({ id: application.id, stage: target.stage }, {
+      onError: () => toast.error(`Couldn't move ${companyName(application)}. Try again.`),
+    });
+  }, [update]);
+  const copyLink = (application: Application) => {
+    const link = application.job_id ? `${window.location.origin}/jobs/${application.job_id}` : application.url;
+    void navigator.clipboard.writeText(link).then(() => toast.success("Link copied"), () => toast.error("Couldn't copy the link"));
+  };
+  const removeOne = (application: Application) => {
+    setPicks(new Set([application.id]));
+    setConfirming(true);
+  };
+  const widths = useColumnWidths();
+
   const removePicked = () => {
     const targets = picked.map((application) => ({ id: application.id, jobId: application.job_id }));
     void Promise.allSettled(targets.map((target) => remove.mutateAsync(target))).then((results) => {
@@ -163,7 +188,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
       {picked.length > 0 && <div className={styles.picks} role="toolbar" aria-label="Picked applications">
         <span className={styles.picked} role="status">{picked.length} picked</span>
         <Menu align="end" label="Move to" trigger={<ToolbarButton menu>Move to…</ToolbarButton>}>
-          {MOVE_TO.map((target) => <MenuItem key={target.stage} icon={Path} onSelect={() => moveTo(target)}>{target.label}</MenuItem>)}
+          {MOVE_TO.map((target) => <MenuItem key={target.stage} icon={STAGE_GLYPHS.get(target.stage)} onSelect={() => moveTo(target)}>{target.label}</MenuItem>)}
         </Menu>
         <ToolbarButton tone="danger" onClick={() => setConfirming(true)}>Remove</ToolbarButton>
         <ToolbarButton onClick={clear}>Clear</ToolbarButton>
@@ -182,7 +207,8 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
       : <DataTable label="Applications" picking={picked.length > 0}>
         <colgroup>
           <col data-pick />
-          {columns.map((column) => <col key={column.key} data-col={column.key} />)}
+          {columns.map((column) => <col key={column.key} data-col={column.key}
+            style={widths.of(column.key) ? { width: widths.of(column.key) } : undefined} />)}
         </colgroup>
         <thead>
           <tr>
@@ -190,6 +216,7 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
             {columns.map((column) => <th key={column.key} scope="col" data-col={column.key}
               aria-sort={sort.key === column.key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
               <SortButton direction={sort.key === column.key ? sort.direction : null} onClick={() => sortBy(column.key)}>{column.label}</SortButton>
+              <ColumnResizer label={column.label} column={column.key} widths={widths} />
             </th>)}
           </tr>
         </thead>
@@ -198,10 +225,17 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
             const company = companyName(application);
             const next = nextStep(application);
             const isPicked = picks.has(application.id);
-            return <tr key={application.id} data-application-id={application.id} data-picked={isPicked || undefined}
+            const stageChoices = MOVE_TO.map((target) => <MenuChoice key={target.stage} on={application.stage === target.stage}
+              onSelect={() => moveOne(application, target)}>{target.label}</MenuChoice>);
+            const row = <tr data-application-id={application.id} data-picked={isPicked || undefined}
               data-current={currentId === application.id || undefined}
               onMouseEnter={() => setCurrentId(application.id)}
-              onClick={(event) => { if (!(event.target as HTMLElement).closest("a, button")) open(application.id); }}>
+              onClick={(event) => {
+                // Menus draw outside the table but React bubbles their clicks
+                // here: only a click on the row itself opens it.
+                if (!event.currentTarget.contains(event.target as Node)) return;
+                if (!(event.target as HTMLElement).closest("a, button")) open(application.id);
+              }}>
               <td data-pick>
                 <PickBox checked={isPicked} label={`Pick ${company}`} onToggle={({ shift }) => toggle(application.id, shift)} />
               </td>
@@ -212,11 +246,27 @@ export function Tracker({ stage }: { stage?: StageGroup }) {
                 </span>
               </td>
               <td data-col="role" className={styles.role}>{jobTitle(application)}</td>
-              <td data-col="stage" className={styles.quiet}><span className={styles.stage}><StageMark stage={application.stage} />{stageLabel(application.stage)}</span></td>
+              {/* The stage changes right here (owner, 2026-12-05). */}
+              <td data-col="stage" className={styles.quiet}>
+                <Menu label={`Stage for ${company}`} trigger={<CellButton aria-label={`Change stage for ${company}, now ${stageLabel(application.stage)}`}>
+                  <StageMark stage={application.stage} />{stageLabel(application.stage)}
+                </CellButton>}>{stageChoices}</Menu>
+              </td>
               <td data-col="moved" className={styles.quiet} title={shortDate(application.stage_changed_at)}>{movedAge(application.stage_changed_at, now)}</td>
               <td data-col="next" className={styles.quiet}>{next ? `${next.label} · ${next.date}` : ""}</td>
               <td data-col="applied" className={styles.quiet}>{application.applied_at ? shortDate(application.applied_at) : ""}</td>
             </tr>;
+            // A right-click on the row: the editor's menu (owner, 2026-12-05).
+            return <ContextMenu key={application.id} label={`${company}, ${jobTitle(application)}`} trigger={row}>
+              <MenuItem icon={CaretRight} shortcut="↵" onSelect={() => open(application.id)}>Open</MenuItem>
+              <MenuSubmenu icon={STAGE_GLYPHS.get(application.stage)} label="Move to">{stageChoices}</MenuSubmenu>
+              <MenuSeparator />
+              {application.url && <MenuItem icon={ArrowUpRight} onSelect={() => window.open(application.url, "_blank", "noopener,noreferrer")}>Original posting</MenuItem>}
+              <MenuItem icon={Copy} onSelect={() => copyLink(application)}>Copy link</MenuItem>
+              <MenuItem icon={Check} shortcut="X" onSelect={() => toggle(application.id, false)}>{isPicked ? "Unpick" : "Pick"}</MenuItem>
+              <MenuSeparator />
+              <MenuItem icon={Trash} tone="danger" onSelect={() => removeOne(application)}>Remove</MenuItem>
+            </ContextMenu>;
           })}
         </tbody>
       </DataTable>}

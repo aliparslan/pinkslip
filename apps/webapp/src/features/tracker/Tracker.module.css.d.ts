@@ -10,6 +10,7 @@ declare const styles: {
   readonly "picked": string;
   readonly "picks": string;
   readonly "quiet": string;
+  readonly "resizer": string;
   readonly "role": string;
   readonly "root": string;
   readonly "spacer": string;

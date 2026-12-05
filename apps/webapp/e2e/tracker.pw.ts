@@ -114,6 +114,39 @@ test("pick two and move them to Ghosted", async ({ page }) => {
   await expect(companies(page)).toHaveCount(3);
 });
 
+test("a row's stage changes in place, and its right-click menu moves it too", async ({ page }) => {
+  const writes = await open(page);
+  await page.getByRole("button", { name: "Change stage for Acme Corporation, now Applied" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Interviewing" }).click();
+  await expect.poll(() => writes.filter((write) => write.method === "PATCH")).toEqual([
+    { method: "PATCH", path: "/applications/a-1", body: { stage: "interview" } },
+  ]);
+  // Choosing doesn't open the application.
+  await expect(page).toHaveURL(/\/tracker$/);
+  await page.getByRole("cell", { name: "Data Engineer" }).click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "Open" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Move to" }).hover();
+  await page.getByRole("menuitemcheckbox", { name: "Offer" }).click();
+  await expect.poll(() => writes.filter((write) => write.method === "PATCH").at(-1)).toEqual(
+    { method: "PATCH", path: "/applications/a-3", body: { stage: "offer" } },
+  );
+  await expect(page).toHaveURL(/\/tracker$/);
+});
+
+test("a column resizes from its header's edge, and keeps its width", async ({ page }) => {
+  await open(page);
+  const header = page.getByRole("columnheader", { name: /^Company/ });
+  const before = (await header.boundingBox())!.width;
+  const handle = page.getByRole("separator", { name: "Resize Company" });
+  await handle.focus();
+  for (let step = 0; step < 4; step += 1) await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => Math.round((await header.boundingBox())!.width)).toBe(Math.round(before) + 64);
+  await page.reload();
+  await expect.poll(async () => Math.round((await header.boundingBox())!.width)).toBe(Math.round(before) + 64);
+  await handle.dblclick();
+  await expect.poll(async () => Math.round((await header.boundingBox())!.width)).toBe(Math.round(before));
+});
+
 test("Shift picks a range, ⌘A picks all, Esc clears, Remove asks first", async ({ page }) => {
   const writes = await open(page);
   await page.getByRole("checkbox", { name: "Pick Northstar Labs" }).click();

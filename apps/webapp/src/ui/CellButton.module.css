@@ -1,0 +1,31 @@
+/* A cell's value as a quiet button (CellButton.tsx). */
+.root {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  margin-inline-start: calc(var(--ui-desk-space-6) * -1);
+  padding: var(--ui-desk-space-2) var(--ui-desk-space-6);
+  border: 0;
+  border-radius: var(--ui-desk-radius-item);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  gap: var(--ui-desk-space-6);
+  transition: background-color var(--ui-desk-motion-hover) ease-out;
+}
+
+.root[data-popup-open] {
+  background: var(--ui-desk-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:hover {
+    background: var(--ui-desk-hover);
+  }
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}

@@ -1,5 +1,5 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import { Check } from "@phosphor-icons/react";
+import { CaretRight, Check } from "@phosphor-icons/react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { Tooltip } from "./Tooltip";
 import styles from "./Menu.module.css";
@@ -74,4 +74,28 @@ export function MenuChoice({ on, onSelect, keepOpen, children }: MenuChoiceProps
 
 export function MenuSeparator() {
   return <BaseMenu.Separator className={styles.separator} />;
+}
+
+export interface MenuSubmenuProps {
+  icon?: MenuGlyph;
+  /** The row's words: "Move to". */
+  label: string;
+  children: ReactNode;
+}
+
+/** A row that opens a second menu beside it ("Move to ▸"), in a `Menu` or a
+ * `ContextMenu`. */
+export function MenuSubmenu({ icon: Glyph, label, children }: MenuSubmenuProps) {
+  return <BaseMenu.SubmenuRoot>
+    <BaseMenu.SubmenuTrigger className={styles.item}>
+      {Glyph && <span className={styles.icon}><Glyph size={16} aria-hidden /></span>}
+      <span className={styles.label}>{label}</span>
+      <CaretRight size={12} className={styles.shortcut} aria-hidden />
+    </BaseMenu.SubmenuTrigger>
+    <BaseMenu.Portal>
+      <BaseMenu.Positioner className={styles.positioner} side="right" align="start" sideOffset={4} collisionPadding={12}>
+        <BaseMenu.Popup className={styles.popup} aria-label={label}>{children}</BaseMenu.Popup>
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
+  </BaseMenu.SubmenuRoot>;
 }

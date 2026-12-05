@@ -169,3 +169,39 @@
   align-items: center;
   gap: var(--ui-desk-space-6);
 }
+
+/* A header's resize handle along its end edge: a hairline that shows on
+   hover or focus, and a wider strip to grab. */
+.resizer {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  /* Inside its own header and clear of its last 6: the next header's sort
+     button reaches 6 back over this one (SortButton.module.css), and the
+     next header is drawn over this one. */
+  inset-inline-end: var(--ui-desk-space-6);
+  width: calc(var(--ui-desk-space-6) * 2);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer::after {
+  position: absolute;
+  inset-block: var(--ui-desk-space-6);
+  inset-inline-end: 0;
+  width: 2px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-separator);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--ui-desk-motion-hover) ease-out;
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+.resizer:is(:hover, :focus-visible, :active)::after {
+  background: var(--ui-accent);
+  opacity: 1;
+}
