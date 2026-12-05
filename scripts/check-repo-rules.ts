@@ -83,6 +83,13 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+/** The rail at 22 and the landing footer at 20 both drew the retired slips. */
+export function checkBrandMark(path: string, source: string): string[] {
+  if (!path.endsWith("apps/webapp/src/features/shell/BrandMark.tsx")) return [];
+  if (source.includes("markSide(")) return [];
+  return [`${path}: draw the mark through markSide() from mark-size.ts; under 24px it is the retired slips`];
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -111,7 +118,11 @@ function main() {
     if (/\.test\.|\/demo/.test(file)) continue;
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
-  for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const file of files(join(root, "apps/webapp/src"), source)) {
+    const text = readFileSync(file, "utf8");
+    errors.push(...checkServerFunctions(rel(file), text));
+    errors.push(...checkBrandMark(rel(file), text));
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
