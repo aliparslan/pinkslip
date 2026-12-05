@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeViolations } from "./axe-scan";
 import { expect, test } from "./fixtures";
 import { installApiMocks, smokeJob } from "./api-mocks";
 
@@ -42,11 +42,7 @@ for (const [width, scheme] of [[390, "light"], [1280, "light"], [1280, "dark"]] 
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
       // Let loading states settle so axe sees the screen, not a spinner.
       await expect(page.locator("[aria-busy=true]")).toHaveCount(0, { timeout: 10_000 }).catch(() => undefined);
-      // The kit's primary button is white on the pink fill, an owner decision
-      // (see landing.pw.ts); everything else on each screen is held to AA.
-      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .exclude('button[data-variant="primary"]').exclude('a[data-variant="primary"]').analyze();
-      expect(results.violations.map((violation) => `${path}: ${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`), path).toEqual([]);
+      expect(await axeViolations(page, `${path}: `), path).toEqual([]);
     }
   });
 }

@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeViolations } from "./axe-scan";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { installApiMocks } from "./api-mocks";
@@ -96,12 +96,7 @@ test.describe("landing", () => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await open(page);
       await expect(page.getByRole("region", { name: "Latest jobs" }).getByRole("link")).toHaveCount(3);
-      // The kit's primary button is white on the pink fill (owner decision,
-      // 2026-11-08), 3.05:1 in dark; that contrast is the kit's to settle, so
-      // the pink buttons are left out of this scan and everything else is held.
-      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .exclude('a[data-variant="primary"]').analyze();
-      expect(results.violations.map((violation) => `${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`)).toEqual([]);
+      expect(await axeViolations(page)).toEqual([]);
     });
   }
 
