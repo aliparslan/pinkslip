@@ -76,7 +76,7 @@ export class GreenhouseAdapter implements ATSAdapter {
           url: job.absolute_url,
           location: job.location.name,
           department: job.departments[0]?.name ?? null,
-          postedAt: this.firstPublished ? job.first_published ?? null : job.updated_at,
+          postedAt: this.firstPublished ? job.first_published ?? null : job.updated_at, // posted-date: only while real dates are off
           description: decodeGreenhouseContent(job.content) || null,
           salary,
           payRanges: greenhousePayRanges(job.pay_input_ranges),
