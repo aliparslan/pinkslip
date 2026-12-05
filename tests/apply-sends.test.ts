@@ -655,7 +655,7 @@ describe("running a send", () => {
     const push = () => context.sqlite.query("SELECT kind, body, status, scheduled_for FROM notification_log").get() as { kind: string; body: string; status: string; scheduled_for: string };
     expect(push()).toMatchObject({ kind: "apply_code", body: "Enter the code Greenhouse emailed you", status: "scheduled" });
     expect(Date.parse(push().scheduled_for) - Date.parse("2026-10-24T15:00:00Z")).toBe(60_000);
-    expect(await deliverSendCode(context.env, "u1", "OGRULIke")).toBe(true);
+    expect(await deliverSendCode(context.env, "u1", "OGRULIke", send.id)).toBe(true);
     expect(push().status).toBe("skipped");
   });
 
@@ -758,7 +758,7 @@ describe("running a send", () => {
     const send = await queued(context);
     context.sqlite.run("UPDATE apply_sends SET status = 'submitting' WHERE id = ?", [send.id]);
     expect(await hasSendWaitingForCode(context.db, "u1")).toBe(true);
-    expect(await deliverSendCode(context.env, "u1", "OGRULIke")).toBe(true);
+    expect(await deliverSendCode(context.env, "u1", "OGRULIke", send.id)).toBe(true);
     expect(context.events).toEqual([{ id: send.id, type: "code", payload: { code: "OGRULIke" } }]);
     context.sqlite.run("UPDATE apply_sends SET status = 'submitted' WHERE id = ?", [send.id]);
     expect(await hasSendWaitingForCode(context.db, "u1")).toBe(false);
