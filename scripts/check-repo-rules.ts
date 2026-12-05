@@ -5,7 +5,6 @@
  *   commit    unpushed commits: `type(scope): subject`, lowercase, at most 72
  *             characters, no merges, no AI co-author trailer or AI identity
  *   deps      no Next.js, Tailwind or NativeWind in any workspace
- *   next      nothing named "next" (scripts, Workers): it reads as Next.js
  *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
  *             import no features, routes, data layer or Worker code
  *   api       Hono is the only API: no TanStack Start server functions
@@ -55,17 +54,12 @@ function unpushedCommits() {
 }
 
 const BANNED_DEPENDENCY = /^(next|tailwindcss|@tailwindcss\/.*|nativewind)$/;
-const NEXT_NAME = /(^|[^a-z])next($|[^a-z])/i;
 
 export function checkManifest(path: string, contents: string): string[] {
-  const manifest = JSON.parse(contents) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string> };
-  const errors = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
+  const manifest = JSON.parse(contents) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
     .filter((name) => BANNED_DEPENDENCY.test(name))
     .map((name) => `${path}: remove ${name}; Pinkslip uses CSS Modules plus tokens, and TanStack Start rather than Next.js`);
-  for (const script of Object.keys(manifest.scripts ?? {})) {
-    if (NEXT_NAME.test(script)) errors.push(`${path}: rename the script "${script}"; nothing is named "next" (it reads as Next.js)`);
-  }
-  return errors;
 }
 
 export function checkApprovedDependencies(path: string, contents: string, approved: Record<string, Record<string, string>>): string[] {
@@ -74,11 +68,6 @@ export function checkApprovedDependencies(path: string, contents: string, approv
   return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
     .filter((name) => !(name in allowed))
     .map((name) => `${path}: ${name} is a new dependency; use what the repo already has (shared/, packages/, the Worker), or add "${name}": "<why>" under "${path}" in scripts/approved-dependencies.json`);
-}
-
-export function checkWranglerName(path: string, contents: string): string[] {
-  const name = /^name\s*=\s*"([^"]+)"/m.exec(contents)?.[1];
-  return name && NEXT_NAME.test(name) ? [`${path}: rename the Worker "${name}"; nothing is named "next"`] : [];
 }
 
 /** App layers a kit file may not reach into. */
@@ -115,9 +104,6 @@ function main() {
   for (const manifest of manifests) {
     const contents = readFileSync(join(root, manifest), "utf8");
     errors.push(...checkManifest(manifest, contents), ...checkApprovedDependencies(manifest, contents, approved));
-  }
-  for (const toml of execFileSync("git", ["ls-files", "*wrangler*.toml"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)) {
-    errors.push(...checkWranglerName(toml, readFileSync(join(root, toml), "utf8")));
   }
   const source = /\.(ts|tsx)$/;
   const kits = ["apps/webapp/src/kit", "apps/webapp/src/ui", "apps/native/src/ui", "apps/native/src/kit"];

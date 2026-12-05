@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkApprovedDependencies, checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
+import { checkApprovedDependencies, checkCommit, checkKitFile, checkManifest, checkServerFunctions } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -27,13 +27,11 @@ describe("commit rules", () => {
   });
 });
 
-describe("dependency and naming rules", () => {
-  it("refuses Next.js, Tailwind and NativeWind, and scripts named next", () => {
-    const manifest = JSON.stringify({ dependencies: { next: "15", react: "19" }, devDependencies: { "@tailwindcss/vite": "4" }, scripts: { "deploy:next": "x", "build": "y" } });
-    expect(checkManifest("apps/x/package.json", manifest)).toHaveLength(3);
-    expect(checkManifest("apps/x/package.json", JSON.stringify({ dependencies: { "next-themes": "1" }, scripts: { nextjs_free: "x" } }))).toEqual([]);
-    expect(checkWranglerName("wrangler.toml", 'name = "pinkslip-next"\n')).toHaveLength(1);
-    expect(checkWranglerName("wrangler.toml", 'name = "pinkslip-web"\n')).toEqual([]);
+describe("dependency rules", () => {
+  it("refuses Next.js, Tailwind and NativeWind", () => {
+    const manifest = JSON.stringify({ dependencies: { next: "15", react: "19" }, devDependencies: { "@tailwindcss/vite": "4" } });
+    expect(checkManifest("apps/x/package.json", manifest)).toHaveLength(2);
+    expect(checkManifest("apps/x/package.json", JSON.stringify({ dependencies: { "next-themes": "1" } }))).toEqual([]);
   });
 });
 

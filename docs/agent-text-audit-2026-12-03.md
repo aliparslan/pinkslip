@@ -53,7 +53,7 @@ session sees comes from user-level plugins, outside this repository.
 |---|---|
 | Commit subject `type(scope): subject`, lowercase, ≤72, linear, no AI trailer or identity | `scripts/check-repo-rules.ts` (new). 265 of 774 commits since Oct 10 broke it while it was prose |
 | No Next.js, Tailwind or NativeWind | `check-repo-rules.ts` (all workspaces; was webapp only) |
-| Nothing named "next" | `check-repo-rules.ts` (scripts, Worker names) |
+| Nothing named "next" | Dropped, rule and check (owner, Dec 5): nothing Next.js-like gets made by accident now |
 | Kit free of API, router, store and domain imports | `check-repo-rules.ts` (new, zero violations today) |
 | Hono is the only API | `check-repo-rules.ts` (no `createServerFn`) |
 | One webapp dev server at a time | `bun run dev` refuses a second (`scripts/one-webapp-dev-server.ts`) |
