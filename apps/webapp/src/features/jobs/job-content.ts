@@ -50,11 +50,257 @@ const SALARY_PATTERNS = [
   /\$[\d,]+(?:\.\d{2})?(?:\s*[kK])?\s*(?:\/\s*(?:yr|year|annually|annual|hr|hour|hourly))/gi,
 ];
 
+// Names a browser still decodes when the semicolon is missing. The rest of the
+// named references below count only with one. Anything not listed is left as
+// written, which is what the salary patterns need: tags, dashes, spaces, and
+// the currency symbols those patterns look for.
+const LOOSE_ENTITIES: Record<string, string> = {
+  AMP: "&",
+  GT: ">",
+  LT: "<",
+  QUOT: "\"",
+  amp: "&",
+  gt: ">",
+  lt: "<",
+  nbsp: "\u00a0",
+  pound: "\u00a3",
+  quot: "\"",
+  yen: "\u00a5",
+};
+
+const STRICT_ENTITIES: Record<string, string> = {
+  MediumSpace: "\u205f",
+  NewLine: "\n",
+  NonBreakingSpace: "\u00a0",
+  Tab: "\t",
+  ThickSpace: "\u205f\u200a",
+  ThinSpace: "\u2009",
+  VeryThinSpace: "\u200a",
+  dollar: "$",
+  emsp: "\u2003",
+  emsp13: "\u2004",
+  emsp14: "\u2005",
+  ensp: "\u2002",
+  euro: "\u20ac",
+  hairsp: "\u200a",
+  mdash: "\u2014",
+  ndash: "\u2013",
+  numsp: "\u2007",
+  puncsp: "\u2008",
+  thinsp: "\u2009",
+};
+
+// Numeric references 0x80–0x9F are Windows-1252 characters, not Latin-1 controls.
+// &#151; is an em dash, which is why an old posting's range still matches.
+const WINDOWS_1252: Record<number, number> = {
+  0x80: 0x20ac,
+  0x82: 0x201a,
+  0x83: 0x0192,
+  0x84: 0x201e,
+  0x85: 0x2026,
+  0x86: 0x2020,
+  0x87: 0x2021,
+  0x88: 0x02c6,
+  0x89: 0x2030,
+  0x8a: 0x0160,
+  0x8b: 0x2039,
+  0x8c: 0x0152,
+  0x8e: 0x017d,
+  0x91: 0x2018,
+  0x92: 0x2019,
+  0x93: 0x201c,
+  0x94: 0x201d,
+  0x95: 0x2022,
+  0x96: 0x2013,
+  0x97: 0x2014,
+  0x98: 0x02dc,
+  0x99: 0x2122,
+  0x9a: 0x0161,
+  0x9b: 0x203a,
+  0x9c: 0x0153,
+  0x9e: 0x017e,
+  0x9f: 0x0178,
+};
+
+const RAW_TEXT_TAGS = new Set(["iframe", "noembed", "noframes", "noscript", "script", "style", "xmp"]);
+const RCDATA_TAGS = new Set(["textarea", "title"]);
+
+function decodeNamedEntity(text: string, i: number): { char: string; end: number } | null {
+  let acc = "";
+  let best: { char: string; end: number } | null = null;
+  for (let j = i + 1; j < text.length; j++) {
+    const c = text[j];
+    if (c === ";") {
+      const value = LOOSE_ENTITIES[acc] ?? STRICT_ENTITIES[acc];
+      return value !== undefined ? { char: value, end: j + 1 } : best;
+    }
+    if (!/[0-9A-Za-z]/.test(c)) return best;
+    acc += c;
+    const loose = LOOSE_ENTITIES[acc];
+    if (loose !== undefined) best = { char: loose, end: j + 1 };
+  }
+  return best;
+}
+
+function decodeNumericEntity(text: string, i: number): { char: string; end: number } | null {
+  if (text[i + 1] !== "#") return null;
+  let j = i + 2;
+  const hex = text[j] === "x" || text[j] === "X";
+  if (hex) j += 1;
+  const start = j;
+  const digit = hex ? /[0-9a-f]/i : /[0-9]/;
+  while (j < text.length && digit.test(text[j])) j += 1;
+  if (j === start) return null;
+  const digits = text.slice(start, j);
+  const significant = digits.replace(/^0+/, "");
+  let code = significant.length > 7 ? 0x110000 : Number.parseInt(digits, hex ? 16 : 10);
+  if (text[j] === ";") j += 1;
+  code = WINDOWS_1252[code] ?? code;
+  const char = code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
+    ? "\uFFFD"
+    : String.fromCodePoint(code);
+  return { char, end: j };
+}
+
+function decodeHtmlEntities(text: string): string {
+  if (!text.includes("&")) return text;
+  const parts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== "&") continue;
+    const decoded = decodeNumericEntity(text, i) ?? decodeNamedEntity(text, i);
+    if (!decoded) continue;
+    parts.push(text.slice(start, i), decoded.char);
+    i = decoded.end - 1;
+    start = decoded.end;
+  }
+  parts.push(text.slice(start));
+  return parts.join("");
+}
+
+function endComment(input: string, i: number): number {
+  let j = i + 4;
+  if (input[j] === ">") return j + 1;
+  if (input[j] === "-" && input[j + 1] === ">") return j + 2;
+  while (j < input.length) {
+    if (input.startsWith("-->", j)) return j + 3;
+    if (input.startsWith("--!>", j)) return j + 4;
+    j += 1;
+  }
+  return input.length;
+}
+
+function readTagName(input: string, i: number): string | null {
+  if (!/[A-Za-z]/.test(input[i] ?? "")) return null;
+  let j = i + 1;
+  while (j < input.length && /[A-Za-z0-9]/.test(input[j])) j += 1;
+  return input.slice(i, j).toLowerCase();
+}
+
+function endOfTag(input: string, i: number): number {
+  let quote = "";
+  for (let j = i; j < input.length; j++) {
+    const c = input[j];
+    if (quote) {
+      if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "\"" || c === "'") {
+      quote = c;
+      continue;
+    }
+    if (c === ">") return j + 1;
+  }
+  return input.length;
+}
+
+function readUntilEndTag(input: string, i: number, tag: string): { index: number; text: string } {
+  const closer = `</${tag}`;
+  const lower = input.toLowerCase();
+  let from = i;
+  while (from < input.length) {
+    const found = lower.indexOf(closer, from);
+    if (found === -1) return { index: input.length, text: input.slice(i) };
+    const boundary = input[found + closer.length];
+    if (boundary !== undefined && !/[\s>/]/.test(boundary)) {
+      from = found + closer.length;
+      continue;
+    }
+    return { index: endOfTag(input, found + closer.length), text: input.slice(i, found) };
+  }
+  return { index: input.length, text: input.slice(i) };
+}
+
+// The text `textContent` would expose. Encoded documents ("&lt;p&gt;…") are
+// decoded once first, the same guard as `decodeEntitiesIfEncoded`, and then
+// tags are read rather than searched, so a literal "< $150,000 - $180,000 >"
+// stays text and a salary inside a comment, attribute, or <template> does not.
+function textFromJobHtml(html: string): string {
+  const encoded = /&lt;\/?[a-z]/i.test(html) && !/<[a-z][\s\S]*>/i.test(html);
+  const input = encoded ? decodeHtmlEntities(html) : html;
+  const parts: string[] = [];
+  let templateDepth = 0;
+  let i = 0;
+
+  while (i < input.length) {
+    const lt = input.indexOf("<", i);
+    if (lt === -1) {
+      if (templateDepth === 0) parts.push(decodeHtmlEntities(input.slice(i)));
+      break;
+    }
+    if (templateDepth === 0 && lt > i) parts.push(decodeHtmlEntities(input.slice(i, lt)));
+
+    if (input.startsWith("<!--", lt)) {
+      i = endComment(input, lt);
+      continue;
+    }
+    if (input.startsWith("<!", lt) || input.startsWith("<?", lt)) {
+      const end = input.indexOf(">", lt + 2);
+      i = end === -1 ? input.length : end + 1;
+      continue;
+    }
+
+    const closing = input.startsWith("</", lt);
+    const nameStart = lt + (closing ? 2 : 1);
+    const name = readTagName(input, nameStart);
+    if (!name) {
+      if (templateDepth === 0) parts.push("<");
+      i = lt + 1;
+      continue;
+    }
+
+    const after = endOfTag(input, nameStart + name.length);
+    if (closing) {
+      if (name === "template" && templateDepth > 0) templateDepth -= 1;
+      i = after;
+      continue;
+    }
+    if (name === "template") {
+      templateDepth += 1;
+      i = after;
+      continue;
+    }
+    if (name === "plaintext") {
+      if (templateDepth === 0) parts.push(input.slice(after));
+      break;
+    }
+    if (RAW_TEXT_TAGS.has(name) || RCDATA_TAGS.has(name)) {
+      const raw = readUntilEndTag(input, after, name);
+      if (templateDepth === 0) {
+        parts.push(RCDATA_TAGS.has(name) ? decodeHtmlEntities(raw.text) : raw.text);
+      }
+      i = raw.index;
+      continue;
+    }
+    i = after;
+  }
+
+  return parts.join("");
+}
+
 export function extractSalaryFromHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const div = document.createElement("div");
-  div.innerHTML = decodeEntitiesIfEncoded(html);
-  const text = normalizeText(div.textContent ?? "");
+  const text = normalizeText(textFromJobHtml(html));
   if (!text) return null;
 
   const matches: string[] = [];
