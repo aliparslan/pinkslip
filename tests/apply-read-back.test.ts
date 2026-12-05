@@ -58,6 +58,19 @@ describe("reading an answer back", () => {
     expect(shows("text", "05/2027", "05/2072")).toBe(false);
   });
 
+  it("reads a phone country that shows only its calling code, and not a different option", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("select", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("combobox", "Åland Islands +358", "+358", countries)).toBe(true);
+    // The same code on another country, a different code, or a shorter label.
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United Kingdom +44", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "United States", countries)).toBe(false);
+    expect(shows("select", "Bachelor's", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+    expect(shows("text", "United States +1", "+1")).toBe(false);
+  });
+
   it("lets a typed search show the longer suggestion it picked, but not another place", () => {
     expect(shows("combobox", "New York, NY", "New York, New York, United States", [], { pick: true })).toBe(true);
     expect(shows("combobox", "New York, NY", "Newark, New Jersey", [], { pick: true })).toBe(false);

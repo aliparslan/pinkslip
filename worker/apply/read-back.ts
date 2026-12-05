@@ -57,6 +57,19 @@ export function bestOption(options: string[], wanted: string): string | undefine
 /** A suggestion or option that could be the one picked for this answer. */
 const couldBe = (wanted: string, shown: string) => bestOption([shown], wanted) !== undefined;
 
+/**
+ * The option itself, or only the calling code a phone-country option ends
+ * with. After a pick the control shows "+1" for "United States +1". A
+ * different option, including one that shares that code, still disagrees.
+ */
+function showsChoice(expected: string, shown: string): boolean {
+  const have = norm(shown);
+  const want = norm(expected);
+  if (have === want) return true;
+  const code = want.match(/(?:^|\s)(\+\d{1,3})$/)?.[1];
+  return code !== undefined && have === code;
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** A date's numbers, months as numbers and years as their last two digits,
@@ -115,13 +128,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? showsChoice(expected, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? showsChoice(expected, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
