@@ -58,6 +58,21 @@ describe("reading an answer back", () => {
     expect(shows("text", "05/2027", "05/2072")).toBe(false);
   });
 
+  it("reads a phone country shown as its dial code, and not another country", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "Canada +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("combobox", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("select", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United States +1", "United States +1", countries)).toBe(true);
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United Kingdom +44", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "United States", countries)).toBe(false);
+    expect(shows("select", "Bachelor's Degree", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+  });
+
   it("lets a typed search show the longer suggestion it picked, but not another place", () => {
     expect(shows("combobox", "New York, NY", "New York, New York, United States", [], { pick: true })).toBe(true);
     expect(shows("combobox", "New York, NY", "Newark, New Jersey", [], { pick: true })).toBe(false);
@@ -96,5 +111,11 @@ describe("misreads", () => {
       { ref: "b", label: "Label b", wanted: "04/2027", shown: "04/2072" },
       { ref: "f", label: "Label f", wanted: "Yes", shown: "No" },
     ]);
+  });
+
+  it("leaves a phone country that closed to its dial code unflagged", () => {
+    const steps: FillStep[] = [{ ref: "c", kind: "combobox", value: "United States +1" }];
+    const controls = [control("c", "combobox", "+1", ["Canada +1", "United States +1"])];
+    expect(misreads(steps, controls)).toEqual([]);
   });
 });

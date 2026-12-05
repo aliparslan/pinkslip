@@ -57,6 +57,17 @@ export function bestOption(options: string[], wanted: string): string | undefine
 /** A suggestion or option that could be the one picked for this answer. */
 const couldBe = (wanted: string, shown: string) => bestOption([shown], wanted) !== undefined;
 
+/** The dial code a phone-country option ends with ("United States +1" → "+1").
+ * Greenhouse's closed control shows that code and nothing else. */
+const dialCode = (option: string) => norm(option).match(/\s(\+\d{1,3})$/)?.[1];
+
+/** The control shows this option, or only the dial code the option ends with. */
+const showsOption = (expected: string, shown: string) => {
+  if (norm(shown) === norm(expected)) return true;
+  const code = dialCode(expected);
+  return code !== undefined && norm(shown) === code;
+};
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** A date's numbers, months as numbers and years as their last two digits,
@@ -115,13 +126,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? showsOption(expected, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? showsOption(expected, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
