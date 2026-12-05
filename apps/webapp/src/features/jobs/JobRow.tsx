@@ -5,7 +5,7 @@ import { formatCompactSalaryText, formatJobLocation } from "@pinkslip/core/job-f
 import { isFreshJobTiming, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { CompanyLogo } from "./CompanyLogo";
 import { useSplit } from "./split";
-import { extractSalaryFromHtml } from "./job-content";
+import { extractSalaryFromHtml } from "@pinkslip/domain/salary-text";
 import { hasRowMenu, RowMenu } from "./RowMenu";
 import styles from "./JobRow.module.css";
 

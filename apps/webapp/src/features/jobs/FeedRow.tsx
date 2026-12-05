@@ -5,7 +5,7 @@ import { SENDABLE_ATS } from "@pinkslip/domain/auto-apply";
 import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { IconButton, JobRow as Row, type JobRowDensity } from "../../ui";
-import { extractSalaryFromHtml } from "./job-content";
+import { extractSalaryFromHtml } from "@pinkslip/domain/salary-text";
 import type { JobOrigin, JobRowActions, JobRowJob } from "./JobRow";
 import { hasRowMenu, RowMenu } from "./RowMenu";
 import { useSelection } from "../split/selection";

@@ -45,37 +45,6 @@ function decodeEntitiesIfEncoded(html: string): string {
   return textarea.value;
 }
 
-const SALARY_PATTERNS = [
-  /(?:(?:USD|CAD|GBP|EUR|AUD|SGD|CHF|JPY|NZD)\s*)?(?:\$|£|€|¥)\s*[\d,]+(?:\.\d{2})?(?:\s*[kK])?\s*(?:-|–|—|to)\s*(?:(?:USD|CAD|GBP|EUR|AUD|SGD|CHF|JPY|NZD)\s*)?(?:\$|£|€|¥)\s*[\d,]+(?:\.\d{2})?(?:\s*[kK])?/gi,
-  /\$[\d,]+(?:\.\d{2})?(?:\s*[kK])?\s*(?:\/\s*(?:yr|year|annually|annual|hr|hour|hourly))/gi,
-];
-
-export function extractSalaryFromHtml(html: string | null | undefined): string | null {
-  if (!html) return null;
-  const div = document.createElement("div");
-  div.innerHTML = decodeEntitiesIfEncoded(html);
-  const text = normalizeText(div.textContent ?? "");
-  if (!text) return null;
-
-  const matches: string[] = [];
-  for (const pattern of SALARY_PATTERNS) {
-    const found = text.match(pattern);
-    if (!found) continue;
-    for (const match of found) {
-      const cleaned = normalizeText(match);
-      const numbers = cleaned.match(/[\d,]+/g) ?? [];
-      const maxValue = Math.max(...numbers.map((value) => parseInt(value.replace(/,/g, ""), 10)));
-      if (Number.isFinite(maxValue) && maxValue >= 1000) {
-        matches.push(cleaned);
-      }
-    }
-  }
-
-  const unique = [...new Set(matches)];
-  if (unique.length === 0) return null;
-  return unique.slice(0, 2).join(" · ");
-}
-
 export function extractPlainTextFromHtml(html: string | null | undefined): string {
   if (!html) return "";
   const div = document.createElement("div");

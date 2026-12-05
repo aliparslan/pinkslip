@@ -60,4 +60,8 @@ describe("salary feed quirks", () => {
     expect(normalizeSalaryText("$185,000 - $278,000,")).toBe("$185,000–$278,000");
     expect(formatCompactSalaryText("$185,000 - $278,000, plus equity")).toBe("$185k–$278k");
   });
+
+  it("drops a range whose top is a typo instead of showing it", () => {
+    expect(formatCompactSalaryText("$152,405 – $179,300,152")).toBeNull();
+  });
 });
