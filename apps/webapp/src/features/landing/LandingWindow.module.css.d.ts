@@ -4,11 +4,10 @@ declare const styles: {
   readonly "bar": string;
   readonly "chip": string;
   readonly "chips": string;
-  readonly "company": string;
   readonly "excerpt": string;
-  readonly "facts": string;
   readonly "frame": string;
-  readonly "jobTitle": string;
+  readonly "heading": string;
+  readonly "identity": string;
   readonly "line": string;
   readonly "lines": string;
   readonly "list": string;
@@ -18,12 +17,13 @@ declare const styles: {
   readonly "preview": string;
   readonly "previewActions": string;
   readonly "reading": string;
+  readonly "row-in": string;
   readonly "rows": string;
   readonly "short": string;
   readonly "sourceLink": string;
   readonly "stage": string;
   readonly "title": string;
-  readonly "who": string;
+  readonly "window-in": string;
 };
 
 export default styles;

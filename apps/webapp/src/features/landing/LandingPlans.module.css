@@ -1,0 +1,165 @@
+/* The rest of what Pinkslip does, then Plans: plain page, hairlines, after the four places
+   above, so the page settles before Questions. */
+.more,
+.plans {
+  display: grid;
+  gap: var(--ui-space-8);
+}
+
+.heading {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--_head-size);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: var(--_head-line);
+  text-wrap: balance;
+}
+
+.rest {
+  color: var(--ui-ink-3);
+}
+
+/* The rest: one row of five, each its icon, its name and one line. */
+.items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-6) var(--ui-space-5);
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  list-style: none;
+}
+
+.items li {
+  display: grid;
+  align-content: start;
+  padding-block-start: var(--ui-space-4);
+  border-block-start: 0.5px solid var(--ui-separator);
+  gap: var(--ui-desk-space-2);
+}
+
+.itemIcon {
+  display: grid;
+  width: var(--ui-desk-size-control);
+  height: var(--ui-desk-size-control);
+  margin-block-end: var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-control);
+  background: var(--ui-fill);
+  color: var(--ui-ink-2);
+  place-items: center;
+}
+
+.itemName {
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.itemLine {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  text-wrap: pretty;
+}
+
+/* Plans: three cards side by side, the price large, what's in it below. */
+.tiers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-6);
+  border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-desk-raised);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.04);
+  gap: var(--ui-space-2);
+}
+
+.tierHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tierName {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: var(--ui-space-2) 0 0;
+  gap: var(--ui-space-2);
+}
+
+.amount {
+  color: var(--ui-ink);
+  font-size: var(--_head-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: var(--_head-line);
+}
+
+.period {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* The plan's line at the size of what's in it. */
+.note {
+  margin: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.features {
+  display: grid;
+  margin: var(--ui-space-4) 0 0;
+  padding: var(--ui-space-4) 0 0;
+  border-block-start: 0.5px solid var(--ui-separator);
+  color: var(--ui-ink-2);
+  gap: var(--ui-space-2);
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+}
+
+.features svg {
+  flex: none;
+  color: var(--ui-ink-3);
+  translate: 0 1px;
+}
+
+.tierAction {
+  display: flex;
+  margin-block-start: auto;
+  padding-block-start: var(--ui-space-6);
+}
+
+@media (min-width: 900px) {
+  .tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

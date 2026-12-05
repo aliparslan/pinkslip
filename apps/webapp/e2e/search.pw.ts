@@ -29,7 +29,7 @@ test("/ is the landing page for a visitor or guest and goes on to Jobs for an ac
     body: JSON.stringify({ user: null, session: { state: "anonymous" }, account: null, is_admin: false }),
   }));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "One place for your whole job search." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Everything for your next job." })).toBeVisible();
   await expect(page).toHaveURL("/");
 
   // A guest (a session but no account) still gets the landing page.
@@ -40,7 +40,7 @@ test("/ is the landing page for a visitor or guest and goes on to Jobs for an ac
     body: JSON.stringify({ user: null, session: { state: "guest" }, account: null, is_admin: false }),
   }));
   await guest.goto("/");
-  await expect(guest.getByRole("heading", { level: 1, name: "One place for your whole job search." })).toBeVisible();
+  await expect(guest.getByRole("heading", { level: 1, name: "Everything for your next job." })).toBeVisible();
   await expect(guest).toHaveURL("/");
 
   // The default test session is signed in to an account.

@@ -13,20 +13,29 @@
   font-size: var(--ui-desk-type-base-size);
   line-height: var(--ui-desk-type-base-line);
   --_width: 72rem;
+  /* Headings: the lead's 20 on a phone, the desktop heading's 26 from 600
+     wide (owner, 2026-12-04: 26 on a phone read as far too big). */
+  --_head-size: var(--ui-desk-type-lead-size);
+  --_head-line: var(--ui-desk-type-lead-line);
 }
 
-/* Texture: the app's own cotton paper (ui/Ticket's grain), faint across
-   the page and behind everything on it, so the page reads as paper rather
-   than flat colour (owner, 2026-12-04). */
-.page::before {
-  position: fixed;
-  z-index: -1;
-  background: var(--ui-grain);
-  content: "";
-  inset: 0;
-  mask: url("/textures/paper-cotton.png") repeat 0 0 / 256px 256px;
-  opacity: 0.45;
-  pointer-events: none;
+@media (min-width: 600px) {
+  .page {
+    --_head-size: var(--ui-desk-type-heading-size);
+    --_head-line: var(--ui-desk-type-heading-line);
+  }
+}
+
+/* A phone: the calls to action at 40 high and 15, not the app's 50 and 17
+   (owner, 2026-12-04: "the buttons ... feel SO big"). */
+@media (max-width: 40rem) {
+  .actions > a,
+  .bandRow > a {
+    min-height: var(--ui-space-10);
+    padding-inline: var(--ui-space-5);
+    font-size: var(--ui-desk-type-title-size);
+    line-height: var(--ui-desk-type-title-line);
+  }
 }
 
 /* Every block shares one width and gutter. */
@@ -54,6 +63,7 @@
 }
 
 .capsule {
+  position: relative;
   display: flex;
   max-width: calc(var(--_width) - var(--ui-size-gutter) * 2);
   height: calc(var(--ui-desk-size-toolbar) + var(--ui-space-2));
@@ -73,8 +83,41 @@
 
 .brand {
   display: inline-flex;
-  padding: var(--ui-space-1);
+  align-items: center;
+  padding: var(--ui-space-1) var(--ui-space-3) var(--ui-space-1) var(--ui-space-1);
   border-radius: var(--ui-radius-full);
+  color: var(--ui-ink);
+  gap: var(--ui-space-2);
+  text-decoration: none;
+}
+
+/* The name beside the mark, in the text face at the title's size. */
+.wordmark {
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.iconLink {
+  display: grid;
+  width: var(--ui-desk-size-control);
+  height: var(--ui-desk-size-control);
+  border-radius: var(--ui-radius-full);
+  color: var(--ui-ink-2);
+  place-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconLink:hover {
+    background: var(--ui-desk-hover);
+    color: var(--ui-ink);
+  }
+}
+
+.iconLink:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
 }
 
 .pages,
@@ -98,25 +141,6 @@
   text-decoration: none;
 }
 
-.search {
-  display: inline-flex;
-  height: var(--ui-desk-size-control);
-  box-sizing: border-box;
-  align-items: center;
-  padding: 0 var(--ui-desk-space-6) 0 var(--ui-space-3);
-  margin-inline-end: var(--ui-space-1);
-  border-radius: var(--ui-radius-full);
-  background: var(--ui-fill);
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-menu-size);
-  gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-menu-line);
-  text-decoration: none;
-}
-
-.search > span:first-of-type {
-  min-width: calc(var(--ui-space-10) * 2);
-}
 
 @media (hover: hover) and (pointer: fine) {
   .link:hover {
@@ -124,14 +148,10 @@
     color: var(--ui-ink);
   }
 
-  .search:hover {
-    color: var(--ui-ink-2);
-  }
 }
 
 .brand:focus-visible,
 .link:focus-visible,
-.search:focus-visible,
 .footLink:focus-visible,
 .question:focus-visible {
   outline: 2px solid var(--ui-accent);
@@ -155,10 +175,10 @@
 .title,
 .lede {
   margin: 0;
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--_head-size);
   font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: var(--ui-desk-type-heading-line);
+  line-height: var(--_head-line);
   text-wrap: balance;
 }
 
@@ -179,8 +199,15 @@
 
 /* A section: its two-tone line, then what it shows. */
 /* One rhythm between sections. */
+/* 48 between sections on a phone, 80 from 600 wide. */
 .section {
-  padding-block: calc(var(--ui-space-10) * 2);
+  padding-block: calc(var(--ui-space-6) * 2);
+}
+
+@media (min-width: 600px) {
+  .section {
+    padding-block: calc(var(--ui-space-10) * 2);
+  }
 }
 
 .sectionHead {
@@ -191,10 +218,10 @@
   max-width: 40rem;
   margin: 0;
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--_head-size);
   font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: var(--ui-desk-type-heading-line);
+  line-height: var(--_head-line);
   text-wrap: balance;
 }
 
@@ -204,19 +231,24 @@
 
 /* Questions (Zed's lists): the heading on the left, the rows on the right,
    each a hairline row that opens in place. */
+/* On the steps' seam: the rows start where the job pane's text starts. */
 .questions {
   display: grid;
   align-items: start;
-  gap: var(--ui-space-8);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(var(--ui-desk-size-list-pane), 42%) minmax(0, 1fr);
+}
+
+.questions .faq {
+  margin-inline-start: var(--ui-space-10);
 }
 
 .questions .heading {
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--_head-size);
 }
 
+/* Lines only between the questions, none above the first or under the
+   last (owner, 2026-12-04). */
 .faq {
-  border-block-start: 0.5px solid var(--ui-separator);
   interpolate-size: allow-keywords;
 }
 
@@ -249,8 +281,8 @@
   }
 }
 
-.item {
-  border-block-end: 0.5px solid var(--ui-separator);
+.item + .item {
+  border-block-start: 0.5px solid var(--ui-separator);
 }
 
 .question {
@@ -293,11 +325,16 @@
 /* The last word (owner, 2026-12-04: the pink band was too loud): a
    hairline row, the line in the hero's two tones, the one pink button. */
 .band {
+  padding-block-end: var(--ui-space-10);
+}
+
+/* The hairline spans the content, not the section's margins. */
+.bandRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding-block: var(--ui-space-10);
+  padding-block-start: var(--ui-space-10);
   border-block-start: 0.5px solid var(--ui-separator);
   gap: var(--ui-space-6);
 }
@@ -305,10 +342,10 @@
 .bandTitle {
   margin: 0;
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--_head-size);
   font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: var(--ui-desk-type-heading-line);
+  line-height: var(--_head-line);
 }
 
 .bandRest {
@@ -347,18 +384,27 @@
   }
 }
 
-/* Sections rise into view the first time they're scrolled to (useReveal);
-   without motion, or before JavaScript, they simply show. */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal {
-    transition:
-      opacity 700ms var(--ui-desk-motion-enter),
-      transform 700ms var(--ui-desk-motion-enter);
+/* A computer: the buttons at the hero's right edge, level with the
+   headline's last line, so the row has two weights that meet the window's
+   edges (after Zed's section heads). */
+@media (min-width: 900px) {
+  .heroCopy {
+    max-width: none;
+    align-items: end;
+    column-gap: var(--ui-space-8);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .reveal:not([data-shown]) {
-    opacity: 0;
-    transform: translateY(var(--ui-space-6));
+  .title,
+  .lede {
+    max-width: 46rem;
+    grid-column: 1;
+  }
+
+  .actions {
+    margin: 0;
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -377,9 +423,7 @@
 /* A narrow window: the bar keeps the mark, Search and the app; the
    questions stack. */
 @media (max-width: 56.249rem) {
-  .pages,
-  .search > span:first-of-type,
-  .search > :last-child {
+  .pages {
     display: none;
   }
 
@@ -387,13 +431,77 @@
     margin-inline-start: auto;
   }
 
-  .search {
-    padding-inline: var(--ui-space-2);
-    margin: 0;
-  }
 
+  /* Stacked: the rows under the heading, on its edge, not indented to the
+     wide layout's seam. */
   .questions {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ui-space-4);
   }
 
+  .questions .faq {
+    margin-inline-start: 0;
+  }
+}
+
+/* The intro, once a visit (public/theme.js marks the root once it has
+   played): the bar, then the headline, its grey line and the buttons rising
+   in turn as a slight blur clears. Reduced motion shows the page at rest. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-intro-seen])) .capsule {
+    animation: bar-in 600ms var(--ui-desk-motion-enter) both;
+  }
+
+  :where(:root:not([data-intro-seen])) .title {
+    animation: rise 700ms var(--ui-desk-motion-enter) 80ms both;
+  }
+
+  :where(:root:not([data-intro-seen])) .lede {
+    animation: rise 700ms var(--ui-desk-motion-enter) 160ms both;
+  }
+
+  :where(:root:not([data-intro-seen])) .actions {
+    animation: rise 700ms var(--ui-desk-motion-enter) 240ms both;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--ui-space-2)));
+  }
+}
+
+@keyframes rise {
+  from {
+    filter: blur(4px);
+    opacity: 0;
+    transform: translateY(var(--ui-space-3));
+  }
+}
+
+/* The bar lifts off the page as it scrolls: its shadow tied 1:1 to the
+   scroll, where the browser can. */
+.capsule::after {
+  position: absolute;
+  border-radius: var(--ui-radius-full);
+  box-shadow: 0 14px 36px -14px oklch(0 0 0 / 0.3);
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .capsule::after {
+    animation: lift linear both;
+    animation-range: 0 calc(var(--ui-space-10) * 3);
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes lift {
+  to {
+    opacity: 1;
+  }
 }

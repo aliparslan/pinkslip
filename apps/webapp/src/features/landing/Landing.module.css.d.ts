@@ -4,7 +4,9 @@ declare const styles: {
   readonly "answer": string;
   readonly "band": string;
   readonly "bandRest": string;
+  readonly "bandRow": string;
   readonly "bandTitle": string;
+  readonly "bar-in": string;
   readonly "brand": string;
   readonly "capsule": string;
   readonly "caret": string;
@@ -16,9 +18,11 @@ declare const styles: {
   readonly "heading": string;
   readonly "hero": string;
   readonly "heroCopy": string;
+  readonly "iconLink": string;
   readonly "item": string;
   readonly "lede": string;
   readonly "legal": string;
+  readonly "lift": string;
   readonly "link": string;
   readonly "main": string;
   readonly "nav": string;
@@ -27,11 +31,11 @@ declare const styles: {
   readonly "question": string;
   readonly "questions": string;
   readonly "rest": string;
-  readonly "reveal": string;
-  readonly "search": string;
+  readonly "rise": string;
   readonly "section": string;
   readonly "sectionHead": string;
   readonly "title": string;
+  readonly "wordmark": string;
 };
 
 export default styles;

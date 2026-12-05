@@ -7,6 +7,7 @@ import { cx } from "../cx";
 import headingStyles from "../heading/Heading.module.css";
 import iconButtonStyles from "../icon-button/IconButton.module.css";
 import styles from "./Dialog.module.css";
+import { ScrollSheet, ScrollSheetClose, ScrollSheetDescription, ScrollSheetTitle, useScrollSheets } from "./ScrollSheet";
 
 interface OverlayProps {
   open: boolean;
@@ -39,6 +40,20 @@ export interface DialogProps extends OverlayProps {
 /** Modal.svelte: a centered card on wide screens and a swipe-to-dismiss
  * bottom sheet at 640px and below. */
 export function Dialog({ open, onOpenChange, title, subtitle, busy, size = "md", children }: DialogProps) {
+  // The 120Hz sheet on a phone that has it switched on (ScrollSheet.tsx).
+  if (useScrollSheets()) {
+    return <ScrollSheet open={open} onOpenChange={onOpenChange} busy={busy} className={styles.card}>
+      <div className={styles.handle} aria-hidden />
+      <div className={styles.header}>
+        <ScrollSheetTitle className={cx(headingStyles.root, styles.title)} data-variant="display-md">{title}</ScrollSheetTitle>
+        {subtitle && <ScrollSheetDescription className={styles.subtitle}>{subtitle}</ScrollSheetDescription>}
+      </div>
+      {children}
+      <ScrollSheetClose className={cx(iconButtonStyles.root, styles.close)} data-size="default" aria-label="Close" disabled={busy}>
+        <X size={20} weight="bold" aria-hidden focusable="false" />
+      </ScrollSheetClose>
+    </ScrollSheet>;
+  }
   return <Drawer.Root open={open} onOpenChange={guardedChange(busy, onOpenChange)} disablePointerDismissal={busy}>
     <Drawer.Portal>
       <Drawer.Backdrop className={styles.backdrop} data-variant="dialog" />
@@ -68,6 +83,19 @@ export interface SheetProps extends OverlayProps {
 /** The feed filter sheet: a bottom sheet at every width, with a fixed
  * header and footer around a scrolling body. */
 export function Sheet({ open, onOpenChange, title, busy, closeLabel = "Close", footer, children }: SheetProps) {
+  if (useScrollSheets()) {
+    return <ScrollSheet open={open} onOpenChange={onOpenChange} busy={busy} className={styles.sheet}>
+      <div className={styles.handle} aria-hidden />
+      <div className={styles.sheetHeader}>
+        <ScrollSheetTitle className={headingStyles.root} data-variant="display-md">{title}</ScrollSheetTitle>
+        <ScrollSheetClose className={iconButtonStyles.root} data-size="default" aria-label={closeLabel} disabled={busy}>
+          <X size={18} weight="bold" aria-hidden focusable="false" />
+        </ScrollSheetClose>
+      </div>
+      <div className={styles.sheetBody}>{children}</div>
+      {footer && <div className={styles.sheetFooter}>{footer}</div>}
+    </ScrollSheet>;
+  }
   return <Drawer.Root open={open} onOpenChange={guardedChange(busy, onOpenChange)} disablePointerDismissal={busy}>
     <Drawer.Portal>
       <Drawer.Backdrop className={styles.backdrop} data-variant="sheet" />

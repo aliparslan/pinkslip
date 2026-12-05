@@ -545,6 +545,9 @@ export const deskType = {
   base: { size: 14, line: 20 },
   /** Row titles, a pane's title, settings rows. */
   title: { size: 15, line: 20 },
+  /** A claim under a headline: the landing page's steps (owner, 2026-12-04:
+   * one step below the hero, so the hero leads). */
+  lead: { size: 20, line: 26 },
   /** A page's own title (Settings, Today). */
   page: { size: 24, line: 32 },
   /** A job's title in its pane. */

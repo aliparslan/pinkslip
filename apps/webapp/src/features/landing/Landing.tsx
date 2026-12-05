@@ -1,12 +1,13 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-import { CaretDown, MagnifyingGlass } from "@phosphor-icons/react";
-import { ButtonLink, Kbd } from "../../ui";
+import { Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { CaretDown } from "@phosphor-icons/react";
+import { siGithub } from "simple-icons";
+import { ButtonLink } from "../../ui";
 import { AppleMark } from "../account/AppleMark";
 import { BrandMark } from "../shell/BrandMark";
+import { LandingMore, LandingPlans } from "./LandingPlans";
 import { LandingSteps } from "./LandingSteps";
 import { LandingWindow } from "./LandingWindow";
-import { useReveal } from "./useReveal";
 import styles from "./Landing.module.css";
 
 /*
@@ -20,6 +21,7 @@ import styles from "./Landing.module.css";
  */
 
 const APP_STORE_URL = "https://apps.apple.com/us/app/pinkslip-job-search-apply/id6775630865";
+const GITHUB_URL = "https://github.com/aliparslan/pinkslip";
 
 const FAQ = [
   {
@@ -36,7 +38,7 @@ const FAQ = [
   },
   {
     question: "What does it cost?",
-    answer: "Searching, saving and keeping track of jobs are free. Apply for me is free for 3 applications a week.",
+    answer: "Searching, saving and keeping track of jobs are free, and Apply for me sends 3 applications a week. Pro and Unlimited send more; their prices are under Plans.",
   },
   {
     question: "Which countries and roles?",
@@ -48,42 +50,29 @@ const FAQ = [
   },
 ];
 
-/** A section that rises into view the first time it's scrolled to. */
-function Reveal({ className, labelledBy, children }: { className: string; labelledBy: string; children: ReactNode }) {
-  const [ref, shown] = useReveal<HTMLElement>();
-  return <section ref={ref} className={`${className} ${styles.reveal}`} aria-labelledby={labelledBy} data-shown={shown || undefined}>{children}</section>;
-}
-
 /** The capsule bar, floating over the page (airbnb.tech's): the mark, the
- * two places a visitor can go without an account, Search with ⌘K, and the
- * account and app on the right. */
+ * two places a visitor can go without an account, and GitHub and Sign in on
+ * the right. No Search here (owner, 2026-12-04: it made no sense on the
+ * landing page). */
 function Bar() {
-  const navigate = useNavigate();
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        void navigate({ to: "/search" });
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navigate]);
   return <header className={styles.header}>
     <div className={styles.capsule}>
-      <a href="/" className={styles.brand} aria-label="Pinkslip home"><BrandMark size={28} /></a>
+      {/* The mark with its name, on this bar only (owner, 2026-12-04: try a
+          wordmark here; elsewhere the mark stays alone). */}
+      <a href="/" className={styles.brand} aria-label="Pinkslip home">
+        <BrandMark size={28} /><span className={styles.wordmark} aria-hidden>Pinkslip</span>
+      </a>
       <nav aria-label="Pages" className={styles.pages}>
         <Link to="/jobs" className={styles.link}>Jobs</Link>
         <Link to="/companies" className={styles.link}>Companies</Link>
       </nav>
       <nav aria-label="Account" className={styles.nav}>
-        <Link to="/search" className={styles.search} aria-label="Search jobs">
-          <MagnifyingGlass size={15} aria-hidden />
-          <span>Search</span>
-          <Kbd keys={["⌘", "K"]} />
-        </Link>
         {/* One way to the app in view: the hero's button (owner, Nov 30:
             Browse jobs first, the App Store second). */}
+        {/* The source is public: GitHub's own mark, as airbnb.tech's bar has. */}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.iconLink} aria-label="Pinkslip on GitHub">
+          <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden><path d={siGithub.path} fill="currentColor" /></svg>
+        </a>
         <Link to="/you/account" className={styles.link}>Sign in</Link>
       </nav>
     </div>
@@ -91,6 +80,12 @@ function Bar() {
 }
 
 export function Landing() {
+  // Once the intro has played, coming back to this page within the visit
+  // (in the site) shows it at rest, as a reload already does (theme.js).
+  useEffect(() => {
+    const done = window.setTimeout(() => { document.documentElement.dataset.introSeen = ""; }, 1600);
+    return () => window.clearTimeout(done);
+  }, []);
   return <div className={styles.page}>
     <Bar />
 
@@ -107,11 +102,19 @@ export function Landing() {
         <LandingWindow />
       </section>
 
-      <Reveal className={styles.section} labelledBy="landing-steps">
+      <section className={styles.section} aria-labelledby="landing-steps">
         <LandingSteps headingId="landing-steps" />
-      </Reveal>
+      </section>
 
-      <Reveal className={`${styles.section} ${styles.questions}`} labelledBy="landing-questions">
+      <section className={styles.section} aria-labelledby="landing-more">
+        <LandingMore headingId="landing-more" />
+      </section>
+
+      <section className={styles.section} aria-labelledby="landing-plans" id="plans">
+        <LandingPlans headingId="landing-plans" />
+      </section>
+
+      <section className={`${styles.section} ${styles.questions}`} aria-labelledby="landing-questions">
         <h2 id="landing-questions" className={styles.heading}>Questions</h2>
         <div className={styles.faq}>
           {FAQ.map((item) => <details key={item.question} className={styles.item}>
@@ -122,17 +125,19 @@ export function Landing() {
             <p className={styles.answer}>{item.answer}</p>
           </details>)}
         </div>
-      </Reveal>
+      </section>
 
       <section className={styles.band} aria-labelledby="landing-closing">
-        <h2 id="landing-closing" className={styles.bandTitle}>Start with the jobs. <span className={styles.bandRest}>No account needed.</span></h2>
-        <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+        <div className={styles.bandRow}>
+          <h2 id="landing-closing" className={styles.bandTitle}>Start with the jobs. <span className={styles.bandRest}>No account needed.</span></h2>
+          <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+        </div>
       </section>
     </main>
 
     <footer className={styles.footer}>
       {/* The mark alone: no wordmark anywhere (owner). */}
-      <span className={styles.footMark}><BrandMark size={20} /></span>
+      <span className={styles.footMark}><BrandMark size={24} /></span>
       <nav aria-label="Legal" className={styles.legal}>
         <Link to="/privacy" className={styles.footLink}>Privacy</Link>
         <Link to="/terms" className={styles.footLink}>Terms</Link>

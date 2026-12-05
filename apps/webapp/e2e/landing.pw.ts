@@ -74,6 +74,14 @@ test.describe("landing", () => {
     await expect(page.getByRole("region", { name: "Latest jobs" })).toHaveCount(0);
   });
 
+  test("the plans show Free, Pro at its real price, and Unlimited", async ({ page }) => {
+    await open(page);
+    const plans = page.getByRole("region", { name: /^Plans/ });
+    await expect(plans.getByRole("heading", { level: 3 })).toHaveText(["Free", "Pro", "Unlimited"]);
+    await expect(plans.getByText("$15", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: /^And the rest of the search/ }).getByRole("listitem")).toHaveCount(5);
+  });
+
   test("the questions open and close", async ({ page }) => {
     await open(page);
     const question = page.getByText("Does Pinkslip apply without asking?");
@@ -83,7 +91,9 @@ test.describe("landing", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     test(`passes axe in ${scheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      // At rest: the steps' pictures rise in with the scroll, and part-way
+      // through they're faded on purpose, which isn't a contrast fault.
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await open(page);
       await expect(page.getByRole("region", { name: "Latest jobs" }).getByRole("link")).toHaveCount(3);
       // The kit's primary button is white on the pink fill (owner decision,

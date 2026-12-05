@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowSquareOut, CaretDown, CaretRight } from "@phosphor-icons/react";
+import { plainText, ticketRows, ticketStub } from "@pinkslip/core/job-facts";
 import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { usePublicJob, usePublicJobs } from "@pinkslip/data";
+import type { CompanySourceType } from "@pinkslip/domain/company-sources";
 import type { PublicJobSummary } from "@pinkslip/domain/public-jobs";
-import { CompanyLogo, JobRow } from "../../ui";
+import { CompanyLogo, JobRow, Text, Ticket } from "../../ui";
 import { extractPlainTextFromHtml } from "../jobs/job-content";
+import { SPLIT_QUERY, useMediaQuery } from "../split/media";
 import styles from "./LandingWindow.module.css";
 
 const SHOWN = 8;
@@ -25,6 +28,30 @@ export function sourceHost(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** The hiring systems people know by name; anything else is the company's
+ * own site, shown by its address. */
+const SYSTEMS: Record<string, { type: CompanySourceType; name: string }> = {
+  "greenhouse.io": { type: "greenhouse", name: "Greenhouse" },
+  "lever.co": { type: "lever", name: "Lever" },
+  "ashbyhq.com": { type: "ashby", name: "Ashby" },
+  "myworkdayjobs.com": { type: "workday", name: "Workday" },
+  "rippling.com": { type: "rippling", name: "Rippling" },
+  "smartrecruiters.com": { type: "smartrecruiters", name: "SmartRecruiters" },
+  "workable.com": { type: "workable", name: "Workable" },
+};
+
+function sourceLabel(host: string): string {
+  return SYSTEMS[host]?.name ?? host;
+}
+
+/** The app's stub ("Posted Oct 9 · via Greenhouse"), or the company's own
+ * site when the posting lives there. */
+function stub(job: PublicJobSummary, host: string | null): string {
+  const system = host ? SYSTEMS[host] : undefined;
+  const line = ticketStub({ ...job, source_type: system?.type });
+  return host && !system ? `${line} · on ${host}` : line;
 }
 
 /** The freshest public jobs, newest first, one per company, so the list
@@ -56,8 +83,12 @@ export function LandingWindow() {
   const [openId, setOpenId] = useState<string | null>(null);
   // It opens on the job that shows the product best: pay listed, a real
   // posted date, a title short enough to fit its row.
+  // It opens near the top, on a job that shows the product best: pay
+  // listed, a real posted date, a title that fits its row.
+  const early = jobs.slice(0, 3);
   const open = jobs.find((job) => job.id === openId)
-    ?? jobs.find((job) => formatRowSalary(job.salary) && !job.evergreen && job.title.length <= 40)
+    ?? early.find((job) => formatRowSalary(job.salary) && !job.evergreen && job.title.length <= 40)
+    ?? early.find((job) => formatRowSalary(job.salary))
     ?? jobs.find((job) => formatRowSalary(job.salary)) ?? jobs[0];
 
   if (!loading && jobs.length === 0) return null;
@@ -113,28 +144,37 @@ function openingText(description: string): string {
   return start >= 0 ? paragraphs.slice(start).join(" ") : extractPlainTextFromHtml(description);
 }
 
-/** The pointed-at job, as the job pane opens it: who, what, the facts, then
- * the posting's own opening lines. */
+/** The pointed-at job, as the job pane opens it (features/job-detail): the
+ * logo beside the company and title, the app's ticket with its facts in one
+ * row and the places under them, then the posting's own opening lines. */
 function JobPreview({ job }: { job: PublicJobSummary }) {
   const detail = usePublicJob(job.id);
   const host = sourceHost(job.url);
-  const age = compactJobAge(job);
-  const facts = [
-    { label: "Location", value: formatRowLocation(job.location) },
-    { label: "Pay", value: formatRowSalary(job.salary) ?? "Not listed" },
-    { label: "Posted", value: job.evergreen ? "Always open" : age ? `${age} ago` : null },
-  ].filter((fact) => fact.value);
+  // Two rows of three beside a wide list; where the pane narrows, two to a
+  // row so the facts keep their room.
+  const wide = useMediaQuery(SPLIT_QUERY);
+  const rows = useMemo(() => {
+    // The app's facts the posting gives (Level and Experience from the feed's
+    // match fact; a public job has no visa reading), with the team ahead of
+    // them and the site that holds the posting last. Pay shows either way.
+    const facts = ticketRows(job).flat().filter((fact) => fact.value !== "Not listed" || fact.label === "Pay");
+    const team = job.department ? [{ label: "Team", value: plainText(job.department) }] : [];
+    const site = host ? [{ label: "Posting on", value: sourceLabel(host) }] : [];
+    const all = [...team, ...facts, ...site];
+    const per = wide && all.length > 4 ? 3 : 2;
+    return Array.from({ length: Math.ceil(all.length / per) }, (_, index) => all.slice(index * per, index * per + per));
+  }, [job, host, wide]);
   const text = detail.data?.description ? openingText(detail.data.description) : "";
   const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "")}…` : text;
   return <div className={styles.preview}>
-    <div className={styles.who}>
-      <CompanyLogo name={job.company_name} domain={job.company_domain} size="card" />
-      <span className={styles.company}>{job.company_name}</span>
+    <div className={styles.identity}>
+      <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
+      <div className={styles.heading}>
+        <Text role="subhead" weight="medium" tone="ink-2">{job.company_name}</Text>
+        <Text as="h3" role="title2">{plainText(job.title)}</Text>
+      </div>
     </div>
-    <h3 className={styles.jobTitle}>{job.title}</h3>
-    <dl className={styles.facts}>
-      {facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-    </dl>
+    <Ticket rows={rows} stub={stub(job, host)} />
     {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
     <div className={styles.previewActions}>
       <Link to="/jobs/$jobId" params={{ jobId: job.id }} className={styles.openLink}>Open the job <CaretRight size={12} weight="bold" aria-hidden /></Link>

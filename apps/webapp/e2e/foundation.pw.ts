@@ -12,7 +12,7 @@ test("public page renders without JavaScript and can be indexed; personal pages 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "One place for your whole job search." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Everything for your next job." })).toBeVisible();
   await page.goto("/jobs");
   await expect(page.getByRole("heading", { name: "Jobs", exact: true })).toBeVisible();
   await context.close();

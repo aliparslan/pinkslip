@@ -1,141 +1,144 @@
-/* The steps laid out as Questions is: the heading and the steps' names on
-   the left, staying in view; on the right each step's claim at the
-   headline's size, then the part of Pinkslip that does it, on the page
-   itself with the hero window's shadow. */
-.layout {
+/* The four steps as panes, Rex's way (docs/web-landing-research-2026-12-04.md):
+   one shape, two surfaces, edge to edge with a small gap; no texture and no
+   colour of their own, pink only inside the product; each step one sentence
+   at the headline's size, the name in ink and the rest in grey. */
+.root {
   display: grid;
-  align-items: start;
   gap: var(--ui-space-8);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+  /* intentional: the one dark surface, for the reminders as a lock screen;
+     the same near-black in both themes, as Rex's */
+  --_dark: oklch(0.17 0.004 285);
+  --_on-dark: oklch(0.97 0.002 285);
+  --_on-dark-2: oklch(0.97 0.002 285 / 0.6);
 }
 
-.aside {
-  position: sticky;
-  top: calc(var(--ui-desk-size-toolbar) + var(--ui-space-10));
-  display: grid;
-  gap: var(--ui-space-6);
+/* In dark mode the page is already near-black, so the lock screen's pane is
+   the same grey as the others (owner, 2026-12-04: all four the same). */
+:where(:root[data-mode="dark"]) .root {
+  --_dark: color-mix(in oklch, var(--ui-ink) 4%, var(--ui-bg));
 }
 
-/* The column's label, not a second headline beside the steps'. */
 .title {
+  max-width: 30rem;
   margin: 0;
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-title-size);
-  font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
-  text-wrap: balance;
-}
-
-.index {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  gap: var(--ui-space-1);
-  list-style: none;
-}
-
-.indexLink {
-  display: inline-flex;
-  align-items: baseline;
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-title-size);
-  font-weight: 400;
-  gap: var(--ui-space-3);
-  line-height: var(--ui-desk-type-title-line);
-  text-decoration: none;
-  transition: color var(--ui-desk-motion-hover) ease-out;
-}
-
-.indexLink[aria-current] {
   color: var(--ui-ink);
+  font-size: var(--_head-size);
   font-weight: 500;
-}
-
-.indexLink .number {
-  color: inherit;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .indexLink:hover {
-    color: var(--ui-ink-2);
-  }
-}
-
-.indexLink:focus-visible {
-  border-radius: var(--ui-desk-radius-key);
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 2px;
+  letter-spacing: -0.015em;
+  line-height: var(--_head-line);
+  text-wrap: balance;
 }
 
 .steps {
   display: grid;
   margin: 0;
   padding: 0;
-  gap: calc(var(--ui-space-10) * 3);
   list-style: none;
 }
 
 .step {
+  position: relative;
   display: grid;
-  gap: var(--ui-space-2);
-  scroll-margin-block-start: calc(var(--ui-desk-size-toolbar) + var(--ui-space-10));
+  min-width: 0;
+  scroll-margin-block-start: calc(var(--ui-desk-size-toolbar) + var(--ui-space-8));
 }
 
-.label {
+.copy {
   display: flex;
   align-items: baseline;
-  margin: 0;
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  font-weight: 500;
-  gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.number {
-  color: var(--ui-accent);
-  font-variant-numeric: tabular-nums;
+  gap: var(--ui-space-4);
 }
 
 .heading {
+  max-width: 26rem;
   margin: 0;
-  color: var(--ui-ink);
-  font-size: var(--ui-desk-type-heading-size);
+  color: var(--_ink, var(--ui-ink));
+  font-size: var(--_head-size);
   font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: var(--ui-desk-type-heading-line);
-  text-wrap: balance;
+  line-height: var(--_head-line);
+  text-wrap: pretty;
 }
 
-.rest {
-  margin: 0;
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-reading-size);
-  line-height: var(--ui-desk-type-reading-line);
-  text-wrap: pretty;
+.lead {
+  color: var(--_ink-2, var(--ui-ink-3));
 }
 
 .picture {
   display: grid;
   min-width: 0;
-  margin-block-start: var(--ui-space-8);
 }
 
-/* The product's own surface, whole, with the hero window's shadow. */
+/* ── The panes ─────────────────────────────────────────────────────── */
+
+/* The panes run the window's width with a small gap at its edges; their
+   insides line up with the page's column. */
+.root .steps {
+  width: var(--_panes);
+  margin-inline: calc(50% - var(--_panes) / 2);
+  gap: var(--_gap);
+
+  --_gap: var(--ui-desk-space-6);
+  /* As wide as the window less its gaps, up to the page's column and a
+     margin either side: wider, and the panes are mostly empty. */
+  --_panes: min(calc(100vw - var(--_gap) * 2), calc(var(--_width) + var(--ui-space-10) * 2));
+  --_inset-x: var(--ui-space-6);
+  --_inset-y: var(--ui-space-8);
+}
+
+.root .step {
+  overflow: clip;
+  padding: var(--_inset-y) var(--_inset-x) 0;
+  border-radius: var(--ui-desk-radius-panel);
+  background: color-mix(in oklch, var(--ui-ink) 4%, var(--ui-bg));
+  gap: var(--ui-space-8);
+}
+
+/* The product sits at the pane's foot and runs off it; on a phone off its
+   right edge too, a glimpse of the app rather than a frame in a frame. */
+.root .card {
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+  border-block-end: 0;
+}
+
+.root :not([data-tone="follow"]) > .picture {
+  margin-inline-end: calc(var(--_inset-x) * -1);
+}
+
+.root :where(:not([data-tone="follow"]) > .picture) > .card {
+  border-start-end-radius: 0;
+  border-inline-end: 0;
+}
+
+.root .step[data-tone="follow"] {
+  padding-block-end: var(--_inset-y);
+  background: var(--_dark);
+  --_ink: var(--_on-dark);
+  --_ink-2: var(--_on-dark-2);
+}
+
+.root .lockDate {
+  color: var(--_on-dark);
+}
+
+/* ── The product, shared ───────────────────────────────────────────── */
+
 .card {
   width: 100%;
+  min-width: 0;
   overflow: hidden;
   border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-desk-radius-panel);
   background: var(--ui-bg);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 24px 64px -24px oklch(0 0 0 / 0.28);
+  color: var(--ui-ink);
   font-size: var(--ui-desk-type-base-size);
   line-height: var(--ui-desk-type-base-line);
 }
 
-/* Apply, the step only Pinkslip has: the whole column. */
-.wide {
-  max-width: none;
+.receipt {
+  max-width: 30rem;
 }
 
 .cardBar {
@@ -144,99 +147,74 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--ui-space-4);
-  color: var(--ui-ink);
+  border-block-end: 0.5px solid var(--ui-separator);
+  font-size: var(--ui-desk-type-title-size);
   font-weight: 500;
-}
-
-.example {
-  padding: var(--ui-desk-space-2) var(--ui-desk-space-6);
-  border-radius: var(--ui-desk-radius-item);
-  background: var(--ui-fill);
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-tip-size);
-  font-weight: 500;
-  line-height: var(--ui-desk-type-tip-line);
+  line-height: var(--ui-desk-type-title-line);
 }
 
 .quiet {
   color: var(--ui-ink-3);
 }
 
-/* 01: today's companies as tiles with depth and light. */
-.gems {
-  position: relative;
-  width: 100%;
-  height: calc(var(--ui-space-10) * 5.5);
-}
-
-/* Dark: no light edge on the tiles; the page carries them. */
-:where(:root[data-mode="dark"]) .gem {
-  box-shadow:
-    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 16%, transparent),
-    0 18px 30px -14px oklch(0 0 0 / 0.6);
-}
-
-:where(:root[data-mode="dark"]) .gem::after {
-  display: none;
-}
-
-.gem {
-  position: absolute;
+/* Find: each job and the site that holds its posting. */
+.sources {
   display: grid;
-  padding: var(--ui-desk-space-6);
-  border-radius: var(--ui-desk-radius-panel);
-  /* intentional: the tile's own light, top to bottom, so it reads as an object */
-  /* stylelint-disable-next-line declaration-property-value-allowed-list */
-  background: linear-gradient(160deg, color-mix(in oklch, var(--ui-bg) 92%, white) 0%, var(--ui-bg) 55%, color-mix(in oklch, var(--ui-ink) 6%, var(--ui-bg)) 100%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklch, white 70%, transparent),
-    inset 0 -1px 0 color-mix(in oklch, var(--ui-ink) 10%, transparent),
-    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 12%, transparent),
-    0 18px 30px -14px oklch(0 0 0 / 0.35),
-    0 4px 8px -4px oklch(0 0 0 / 0.2);
-  transition: transform var(--ui-desk-motion-hover) var(--ui-desk-motion-enter);
-  --_logo: calc(var(--ui-space-10) * 1.4);
+  margin: 0;
+  padding: var(--ui-space-1) 0;
+  list-style: none;
 }
 
-/* Light across the top of each tile. */
-.gem::after {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--ui-desk-radius-panel);
-  /* intentional: a sheen across the top of the tile */
-  /* stylelint-disable-next-line declaration-property-value-allowed-list */
-  background: linear-gradient(170deg, color-mix(in oklch, white 38%, transparent) 0%, transparent 38%);
-  content: "";
-  pointer-events: none;
+.sources li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: var(--ui-space-2) var(--ui-space-4);
+  gap: var(--ui-space-3);
 }
 
-.gem:nth-child(1) { inset-block-start: 8%; inset-inline-start: 6%; transform: rotate(-8deg); }
-.gem:nth-child(2) { inset-block-start: 2%; inset-inline-start: 30%; transform: rotate(5deg); }
-.gem:nth-child(3) { inset-block-start: 12%; inset-inline-start: 55%; transform: rotate(-4deg); }
-.gem:nth-child(4) { inset-block-start: 4%; inset-inline-start: 79%; transform: rotate(9deg); }
-.gem:nth-child(5) { inset-block-start: 52%; inset-inline-start: 16%; transform: rotate(6deg); }
-.gem:nth-child(6) { inset-block-start: 58%; inset-inline-start: 43%; transform: rotate(-7deg); }
-.gem:nth-child(7) { inset-block-start: 50%; inset-inline-start: 68%; transform: rotate(3deg); }
-
-@media (hover: hover) and (pointer: fine) {
-  .gem:hover {
-    transform: translateY(calc(-1 * var(--ui-space-1))) rotate(0deg);
-  }
+.sourceCopy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
 }
 
-/* 02: Tracker, as its table. */
+.sourceTitle {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sourceCopy .quiet {
+  overflow: hidden;
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host {
+  display: none;
+  flex: none;
+  align-items: center;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* Track: the Tracker's table. */
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
   table-layout: fixed;
 }
 
 .table th {
   height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-4);
-  border-block: 0.5px solid var(--ui-separator);
+  border-block-end: 0.5px solid var(--ui-separator);
   color: var(--ui-ink-3);
   font-size: var(--ui-desk-type-meta-size);
   font-weight: 500;
@@ -252,16 +230,17 @@
   white-space: nowrap;
 }
 
+.table tr:last-child td {
+  border: 0;
+}
+
 .table th:nth-child(1) {
-  width: 30%;
+  width: 55%;
 }
 
-.table th:nth-child(2) {
-  width: 28%;
-}
-
-.table th:nth-child(3) {
-  width: 14%;
+.table th:nth-child(n + 3),
+.table td:nth-child(n + 3) {
+  display: none;
 }
 
 .who,
@@ -269,36 +248,31 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-2);
+}
+
+.who {
   font-weight: 500;
 }
 
-.stage {
-  font-weight: 400;
-}
-
-/* 03: the sent record, proof and file beside the answers. */
-.sent {
-  display: grid;
-  gap: 0;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-}
-
+/* Apply: the sent record. */
 .sentSide {
-  border-inline-end: 0.5px solid var(--ui-separator);
+  padding-block-start: var(--ui-space-3);
+  border-block-end: 0.5px solid var(--ui-separator);
 }
 
 .blockLabel {
   margin: 0;
-  padding: var(--ui-space-1) var(--ui-space-4) var(--ui-space-2);
+  padding: 0 var(--ui-space-4) var(--ui-space-2);
   color: var(--ui-ink-3);
   font-size: var(--ui-desk-type-meta-size);
   font-weight: 500;
   line-height: var(--ui-desk-type-meta-line);
 }
+
 .proof {
   display: grid;
   margin: 0;
-  padding: 0 var(--ui-space-4) var(--ui-space-3);
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
   gap: var(--ui-space-2);
   list-style: none;
 }
@@ -318,7 +292,7 @@
 .dot {
   width: var(--ui-space-2);
   height: var(--ui-space-2);
-  flex-shrink: 0;
+  flex: none;
   border-radius: var(--ui-radius-full);
   background: var(--ui-ink-4);
 }
@@ -338,16 +312,14 @@
   display: flex;
   align-items: center;
   margin: 0;
-  padding: 0 var(--ui-space-4) var(--ui-space-5);
-  color: var(--ui-ink);
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
   gap: var(--ui-space-2);
 }
 
 .answers {
   display: grid;
-  align-content: start;
   margin: 0;
-  padding: var(--ui-space-1) var(--ui-space-4) var(--ui-space-5);
+  padding: var(--ui-space-4);
   gap: var(--ui-space-3);
 }
 
@@ -359,43 +331,55 @@
 
 .answers dd {
   margin: 0;
-  color: var(--ui-ink);
 }
 
-/* 04: an alert over the day. */
-/* The alert lies over the Today card's top corner: one moment. */
-.today {
-  position: relative;
+/* Follow up: the date, then the reminders as the lock screen stacks them. */
+.lock {
   display: grid;
   width: 100%;
-  padding-block-start: var(--ui-space-8);
+  max-width: 26rem;
+  box-sizing: border-box;
+  gap: var(--ui-space-3);
 }
 
-.alert {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  /* Clear of the card's Example label at the right end of its bar. */
-  right: calc(var(--ui-space-10) * 3);
+.lockDate {
   display: flex;
-  width: min(100%, calc(var(--ui-desk-size-list-pane) * 0.95));
-  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.alerts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-2);
+  list-style: none;
+}
+
+/* The lock screen's banner: light frosted glass on the dark, in both
+   themes, as iOS draws it. */
+.alert {
+  display: flex;
   align-items: center;
   padding: var(--ui-space-3);
   border-radius: var(--ui-radius-lg);
-  background: color-mix(in oklch, var(--ui-desk-raised) 72%, transparent);
-  box-shadow:
-    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 10%, transparent),
-    0 18px 44px -18px oklch(0 0 0 / 0.4);
+  background: var(--_banner);
+  color: var(--_banner-ink);
   gap: var(--ui-space-3);
-  backdrop-filter: blur(24px) saturate(180%);
+
+  /* intentional: iOS's light banner, the same in both themes */
+  --_banner: oklch(0.97 0.002 285 / 0.92);
+  --_banner-ink: oklch(0.18 0.006 285);
 }
 
-/* The app's own icon, at iOS's notification size with its corner. */
 .alertIcon {
   width: calc(var(--ui-space-10) - var(--ui-desk-space-2));
   height: calc(var(--ui-space-10) - var(--ui-desk-space-2));
-  flex-shrink: 0;
+  flex: none;
   border-radius: var(--ui-desk-radius-card);
 }
 
@@ -403,121 +387,179 @@
   display: grid;
   min-width: 0;
   flex: 1;
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
 }
 
 .alertHead {
   display: flex;
   justify-content: space-between;
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-tip-size);
-  gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-tip-line);
+  opacity: 0.72;
 }
 
 .alertTitle {
-  color: var(--ui-ink);
-  font-size: var(--ui-desk-type-meta-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
 }
 
 .alertText {
   overflow: hidden;
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  opacity: 0.8;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.day {
-  display: grid;
-  margin: 0;
-  padding: 0 var(--ui-space-4) var(--ui-space-4);
-  gap: var(--ui-space-3);
-  list-style: none;
-}
+/* ── Wider ─────────────────────────────────────────────────────────── */
 
-.day li {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
-}
-
-/* The date tile fills its box; the box is the app's 40. */
-.date {
-  display: flex;
-  width: var(--ui-space-10);
-  height: var(--ui-space-10);
-  flex: none;
-}
-
-.dayCopy {
-  display: grid;
-  font-weight: 500;
-}
-
-.dayCopy .quiet {
-  font-size: var(--ui-desk-type-meta-size);
-  font-weight: 400;
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-/* A narrow window: the heading over the steps, no index; the heading is
-   then the section's own, at the headline's size. */
-@media (max-width: 56.249rem) {
-  .layout {
-    gap: calc(var(--ui-space-10) * 1.5);
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 600px) {
+  .host {
+    display: inline-flex;
   }
 
-  .aside {
-    position: static;
-  }
-
-  .title {
-    color: var(--ui-ink);
-    font-size: var(--ui-desk-type-heading-size);
-    letter-spacing: -0.015em;
-    line-height: var(--ui-desk-type-heading-line);
-  }
-
-  /* The alert above its card, not over a corner there's no room for. */
-  .today {
-    gap: var(--ui-space-3);
-    padding: 0;
-  }
-
-  .alert {
-    position: static;
-    width: 100%;
-  }
-
-  .index {
-    display: none;
-  }
-
-  .steps {
-    gap: calc(var(--ui-space-10) * 1.5);
-  }
-
-  .sent {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sentSide {
-    border: 0;
-  }
-}
-
-/* A phone: Tracker keeps who and where it stands. */
-@media (max-width: 40rem) {
   .table th:nth-child(n + 3),
   .table td:nth-child(n + 3) {
-    display: none;
+    display: table-cell;
   }
 
   .table th:nth-child(1) {
-    width: 50%;
+    width: 32%;
+  }
+
+  .table th:nth-child(2) {
+    width: 26%;
+  }
+
+  .table th:nth-child(3) {
+    width: 14%;
+  }
+
+  .root .steps {
+    --_inset-x: calc(var(--ui-space-10) * 1.5);
+    --_inset-y: calc(var(--ui-space-10) * 1.5);
+  }
+}
+
+@media (min-width: 900px) {
+  /* The sentence at the top left, the product beside it at the pane's
+     foot; the reminders centred on the dark. */
+  .root .step {
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .root .copy {
+    align-self: start;
+  }
+
+  .root :not([data-tone="follow"]) > .picture {
+    margin-inline-end: 0;
+  }
+
+  .root :where(:not([data-tone="follow"]) > .picture) > .card {
+    border-start-end-radius: var(--ui-desk-radius-panel);
+    border-inline-end: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
+  }
+
+  .root [data-tone="apply"] > .picture,
+  .root [data-tone="follow"] > .picture {
+    justify-items: center;
+  }
+
+  .root .step[data-tone="follow"] {
+    align-items: center;
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+
+/* Each product rises into place as it scrolls in, tied to the scroll
+   (it goes back as you scroll back), where the browser can. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .picture {
+      animation: picture-in linear both;
+      animation-range: entry 0% entry 70%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes picture-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(var(--ui-space-10)) scale(0.97);
+  }
+}
+
+/* Then, once, its own moment. Held at the start until the step is in
+   view (data-armed is set only with script and no reduced motion). */
+:where(.root[data-armed] .step:not([data-seen])) .alert,
+:where(.root[data-armed] .step:not([data-seen])) .proof li,
+:where(.root[data-armed] .step:not([data-seen])) .sources li {
+  opacity: 0;
+}
+
+/* Find: the jobs arrive one by one, each with its posting's site. */
+:where(.root[data-armed] [data-seen]) .sources li {
+  animation: row-in 420ms var(--ui-desk-motion-enter) both;
+}
+
+:where(.root[data-armed] [data-seen]) .sources li:nth-child(2) { animation-delay: 90ms; }
+:where(.root[data-armed] [data-seen]) .sources li:nth-child(3) { animation-delay: 180ms; }
+:where(.root[data-armed] [data-seen]) .sources li:nth-child(4) { animation-delay: 270ms; }
+
+/* Track: the top application has just moved; its row lights and fades. */
+:where(.root[data-armed] [data-seen]) tbody tr:first-child td {
+  animation: moved 1600ms ease-out 400ms both;
+}
+
+/* Apply: the proof ticks in, the send and then the company's thank-you. */
+:where(.root[data-armed] [data-seen]) .proof li {
+  animation: row-in 420ms var(--ui-desk-motion-enter) both;
+}
+
+:where(.root[data-armed] [data-seen]) .proof li:nth-child(2) { animation-delay: 200ms; }
+:where(.root[data-armed] [data-seen]) .proof li:nth-child(1) { animation-delay: 700ms; }
+
+:where(.root[data-armed] [data-seen]) .proof li[data-now] .dot {
+  animation: dot-in 500ms var(--ui-desk-motion-enter) 700ms both;
+}
+
+/* Follow up: the reminders arrive as banners do, the oldest first, the
+   newest landing on top. */
+:where(.root[data-armed] [data-seen]) .alert {
+  animation: banner-in 520ms var(--ui-desk-motion-enter) both;
+}
+
+:where(.root[data-armed] [data-seen]) .alert:nth-child(3) { animation-delay: 100ms; }
+:where(.root[data-armed] [data-seen]) .alert:nth-child(2) { animation-delay: 550ms; }
+:where(.root[data-armed] [data-seen]) .alert:nth-child(1) { animation-delay: 1000ms; }
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-space-2));
+  }
+}
+
+@keyframes moved {
+  from {
+    background: color-mix(in oklch, var(--ui-accent) 14%, transparent);
+  }
+}
+
+@keyframes dot-in {
+  from {
+    transform: scale(0.2);
+  }
+
+  60% {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--ui-space-4) * -1)) scale(0.96);
   }
 }

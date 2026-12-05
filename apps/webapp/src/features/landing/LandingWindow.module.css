@@ -17,11 +17,14 @@
   grid-template-columns: minmax(var(--ui-desk-size-list-pane), 42%) minmax(0, 1fr);
 }
 
+/* The title and the chips start where the rows' logos do: a desktop row is
+   inset 12 and padded 14 (ui/JobRow), so its highlight reaches past them. */
 .list {
   display: flex;
   min-height: 0;
   flex-direction: column;
   border-inline-end: 0.5px solid var(--ui-separator);
+  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
 }
 
 .bar {
@@ -29,7 +32,7 @@
   height: var(--ui-desk-size-toolbar);
   flex-shrink: 0;
   align-items: center;
-  padding: 0 var(--ui-size-gutter);
+  padding: 0 var(--_edge);
 }
 
 .title {
@@ -43,7 +46,7 @@
 .chips {
   display: flex;
   flex-shrink: 0;
-  padding: 0 var(--ui-size-gutter) var(--ui-space-2);
+  padding: 0 var(--_edge) var(--ui-space-2);
   gap: var(--ui-space-1);
 }
 
@@ -62,7 +65,6 @@
 .rows {
   min-height: 0;
   flex: 1;
-  padding: 0 var(--ui-space-2);
   container: joblines / inline-size;
   overflow-y: auto;
   scrollbar-width: none;
@@ -72,7 +74,8 @@
   display: flex;
   height: var(--ui-desk-size-job-row);
   align-items: center;
-  padding: 0 var(--ui-space-3);
+  margin: 0 var(--ui-space-3);
+  padding: 0 var(--ui-desk-space-14);
   gap: var(--ui-desk-space-10);
 }
 
@@ -105,68 +108,32 @@
   overflow: hidden;
 }
 
-/* The open job, as the job pane sets it: logo and company, the title at
-   the pane's heading, then the facts. */
+/* The open job, as the job pane sets it (JobDetail.module.css): the
+   pane's own padding and width, the logo beside the company and title, the
+   ticket across the column. */
 .preview {
   display: grid;
-  max-width: calc(var(--ui-desk-size-reading-column) * 0.85);
-  padding: calc(var(--ui-desk-size-toolbar) + var(--ui-space-6)) var(--ui-space-10) var(--ui-space-8);
-  animation: arrive 200ms var(--ui-desk-motion-enter) both;
-  gap: var(--ui-space-4);
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: var(--ui-space-6) var(--ui-size-gutter) var(--ui-space-8);
+  /* Pointing at another job fades the pane over to it: the same place, new
+     contents, so nothing moves. */
+  animation: arrive 160ms ease-out both;
+  gap: var(--ui-space-6);
 }
 
-.who {
+.identity {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--ui-space-3);
-  --_logo: var(--ui-space-10);
 }
 
-.company {
-  color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-base-size);
-  font-weight: 500;
-  line-height: var(--ui-desk-type-base-line);
-}
-
-.jobTitle {
-  margin: 0;
-  color: var(--ui-ink);
-  font-size: var(--ui-desk-type-heading-size);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: var(--ui-desk-type-heading-line);
-  text-wrap: balance;
-}
-
-.facts {
-  display: grid;
-  margin: 0;
-  padding: var(--ui-space-4) 0;
-  border-block: 0.5px solid var(--ui-separator);
-  gap: var(--ui-space-2) var(--ui-space-6);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.facts > div {
-  display: grid;
+.heading {
+  display: flex;
   min-width: 0;
-  gap: var(--ui-desk-space-2);
-}
-
-.facts dt {
-  color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  line-height: var(--ui-desk-type-base-line);
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--ui-space-1) / 2);
 }
 
 /* The posting's own opening lines, fading out at the end. */
@@ -220,7 +187,6 @@
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(var(--ui-space-1));
   }
 }
 
@@ -244,5 +210,40 @@
 
   .reading {
     display: none;
+  }
+}
+
+/* The intro's last beat: the window lifts into place, then its rows arrive
+   one after another. Once a visit; at rest with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-intro-seen])) .stage {
+    animation: window-in 900ms var(--ui-desk-motion-enter) 320ms both;
+  }
+
+  :where(:root:not([data-intro-seen])) .rows > * {
+    animation: row-in 500ms var(--ui-desk-motion-enter) both;
+  }
+
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(1) { animation-delay: 520ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(2) { animation-delay: 565ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(3) { animation-delay: 610ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(4) { animation-delay: 655ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(5) { animation-delay: 700ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(6) { animation-delay: 745ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(7) { animation-delay: 790ms; }
+  :where(:root:not([data-intro-seen])) .rows > :nth-child(8) { animation-delay: 835ms; }
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-space-6)) scale(0.985);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-space-1));
   }
 }
