@@ -103,10 +103,30 @@ function sameNumber(wanted: string, shown: string): boolean {
   return Number.isFinite(want) && want === number(shown) ? true : plain(wanted) === plain(shown);
 }
 
+/** Dial code at the end of a phone-country option ("United States +1" → "+1").
+ * One to four digits: a calling code, or that code plus a short area group. */
+function dialCode(value: string): string | undefined {
+  const code = norm(value).replace(/[()]/g, "").match(/(\+\d{1,4}(?:[ \-]\d{1,4})*)\s*$/)?.[1];
+  return code && code.replace(/\D/g, "").length <= 4 ? code : undefined;
+}
+
+/** Greenhouse lists a phone country as "United States +1" and, once picked,
+ * shows only "+1". The shown text has to be that code alone, so another
+ * country that ends with the same code is still a different answer. */
+function showsDialCode(expected: string, shown: string): boolean {
+  const code = dialCode(expected);
+  return code !== undefined && norm(shown).replace(/[()]/g, "") === code;
+}
+
 /** Whether a filled control shows what its step put there. */
 export function showsWanted(step: FillStep, shown: string | string[], options: string[]): boolean {
   const wanted = list(step.value);
   const showing = list(shown);
+  // One chosen country can show its dial code. A multi-select can't: "+1"
+  // is shared by several countries, so it would count as all of them.
+  const dialCodeOk = step.kind !== "checkboxes" && wanted.length === 1;
+  const matches = (expected: string, entry: string) =>
+    norm(entry) === norm(expected) || (dialCodeOk && showsDialCode(expected, entry));
   switch (step.kind) {
     case "file":
     case "checkbox":
@@ -115,13 +135,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? matches(expected, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? matches(expected, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
