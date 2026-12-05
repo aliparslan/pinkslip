@@ -11,6 +11,10 @@ export interface PublicJobSummary {
   posted_at: string | null;
   first_seen_at: string;
   evergreen: boolean;
+  /** The level and stated years, worded as the app's feed words them
+   * ("New-grad role", "Asks for 3+ years"), for the ticket's Level and
+   * Experience; null when the posting doesn't say. */
+  match_fact?: string | null;
 }
 export interface PublicJob extends PublicJobSummary {
   description: string | null;

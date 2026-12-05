@@ -55,6 +55,16 @@ function eligible(row: SummaryRow): boolean {
   ).plausible;
 }
 
+/** The feed's match fact (JOB_MATCH_FACT_CASE in routes/jobs.ts) from the
+ * job's own features: the years it asks for, not a person's match. */
+function publicMatchFact(row: SummaryRow): string | null {
+  if (row.seniority === "internship") return "Internship";
+  if (row.seniority === "new_grad") return "New-grad role";
+  if (typeof row.min_years === "number") return `Asks for ${row.min_years}+ years`;
+  if (row.seniority === "early_career") return "Early-career role";
+  return null;
+}
+
 // Explicit serialization prevents a future SQL join from accidentally leaking
 // personal fields, source configuration, or moderation notes into SSR.
 function summary(row: SummaryRow): PublicJobSummary {
@@ -64,6 +74,7 @@ function summary(row: SummaryRow): PublicJobSummary {
     location: row.location, department: row.department, salary: row.salary,
     posted_at: row.posted_at, first_seen_at: row.first_seen_at,
     evergreen: row.evergreen === 1,
+    match_fact: publicMatchFact(row),
   };
 }
 

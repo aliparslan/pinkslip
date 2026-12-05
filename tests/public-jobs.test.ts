@@ -75,6 +75,8 @@ describe("public job projection", () => {
     expect(Object.keys(body.jobs[0]!).sort()).toEqual([
       "id", "title", "url", "location", "department", "salary", "posted_at",
       "first_seen_at", "evergreen", "company_name", "company_domain",
+      // The job's own level and stated years (its features, not a match).
+      "match_fact",
     ].sort());
     expect(body.jobs[0]!.evergreen).toBe(false);
     expect(queries).toHaveLength(1);
