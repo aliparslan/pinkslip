@@ -51,7 +51,7 @@ function Side({ side, title, slots, queue }: { side: SwipeSide; title: string; s
     <CompanyLogo name="Stripe" uri={logoUri("stripe.com")} />
     <View style={styles.rowText}>
       <Text role="subhead" weight="medium" lines={1}>Software Engineer, New Grad</Text>
-      <Text role="subhead" tone="ink-2" lines={1}>Stripe · New York · $165K</Text>
+      <Text role="subhead" tone="ink-2" lines={1}>Stripe · New York · $165k</Text>
     </View>
     <Text role="subhead" tone="ink-3">2d</Text>
   </View>;

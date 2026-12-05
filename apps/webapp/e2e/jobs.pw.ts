@@ -31,7 +31,7 @@ test("a row shows its company, timing, title, location and salary", async ({ pag
   await expect(first).toContainText("Posted 2h ago");
   await expect(first).toContainText("Frontend Engineer");
   await expect(first).toContainText("Chicago, IL");
-  await expect(first).toContainText("$120K–$145K");
+  await expect(first).toContainText("$120k–$145k");
   await expect(first).not.toContainText("Matches your");
   await expect(first.getByRole("img", { name: "New job" })).toBeVisible();
 

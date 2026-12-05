@@ -20,14 +20,17 @@ describe("formatRowLocation", () => {
 });
 
 describe("formatRowSalary", () => {
-  it("writes the unit once for a range", () => {
-    expect(formatRowSalary("$160,000 - $190,000")).toBe("$160–190K");
-    expect(formatRowSalary("$155K - $185K")).toBe("$155–185K");
-    expect(formatRowSalary("120K to 150K")).toBe("120–150K");
+  it("writes both ends of a range in full", () => {
+    expect(formatRowSalary("$160,000 - $190,000")).toBe("$160k–$190k");
+    expect(formatRowSalary("$155K - $185K")).toBe("$155k–$185k");
+    expect(formatRowSalary("120K to 150K")).toBe("120k–150k");
+    // A k or symbol a feed wrote once goes on both ends (owner, 2026-12-04).
+    expect(formatRowSalary("$120 - 150K")).toBe("$120k–$150k");
+    expect(formatRowSalary("$45 - 60/hr")).toBe("$45–$60/hr");
   });
 
   it("leaves other amounts as they are", () => {
-    expect(formatRowSalary("$150,000")).toBe("$150K");
+    expect(formatRowSalary("$150,000")).toBe("$150k");
     expect(formatRowSalary("Offers Equity")).toBeNull();
   });
 });
@@ -58,14 +61,14 @@ describe("jobLocationParts", () => {
 describe("jobPayBands", () => {
   it("splits named bands", () => {
     expect(jobPayBands("San Francisco or New York: $165,000 - $200,000 | Seattle: $155,000 - $190,000 | Remote: $140,000 - $170,000")).toEqual([
-      { region: "San Francisco or New York", amount: "$165–200K" },
-      { region: "Seattle", amount: "$155–190K" },
-      { region: "Remote", amount: "$140–170K" },
+      { region: "San Francisco or New York", amount: "$165k–$200k" },
+      { region: "Seattle", amount: "$155k–$190k" },
+      { region: "Remote", amount: "$140k–$170k" },
     ]);
   });
 
   it("keeps a single band and hourly pay", () => {
-    expect(jobPayBands("$160,000 - $190,000")).toEqual([{ region: null, amount: "$160–190K" }]);
+    expect(jobPayBands("$160,000 - $190,000")).toEqual([{ region: null, amount: "$160k–$190k" }]);
     expect(jobPayBands("$95/hr")).toEqual([{ region: null, amount: "$95/hr" }]);
     expect(jobPayBands("Offers Equity")).toEqual([]);
   });

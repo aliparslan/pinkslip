@@ -6,7 +6,7 @@ import type { PublicJob } from "@pinkslip/domain/public-jobs";
 export const JOB_CARD_VERSION = 2;
 
 /** The line under a job card's title, and its share text: the pay and the
- * place, as a job row shows them ("$150–180K · New York"). */
+ * place, as a job row shows them ("$150k–$180k · New York"). */
 export function cardFacts(job: Pick<PublicJob, "salary" | "location">): string {
   return [formatRowSalary(job.salary), formatRowLocation(job.location)].filter(Boolean).join(" · ");
 }

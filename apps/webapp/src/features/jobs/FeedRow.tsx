@@ -36,7 +36,7 @@ const SENDS_LABEL = "Pinkslip can apply for you";
 /**
  * A job in the Jobs list: the app kit's row (`src/ui/JobRow.tsx`) as a link,
  * with the row's menu. The place and pay read as the app's rows do
- * ("New York", "$160–190K"). Unread is Medium, as in the app, and only for
+ * ("New York", "$160k–$190k"). Unread is Medium, as in the app, and only for
  * an account, which is the only thing that knows what has been opened.
  */
 export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last, from }: FeedRowProps) {

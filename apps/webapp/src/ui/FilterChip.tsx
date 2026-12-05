@@ -4,7 +4,7 @@ import { Menu } from "./Menu";
 import styles from "./FilterChip.module.css";
 
 export interface FilterChipProps {
-  /** What the chip says: its name, or the choice once one is made ("$150K+"). */
+  /** What the chip says: its name, or the choice once one is made ("$150k+"). */
   label: string;
   /** Something is picked: the chip fills in. */
   selected: boolean;

@@ -14,7 +14,7 @@ import styles from "./SentSample.module.css";
  */
 const TICKET_ROWS = [
   [{ label: "Role", value: "Software Engineer" }, { label: "Level", value: "New grad" }],
-  [{ label: "Location", value: "Chicago" }, { label: "Pay", value: "$120–145K" }],
+  [{ label: "Location", value: "Chicago" }, { label: "Pay", value: "$120k–$145k" }],
 ];
 
 const PROOF = [

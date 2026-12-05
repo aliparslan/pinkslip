@@ -38,10 +38,10 @@ describe("a range's title", () => {
 
 describe("formatting and matching", () => {
   test("reads like the ticket's pay", () => {
-    expect(formatPayRange(range({ min: 166_000, max: 195_000 }))).toBe("$166K–$195K");
-    expect(formatPayRange(range({ min: 95_000, max: 115_000, currency: "EUR" }))).toBe("€95K–€115K");
+    expect(formatPayRange(range({ min: 166_000, max: 195_000 }))).toBe("$166k–$195k");
+    expect(formatPayRange(range({ min: 95_000, max: 115_000, currency: "EUR" }))).toBe("€95k–€115k");
     expect(formatPayRange(range({ min: 45, max: 60, period: "hour" }))).toBe("$45–$60/hr");
-    expect(formatPayRange(range({ min: 120_000, max: 150_000, currency: "CAD" }))).toBe("CAD 120K–150K");
+    expect(formatPayRange(range({ min: 120_000, max: 150_000, currency: "CAD" }))).toBe("CAD 120k–150k");
   });
 
   test("a place finds its range by city or country", () => {
@@ -52,7 +52,7 @@ describe("formatting and matching", () => {
   });
 
   test("the spread needs one currency", () => {
-    expect(paySpread([range({ min: 108_000, max: 150_000 }), range({ min: 130_000, max: 176_000 })])).toBe("$108K–$176K");
+    expect(paySpread([range({ min: 108_000, max: 150_000 }), range({ min: 130_000, max: 176_000 })])).toBe("$108k–$176k");
     expect(paySpread([range({}), range({ currency: "EUR" })])).toBeNull();
   });
 });
@@ -70,25 +70,25 @@ const zoned = [
 describe("pay by place on the job page", () => {
   test("the ticket shows the pay for its place, your search's first", () => {
     const pay = (target: FactsJob, search?: SearchProfile) => ticketRows(target, search)[2]![0]!.value;
-    expect(pay(job({ pay_ranges: zoned }), profile)).toBe("$147K–$172K");
-    expect(pay(job({ pay_ranges: zoned }))).toBe("$166K–$195K");
+    expect(pay(job({ pay_ranges: zoned }), profile)).toBe("$147k–$172k");
+    expect(pay(job({ pay_ranges: zoned }))).toBe("$166k–$195k");
     // Zones with no places: the whole spread.
-    expect(pay(job({ pay_ranges: [range({ label: "Zone 1", min: 128_000, max: 176_000 }), range({ label: "Zone 2", min: 108_800, max: 149_600 })] }))).toBe("$109K–$176K");
+    expect(pay(job({ pay_ranges: [range({ label: "Zone 1", min: 128_000, max: 176_000 }), range({ label: "Zone 2", min: 108_800, max: 149_600 })] }))).toBe("$109k–$176k");
     // No ranges: the salary as before.
-    expect(pay(job({}))).toBe("$166K–$195K");
+    expect(pay(job({}))).toBe("$166k–$195k");
   });
 
   test("the sheet groups places under their pay, or lists the zones", () => {
     const places = orderedPlaces(job({}), profile);
     expect(placesByPay(job({ pay_ranges: zoned }), places)).toEqual({
       groups: [
-        { pay: "$147K–$172K", places: [{ place: "Chicago, IL", matched: true }] },
-        { pay: "$166K–$195K", places: [{ place: "New York, NY", matched: false }, { place: "Seattle, WA", matched: false }] },
+        { pay: "$147k–$172k", places: [{ place: "Chicago, IL", matched: true }] },
+        { pay: "$166k–$195k", places: [{ place: "New York, NY", matched: false }, { place: "Seattle, WA", matched: false }] },
       ],
       zones: [],
     });
     const zonesOnly = placesByPay(job({ pay_ranges: [range({ label: "Zone 1" }), range({ label: "Zone 2", min: 90_000 })] }), places);
     expect(zonesOnly.groups).toEqual([{ pay: null, places }]);
-    expect(zonesOnly.zones).toEqual([{ label: "Zone 1", pay: "$100K–$120K" }, { label: "Zone 2", pay: "$90K–$120K" }]);
+    expect(zonesOnly.zones).toEqual([{ label: "Zone 1", pay: "$100k–$120k" }, { label: "Zone 2", pay: "$90k–$120k" }]);
   });
 });

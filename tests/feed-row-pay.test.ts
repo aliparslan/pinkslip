@@ -6,8 +6,8 @@ const job = (fields: Partial<Job>) => ({ title: "Software Engineer", location: "
 
 describe("the row sorted by pay", () => {
   test("the top of the range goes in the trailing slot", () => {
-    expect(rowTopPay(job({}))).toBe("$180K");
-    expect(rowTopPay(job({ salary: "$200,000" }))).toBe("$200K");
+    expect(rowTopPay(job({}))).toBe("$180k");
+    expect(rowTopPay(job({ salary: "$200,000" }))).toBe("$200k");
   });
 
   test("hourly pay and no pay have nothing to show there", () => {
@@ -26,6 +26,6 @@ describe("the row with one place picked", () => {
   });
 
   test("the pay stays", () => {
-    expect(rowFacts(job({}), undefined, { onlyPlace: true })).toContain("$150–180K");
+    expect(rowFacts(job({}), undefined, { onlyPlace: true })).toContain("$150k–$180k");
   });
 });

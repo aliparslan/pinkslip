@@ -18,10 +18,10 @@ test.describe("feed", () => {
     const last = () => requests.at(-1)?.searchParams;
 
     await page.getByRole("button", { name: "Pay", exact: true }).click();
-    await page.getByRole("menuitemcheckbox", { name: "$150K+" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "$150k+" }).click();
     await expect(page).toHaveURL(/min=150/);
     await expect.poll(() => last()?.get("min_salary")).toBe("150000");
-    await expect(page.getByRole("button", { name: "$150K+", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "$150k+", exact: true })).toBeVisible();
 
     // Location picks several, so its menu stays open.
     await page.getByRole("button", { name: "Location", exact: true }).click();
@@ -32,7 +32,7 @@ test.describe("feed", () => {
     await expect.poll(() => last()?.get("locations")).toBe("Remote");
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "$150K+", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "$150k+", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await expect(page).not.toHaveURL(/min=|loc=/);
   });

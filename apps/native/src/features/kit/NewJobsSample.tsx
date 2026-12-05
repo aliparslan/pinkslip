@@ -23,14 +23,14 @@ const LOADING_MS = 1400;
 
 interface Sample { id: string; title: string; company: string; facts: string; age: string }
 const SEEN: Sample[] = [
-  { id: "ramp", title: "Software Engineer, New Grad", company: "Ramp", facts: "New York · $150–180K", age: "2h" },
-  { id: "figma", title: "Backend Engineer, Early Career", company: "Figma", facts: "San Francisco · $140–175K", age: "3h" },
-  { id: "datadog", title: "Software Engineer I, Platform", company: "Datadog", facts: "New York · $130–160K", age: "4h" },
+  { id: "ramp", title: "Software Engineer, New Grad", company: "Ramp", facts: "New York · $150k–$180k", age: "2h" },
+  { id: "figma", title: "Backend Engineer, Early Career", company: "Figma", facts: "San Francisco · $140k–$175k", age: "3h" },
+  { id: "datadog", title: "Software Engineer I, Platform", company: "Datadog", facts: "New York · $130k–$160k", age: "4h" },
   { id: "vercel", title: "Frontend Engineer, New Grad", company: "Vercel", facts: "Remote", age: "5h" },
 ];
 const NEW: Sample[] = [
-  { id: "linear", title: "Software Engineer, Product", company: "Linear", facts: "Remote · $150–190K", age: "Now" },
-  { id: "notion", title: "Software Engineer, New Grad", company: "Notion", facts: "New York · $155–185K", age: "Now" },
+  { id: "linear", title: "Software Engineer, Product", company: "Linear", facts: "Remote · $150k–$190k", age: "Now" },
+  { id: "notion", title: "Software Engineer, New Grad", company: "Notion", facts: "New York · $155k–$185k", age: "Now" },
   { id: "asana", title: "Associate Software Engineer", company: "Asana", facts: "San Francisco", age: "8m" },
 ];
 

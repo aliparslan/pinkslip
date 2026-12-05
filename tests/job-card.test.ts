@@ -4,7 +4,7 @@ import { publicHead } from "../apps/webapp/src/features/navigation/seo";
 
 describe("A job's link card", () => {
   it("puts the pay and the place on one line", () => {
-    expect(cardFacts({ salary: "$150,000 - $180,000", location: "New York, NY" })).toBe("$150–180K · New York");
+    expect(cardFacts({ salary: "$150,000 - $180,000", location: "New York, NY" })).toBe("$150k–$180k · New York");
     expect(cardFacts({ salary: null, location: "Remote" })).toBe("Remote");
     expect(cardFacts({ salary: null, location: "" })).toBe("");
   });
@@ -21,13 +21,13 @@ describe("A job's link card", () => {
   it("points a job page's preview at its card, with Pinkslip's own line", () => {
     const head = publicHead({
       title: "Software Engineer at Ramp · Pinkslip", shareTitle: "Software Engineer at Ramp", description: "Our mission is…",
-      shareDescription: "Ramp · $150–180K · New York", path: "/jobs/abc",
+      shareDescription: "Ramp · $150k–$180k · New York", path: "/jobs/abc",
       image: { url: "https://pinkslip.work/og/jobs/abc.png", alt: "Software Engineer at Ramp" },
     });
     const meta = Object.fromEntries(head.meta.flatMap((tag) => "property" in tag ? [[tag.property, tag.content]] : "name" in tag ? [[tag.name, tag.content]] : []));
     expect(meta["og:image"]).toBe("https://pinkslip.work/og/jobs/abc.png");
     expect(meta["twitter:image"]).toBe("https://pinkslip.work/og/jobs/abc.png");
-    expect(meta["og:description"]).toBe("Ramp · $150–180K · New York");
+    expect(meta["og:description"]).toBe("Ramp · $150k–$180k · New York");
     // Search keeps the posting's own summary.
     expect(meta.description).toBe("Our mission is…");
   });

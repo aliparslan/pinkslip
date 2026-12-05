@@ -169,10 +169,23 @@ export function formatCompactSalaryText(salary: string | null | undefined): stri
   // the row; the full source value remains visible on the detail page.
   const primaryBand = normalized.split(/\s+[·•|]\s+/)[0] ?? normalized;
   // Feeds write thousands with commas ("$147,000") or without ("$147000").
-  return primaryBand.replace(/([$£€¥])?(\d{1,3}(?:,\d{3})+|\d{5,7})(?:\.\d+)?/g, (_match: string, currency: string | undefined, amount: string) => {
+  const compact = primaryBand.replace(/([$£€¥])?(\d{1,3}(?:,\d{3})+|\d{5,7})(?:\.\d+)?/g, (_match: string, currency: string | undefined, amount: string) => {
     const thousands = Math.round(Number(amount.replace(/,/g, "")) / 1000);
-    return `${currency ?? ""}${thousands}K`;
+    return `${currency ?? ""}${thousands}k`;
   });
+  return payDisplay(compact);
+}
+
+/** Pay as every screen writes it (owner, 2026-12-04): both ends whole, a
+ * lowercase k, a tight en dash: "$250k–$300k", "$45–$60/hr". A range
+ * with the symbol or the k only once ("$295–445K") read as $295. */
+function payDisplay(pay: string): string {
+  return pay
+    .replace(/(\d)\s?K\b/g, "$1k")
+    // "$120–150k" → "$120k–150k": the k a feed wrote once goes on both ends.
+    .replace(/^([$£€¥]?)(\d+(?:\.\d+)?)–([$£€¥]?)(\d+(?:\.\d+)?)k\b/, "$1$2k–$3$4k")
+    // "$120k–150k" → "$120k–$150k".
+    .replace(/^([$£€¥])(\d+(?:\.\d+)?k?)–(\d)/, "$1$2–$1$3");
 }
 
 /* Cities a reader knows without a state. Rows drop the state for these to
@@ -205,18 +218,16 @@ export function formatRowLocation(location: string | null | undefined): string |
   );
 }
 
-/** A feed row's pay: the compact range with the unit written once,
- * "$160–190K" rather than "$160K–$190K". */
+/** A row's pay: the compact range, both ends written out, "$160k–$190k"
+ * (owner, 2026-12-04: "$160–190K" read as $160). */
 export function formatRowSalary(salary: string | null | undefined): string | null {
-  const compact = formatCompactSalaryText(salary);
-  if (!compact) return null;
-  return compact.replace(/^([$£€¥]?)(\d+(?:\.\d+)?)K–\1(\d+(?:\.\d+)?)K/, "$1$2–$3K");
+  return formatCompactSalaryText(salary);
 }
 
 export interface PayBand {
   /** Where the band applies, when the posting says ("New York", "Remote"). */
   region: string | null;
-  /** The band in row form: "$160–190K", "$55/hr". */
+  /** The band in row form: "$160k–$190k", "$55/hr". */
   amount: string;
 }
 

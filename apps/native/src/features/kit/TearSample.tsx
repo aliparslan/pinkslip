@@ -15,7 +15,7 @@ import { BAR, TOP_BAR, usePinnedBarToastLift } from "../redesign/JobPage";
 const FACTS = [
   [{ label: "Level", value: "New grad" }, { label: "Experience", value: "0–1 years" }],
   [{ label: "Location", value: "Remote (US)" }],
-  [{ label: "Pay", value: "$145K–$175K" }, { label: "Visa sponsorship", value: "Yes" }],
+  [{ label: "Pay", value: "$145k–$175k" }, { label: "Visa sponsorship", value: "Yes" }],
 ];
 
 const ABOUT = [

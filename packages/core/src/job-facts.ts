@@ -81,12 +81,12 @@ export function rowFacts(job: FactsJob, onlyStage?: Stage, { onlyPlace = false, 
   return [level, onlyPlace && !place?.includes("+") ? null : place, ageNotPay ? rowAge(job) : formatRowSalary(job.salary)].filter(Boolean).join(" · ");
 }
 
-/** The top of a yearly pay range for the row's trailing slot: "$280K".
+/** The top of a yearly pay range for the row's trailing slot: "$280k".
  * Nothing for hourly pay or a job that doesn't say. */
 export function rowTopPay(job: FactsJob): string | undefined {
   const pay = formatRowSalary(job.salary);
   if (!pay || pay.includes("/")) return undefined;
-  const top = pay.match(/\d+(?:\.\d+)?K/g)?.at(-1);
+  const top = pay.match(/\d+(?:\.\d+)?k/g)?.at(-1);
   return top ? `${/^[$£€¥]/.test(pay) ? pay[0] : "$"}${top}` : undefined;
 }
 

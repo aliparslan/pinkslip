@@ -37,9 +37,9 @@ describe("normalizeSalaryText", () => {
 
   it("uses compact primary salary bands in feed rows", () => {
     expect(formatCompactSalaryText("$148,159–$200,451 • Offers Equity"))
-      .toBe("$148K–$200K");
+      .toBe("$148k–$200k");
     expect(formatCompactSalaryText("$165,000–$225,000 · $146,000–$206,000"))
-      .toBe("$165K–$225K");
+      .toBe("$165k–$225k");
     expect(formatCompactSalaryText("$50–$80/hr")).toBe("$50–$80/hr");
   });
 
@@ -52,12 +52,12 @@ describe("normalizeSalaryText", () => {
 describe("salary feed quirks", () => {
   it("moves a trailing currency code in front of each amount", () => {
     expect(normalizeSalaryText("144,000 - 194,000 USD annually")).toBe("$144,000–$194,000");
-    expect(formatCompactSalaryText("144,000 - 194,000 USD")).toBe("$144K–$194K");
+    expect(formatCompactSalaryText("144,000 - 194,000 USD")).toBe("$144k–$194k");
     expect(normalizeSalaryText("$182,170 - $227,370 USD")).toBe("$182,170–$227,370");
   });
 
   it("drops a trailing comma after the last amount", () => {
     expect(normalizeSalaryText("$185,000 - $278,000,")).toBe("$185,000–$278,000");
-    expect(formatCompactSalaryText("$185,000 - $278,000, plus equity")).toBe("$185K–$278K");
+    expect(formatCompactSalaryText("$185,000 - $278,000, plus equity")).toBe("$185k–$278k");
   });
 });

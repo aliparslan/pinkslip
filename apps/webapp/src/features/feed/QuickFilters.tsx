@@ -59,9 +59,9 @@ export function QuickFilters({ search, onSearchChange, stages, roles, defaults, 
       <MenuChoice on={chosen.length === 0} keepOpen onSelect={() => choosePlaces([])}>Any</MenuChoice>
       {places.map((id) => <MenuChoice key={id} on={chosen.includes(id)} keepOpen onSelect={() => choosePlaces(toggle(chosen, id))}>{locationLabels[id]}</MenuChoice>)}
     </FilterChip>
-    <FilterChip label={search.min === undefined ? "Pay" : `$${search.min}K+`} selected={search.min !== undefined}>
+    <FilterChip label={search.min === undefined ? "Pay" : `$${search.min}k+`} selected={search.min !== undefined}>
       <MenuChoice on={search.min === undefined} onSelect={() => update({ min: undefined })}>Any</MenuChoice>
-      {PAY_FLOORS.map((min) => <MenuChoice key={min} on={search.min === min} onSelect={() => update({ min })}>${min}K+</MenuChoice>)}
+      {PAY_FLOORS.map((min) => <MenuChoice key={min} on={search.min === min} onSelect={() => update({ min })}>${min}k+</MenuChoice>)}
     </FilterChip>
     {sends && <FilterChip label="Pinkslip can send" selected={Boolean(search.sends)}>
       <MenuChoice on={!search.sends} onSelect={() => update({ sends: undefined })}>Every job</MenuChoice>

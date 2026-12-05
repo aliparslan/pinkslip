@@ -41,16 +41,16 @@ describe("level and experience", () => {
   });
 
   test("a row's line two is level, place, pay", () => {
-    expect(rowFacts(job({ match_fact: "Early-career role" }))).toBe("1–3 yrs · New York · $145–175K");
-    expect(rowFacts(job({ salary: "$147000 - $210000" }))).toBe("New York · $147–210K");
+    expect(rowFacts(job({ match_fact: "Early-career role" }))).toBe("1–3 yrs · New York · $145k–$175k");
+    expect(rowFacts(job({ salary: "$147000 - $210000" }))).toBe("New York · $147k–$210k");
   });
 
   test("a search for one level leaves that level out of the row", () => {
     const newGrad = job({ match_fact: "New-grad role" });
-    expect(rowFacts(newGrad)).toBe("New grad · New York · $145–175K");
-    expect(rowFacts(newGrad, "new_grad")).toBe("New York · $145–175K");
+    expect(rowFacts(newGrad)).toBe("New grad · New York · $145k–$175k");
+    expect(rowFacts(newGrad, "new_grad")).toBe("New York · $145k–$175k");
     // A row of another level still says it.
-    expect(rowFacts(job({ match_fact: "Early-career role" }), "new_grad")).toBe("1–3 yrs · New York · $145–175K");
+    expect(rowFacts(job({ match_fact: "Early-career role" }), "new_grad")).toBe("1–3 yrs · New York · $145k–$175k");
   });
 });
 

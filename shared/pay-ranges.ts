@@ -42,12 +42,13 @@ export function readRangeTitle(title: string | null | undefined): { label: strin
 
 const SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
 
-/** "$166K–$195K"; by the hour "$45–$60/hr"; other currencies by code, "CAD 120K–150K". */
+/** "$166k–$195k" (owner, 2026-12-04); by the hour "$45–$60/hr"; other
+ * currencies by code, "CAD 120k–150k". */
 export function formatPayRange(range: Pick<PayRange, "min" | "max" | "currency" | "period">): string {
   const symbol = SYMBOLS[range.currency];
   const amount = (value: number) => (range.period === "hour"
     ? String(Math.round(value))
-    : `${Math.round(value / 1000)}K`);
+    : `${Math.round(value / 1000)}k`);
   const [low, high] = [amount(range.min), amount(range.max)];
   const both = low === high ? low : null;
   if (symbol) return both ? `${symbol}${both}${range.period === "hour" ? "/hr" : ""}`
@@ -71,7 +72,7 @@ export function rangeForPlace(place: string, ranges: readonly PayRange[]): PayRa
 /** Whether any range names its places, so places can be grouped under their pay. */
 export const rangesNamePlaces = (ranges: readonly PayRange[]) => ranges.some((range) => range.places.length > 0);
 
-/** The whole spread, "$108K–$176K", when the ranges share a currency and period. */
+/** The whole spread, "$108k–$176k", when the ranges share a currency and period. */
 export function paySpread(ranges: readonly PayRange[]): string | null {
   const [first] = ranges;
   if (!first || ranges.some((range) => range.currency !== first.currency || range.period !== first.period)) return null;

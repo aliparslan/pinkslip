@@ -10,7 +10,7 @@ import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
 const facts = [
-  [{ label: "Level", value: "New grad" }, { label: "Pay", value: "$145K–$175K" }],
+  [{ label: "Level", value: "New grad" }, { label: "Pay", value: "$145k–$175k" }],
   [{ label: "Location", value: "Remote (US)" }],
   [{ label: "Visa sponsorship", value: "Yes" }, { label: "Experience", value: "0–1 years" }],
 ];
@@ -29,7 +29,7 @@ export function KitParts() {
       <Text weight="medium">Software Engineer, New Grad</Text>
       <Text>Body text on ink</Text>
       <Text role="longText">You'll join a product team building the APIs that millions of businesses use to move money, shipping code in your first week.</Text>
-      <Text role="subhead" tone="ink-2">Stripe · Remote · $145–175K</Text>
+      <Text role="subhead" tone="ink-2">Stripe · Remote · $145k–$175k</Text>
       <Text role="footnote" tone="ink-3">Posted Oct 9 · Rolling deadline · via Greenhouse</Text>
       <Text tone="accent">Needs you</Text>
     </Section>
@@ -84,7 +84,7 @@ export function KitParts() {
 
     <Section title="Chips" flush>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={kitStyles.chips}>
-        {["Remote", "Sponsors visas", "$100K+", "Posted this week"].map((label) =>
+        {["Remote", "Sponsors visas", "$100k+", "Posted this week"].map((label) =>
           <Chip key={label} label={label} selected={chip === label} onPress={() => setChip(label)} />)}
       </ScrollView>
     </Section>
@@ -95,13 +95,13 @@ export function KitParts() {
         <SwipeRow id="demo" appearance="capsule"
           leading={{ label: "Save", icon: BookmarkSimple, symbol: "save", tone: "accent", run: () => toast.show({ message: "Saved (demo)" }) }}
           trailing={{ label: "Hide", icon: EyeSlash, symbol: "hide", tone: "bad", run: () => toast.show({ message: "Hidden (demo)" }) }}>
-          <JobRow title="Software Engineer, New Grad" company="Stripe" facts="Remote · $145–175K" age="2h" unread logo={{ name: "Stripe", color: "#635BFF" }} />
+          <JobRow title="Software Engineer, New Grad" company="Stripe" facts="Remote · $145k–$175k" age="2h" unread logo={{ name: "Stripe", color: "#635BFF" }} />
         </SwipeRow>
-        <JobRow title="Product Designer, New Grad" company="Ramp" facts="New York · $130–160K" age="5h" unread logo={{ name: "Ramp", color: "#E8F45C" }} />
+        <JobRow title="Product Designer, New Grad" company="Ramp" facts="New York · $130k–$160k" age="5h" unread logo={{ name: "Ramp", color: "#E8F45C" }} />
         <JobRow title="Software Engineer Intern, Summer 2027" company="Duolingo" facts="Pittsburgh · $52/hr" stage="saved" logo={{ name: "Duolingo", color: "#58CC02" }} />
         <SectionHeader title="Earlier this week" count="48" />
-        <JobRow title="Software Engineer" company="Notion" facts="New grad · New York · $140–170K" age="3d" logo={{ name: "Notion" }} />
-        <JobRow title="Data Analyst I" company="Datadog" facts="New grad · Boston · $95–120K" stage="applied" logo={{ name: "Datadog", color: "#632CA6" }} />
+        <JobRow title="Software Engineer" company="Notion" facts="New grad · New York · $140k–$170k" age="3d" logo={{ name: "Notion" }} />
+        <JobRow title="Data Analyst I" company="Datadog" facts="New grad · Boston · $95k–$120k" stage="applied" logo={{ name: "Datadog", color: "#632CA6" }} />
       </View>
     </Section>
 
