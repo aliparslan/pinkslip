@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
+import { checkAxeExclude, checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -46,5 +46,13 @@ describe("kit and API boundaries", () => {
 
   it("keeps the website's server on Hono", () => {
     expect(checkServerFunctions("apps/webapp/src/x.ts", "export const load = createServerFn().handler(() => 1);")).toHaveLength(1);
+  });
+});
+
+describe("axe on the primary button", () => {
+  it("rejects the copied exclude that dropped every rule", () => {
+    const old = `.exclude('button[data-variant="primary"]').exclude('a[data-variant="primary"]')`;
+    expect(checkAxeExclude("apps/webapp/e2e/kit.pw.ts", old)[0]).toContain("axe-scan.ts");
+    expect(checkAxeExclude("apps/webapp/e2e/axe-scan.ts", old)).toEqual([]);
   });
 });

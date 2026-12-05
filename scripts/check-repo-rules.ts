@@ -9,6 +9,7 @@
  *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
  *             import no features, routes, data layer or Worker code
  *   api       Hono is the only API: no TanStack Start server functions
+ *   axe       e2e does not exclude the whole primary button from axe
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -83,6 +84,16 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+/** Excluding the primary button drops every axe rule on it, which is how the
+ * contrast exception was copied into kit, a11y, and landing. */
+export function checkAxeExclude(path: string, source: string): string[] {
+  if (!path.startsWith("apps/webapp/e2e/") || path.endsWith("axe-filter.ts") || path.endsWith("axe-scan.ts")) return [];
+  if (/\.exclude\([\s\S]{0,80}primary/.test(source)) {
+    return [`${path}: .exclude() on the primary button drops every axe rule; use axeViolations from apps/webapp/e2e/axe-scan.ts, which ignores only color-contrast`];
+  }
+  return [];
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -112,6 +123,7 @@ function main() {
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const file of files(join(root, "apps/webapp/e2e"), /\.(ts|tsx)$/)) errors.push(...checkAxeExclude(rel(file), readFileSync(file, "utf8")));
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
