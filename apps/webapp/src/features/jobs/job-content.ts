@@ -50,11 +50,339 @@ const SALARY_PATTERNS = [
   /\$[\d,]+(?:\.\d{2})?(?:\s*[kK])?\s*(?:\/\s*(?:yr|year|annually|annual|hr|hour|hourly))/gi,
 ];
 
+// Named references whose characters change a pay match or the markup around it
+// (currency, dashes, spaces, and the escapes that hide real tags). The names
+// are the HTML table, including the legacy forms that omit the semicolon.
+const HTML_NAMED_ENTITIES: Record<string, string> = {
+  AMP: "&",
+  "AMP;": "&",
+  amp: "&",
+  "amp;": "&",
+  "apos;": "'",
+  "comma;": ",",
+  "dollar;": "$",
+  "emsp;": "\u2003",
+  "emsp13;": "\u2004",
+  "emsp14;": "\u2005",
+  "ensp;": "\u2002",
+  "euro;": "€",
+  GT: ">",
+  "GT;": ">",
+  gt: ">",
+  "gt;": ">",
+  "hairsp;": "\u200a",
+  LT: "<",
+  "LT;": "<",
+  lt: "<",
+  "lt;": "<",
+  "mdash;": "—",
+  "MediumSpace;": "\u205f",
+  nbsp: "\u00a0",
+  "nbsp;": "\u00a0",
+  "ndash;": "–",
+  "NewLine;": "\n",
+  "NonBreakingSpace;": "\u00a0",
+  "numsp;": "\u2007",
+  "nvgt;": ">\u20d2",
+  "nvlt;": "<\u20d2",
+  "period;": ".",
+  pound: "£",
+  "pound;": "£",
+  "puncsp;": "\u2008",
+  QUOT: "\"",
+  "QUOT;": "\"",
+  quot: "\"",
+  "quot;": "\"",
+  "sol;": "/",
+  "Tab;": "\t",
+  "ThickSpace;": "\u205f\u200a",
+  "thinsp;": "\u2009",
+  "ThinSpace;": "\u2009",
+  "VeryThinSpace;": "\u200a",
+  yen: "¥",
+  "yen;": "¥",
+};
+
+// Numeric references in the 0x80–0x9F range use the Windows-1252 characters,
+// so &#151; is an em dash rather than a control character.
+const HTML_NUMERIC_OVERRIDES: Record<number, string> = {
+  0x80: "€",
+  0x82: "‚",
+  0x83: "ƒ",
+  0x84: "„",
+  0x85: "…",
+  0x86: "†",
+  0x87: "‡",
+  0x88: "ˆ",
+  0x89: "‰",
+  0x8a: "Š",
+  0x8b: "‹",
+  0x8c: "Œ",
+  0x8e: "Ž",
+  0x91: "‘",
+  0x92: "’",
+  0x93: "“",
+  0x94: "”",
+  0x95: "•",
+  0x96: "–",
+  0x97: "—",
+  0x98: "˜",
+  0x99: "™",
+  0x9a: "š",
+  0x9b: "›",
+  0x9c: "œ",
+  0x9e: "ž",
+  0x9f: "Ÿ",
+};
+
+const VOID_HTML_TAGS = new Set([
+  "area", "base", "br", "col", "embed", "hr", "img", "input", "isindex", "keygen", "link", "meta", "param", "source", "track", "wbr",
+]);
+const RAWTEXT_HTML_TAGS = new Set(["iframe", "noembed", "noframes", "noscript", "script", "style", "xmp"]);
+const RCDATA_HTML_TAGS = new Set(["textarea", "title"]);
+
+function isAsciiAlpha(character: string): boolean {
+  return (character >= "a" && character <= "z") || (character >= "A" && character <= "Z");
+}
+
+function isAsciiAlnum(character: string): boolean {
+  return isAsciiAlpha(character) || (character >= "0" && character <= "9");
+}
+
+function isHtmlSpace(character: string): boolean {
+  return character === " " || character === "\n" || character === "\t" || character === "\r" || character === "\f";
+}
+
+function characterFromReference(codePoint: number): string {
+  if (codePoint <= 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return "\ufffd";
+  return HTML_NUMERIC_OVERRIDES[codePoint] ?? String.fromCodePoint(codePoint);
+}
+
+// Longest match in the HTML named-character table. `&ampassador` is `&` plus
+// `assador`, and a missing semicolon still counts when the name is in the table.
+function readNamedReference(value: string, start: number): { chars: string; length: number } | null {
+  let end = start + 1;
+  while (end < value.length && isAsciiAlnum(value[end] ?? "")) end += 1;
+  if (value[end] === ";") end += 1;
+  for (let stop = end; stop > start + 1; stop -= 1) {
+    const chars = HTML_NAMED_ENTITIES[value.slice(start + 1, stop)];
+    if (chars) return { chars, length: stop - start };
+  }
+  return null;
+}
+
+function readNumericReference(value: string, start: number): { chars: string; length: number } | null {
+  let cursor = start + 2;
+  const hex = value[cursor] === "x" || value[cursor] === "X";
+  if (hex) cursor += 1;
+  const digits = cursor;
+  const digit = hex
+    ? (character: string) => /[0-9a-f]/i.test(character)
+    : (character: string) => character >= "0" && character <= "9";
+  while (cursor < value.length && digit(value[cursor] ?? "")) cursor += 1;
+  if (cursor === digits) return null;
+  let codePoint = 0;
+  const radix = hex ? 16 : 10;
+  for (let index = digits; index < cursor; index += 1) {
+    codePoint = codePoint * radix + Number.parseInt(value[index] ?? "", radix);
+    if (codePoint > 0x10ffff) break;
+  }
+  if (value[cursor] === ";") cursor += 1;
+  return { chars: characterFromReference(codePoint), length: cursor - start };
+}
+
+function decodeHtmlEntities(value: string): string {
+  let decoded = "";
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] !== "&") {
+      decoded += value[index];
+      continue;
+    }
+    const reference = value[index + 1] === "#"
+      ? readNumericReference(value, index)
+      : readNamedReference(value, index);
+    if (!reference) {
+      decoded += "&";
+      continue;
+    }
+    decoded += reference.chars;
+    index += reference.length - 1;
+  }
+  return decoded;
+}
+
+interface HtmlTag {
+  next: number;
+  name: string;
+  closing: boolean;
+  closed: boolean;
+}
+
+// Read one start or end tag, including a quoted `>` inside an attribute.
+// `closed` is false when the tag runs off the end of the string; browsers then
+// keep the unfinished tag out of the text.
+function consumeTag(html: string, start: number): HtmlTag | null {
+  if (html[start] !== "<") return null;
+  const closing = html[start + 1] === "/";
+  let cursor = start + (closing ? 2 : 1);
+  if (!isAsciiAlpha(html[cursor] ?? "")) return null;
+  const nameStart = cursor;
+  cursor += 1;
+  while (cursor < html.length) {
+    const character = html[cursor] ?? "";
+    if (isHtmlSpace(character) || character === ">" || character === "/") break;
+    cursor += 1;
+  }
+  const name = html.slice(nameStart, cursor);
+  while (cursor < html.length) {
+    const character = html[cursor] ?? "";
+    if (isHtmlSpace(character)) {
+      cursor += 1;
+      continue;
+    }
+    if (character === ">") return { next: cursor + 1, name, closing, closed: true };
+    if (character === "/") {
+      if (html[cursor + 1] === ">") return { next: cursor + 2, name, closing, closed: true };
+      cursor += 1;
+      continue;
+    }
+    while (cursor < html.length) {
+      const attribute = html[cursor] ?? "";
+      if (isHtmlSpace(attribute) || attribute === "=" || attribute === ">" || attribute === "/") break;
+      cursor += 1;
+    }
+    while (cursor < html.length && isHtmlSpace(html[cursor] ?? "")) cursor += 1;
+    if (html[cursor] !== "=") continue;
+    cursor += 1;
+    while (cursor < html.length && isHtmlSpace(html[cursor] ?? "")) cursor += 1;
+    const quote = html[cursor];
+    if (quote === "\"" || quote === "'") {
+      const end = html.indexOf(quote, cursor + 1);
+      if (end === -1) return { next: html.length, name, closing, closed: false };
+      cursor = end + 1;
+    } else if (quote !== undefined && quote !== ">") {
+      while (cursor < html.length && !isHtmlSpace(html[cursor] ?? "") && html[cursor] !== ">") cursor += 1;
+    }
+  }
+  return { next: cursor, name, closing, closed: false };
+}
+
+function rawTextUntil(html: string, start: number, name: string): { content: string; next: number } {
+  const pattern = new RegExp(`</${name.toLowerCase()}`, "ig");
+  pattern.lastIndex = start;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(html))) {
+    const next = html[match.index + match[0].length];
+    if (next === undefined || next === ">" || next === "/" || isHtmlSpace(next)) {
+      const tag = consumeTag(html, match.index);
+      return { content: html.slice(start, match.index), next: tag?.closed ? tag.next : html.length };
+    }
+  }
+  return { content: html.slice(start), next: html.length };
+}
+
+// The text a browser exposes for `element.textContent` after assigning the
+// string to `innerHTML`. Tags, comments, and template contents drop out; script
+// and style stay as literal text, and character references are decoded.
+function textFromHtml(html: string): string {
+  const parts: string[] = [];
+  let templateDepth = 0;
+  let foreignDepth = 0;
+  const append = (value: string) => {
+    if (templateDepth === 0 && value) parts.push(value);
+  };
+
+  let index = 0;
+  while (index < html.length) {
+    const mark = html.indexOf("<", index);
+    if (mark === -1) {
+      append(decodeHtmlEntities(html.slice(index)));
+      break;
+    }
+    if (mark > index) append(decodeHtmlEntities(html.slice(index, mark)));
+
+    if (html.startsWith("<!--", mark)) {
+      if (html[mark + 4] === ">") {
+        index = mark + 5;
+        continue;
+      }
+      if (html[mark + 4] === "-" && html[mark + 5] === ">") {
+        index = mark + 6;
+        continue;
+      }
+      const end = html.indexOf("-->", mark + 4);
+      index = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    if (foreignDepth > 0 && html.startsWith("<![CDATA[", mark)) {
+      const end = html.indexOf("]]>", mark + 9);
+      if (end === -1) {
+        append(html.slice(mark + 9));
+        break;
+      }
+      append(html.slice(mark + 9, end));
+      index = end + 3;
+      continue;
+    }
+    // `<!`, `<?`, and a `</` that isn't a tag name are markup the browser drops.
+    const dropped = html.startsWith("<!", mark)
+      || html.startsWith("<?", mark)
+      || (html[mark + 1] === "/" && !isAsciiAlpha(html[mark + 2] ?? ""));
+    if (dropped) {
+      const end = html.indexOf(">", mark + 2);
+      index = end === -1 ? html.length : end + 1;
+      continue;
+    }
+
+    const tag = consumeTag(html, mark);
+    if (!tag) {
+      append("<");
+      index = mark + 1;
+      continue;
+    }
+    if (!tag.closed) break;
+    index = tag.next;
+    const name = tag.name.toLowerCase();
+    if (tag.closing) {
+      if (name === "template" && templateDepth > 0) templateDepth -= 1;
+      else if ((name === "svg" || name === "math") && foreignDepth > 0) foreignDepth -= 1;
+      continue;
+    }
+    if (VOID_HTML_TAGS.has(name)) continue;
+    if (RAWTEXT_HTML_TAGS.has(name)) {
+      const raw = rawTextUntil(html, index, name);
+      append(raw.content);
+      index = raw.next;
+      continue;
+    }
+    if (RCDATA_HTML_TAGS.has(name)) {
+      const raw = rawTextUntil(html, index, name);
+      append(decodeHtmlEntities(raw.content));
+      index = raw.next;
+      continue;
+    }
+    if (name === "plaintext") {
+      append(html.slice(index));
+      break;
+    }
+    if (name === "template") templateDepth += 1;
+    else if (name === "svg" || name === "math") foreignDepth += 1;
+  }
+  return parts.join("");
+}
+
+function salarySourceText(html: string): string {
+  // Same choice as decodeEntitiesIfEncoded: a Greenhouse body that arrives
+  // fully escaped (`&lt;p&gt;…`) is markup, once the entities are undone.
+  const source = /&lt;\/?[a-z]/i.test(html) && !/<[a-z][\s\S]*>/i.test(html)
+    ? decodeHtmlEntities(html)
+    : html;
+  return textFromHtml(source);
+}
+
 export function extractSalaryFromHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const div = document.createElement("div");
-  div.innerHTML = decodeEntitiesIfEncoded(html);
-  const text = normalizeText(div.textContent ?? "");
+  const text = normalizeText(salarySourceText(html));
   if (!text) return null;
 
   const matches: string[] = [];
