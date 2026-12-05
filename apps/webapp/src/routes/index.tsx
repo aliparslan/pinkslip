@@ -34,6 +34,14 @@ function Home() {
   // Once, when the session first says so: a later change of location (an old
   // "#/…" link being moved on by NavigationEffects) isn't this page's to undo (the URL has left "/" or still has the hash).
   const sent = useRef(false);
+  // theme.js held the landing page back for a signed-in browser; anyone the
+  // session says isn't signed in after all (or who asked for ?landing) sees it.
+  useEffect(() => {
+    if (!access.state) return;
+    if (access.state !== "authenticated" || new URLSearchParams(window.location.search).has("landing")) {
+      delete document.documentElement.dataset.leaving;
+    }
+  }, [access.state]);
   useEffect(() => {
     if (access.state !== "authenticated" || sent.current) return;
     // Today's answer decides where; a failed one leaves Jobs.

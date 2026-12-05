@@ -38,6 +38,10 @@
    margins. */
 .root[data-pane] {
   gap: 0;
+  /* Where a row's logo starts: rows are inset 12 and padded 14 (ui/JobRow),
+     so the title, chips and section labels share that edge (owner,
+     2026-12-05: "Jobs" sat 10 left of the logos). */
+  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
 }
 
 .root[data-pane] > .bar {
@@ -45,7 +49,7 @@
   z-index: 2;
   top: 0;
   height: var(--ui-desk-size-toolbar);
-  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  padding: 0 var(--ui-space-2) 0 var(--_edge);
   background: var(--ui-bg);
   gap: var(--ui-desk-space-2);
 }
@@ -63,7 +67,7 @@
 }
 
 .root[data-pane] > .head {
-  padding: var(--ui-space-3) var(--ui-size-gutter) 0;
+  padding: var(--ui-space-3) var(--_edge) 0;
   gap: var(--ui-space-3);
 }
 
@@ -93,17 +97,43 @@
 }
 
 .skeletonRow {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: var(--ui-space-3);
+  display: flex;
   align-items: center;
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border-block-end: 0.5px solid var(--ui-separator);
+  padding: var(--ui-space-3) var(--ui-size-gutter);
+  gap: var(--ui-space-3);
+}
+
+.root[data-pane] .skeletonRow {
+  padding-inline: var(--_edge);
+}
+
+.skeletonLogo {
+  width: var(--ui-size-logo);
+  height: var(--ui-size-logo);
+  flex: none;
+  border-radius: var(--ui-desk-radius-card);
+  background: var(--ui-fill);
 }
 
 .skeletonCopy {
   display: grid;
+  flex: 1;
   gap: var(--ui-space-2);
+}
+
+.skeletonLine {
+  width: 62%;
+  height: var(--ui-space-3);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+}
+
+.skeletonLine[data-width="1"] { width: 74%; }
+.skeletonLine[data-width="2"] { width: 52%; }
+
+.skeletonLine[data-short] {
+  width: 38%;
+  height: var(--ui-space-2);
 }
 
 /* Filter sheet. */
@@ -136,18 +166,36 @@
 
 /* The onboarding offer above the list. */
 .setup {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: var(--ui-space-3);
+  display: flex;
   align-items: center;
-  padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4);
-  border: 1px solid var(--ui-separator);
+  padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-desk-radius-panel);
-  background: var(--ui-bg-elev);
+  background: var(--ui-fill);
+  gap: var(--ui-space-3);
 }
 
 .setupIcon {
+  flex: none;
   color: var(--ui-accent);
+}
+
+.setupCopy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.setupTitle {
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.setupLine {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
 }
 
 /* The app's stale note: a quiet line, not a box. */

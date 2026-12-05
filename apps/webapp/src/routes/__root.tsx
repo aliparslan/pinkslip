@@ -57,6 +57,9 @@ function Root() {
           a mode is chosen in Appearance. */}
       <meta name="theme-color" media="(prefers-color-scheme: dark)" content={chromeColor.dark} />
       <meta name="theme-color" media="(prefers-color-scheme: light)" content={chromeColor.light} />
+      {/* Safari's own banner for the iPhone app across the top of the page
+          (owner, 2026-12-05); it opens the app when it's installed. */}
+      <meta name="apple-itunes-app" content="app-id=6775630865" />
     </head>
     <body>
       <TooltipProvider><ToastProvider><ErrorEffects /><NavigationEffects /><ThemeEffects /><SessionEffects /><PushEffects /><Shell><SessionGate><Outlet /></SessionGate></Shell><ApplicationReturnPrompt /><Commands /></ToastProvider></TooltipProvider>

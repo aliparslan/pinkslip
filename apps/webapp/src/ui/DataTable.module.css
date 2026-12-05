@@ -62,15 +62,16 @@
   }
 }
 
-/* Picked together: Matter's accent tint, 14%, 18% under the pointer. Last,
-   so it wins over the row's own fills. */
+/* Picked together: the open row's grey, the brighter one under the
+   pointer; the pink pick box says which (owner, 2026-12-05: the accent tint
+   went muddy maroon on dark). Last, so it wins over the row's own fills. */
 .table tbody tr[data-picked] td {
-  background: color-mix(in oklch, var(--ui-accent) 14%, transparent);
+  background: var(--ui-desk-selected);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :where(:root:not([data-list-keys])) .table tbody tr[data-picked]:hover td {
-    background: color-mix(in oklch, var(--ui-accent) 18%, transparent);
+    background: var(--ui-desk-selected-keys);
   }
 }
 

@@ -48,7 +48,7 @@ test("with auto-apply, Apply opens the prep sheet; answers save and the applicat
   });
 
   await page.goto(`/jobs/${smokeJob.id}`);
-  await page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Apply to Acme Corporation" });
   await expect(sheet.getByText("Needs you")).toBeVisible();
   await sheet.getByRole("button", { name: "No" }).click();
@@ -66,7 +66,7 @@ test("without auto-apply, Apply opens the posting directly", async ({ page }) =>
     window.open = ((url: string) => { (window as unknown as { opened: string[] }).opened.push(url); return null; }) as typeof window.open;
   });
   await page.goto(`/jobs/${smokeJob.id}`);
-  await page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual([smokeJob.url]);
   await page.getByRole("button", { name: "More job actions" }).click();
@@ -167,11 +167,11 @@ test("a Greenhouse job says Apply for me; pressing it starts a send that fills t
   await expect(page.getByRole("button", { name: "Saved. Remove from saved jobs" })).toBeVisible();
   await page.getByRole("button", { name: "Apply for me", exact: true }).click();
   await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });
-  await expect(page.getByRole("button", { name: /^Applying · / })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Opening the form|\d+ of \d+ filled)$/ })).toBeVisible();
   // Save goes once the job is in a send, as in the app.
   await expect(page.getByRole("button", { name: "Saved. Remove from saved jobs" })).toHaveCount(0);
   // The fill grows with the form.
-  await expect(page.getByRole("button", { name: /^Applying/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^(Opening the form|\d+ of \d+ filled|Sending to )/ })).toBeDisabled();
 });
 
 test("a running send shows how much of the form is filled, and can be stopped from the menu", async ({ page }) => {
@@ -179,7 +179,7 @@ test("a running send shows how much of the form is filled, and can be stopped fr
   await withSends(page, writes);
   await mockSends(page, { sends: [aSend()], writes });
   await page.goto(`/jobs/${smokeJob.id}`);
-  await expect(page.getByRole("button", { name: "Applying · 4 of 9 filled", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "4 of 9 filled", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "More ways to apply" })).toHaveCount(0);
   await page.getByRole("button", { name: "More job actions" }).click();
   await page.getByRole("menuitem", { name: "Stop applying" }).click();
@@ -210,7 +210,7 @@ test("a send that needs you asks its questions in the pane; answering posts them
   await send.click();
   await expect.poll(() => writes.find((write) => write.path === "/apply/sends/s1/answers")?.body)
     .toEqual({ answers: { q1: "No", q2: "I like the work." }, resend: true });
-  await expect(page.getByRole("button", { name: "Applying · 6 of 9 filled", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "6 of 9 filled", exact: true })).toBeVisible();
   await expect(asks).toHaveCount(0);
 });
 
@@ -255,7 +255,7 @@ test("with no resume for sends, Apply for me says so and opens Resume", async ({
 test("an account without auto-apply still sees Apply on the employer's site", async ({ page }) => {
   await installApiMocks(page);
   await page.goto(`/jobs/${smokeJob.id}`);
-  await expect(page.getByRole("button", { name: "Apply on Acme Corporation’s site", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Apply for me" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "More ways to apply" })).toHaveCount(0);
 });

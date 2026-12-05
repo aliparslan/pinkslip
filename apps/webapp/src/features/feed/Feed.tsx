@@ -4,7 +4,7 @@ import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, 
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
-import { Skeleton, Spinner, toast, VisuallyHidden } from "../../kit";
+import { Spinner, toast, VisuallyHidden } from "../../kit";
 import { Button as UiButton, ButtonLink, EmptyNote, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Text as UiText, Tooltip as UiTooltip } from "../../ui";
 import { JobList, type ListSection } from "../jobs/JobList";
 import { LiveSendsLine } from "../jobs/LiveSendsLine";
@@ -230,9 +230,14 @@ function SetupPrompt() {
     try { return localStorage.getItem(SETUP_DISMISSED) === "1"; } catch { return false; }
   });
   if (dismissed) return null;
+  // A quiet row on the list's fill (owner, 2026-12-05: the bordered card
+  // was the old kit's), its words at the desktop scale.
   return <div className={styles.setup}>
-    <Sparkle size={20} weight="fill" aria-hidden className={styles.setupIcon} />
-    <UiText role="subhead" weight="medium">Get jobs that fit you</UiText>
+    <Sparkle size={18} weight="fill" aria-hidden className={styles.setupIcon} />
+    <span className={styles.setupCopy}>
+      <span className={styles.setupTitle}>Get jobs that fit you</span>
+      <span className={styles.setupLine}>Your level, roles and places.</span>
+    </span>
     <ButtonLink variant="primary" size="small" render={(props) => <Link to="/welcome" {...props} />}>Set up</ButtonLink>
     <UiIconButton icon={X} label="Dismiss" look="quiet" onClick={() => {
       try { localStorage.setItem(SETUP_DISMISSED, "1"); } catch { /* still hides for now */ }
@@ -241,15 +246,15 @@ function SetupPrompt() {
   </div>;
 }
 
+/* Loading: rows the shape of the list's own, a logo tile and two lines. */
 function SkeletonRows() {
   return <div aria-hidden>
     {Array.from({ length: 6 }, (_, index) => <div key={index} className={styles.skeletonRow}>
-      <Skeleton width="24px" height="24px" />
-      <div className={styles.skeletonCopy}>
-        <Skeleton width="38%" height="var(--fs-2xs)" />
-        <Skeleton width="72%" height="var(--fs-base)" />
-        <Skeleton width="54%" height="var(--fs-xs)" />
-      </div>
+      <span className={styles.skeletonLogo} />
+      <span className={styles.skeletonCopy}>
+        <span className={styles.skeletonLine} data-width={index % 3} />
+        <span className={styles.skeletonLine} data-short="" />
+      </span>
     </div>)}
   </div>;
 }

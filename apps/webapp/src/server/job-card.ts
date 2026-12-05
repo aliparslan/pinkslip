@@ -2,21 +2,24 @@ import type { PublicJob } from "@pinkslip/domain/public-jobs";
 import { ImageResponse } from "workers-og";
 import interMedium from "@fontsource/inter/files/inter-latin-500-normal.woff?inline";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline";
-import interSemibold from "@fontsource/inter/files/inter-latin-600-normal.woff?inline";
-import mark from "../../public/brand/mark-small.svg?raw";
+import mark from "../../public/brand/mark.svg?raw";
 import { cardFacts, cardTitle } from "../features/job-detail/card-facts";
-import display from "./card/founders-grotesk-semibold.ttf?inline";
+import untitledMedium from "./card/untitled-sans-medium.otf?inline";
+import untitledRegular from "./card/untitled-sans-regular.otf?inline";
 
 /**
  * A job's link preview (owner, 2026-11-08, Paper "The job card, black, and
  * the mark everywhere"): black, the company's tile top left, the position as
  * the biggest thing, and the pay and place on one line under it, signed with
  * a small Pinkslip mark at its end (owner: top right competed with the
- * company's logo). The mark is the small one: in a chat it's about 16px. 1200×630, drawn the first time it's asked for and
- * kept at the edge for a day.
+ * company's logo). The mark is the full one, as on every page (owner,
+ * 2026-12-04: the small cut reads as the old slips). 1200×630, drawn the
+ * first time it's asked for and kept at the edge for a day.
  *
- * The display face's trial cut has no "$", "–" or "·", so the facts line is
- * Inter, and the title falls back to it for the punctuation it lacks.
+ * Set in Untitled Sans, Medium for the title and Regular for the facts, as
+ * the site and the app are (owner, 2026-12-05: no more Founders Grotesk).
+ * The trial cut lacks "$", "–" and "·", so each falls back to Inter at its
+ * weight for those.
  */
 
 const WIDTH = 1200;
@@ -75,9 +78,9 @@ function card(job: PublicJob, logo: { src: string; fills: boolean } | null): Nod
   return h("div", { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", width: WIDTH, height: HEIGHT, padding: "72px 80px 76px", background: FIELD } },
     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: 128, height: 128, borderRadius: 32, background: "#FFFFFF", overflow: "hidden" } }, tile),
     h("div", { style: { display: "flex", flexDirection: "column" } },
-      h("div", { style: { fontFamily: "Display, Punctuation", fontSize: 72, lineHeight: 1.06, letterSpacing: -0.7, color: "#FFFFFF" } }, cardTitle(job.title)),
+      h("div", { style: { fontFamily: "Title, TitleFallback", fontSize: 72, lineHeight: 1.06, letterSpacing: -1.1, color: "#FFFFFF" } }, cardTitle(job.title)),
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 20 } },
-        h("div", { style: { fontFamily: "Text", fontSize: 40, color: "#B6B6BD" } }, facts || " "),
+        h("div", { style: { fontFamily: "Text, TextFallback", fontSize: 40, color: "#B6B6BD" } }, facts || " "),
         h("img", { src: `data:image/svg+xml;base64,${btoa(mark)}`, width: 68, height: 68 }))));
 }
 
@@ -97,11 +100,11 @@ export async function jobCard(request: Request, api: Fetcher, ctx: ExecutionCont
     width: WIDTH,
     height: HEIGHT,
     fonts: [
-      { name: "Display", data: bytes(display), weight: 600, style: "normal" },
-      // The title's punctuation the trial cut lacks, at its weight: the
-      // title's second family.
-      { name: "Punctuation", data: bytes(interSemibold), weight: 600, style: "normal" },
-      { name: "Text", data: bytes(interRegular), weight: 400, style: "normal" },
+      { name: "Title", data: bytes(untitledMedium), weight: 500, style: "normal" },
+      // What the trial cut lacks, at each line's weight: its second family.
+      { name: "TitleFallback", data: bytes(interMedium), weight: 500, style: "normal" },
+      { name: "Text", data: bytes(untitledRegular), weight: 400, style: "normal" },
+      { name: "TextFallback", data: bytes(interRegular), weight: 400, style: "normal" },
       { name: "Letter", data: bytes(interMedium), weight: 500, style: "normal" },
     ],
   });

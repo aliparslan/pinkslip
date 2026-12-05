@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@pinkslip/core/api";
@@ -133,10 +133,20 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
   }, [status, job.id, queryClient]);
 
   const go = (dryRun: boolean) => void begin(job.id, company, dryRun);
-  const state: ApplyState | null = sendable
+  // Sending after Check first: the answers were already read, so the run
+  // that opens and fills the form again shows as sending from the start,
+  // not as "opening the form" a second time (owner, 2026-12-05).
+  const [afterCheck, setAfterCheck] = useState(false);
+  const sendNow = () => { setAfterCheck(true); go(false); };
+  const raw: ApplyState | null = sendable
     ? starting ? { kind: "opening" }
       : sendButtonState(send, company, Date.now(), Boolean(send && gettingCode.has(send.id))) ?? { kind: "applyForMe" }
     : null;
+  const state: ApplyState | null = afterCheck && raw && (raw.kind === "opening" || raw.kind === "applying")
+    ? { kind: "sending", company } : raw;
+  useEffect(() => {
+    if (afterCheck && raw && raw.kind !== "opening" && raw.kind !== "applying" && raw.kind !== "sending" && raw.kind !== "checked") setAfterCheck(false);
+  }, [afterCheck, raw]);
   // The send has gone out, though the job may not say applied yet: the stub
   // tears as soon as it does.
   const wentOut = send !== null && !send.dry_run && (send.status === "submitted" || send.status === "unconfirmed");
@@ -181,7 +191,7 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
     /** The job's newest send, for "What it sent". */
     latest,
     /** A real send now, from what Check first filled. */
-    sendNow: () => go(false),
+    sendNow,
     starting,
     /** What the pane asks of the person right now, if anything. */
     ask: asking ?? coding,

@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { BookmarkSimple } from "@phosphor-icons/react";
 import { SENDABLE_ATS } from "@pinkslip/domain/auto-apply";
 import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
-import { JobRow as Row, type JobRowDensity } from "../../ui";
+import { IconButton, JobRow as Row, type JobRowDensity } from "../../ui";
 import { extractSalaryFromHtml } from "./job-content";
 import type { JobOrigin, JobRowActions, JobRowJob } from "./JobRow";
 import { hasRowMenu, RowMenu } from "./RowMenu";
@@ -90,6 +91,15 @@ export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark,
           onOpen?.(job);
         }} />}
     />
-    {menu && <div className={styles.accessory}><RowMenu job={job} viewed={Boolean(viewed)} actions={actions} leave={leave} /></div>}
+    {menu && <div className={styles.accessory}>
+      {/* Save on hover, beside the menu (owner, 2026-12-05); a pointer only,
+          since touch keeps the menu alone. */}
+      {(actions.onSave || actions.onUnsave) && <span className={styles.hoverSave}>
+        <IconButton icon={BookmarkSimple} look="quiet" on={Boolean(job.saved)} aria-pressed={Boolean(job.saved)}
+          label={job.saved ? `Remove ${job.title} from saved` : `Save ${job.title}`}
+          onClick={() => (job.saved ? actions.onUnsave && leave(actions.onUnsave) : actions.onSave?.(job))} />
+      </span>}
+      <RowMenu job={job} viewed={Boolean(viewed)} actions={actions} leave={leave} />
+    </div>}
   </div>;
 }

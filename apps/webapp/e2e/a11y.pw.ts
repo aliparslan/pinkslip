@@ -20,7 +20,9 @@ for (const [width, scheme] of [[390, "light"], [1280, "light"], [1280, "dark"]] 
   test(`every screen passes axe at ${width}px, ${scheme}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ colorScheme: scheme });
+    // Pages at rest: entrances fade content in, and axe measuring a half-faded
+    // page reports contrast faults that aren't there (seen on /welcome).
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await installApiMocks(page);
     await page.route("**/api/v2/me", (route) => route.fulfill(json({
       user: { id: "a1", name: "Avery", role: "admin", created_at: "2026-01-01" }, session: { state: "authenticated" },

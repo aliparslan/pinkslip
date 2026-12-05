@@ -23,12 +23,18 @@
   inset-inline-end: var(--ui-space-1);
 }
 
+/* Save on hover is a pointer's; touch keeps the menu alone. */
+.hoverSave {
+  display: none;
+}
+
 /* On one line the menu is centred on the row. */
 @container joblines (min-width: 560px) {
   .root:not([data-density="app"]) > .accessory {
     inset-block: 0;
-    display: grid;
+    display: flex;
     align-items: center;
+    gap: var(--ui-desk-space-2);
   }
 }
 
@@ -38,9 +44,10 @@
   .root[data-density="two"] > .accessory {
     inset-block: 0 calc(var(--ui-desk-space-2) / 2);
     inset-inline-end: var(--ui-space-3);
-    display: grid;
+    display: flex;
     align-items: center;
     padding-inline: var(--ui-space-1);
+    gap: var(--ui-desk-space-2);
   }
 }
 
@@ -68,11 +75,7 @@
   }
 
   .root:has([data-picked]) {
-    --_tint: color-mix(in oklch, var(--ui-accent) 18%, transparent);
-  }
-
-  .root:has([data-picked][aria-current]) {
-    --_tint: color-mix(in oklch, var(--ui-accent) 25%, transparent);
+    --_tint: var(--ui-desk-selected-keys);
   }
 
   .accessory {
@@ -99,13 +102,21 @@
     pointer-events: none;
   }
 
+  .hoverSave {
+    display: contents;
+  }
+
+  /* Shown while the row is pointed at, its menu is open, or a key has put
+     focus in it. Not merely focused: a menu closed by the pointer hands
+     focus back to its button, which left the actions and their fade drawn
+     over a row no longer tinted (owner, 2026-12-05). */
   :where(:root:not([data-list-keys])) .root:hover > .accessory,
-  :where(:root:not([data-list-keys])) .root:focus-within > .accessory,
+  :where(:root:not([data-list-keys])) .root:has(:focus-visible) > .accessory,
   .accessory:has([data-popup-open]) {
     opacity: 1;
   }
 
-  :where(:root:not([data-list-keys])) .root[data-menu]:is(:hover, :focus-within) [data-row-end],
+  :where(:root:not([data-list-keys])) .root[data-menu]:is(:hover, :has(:focus-visible)) [data-row-end],
   .root[data-menu]:has([data-popup-open]) [data-row-end] {
     visibility: hidden;
   }

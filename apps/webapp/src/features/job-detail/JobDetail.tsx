@@ -96,6 +96,7 @@ export function JobDetail() {
     return <PageLoading label="Loading job" />;
   }
   return <JobView job={job} from={from} full={Boolean(personal.data ?? publicJob.data)}
+    ownCopy={!access.personal || Boolean(personal.data)}
     pendingDescription={Boolean(personal.data?.content_pending && !personal.data.description && personal.isFetching)}
     onRetryDescription={() => void (access.personal ? personal.refetch() : publicJob.refetch())}
     leave={() => {
@@ -113,6 +114,9 @@ interface JobViewProps {
   from?: JobOrigin;
   /** False while only a list row's summary is known. */
   full: boolean;
+  /** Signed in, the person's own copy of the job has arrived (a visitor's
+   * public copy is already final). */
+  ownCopy: boolean;
   pendingDescription: boolean;
   onRetryDescription: () => void;
   leave: () => void;
@@ -123,7 +127,7 @@ interface JobViewProps {
   outreachThread?: string;
 }
 
-function JobView({ job, from, full, pendingDescription, onRetryDescription, leave, navigateTo, access, promote, outreachThread }: JobViewProps) {
+function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescription, leave, navigateTo, access, promote, outreachThread }: JobViewProps) {
   const navigate = useNavigate();
   const save = useSaveJob();
   const unsave = useUnsaveJob();
@@ -136,7 +140,10 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   const [confirmBlock, setConfirmBlock] = useState(false);
   const { previous, next } = useNeighbours(job.id);
   const track = useTrack();
-  const features = useSession().data?.me?.features;
+  const session = useSession();
+  const features = session.data?.me?.features;
+  // Until the session is known, Apply can't say whether it's Apply for me.
+  const applyPending = access.state === undefined || session.isPending;
   const autoApply = access.personal && Boolean(features?.auto_apply_enabled);
   // Sending is its own switch (admins only while it's proven): without it,
   // Apply for me is the preparation sheet, not a send the API would refuse.
@@ -148,7 +155,12 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
   const [emailing, setEmailing] = useState(requestedThread !== null);
   useEffect(() => { if (requestedThread) setEmailing(true); }, [requestedThread]);
 
-  const profile = usePreferences(access.personal).data?.search_profile;
+  const preferences = usePreferences(access.personal);
+  const profile = preferences.data?.search_profile;
+  // The ticket waits for the person's own copy and saved search, so "via
+  // Greenhouse" and their place first don't pop in after it shows (owner,
+  // 2026-12-05); it keeps its room meanwhile and fades in once.
+  const factsReady = ownCopy && (!access.personal || !preferences.isPending);
   // Beside the list (owner, 2026-11-29) the ticket is as wide as the
   // reading column, so its facts sit in one row of four with the places
   // under them; alone on a phone it keeps the app's rows.
@@ -312,7 +324,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
       <MenuItem icon={Prohibit} tone="danger" onSelect={() => setConfirmBlock(true)}>Block for everyone</MenuItem>
     </>}
   </Menu>;
-  const applyButton = (size: "large" | "small") => <ApplyButton size={size} state={applyState} saved={saved} onSave={access.canRead ? toggleSave : undefined}
+  const applyButton = (size: "large" | "small") => <ApplyButton size={size} state={applyState} saved={saved} pending={applyPending} onSave={access.canRead ? toggleSave : undefined}
             onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
             onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
             describedBy={closed || !job.url ? "application-status" : undefined} />;
@@ -338,7 +350,7 @@ function JobView({ job, from, full, pendingDescription, onRetryDescription, leav
 
       {wide && statusLine}
 
-      <div className={styles.ticket}><Ticket rows={rows} stub={ticketStub(asJob)} torn={applied || flow.wentOut} /></div>
+      <div className={styles.ticket} data-waiting={factsReady ? undefined : ""}><Ticket rows={rows} stub={ticketStub(asJob)} torn={applied || flow.wentOut} /></div>
 
       {fits.length > 0 && <p className={styles.fits}>
         <CheckCircle size={18} aria-hidden />

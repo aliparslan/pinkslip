@@ -9,9 +9,14 @@ declare const styles: {
   readonly "salary": string;
   readonly "search": string;
   readonly "setup": string;
+  readonly "setupCopy": string;
   readonly "setupIcon": string;
+  readonly "setupLine": string;
+  readonly "setupTitle": string;
   readonly "sheetActions": string;
   readonly "skeletonCopy": string;
+  readonly "skeletonLine": string;
+  readonly "skeletonLogo": string;
   readonly "skeletonRow": string;
   readonly "spacer": string;
   readonly "stale": string;

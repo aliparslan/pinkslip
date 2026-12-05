@@ -22,6 +22,10 @@ export interface ApplyButtonProps {
   /** `small` for a toolbar: the capsule sizes to its words, 30 high, as the
    * small Button. `large` fills its row at the app's 50. */
   size?: "large" | "small";
+  /** What the button will say isn't known yet (the session is loading): it
+   * keeps its room unseen rather than saying "Apply" and then changing
+   * (owner, 2026-12-05). */
+  pending?: boolean;
 }
 
 /** Pink when the next move is yours; gray while Pinkslip is doing it or it's done. */
@@ -32,19 +36,20 @@ const WORKING: ReadonlySet<ApplyState["kind"]> = new Set(["applyForMe", "queued"
 /** Save goes once a job is queued or applied: it's in Tracker by then. */
 const hasSave = (state: ApplyState) => state.kind === "apply" || state.kind === "applyForMe";
 
-/** The words are the app's (apps/native/src/ui/ApplyButton.tsx); plain Apply
- * says where it goes, since on the website it leaves Pinkslip. */
+/** The words are the app's (apps/native/src/ui/ApplyButton.tsx). */
 function words(state: ApplyState): string {
   switch (state.kind) {
     case "apply":
       if (state.closed) return "Listing closed";
       if (state.noLink) return "Link unavailable";
-      return state.company ? `Apply on ${state.company}’s site` : "Apply";
+      // Just "Apply" (owner, 2026-12-05); the link itself says where it goes.
+      return "Apply";
     case "applyForMe": return "Apply for me";
     case "queued": return state.ahead > 0 ? `Queued · ${state.ahead} ahead` : "Queued · next";
-    case "opening": return "Applying · opening the form";
-    case "applying": return `Applying · ${state.filled} of ${state.of} filled`;
-    case "sending": return `Applying · sending to ${state.company}`;
+    // The bot mark already says Pinkslip is applying (owner, 2026-12-05).
+    case "opening": return "Opening the form";
+    case "applying": return `${state.filled} of ${state.of} filled`;
+    case "sending": return `Sending to ${state.company}`;
     case "needsYou": return `Answer ${state.questions} question${state.questions === 1 ? "" : "s"} to finish`;
     case "checked": return "Review and send";
     case "code": return "Enter Greenhouse's code";
@@ -86,16 +91,16 @@ const BotGlyph = ({ size }: { size?: number }) => <BotMark size={size} />;
  * yours (Apply, Apply for me, Answer); everything Pinkslip is doing for you is
  * gray, and fills across as the form does. Save sits beside it until the job
  * is queued or applied, as in the app. Apply for me carries a caret with
- * Check first and Apply myself. On the website plain Apply says where it
- * goes, since it leaves Pinkslip for the employer's site (owner, 2026-11-13).
+ * Check first and Apply myself. Plain Apply opens the employer's site; it
+ * once said so in its words, now just "Apply" (owner, 2026-12-05).
  */
-export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy, size = "large" }: ApplyButtonProps) {
+export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy, size = "large", pending = false }: ApplyButtonProps) {
   const pink = isPink(state);
   const label = words(state);
   const share = filledShare(state);
   const live = state.kind === "apply" ? pink && Boolean(onPress) : Boolean(onPress);
   const caret = state.kind === "applyForMe" && onApplyMyself;
-  return <div className={styles.row} data-size={size}>
+  return <div className={styles.row} data-size={size} data-pending={pending || undefined} aria-busy={pending || undefined}>
     {hasSave(state) && onSave && <Button size={size} icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
       aria-label={saved ? "Saved. Remove from saved jobs" : "Save job"} onClick={onSave}>{saved ? "Saved" : "Save"}</Button>}
     <div className={styles.capsule} data-pink={pink || undefined} data-quiet={state.kind === "apply" && !pink || undefined}

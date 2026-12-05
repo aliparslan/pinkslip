@@ -140,3 +140,8 @@
     transition: none;
   }
 }
+
+/* Until the session says what the button is, it holds its room unseen. */
+.row[data-pending] {
+  visibility: hidden;
+}

@@ -38,6 +38,12 @@
   }
 }
 
+/* A signed-in browser on its way to Jobs or Today (public/theme.js): the
+   landing page isn't shown first. */
+:where(:root[data-leaving]) .page {
+  visibility: hidden;
+}
+
 /* Every block shares one width and gutter. */
 .main > section,
 .footer {
