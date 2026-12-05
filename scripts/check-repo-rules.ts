@@ -83,6 +83,26 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+const TAG_STRIP = /<\[\^>\][+*]?/;
+
+/** A function that removes tags before `&lt;` becomes `<` keeps the escaped
+ * tags as text. `flattenHtml` decodes first. */
+export function checkFlattenOrder(path: string, source: string): string[] {
+  const errors: string[] = [];
+  const starts = [...source.matchAll(/(?:^|\n)(?:export )?(?:async )?function |\n(?:export )?const \w+ = /g)].map((match) => match.index ?? 0);
+  const chunks = starts.length > 0 ? starts.map((start, index) => source.slice(start, starts[index + 1] ?? source.length)) : [source];
+  for (const chunk of chunks) {
+    const tag = TAG_STRIP.exec(chunk);
+    if (!tag || tag.index === undefined) continue;
+    const lt = chunk.indexOf("&lt;");
+    const decodes = /&(?:amp|nbsp|quot|apos|#39);/.test(chunk) || /decodeEntities\(/.test(chunk);
+    if (lt === -1 ? decodes : lt > tag.index) {
+      errors.push(`${path}: decode &lt; before stripping tags; use flattenHtml from shared/html-text`);
+    }
+  }
+  return errors;
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -112,6 +132,9 @@ function main() {
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const dir of ["worker", "apps", "packages", "shared"]) {
+    for (const file of files(join(root, dir), source)) errors.push(...checkFlattenOrder(rel(file), readFileSync(file, "utf8")));
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
