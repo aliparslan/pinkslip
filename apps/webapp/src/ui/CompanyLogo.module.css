@@ -36,10 +36,23 @@
   inset: 0;
 }
 
+/* A mark, a circle or a wordmark: inset on the white tile, as the app's 80%. */
 .image {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+/* A full square: it fills the tile with nothing white beneath, so its
+   clipped edge shows no white rim (Crusoe, Stripe, Twilio). */
+.tile[data-fills] {
+  background: none;
+}
+
+.tile[data-fills] > .image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .letter {

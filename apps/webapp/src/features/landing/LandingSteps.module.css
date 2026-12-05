@@ -372,36 +372,46 @@
 }
 
 .alert {
-  display: flex;
-  width: min(100%, calc(var(--ui-desk-size-list-pane) * 0.95));
-  align-items: center;
   position: absolute;
   z-index: 1;
   top: 0;
   /* Clear of the card's Example label at the right end of its bar. */
   right: calc(var(--ui-space-10) * 3);
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border-radius: var(--ui-desk-radius-panel);
-  background: color-mix(in oklch, var(--ui-desk-raised) 86%, transparent);
-  box-shadow: 0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 10%, transparent), 0 16px 36px -16px oklch(0 0 0 / 0.35);
+  display: flex;
+  width: min(100%, calc(var(--ui-desk-size-list-pane) * 0.95));
+  box-sizing: border-box;
+  align-items: center;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in oklch, var(--ui-desk-raised) 72%, transparent);
+  box-shadow:
+    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 10%, transparent),
+    0 18px 44px -18px oklch(0 0 0 / 0.4);
   gap: var(--ui-space-3);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px) saturate(180%);
 }
 
+/* The app's own icon, at iOS's notification size with its corner. */
 .alertIcon {
-  display: grid;
-  width: var(--ui-space-8);
-  height: var(--ui-space-8);
+  width: calc(var(--ui-space-10) - var(--ui-desk-space-2));
+  height: calc(var(--ui-space-10) - var(--ui-desk-space-2));
   flex-shrink: 0;
-  border-radius: var(--ui-desk-radius-row);
-  background: var(--ui-accent-fill);
-  color: var(--ui-accent-ink);
-  place-items: center;
+  border-radius: var(--ui-desk-radius-card);
 }
 
 .alertCopy {
   display: grid;
   min-width: 0;
+  flex: 1;
+}
+
+.alertHead {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-tip-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-tip-line);
 }
 
 .alertTitle {
@@ -453,14 +463,34 @@
   line-height: var(--ui-desk-type-meta-line);
 }
 
-/* A narrow window: the heading over the steps, no index. */
+/* A narrow window: the heading over the steps, no index; the heading is
+   then the section's own, at the headline's size. */
 @media (max-width: 56.249rem) {
   .layout {
+    gap: calc(var(--ui-space-10) * 1.5);
     grid-template-columns: minmax(0, 1fr);
   }
 
   .aside {
     position: static;
+  }
+
+  .title {
+    color: var(--ui-ink);
+    font-size: var(--ui-desk-type-heading-size);
+    letter-spacing: -0.015em;
+    line-height: var(--ui-desk-type-heading-line);
+  }
+
+  /* The alert above its card, not over a corner there's no room for. */
+  .today {
+    gap: var(--ui-space-3);
+    padding: 0;
+  }
+
+  .alert {
+    position: static;
+    width: 100%;
   }
 
   .index {
@@ -477,5 +507,17 @@
 
   .sentSide {
     border: 0;
+  }
+}
+
+/* A phone: Tracker keeps who and where it stands. */
+@media (max-width: 40rem) {
+  .table th:nth-child(n + 3),
+  .table td:nth-child(n + 3) {
+    display: none;
+  }
+
+  .table th:nth-child(1) {
+    width: 50%;
   }
 }

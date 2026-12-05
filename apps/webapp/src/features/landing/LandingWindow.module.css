@@ -134,6 +134,7 @@
   color: var(--ui-ink);
   font-size: var(--ui-desk-type-heading-size);
   font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: var(--ui-desk-type-heading-line);
   text-wrap: balance;
 }
@@ -175,7 +176,8 @@
   margin: 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-reading-line);
+  /* 22 under 14: a reading line for a paragraph, not the page's 26. */
+  line-height: calc(var(--ui-desk-type-base-line) + var(--ui-desk-space-2));
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
 }

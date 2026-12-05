@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Bell, FileText } from "@phosphor-icons/react";
+import { FileText } from "@phosphor-icons/react";
 import type { PublicJobSummary } from "@pinkslip/domain/public-jobs";
 import { CompanyLogo, DateTile, StageMark, type StageMarkKind } from "../../ui";
 import { useFreshJobs } from "./LandingWindow";
@@ -128,9 +128,12 @@ function SentSample() {
 
 function TodaySample({ alert, company }: { alert?: PublicJobSummary; company?: Company }) {
   return <div className={styles.today}>
+    {/* An alert as iOS shows it: the app's own icon, its name and the time,
+        then what happened. */}
     {alert && <div className={styles.alert}>
-      <span className={styles.alertIcon}><Bell size={16} weight="fill" aria-hidden /></span>
+      <img className={styles.alertIcon} src="/icons/apple-touch-icon-180.png" alt="" width={38} height={38} />
       <span className={styles.alertCopy}>
+        <span className={styles.alertHead}><span>Pinkslip</span><span>now</span></span>
         <span className={styles.alertTitle}>New job at {alert.company_name}</span>
         <span className={styles.alertText}>{alert.title}</span>
       </span>

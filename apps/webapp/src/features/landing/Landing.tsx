@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { CaretDown, MagnifyingGlass } from "@phosphor-icons/react";
 import { ButtonLink, Kbd } from "../../ui";
+import { AppleMark } from "../account/AppleMark";
 import { BrandMark } from "../shell/BrandMark";
 import { LandingSteps } from "./LandingSteps";
 import { LandingWindow } from "./LandingWindow";
@@ -100,7 +101,7 @@ export function Landing() {
           <p className={styles.lede}>Real jobs from companies’ own career pages, and the tools to apply, track and follow up.</p>
           <div className={styles.actions}>
             <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
-            <ButtonLink variant="secondary" render={(props) => <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...props} />}>Get the iPhone app</ButtonLink>
+            <ButtonLink variant="secondary" icon={AppleMark} render={(props) => <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...props} />}>Get the iPhone app</ButtonLink>
           </div>
         </div>
         <LandingWindow />
@@ -125,7 +126,7 @@ export function Landing() {
 
       <section className={styles.band} aria-labelledby="landing-closing">
         <h2 id="landing-closing" className={styles.bandTitle}>Start with the jobs. <span className={styles.bandRest}>No account needed.</span></h2>
-        <ButtonLink variant="secondary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+        <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
       </section>
     </main>
 

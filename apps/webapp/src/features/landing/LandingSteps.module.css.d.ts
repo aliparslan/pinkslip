@@ -2,6 +2,7 @@
 declare const styles: {
   readonly "alert": string;
   readonly "alertCopy": string;
+  readonly "alertHead": string;
   readonly "alertIcon": string;
   readonly "alertText": string;
   readonly "alertTitle": string;
