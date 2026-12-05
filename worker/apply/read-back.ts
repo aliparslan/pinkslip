@@ -103,6 +103,20 @@ function sameNumber(wanted: string, shown: string): boolean {
   return Number.isFinite(want) && want === number(shown) ? true : plain(wanted) === plain(shown);
 }
 
+/** A phone country option ends with its dial code ("United States +1",
+ * "United Kingdom (+44)") and the closed control shows that code alone.
+ * The code has to be the whole display: a shorter name, a trailing word, or
+ * another country's label is a different answer. */
+function sameOption(expected: string, shown: string): boolean {
+  const want = norm(expected);
+  const have = norm(shown);
+  if (have === want) return true;
+  const tail = want.match(/\s(\+\d{1,4}|\(\+\d{1,4}\))$/)?.[1];
+  if (!tail) return false;
+  const code = tail.replace(/[()]/g, "");
+  return have === tail || have === code;
+}
+
 /** Whether a filled control shows what its step put there. */
 export function showsWanted(step: FillStep, shown: string | string[], options: string[]): boolean {
   const wanted = list(step.value);
@@ -115,13 +129,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? sameOption(expected, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? sameOption(expected, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));

@@ -39,6 +39,26 @@ describe("reading an answer back", () => {
     expect(shows("email", "Ali@Example.com", "ali@example.com")).toBe(true);
   });
 
+  it("reads a phone country that closed to its dial code, and not a different country", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    // Greenhouse lists "United States +1" and then shows "+1". Canada shares
+    // the code; the display is still the option that was picked.
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("select", "United States", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("select", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom (+44)", "+44", ["Canada +1", "United Kingdom (+44)"])).toBe(true);
+    expect(shows("combobox", "United Kingdom (+44)", "(+44)", ["Canada +1", "United Kingdom (+44)"])).toBe(true);
+    // A different code, the other country's full label, or a piece of the name.
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "United", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "1", countries)).toBe(false);
+    expect(shows("select", "Bachelor's", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+    // A plain box that kept only the code cut the answer short.
+    expect(shows("text", "United States +1", "+1")).toBe(false);
+  });
+
   it("counts the option the filler would pick as right, and another as wrong", () => {
     const degrees = ["Bachelor's Degree", "Master's Degree"];
     expect(bestOption(degrees, "Bachelor's")).toBe("Bachelor's Degree");
@@ -95,6 +115,15 @@ describe("misreads", () => {
     expect(misreads(steps, controls)).toEqual([
       { ref: "b", label: "Label b", wanted: "04/2027", shown: "04/2072" },
       { ref: "f", label: "Label f", wanted: "Yes", shown: "No" },
+    ]);
+  });
+
+  it("leaves a phone country that shows its dial code off the list", () => {
+    const countries = ["Canada +1", "United States +1"];
+    const steps: FillStep[] = [{ ref: "p5", kind: "combobox", value: "United States +1" }];
+    expect(misreads(steps, [control("p5", "combobox", "+1", countries)])).toEqual([]);
+    expect(misreads(steps, [control("p5", "combobox", "Canada +1", countries)])).toEqual([
+      { ref: "p5", label: "Label p5", wanted: "United States +1", shown: "Canada +1" },
     ]);
   });
 });
