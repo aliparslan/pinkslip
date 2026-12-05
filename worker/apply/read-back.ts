@@ -57,6 +57,24 @@ export function bestOption(options: string[], wanted: string): string | undefine
 /** A suggestion or option that could be the one picked for this answer. */
 const couldBe = (wanted: string, shown: string) => bestOption([shown], wanted) !== undefined;
 
+/** The dial code a phone-country option ends with ("United States +1" → "+1"). */
+const dialCode = (label: string) => norm(label).match(/(?:^|\s)(\+\d[\d\s-]*)$/)?.[1];
+
+/** The picked option, or only the dial code it ends with. Greenhouse's country
+ * control lists "United States +1" and, once picked, shows "+1". A code the
+ * answer itself names has to be that same code, and a loose overlap ("1",
+ * "states") is not that option. */
+function sameChoice(expected: string, wanted: string, shown: string): boolean {
+  if (norm(shown) === norm(expected)) return true;
+  const code = dialCode(expected);
+  if (code === undefined || norm(shown) !== code) return false;
+  const asked = dialCode(wanted);
+  if (asked !== undefined) return asked === code;
+  const want = norm(wanted);
+  const have = norm(expected);
+  return have.startsWith(want) || want.startsWith(have);
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** A date's numbers, months as numbers and years as their last two digits,
@@ -115,13 +133,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? sameChoice(expected, wanted[0]!, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? sameChoice(expected, value, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));

@@ -39,6 +39,33 @@ describe("reading an answer back", () => {
     expect(shows("email", "Ali@Example.com", "ali@example.com")).toBe(true);
   });
 
+  it("reads a phone country that shows only its dial code as the country that was picked", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358", "Bahamas +1242"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("select", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("combobox", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("combobox", "Bahamas +1242", "+1242", countries)).toBe(true);
+    // The name alone still resolves to that option, whose code is what's on screen.
+    expect(shows("combobox", "United States", "+1", countries)).toBe(true);
+    // Another country, another code, or a longer code that only begins with it.
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "American Samoa +1", ["United States +1", "American Samoa +1"])).toBe(false);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United Kingdom +44", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+1242", countries)).toBe(false);
+    expect(shows("combobox", "Bahamas +1242", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +44", "+1", countries)).toBe(false);
+    // Not the dial code: the country name, a loose overlap, a plain text box, no options.
+    expect(shows("combobox", "United States +1", "United States", countries)).toBe(false);
+    expect(shows("combobox", "1", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+1", [])).toBe(false);
+    expect(shows("text", "United States +1", "+1")).toBe(false);
+    // A suffix that isn't a dial code is still a different answer.
+    expect(shows("select", "Bachelor's Degree", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+    expect(shows("buttons", "Yes", "Yes, I am", ["Yes", "Yes, I am"])).toBe(false);
+  });
+
   it("counts the option the filler would pick as right, and another as wrong", () => {
     const degrees = ["Bachelor's Degree", "Master's Degree"];
     expect(bestOption(degrees, "Bachelor's")).toBe("Bachelor's Degree");
@@ -95,6 +122,15 @@ describe("misreads", () => {
     expect(misreads(steps, controls)).toEqual([
       { ref: "b", label: "Label b", wanted: "04/2027", shown: "04/2072" },
       { ref: "f", label: "Label f", wanted: "Yes", shown: "No" },
+    ]);
+  });
+
+  it("does not flag a phone country control that shows the picked country's dial code", () => {
+    const countries = ["Canada +1", "United States +1"];
+    const steps: FillStep[] = [{ ref: "p5", kind: "combobox", value: "United States +1" }];
+    expect(misreads(steps, [control("p5", "combobox", "+1", countries)])).toEqual([]);
+    expect(misreads(steps, [control("p5", "combobox", "Canada +1", countries)])).toEqual([
+      { ref: "p5", label: "Label p5", wanted: "United States +1", shown: "Canada +1" },
     ]);
   });
 });
