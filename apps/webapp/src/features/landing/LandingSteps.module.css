@@ -1,0 +1,481 @@
+/* The steps laid out as Questions is: the heading and the steps' names on
+   the left, staying in view; on the right each step's claim at the
+   headline's size, then the part of Pinkslip that does it, on the page
+   itself with the hero window's shadow. */
+.layout {
+  display: grid;
+  align-items: start;
+  gap: var(--ui-space-8);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.aside {
+  position: sticky;
+  top: calc(var(--ui-desk-size-toolbar) + var(--ui-space-10));
+  display: grid;
+  gap: var(--ui-space-6);
+}
+
+/* The column's label, not a second headline beside the steps'. */
+.title {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+  text-wrap: balance;
+}
+
+.index {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-1);
+  list-style: none;
+}
+
+.indexLink {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 400;
+  gap: var(--ui-space-3);
+  line-height: var(--ui-desk-type-title-line);
+  text-decoration: none;
+  transition: color var(--ui-desk-motion-hover) ease-out;
+}
+
+.indexLink[aria-current] {
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+
+.indexLink .number {
+  color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .indexLink:hover {
+    color: var(--ui-ink-2);
+  }
+}
+
+.indexLink:focus-visible {
+  border-radius: var(--ui-desk-radius-key);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--ui-space-10) * 3);
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--ui-space-2);
+  scroll-margin-block-start: calc(var(--ui-desk-size-toolbar) + var(--ui-space-10));
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.number {
+  color: var(--ui-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.heading {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-heading-size);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: var(--ui-desk-type-heading-line);
+  text-wrap: balance;
+}
+
+.rest {
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-reading-size);
+  line-height: var(--ui-desk-type-reading-line);
+  text-wrap: pretty;
+}
+
+.picture {
+  display: grid;
+  min-width: 0;
+  margin-block-start: var(--ui-space-8);
+}
+
+/* The product's own surface, whole, with the hero window's shadow. */
+.card {
+  width: 100%;
+  overflow: hidden;
+  border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
+  border-radius: var(--ui-desk-radius-card);
+  background: var(--ui-bg);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 24px 64px -24px oklch(0 0 0 / 0.28);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+/* Apply, the step only Pinkslip has: the whole column. */
+.wide {
+  max-width: none;
+}
+
+.cardBar {
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ui-space-4);
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+
+.example {
+  padding: var(--ui-desk-space-2) var(--ui-desk-space-6);
+  border-radius: var(--ui-desk-radius-item);
+  background: var(--ui-fill);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-tip-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-tip-line);
+}
+
+.quiet {
+  color: var(--ui-ink-3);
+}
+
+/* 01: today's companies as tiles with depth and light. */
+.gems {
+  position: relative;
+  width: 100%;
+  height: calc(var(--ui-space-10) * 5.5);
+}
+
+/* Dark: no light edge on the tiles; the page carries them. */
+:where(:root[data-mode="dark"]) .gem {
+  box-shadow:
+    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 16%, transparent),
+    0 18px 30px -14px oklch(0 0 0 / 0.6);
+}
+
+:where(:root[data-mode="dark"]) .gem::after {
+  display: none;
+}
+
+.gem {
+  position: absolute;
+  display: grid;
+  padding: var(--ui-desk-space-6);
+  border-radius: var(--ui-desk-radius-panel);
+  /* intentional: the tile's own light, top to bottom, so it reads as an object */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  background: linear-gradient(160deg, color-mix(in oklch, var(--ui-bg) 92%, white) 0%, var(--ui-bg) 55%, color-mix(in oklch, var(--ui-ink) 6%, var(--ui-bg)) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 70%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--ui-ink) 10%, transparent),
+    0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 12%, transparent),
+    0 18px 30px -14px oklch(0 0 0 / 0.35),
+    0 4px 8px -4px oklch(0 0 0 / 0.2);
+  transition: transform var(--ui-desk-motion-hover) var(--ui-desk-motion-enter);
+  --_logo: calc(var(--ui-space-10) * 1.4);
+}
+
+/* Light across the top of each tile. */
+.gem::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ui-desk-radius-panel);
+  /* intentional: a sheen across the top of the tile */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  background: linear-gradient(170deg, color-mix(in oklch, white 38%, transparent) 0%, transparent 38%);
+  content: "";
+  pointer-events: none;
+}
+
+.gem:nth-child(1) { inset-block-start: 8%; inset-inline-start: 6%; transform: rotate(-8deg); }
+.gem:nth-child(2) { inset-block-start: 2%; inset-inline-start: 30%; transform: rotate(5deg); }
+.gem:nth-child(3) { inset-block-start: 12%; inset-inline-start: 55%; transform: rotate(-4deg); }
+.gem:nth-child(4) { inset-block-start: 4%; inset-inline-start: 79%; transform: rotate(9deg); }
+.gem:nth-child(5) { inset-block-start: 52%; inset-inline-start: 16%; transform: rotate(6deg); }
+.gem:nth-child(6) { inset-block-start: 58%; inset-inline-start: 43%; transform: rotate(-7deg); }
+.gem:nth-child(7) { inset-block-start: 50%; inset-inline-start: 68%; transform: rotate(3deg); }
+
+@media (hover: hover) and (pointer: fine) {
+  .gem:hover {
+    transform: translateY(calc(-1 * var(--ui-space-1))) rotate(0deg);
+  }
+}
+
+/* 02: Tracker, as its table. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+  table-layout: fixed;
+}
+
+.table th {
+  height: var(--ui-desk-size-control);
+  padding: 0 var(--ui-space-4);
+  border-block: 0.5px solid var(--ui-separator);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  text-align: start;
+}
+
+.table td {
+  overflow: hidden;
+  height: var(--ui-desk-size-list-row);
+  padding: 0 var(--ui-space-4);
+  border-block-end: 0.5px solid var(--ui-separator);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table th:nth-child(1) {
+  width: 30%;
+}
+
+.table th:nth-child(2) {
+  width: 28%;
+}
+
+.table th:nth-child(3) {
+  width: 14%;
+}
+
+.who,
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-weight: 500;
+}
+
+.stage {
+  font-weight: 400;
+}
+
+/* 03: the sent record, proof and file beside the answers. */
+.sent {
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.sentSide {
+  border-inline-end: 0.5px solid var(--ui-separator);
+}
+
+.blockLabel {
+  margin: 0;
+  padding: var(--ui-space-1) var(--ui-space-4) var(--ui-space-2);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+.proof {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--ui-space-4) var(--ui-space-3);
+  gap: var(--ui-space-2);
+  list-style: none;
+}
+
+.proof li {
+  display: flex;
+  align-items: center;
+  color: var(--ui-ink-2);
+  gap: var(--ui-space-2);
+}
+
+.proof li[data-now] {
+  color: var(--ui-ink);
+  font-weight: 500;
+}
+
+.dot {
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-ink-4);
+}
+
+.proof li[data-now] .dot {
+  background: var(--ui-good);
+}
+
+.when {
+  margin-inline-start: auto;
+  color: var(--ui-ink-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--ui-space-4) var(--ui-space-5);
+  color: var(--ui-ink);
+  gap: var(--ui-space-2);
+}
+
+.answers {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: var(--ui-space-1) var(--ui-space-4) var(--ui-space-5);
+  gap: var(--ui-space-3);
+}
+
+.answers dt {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.answers dd {
+  margin: 0;
+  color: var(--ui-ink);
+}
+
+/* 04: an alert over the day. */
+/* The alert lies over the Today card's top corner: one moment. */
+.today {
+  position: relative;
+  display: grid;
+  width: 100%;
+  padding-block-start: var(--ui-space-8);
+}
+
+.alert {
+  display: flex;
+  width: min(100%, calc(var(--ui-desk-size-list-pane) * 0.95));
+  align-items: center;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  /* Clear of the card's Example label at the right end of its bar. */
+  right: calc(var(--ui-space-10) * 3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-radius: var(--ui-desk-radius-panel);
+  background: color-mix(in oklch, var(--ui-desk-raised) 86%, transparent);
+  box-shadow: 0 0 0 0.5px color-mix(in oklch, var(--ui-ink) 10%, transparent), 0 16px 36px -16px oklch(0 0 0 / 0.35);
+  gap: var(--ui-space-3);
+  backdrop-filter: blur(20px);
+}
+
+.alertIcon {
+  display: grid;
+  width: var(--ui-space-8);
+  height: var(--ui-space-8);
+  flex-shrink: 0;
+  border-radius: var(--ui-desk-radius-row);
+  background: var(--ui-accent-fill);
+  color: var(--ui-accent-ink);
+  place-items: center;
+}
+
+.alertCopy {
+  display: grid;
+  min-width: 0;
+}
+
+.alertTitle {
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.alertText {
+  overflow: hidden;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--ui-space-4) var(--ui-space-4);
+  gap: var(--ui-space-3);
+  list-style: none;
+}
+
+.day li {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+/* The date tile fills its box; the box is the app's 40. */
+.date {
+  display: flex;
+  width: var(--ui-space-10);
+  height: var(--ui-space-10);
+  flex: none;
+}
+
+.dayCopy {
+  display: grid;
+  font-weight: 500;
+}
+
+.dayCopy .quiet {
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 400;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* A narrow window: the heading over the steps, no index. */
+@media (max-width: 56.249rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+  }
+
+  .index {
+    display: none;
+  }
+
+  .steps {
+    gap: calc(var(--ui-space-10) * 1.5);
+  }
+
+  .sent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sentSide {
+    border: 0;
+  }
+}

@@ -2,15 +2,15 @@
 declare const styles: {
   readonly "actions": string;
   readonly "answer": string;
-  readonly "bar": string;
-  readonly "body": string;
+  readonly "band": string;
+  readonly "bandRest": string;
+  readonly "bandTitle": string;
   readonly "brand": string;
+  readonly "capsule": string;
   readonly "caret": string;
-  readonly "closing": string;
-  readonly "column": string;
-  readonly "copy": string;
   readonly "faq": string;
   readonly "footLink": string;
+  readonly "footMark": string;
   readonly "footer": string;
   readonly "header": string;
   readonly "heading": string;
@@ -22,16 +22,16 @@ declare const styles: {
   readonly "link": string;
   readonly "main": string;
   readonly "nav": string;
-  readonly "note": string;
   readonly "page": string;
-  readonly "panel": string;
-  readonly "plain": string;
-  readonly "priceTicket": string;
+  readonly "pages": string;
   readonly "question": string;
+  readonly "questions": string;
+  readonly "rest": string;
   readonly "reveal": string;
-  readonly "split": string;
+  readonly "search": string;
+  readonly "section": string;
+  readonly "sectionHead": string;
   readonly "title": string;
-  readonly "toolbar": string;
 };
 
 export default styles;

@@ -1,0 +1,246 @@
+/* The hero's framed product: the desktop site's list pane and reading pane
+   in a rounded window, lifted by its shadow alone. */
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+
+.frame {
+  display: grid;
+  overflow: hidden;
+  height: calc(var(--ui-desk-size-job-row) * 8 + var(--ui-desk-size-toolbar) * 2);
+  border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
+  border-radius: var(--ui-desk-radius-panel);
+  background: var(--ui-bg);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 24px 64px -24px oklch(0 0 0 / 0.28);
+  grid-template-columns: minmax(var(--ui-desk-size-list-pane), 42%) minmax(0, 1fr);
+}
+
+.list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-inline-end: 0.5px solid var(--ui-separator);
+}
+
+.bar {
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 var(--ui-size-gutter);
+}
+
+.title {
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+}
+
+/* The Jobs list's filter chips, as a picture of them. */
+.chips {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0 var(--ui-size-gutter) var(--ui-space-2);
+  gap: var(--ui-space-1);
+}
+
+.chip {
+  display: inline-flex;
+  height: calc(var(--ui-desk-size-control) - var(--ui-desk-space-2) * 2);
+  align-items: center;
+  padding: 0 var(--ui-desk-space-10);
+  border: 0.5px solid var(--ui-separator);
+  border-radius: var(--ui-radius-full);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  gap: var(--ui-space-1);
+}
+
+.rows {
+  min-height: 0;
+  flex: 1;
+  padding: 0 var(--ui-space-2);
+  container: joblines / inline-size;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.placeholder {
+  display: flex;
+  height: var(--ui-desk-size-job-row);
+  align-items: center;
+  padding: 0 var(--ui-space-3);
+  gap: var(--ui-desk-space-10);
+}
+
+.logo {
+  width: var(--ui-space-8);
+  height: var(--ui-space-8);
+  border-radius: var(--ui-desk-radius-row);
+  background: var(--ui-fill);
+}
+
+.lines {
+  display: grid;
+  flex: 1;
+  gap: var(--ui-space-2);
+}
+
+.line,
+.short {
+  height: var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+}
+
+.short {
+  width: 55%;
+}
+
+.reading {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The open job, as the job pane sets it: logo and company, the title at
+   the pane's heading, then the facts. */
+.preview {
+  display: grid;
+  max-width: calc(var(--ui-desk-size-reading-column) * 0.85);
+  padding: calc(var(--ui-desk-size-toolbar) + var(--ui-space-6)) var(--ui-space-10) var(--ui-space-8);
+  animation: arrive 200ms var(--ui-desk-motion-enter) both;
+  gap: var(--ui-space-4);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  --_logo: var(--ui-space-10);
+}
+
+.company {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.jobTitle {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-heading-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-heading-line);
+  text-wrap: balance;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  padding: var(--ui-space-4) 0;
+  border-block: 0.5px solid var(--ui-separator);
+  gap: var(--ui-space-2) var(--ui-space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.facts > div {
+  display: grid;
+  min-width: 0;
+  gap: var(--ui-desk-space-2);
+}
+
+.facts dt {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+/* The posting's own opening lines, fading out at the end. */
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-reading-line);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.previewActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-5);
+}
+
+.openLink,
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--ui-desk-type-menu-size);
+  font-weight: 500;
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-menu-line);
+  text-decoration: none;
+}
+
+.openLink {
+  color: var(--ui-ink);
+}
+
+.sourceLink {
+  color: var(--ui-ink-3);
+  font-weight: 400;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .openLink:hover,
+  .sourceLink:hover {
+    text-decoration: underline;
+  }
+}
+
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ui-space-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview {
+    animation: none;
+  }
+}
+
+/* A narrow window: the list alone, as the phone shows it. */
+@media (max-width: 56.249rem) {
+  .frame {
+    height: auto;
+    max-height: calc(var(--ui-desk-size-job-row) * 7 + var(--ui-desk-size-toolbar) * 2);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list {
+    border: 0;
+  }
+
+  .reading {
+    display: none;
+  }
+}

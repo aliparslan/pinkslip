@@ -60,14 +60,14 @@ test.describe("landing", () => {
     await expect(links.first()).toContainText("Frontend Engineer");
     await expect(links.first()).toHaveAttribute("href", "/jobs/new");
     await expect(links.last()).toContainText("Data Analyst");
-    await expect(page.getByText("Taken from greenhouse.io")).toBeVisible();
+    // The open job links to its original posting on the company's page.
+    await expect(page.getByRole("link", { name: "Original posting" })).toHaveAttribute("href", /greenhouse\.io/);
   });
 
   test("a failed or empty read leaves no list panel", async ({ page }) => {
     await open(page, "error");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("region", { name: "Latest jobs" })).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByText("Jobs from the company’s own page.")).toHaveCount(0);
 
     await page.unroute("**/api/v2/public/jobs");
     await open(page, "empty");
