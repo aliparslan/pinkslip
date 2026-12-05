@@ -5,7 +5,7 @@ import { useSessionAccess } from "../features/jobs/useJobActions";
 import { Landing } from "../features/landing/Landing";
 import { pages } from "../features/navigation/pages";
 import { useNeedsYouCount } from "../features/today/plan";
-import { publicHead } from "../features/navigation/seo";
+import { pageCardImage, publicHead } from "../features/navigation/seo";
 
 const description = "Early-career software jobs (internships, new grad and early career), straight from company career pages and updated every 15 minutes.";
 
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/")({
     shareTitle: "Pinkslip",
     description,
     path: "/",
+    image: pageCardImage("home", "Pinkslip: everything for your next job"),
   }),
   component: Home,
 });

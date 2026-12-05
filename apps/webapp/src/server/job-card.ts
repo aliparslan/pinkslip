@@ -22,10 +22,10 @@ import untitledRegular from "./card/untitled-sans-regular.otf?inline";
  * weight for those.
  */
 
-const WIDTH = 1200;
-const HEIGHT = 630;
-const FIELD = "#131316";
-const CACHE_SECONDS = 86_400;
+export const WIDTH = 1200;
+export const HEIGHT = 630;
+export const FIELD = "#131316";
+export const CACHE_SECONDS = 86_400;
 
 function bytes(dataUrl: string): ArrayBuffer {
   const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
@@ -48,7 +48,7 @@ function host(domain: string): string | null {
 
 /** The company's favicon through the API's proxy, and whether it's a full
  * square that fills its tile (the app's rule); null without one. */
-async function companyLogo(api: Fetcher, domain: string): Promise<{ src: string; fills: boolean } | null> {
+export async function companyLogo(api: Fetcher, domain: string): Promise<{ src: string; fills: boolean } | null> {
   const name = host(domain);
   if (!name) return null;
   const query = `domain=${encodeURIComponent(name)}`;
@@ -64,8 +64,8 @@ async function companyLogo(api: Fetcher, domain: string): Promise<{ src: string;
 
 /** A node in the shape the renderer takes (React's, without React). Its
  * HTML parser splits text into pieces, which it then refuses. */
-interface Node { type: string; props: Record<string, unknown> }
-function h(type: string, props: Record<string, unknown>, ...children: (Node | string | false | null)[]): Node {
+export interface Node { type: string; props: Record<string, unknown> }
+export function h(type: string, props: Record<string, unknown>, ...children: (Node | string | false | null)[]): Node {
   const kept = children.filter((child): child is Node | string => Boolean(child));
   return { type, props: { ...props, children: kept.length === 1 ? kept[0] : kept } };
 }
@@ -81,8 +81,24 @@ function card(job: PublicJob, logo: { src: string; fills: boolean } | null): Nod
       h("div", { style: { fontFamily: "Title, TitleFallback", fontSize: 72, lineHeight: 1.06, letterSpacing: -1.1, color: "#FFFFFF" } }, cardTitle(job.title)),
       h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 20 } },
         h("div", { style: { fontFamily: "Text, TextFallback", fontSize: 40, color: "#B6B6BD" } }, facts || " "),
-        h("img", { src: `data:image/svg+xml;base64,${btoa(mark)}`, width: 68, height: 68 }))));
+        h("img", { src: MARK_SRC, width: 68, height: 68 }))));
 }
+
+/** Untitled Sans for the title and the facts, each falling back to Inter at
+ * its weight for what the trial cut lacks; Inter for a missing logo's
+ * letter. */
+export function cardFonts() {
+  return [
+    { name: "Title", data: bytes(untitledMedium), weight: 500 as const, style: "normal" as const },
+    { name: "TitleFallback", data: bytes(interMedium), weight: 500 as const, style: "normal" as const },
+    { name: "Text", data: bytes(untitledRegular), weight: 400 as const, style: "normal" as const },
+    { name: "TextFallback", data: bytes(interRegular), weight: 400 as const, style: "normal" as const },
+    { name: "Letter", data: bytes(interMedium), weight: 500 as const, style: "normal" as const },
+  ];
+}
+
+/** The full mark as an image source, for the cards' corner. */
+export const MARK_SRC = `data:image/svg+xml;base64,${btoa(mark)}`;
 
 /** GET /og/jobs/:id.png: the card for a public job, from the edge cache
  * when it's there. A job the public catalog doesn't list is a 404, and the
@@ -99,14 +115,7 @@ export async function jobCard(request: Request, api: Fetcher, ctx: ExecutionCont
   const image = new ImageResponse(card(job, logo) as unknown as React.ReactNode, {
     width: WIDTH,
     height: HEIGHT,
-    fonts: [
-      { name: "Title", data: bytes(untitledMedium), weight: 500, style: "normal" },
-      // What the trial cut lacks, at each line's weight: its second family.
-      { name: "TitleFallback", data: bytes(interMedium), weight: 500, style: "normal" },
-      { name: "Text", data: bytes(untitledRegular), weight: 400, style: "normal" },
-      { name: "TextFallback", data: bytes(interRegular), weight: 400, style: "normal" },
-      { name: "Letter", data: bytes(interMedium), weight: 500, style: "normal" },
-    ],
+    fonts: cardFonts(),
   });
   const response = new Response(await image.arrayBuffer(), {
     headers: { "Content-Type": "image/png", "Cache-Control": `public, max-age=${CACHE_SECONDS}` },

@@ -49,3 +49,12 @@ export function publicHead({ title, shareTitle = title, description, shareDescri
       : [],
   };
 }
+
+/** The card's design version: bump it when the page cards change, so chats
+ * and the edge cache fetch the new ones (server/page-card.ts). */
+export const PAGE_CARD_VERSION = "1";
+
+/** A public page's own link preview (server/page-card.ts). */
+export function pageCardImage(name: "home" | "jobs" | "companies" | "search" | "about" | "support" | "privacy" | "terms", alt: string) {
+  return { url: `${CANONICAL_ORIGIN}/og/pages/${name}.png?v=${PAGE_CARD_VERSION}`, alt };
+}

@@ -1,5 +1,5 @@
 import type { LegalPage as LegalContent } from "@pinkslip/domain/legal";
-import { publicHead } from "./navigation/seo";
+import { pageCardImage, publicHead } from "./navigation/seo";
 import styles from "../styles/Legal.module.css";
 
 /** Privacy and support pages in the app's own type and colors. The body is
@@ -16,5 +16,7 @@ export function LegalPage({ page }: { page: LegalContent }) {
 }
 
 export function legalHead(page: LegalContent) {
-  return publicHead({ title: `${page.title} · Pinkslip`, shareTitle: page.title, description: page.description, path: page.path });
+  const card = page.path === "/privacy" ? "privacy" : page.path === "/terms" ? "terms" : page.path === "/support" ? "support" : null;
+  return publicHead({ title: `${page.title} · Pinkslip`, shareTitle: page.title, description: page.description, path: page.path,
+    image: card ? pageCardImage(card, page.title) : undefined });
 }

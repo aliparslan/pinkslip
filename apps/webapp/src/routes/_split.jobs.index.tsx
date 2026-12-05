@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { publicJobsQueryOptions } from "@pinkslip/data";
 import { validateFeedSearch } from "../features/feed/criteria";
 import { pages } from "../features/navigation/pages";
-import { publicHead } from "../features/navigation/seo";
+import { pageCardImage, publicHead } from "../features/navigation/seo";
 import { SelectJob } from "../features/split/SelectJob";
 
 const description = "Early-career software jobs (internships, new grad and early career), straight from company career pages and updated every 15 minutes.";
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/_split/jobs/")({
     shareTitle: "Pinkslip",
     description,
     path: "/jobs",
+    image: pageCardImage("jobs", "Early-career jobs, new every day"),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicJobsQueryOptions(context.api)),
   component: SelectJob,

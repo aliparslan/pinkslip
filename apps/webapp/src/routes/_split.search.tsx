@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pages, pageHead } from "../features/navigation/pages";
+import { pages } from "../features/navigation/pages";
+import { pageCardImage, publicHead } from "../features/navigation/seo";
 import { validatePageSearch } from "../features/search/page-search";
 import { SelectJob } from "../features/split/SelectJob";
 
@@ -9,6 +10,12 @@ export const Route = createFileRoute("/_split/search")({
   ssr: false,
   staticData: { page: pages["/search"] },
   validateSearch: validatePageSearch,
-  head: () => pageHead(pages["/search"]),
+  head: () => publicHead({
+    title: "Search · Pinkslip",
+    shareTitle: "Search early-career jobs",
+    description: "Search every early-career job Pinkslip reads from companies' own career pages.",
+    path: "/search",
+    image: pageCardImage("search", "Search early-career jobs"),
+  }),
   component: SelectJob,
 });
