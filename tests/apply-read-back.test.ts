@@ -39,6 +39,27 @@ describe("reading an answer back", () => {
     expect(shows("email", "Ali@Example.com", "ali@example.com")).toBe(true);
   });
 
+  it("reads a phone country shown as its dial code, and not another country", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    expect(shows("combobox", "United States +1", "+1", ["Canada +1", "United States +1"])).toBe(true);
+    expect(shows("select", "United States +1", " +1 ", countries)).toBe(true);
+    expect(shows("combobox", "Canada +1", "+1", countries)).toBe(true);
+    expect(shows("radio", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("buttons", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("checkboxes", ["United States +1"], ["+1"], countries)).toBe(true);
+    // The other country, a different code, or a shorter label is still wrong.
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United Kingdom +44", "+1", countries)).toBe(false);
+    expect(shows("select", "United States +1", "United", countries)).toBe(false);
+    expect(shows("select", "United States +1", "1", countries)).toBe(false);
+    expect(shows("select", "United States +1", "+15", countries)).toBe(false);
+    expect(shows("select", "United", "+1", countries)).toBe(false);
+    expect(shows("select", "Yes", "+1", ["Yes +1", "No"])).toBe(false);
+    expect(shows("buttons", "Bachelor's", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+    expect(shows("text", "United States +1", "+1")).toBe(false);
+  });
+
   it("counts the option the filler would pick as right, and another as wrong", () => {
     const degrees = ["Bachelor's Degree", "Master's Degree"];
     expect(bestOption(degrees, "Bachelor's")).toBe("Bachelor's Degree");
@@ -95,6 +116,20 @@ describe("misreads", () => {
     expect(misreads(steps, controls)).toEqual([
       { ref: "b", label: "Label b", wanted: "04/2027", shown: "04/2072" },
       { ref: "f", label: "Label f", wanted: "Yes", shown: "No" },
+    ]);
+  });
+
+  it("does not flag a phone country that reads back as its dial code", () => {
+    const steps: FillStep[] = [
+      { ref: "p", kind: "combobox", value: "United States +1" },
+      { ref: "q", kind: "combobox", value: "United States +1" },
+    ];
+    const controls = [
+      control("p", "combobox", "+1", ["Canada +1", "United States +1"]),
+      control("q", "combobox", "Canada +1", ["Canada +1", "United States +1"]),
+    ];
+    expect(misreads(steps, controls)).toEqual([
+      { ref: "q", label: "Label q", wanted: "United States +1", shown: "Canada +1" },
     ]);
   });
 });

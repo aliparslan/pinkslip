@@ -97,6 +97,19 @@ function samePhone(wanted: string, shown: string): boolean {
 
 const bareUrl = (value: string) => norm(value).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
 
+/** The dial code a phone-country answer ends with, like "+1" or "+358". */
+const dialCode = (value: string) => norm(value).match(/(?:^|\s)(\+\d{1,3})$/)?.[1];
+
+/** A phone-country option ends with its dial code ("United States +1").
+ * The closed control shows that code alone, and only when the answer put in
+ * ends with the same code. */
+function sameChoice(expected: string, wanted: string, shown: string): boolean {
+  const have = norm(shown);
+  if (have === norm(expected)) return true;
+  const code = dialCode(expected);
+  return code !== undefined && code === dialCode(wanted) && have === code;
+}
+
 function sameNumber(wanted: string, shown: string): boolean {
   const number = (value: string) => Number(value.replace(/[,$%\s]/g, ""));
   const want = number(wanted);
@@ -115,13 +128,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? sameChoice(expected, wanted[0]!, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? sameChoice(expected, value, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));
