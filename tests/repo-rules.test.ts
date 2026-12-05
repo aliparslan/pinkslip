@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
+import { checkCommit, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -46,5 +46,15 @@ describe("kit and API boundaries", () => {
 
   it("keeps the website's server on Hono", () => {
     expect(checkServerFunctions("apps/webapp/src/x.ts", "export const load = createServerFn().handler(() => 1);")).toHaveLength(1);
+  });
+});
+
+describe("one pay writer", () => {
+  it("rejects the second extractor and the comma dialect that used to ship", () => {
+    const oldWeb = `export function extractSalaryFromHtml(html) {\n  div.innerHTML = html;\n}`;
+    const oldGreenhouse = `const min = Math.round(range.min_cents / 100).toLocaleString();\n  return \`\${prefix}\${min} – \${prefix}\${max}\`;`;
+    expect(checkSalaryWriter("apps/webapp/src/features/jobs/job-content.ts", oldWeb)[0]).toContain("salary-text");
+    expect(checkSalaryWriter("worker/adapters/salary.ts", oldGreenhouse)[0]).toContain("formatPayRange");
+    expect(checkSalaryWriter("shared/salary-text.ts", "export function extractSalaryFromHtml(html: string) { return html; }")).toEqual([]);
   });
 });

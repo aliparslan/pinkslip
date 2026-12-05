@@ -40,6 +40,14 @@ export function readRangeTitle(title: string | null | undefined): { label: strin
   return { label: name, places: [name] };
 }
 
+/** A top more than ten times the bottom is a typo in the posting, not a
+ * range (Coinbase, Dec 2026: $152,405 to $179,300,152). A missing bottom
+ * is not that typo. */
+export function plausiblePay(min: number, max: number): boolean {
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max <= 0) return false;
+  return min <= 0 || max <= min * 10;
+}
+
 const SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
 
 /** "$166k–$195k" (owner, 2026-12-04); by the hour "$45–$60/hr"; other

@@ -1,6 +1,7 @@
 /* Display formatting for job fields, shared by the web and iOS apps. Pure
    string work only: no DOM, so it runs in a Worker or under React Native. */
 
+import { plausiblePay } from "@pinkslip/domain/pay-ranges";
 import { US_STATES } from "./resume-fields";
 
 export function normalizeText(value: string): string {
@@ -173,7 +174,23 @@ export function formatCompactSalaryText(salary: string | null | undefined): stri
     const thousands = Math.round(Number(amount.replace(/,/g, "")) / 1000);
     return `${currency ?? ""}${thousands}k`;
   });
-  return payDisplay(compact);
+  const displayed = payDisplay(compact);
+  return implausibleDisplay(displayed) ? null : displayed;
+}
+
+/** The amounts in a display string, with a trailing k meaning thousands. */
+function displayAmounts(pay: string): number[] {
+  return [...pay.matchAll(/(\d+(?:\.\d+)?)(k)?/gi)].flatMap((match) => {
+    const value = Number(match[1]);
+    if (!Number.isFinite(value)) return [];
+    return [match[2] ? value * 1000 : value];
+  });
+}
+
+function implausibleDisplay(pay: string): boolean {
+  const amounts = displayAmounts(pay);
+  if (amounts.length < 2) return false;
+  return !plausiblePay(Math.min(...amounts), Math.max(...amounts));
 }
 
 /** Pay as every screen writes it (owner, 2026-12-04): both ends whole, a

@@ -9,6 +9,7 @@
  *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
  *             import no features, routes, data layer or Worker code
  *   api       Hono is the only API: no TanStack Start server functions
+ *   pay       one salary extractor, and pay files use formatPayRange
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -83,6 +84,22 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+const SALARY_EXTRACTOR = "shared/salary-text.ts";
+const PAY_DIALECT = /toLocaleString\s*\(/;
+
+/** Pay is written in one place. A second extractor, or `toLocaleString` in a
+ * pay file, is how "$150,000 – $210,000" and the Coinbase typo came back. */
+export function checkSalaryWriter(path: string, source: string): string[] {
+  const errors: string[] = [];
+  if (path !== SALARY_EXTRACTOR && /function extractSalaryFromHtml\b/.test(source)) {
+    errors.push(`${path}: defines extractSalaryFromHtml; import it from @pinkslip/domain/salary-text`);
+  }
+  if (PAY_DIALECT.test(source) && /(^|\/)(salary(?:-text)?|job-format|pay-ranges)\.ts$/.test(path)) {
+    errors.push(`${path}: toLocaleString writes a second pay dialect; use formatPayRange from shared/pay-ranges.ts`);
+  }
+  return errors;
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -112,6 +129,9 @@ function main() {
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const dir of ["worker", "apps/webapp/src", "packages/core/src", "shared", "apps/native/src"]) {
+    for (const file of files(join(root, dir), source)) errors.push(...checkSalaryWriter(rel(file), readFileSync(file, "utf8")));
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
