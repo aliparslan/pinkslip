@@ -83,7 +83,11 @@
   /* As wide as the window less its gaps, up to the page's column and a
      margin either side: wider, and the panes are mostly empty. */
   --_panes: min(calc(100vw - var(--_gap) * 2), calc(var(--_width) + var(--ui-space-10) * 2));
-  --_inset-x: var(--ui-space-6);
+  /* The text inside starts on the page's own edge, where the section title,
+     "And the rest of the search?" and Questions start (owner, 2026-12-04):
+     the column's edge plus its gutter, less where the pane begins. */
+  --_page-gutter: var(--ui-size-gutter);
+  --_inset-x: calc(max(0px, (100vw - var(--_width)) / 2) + var(--_page-gutter) - (100vw - var(--_panes)) / 2);
   --_inset-y: var(--ui-space-8);
 }
 
@@ -432,8 +436,9 @@
     width: 14%;
   }
 
+  /* The page's gutter is 32 from 600 wide (Landing.module.css). */
   .root .steps {
-    --_inset-x: calc(var(--ui-space-10) * 1.5);
+    --_page-gutter: var(--ui-space-8);
     --_inset-y: calc(var(--ui-space-10) * 1.5);
   }
 }
