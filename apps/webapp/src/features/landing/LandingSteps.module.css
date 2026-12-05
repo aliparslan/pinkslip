@@ -254,8 +254,12 @@
   gap: var(--ui-space-2);
 }
 
+/* The Tracker's own 24 logos: at the list's 40 they touched the rows'
+   lines (owner, 2026-12-05). */
 .who {
   font-weight: 500;
+  gap: var(--ui-desk-space-10);
+  --_logo: var(--ui-space-6);
 }
 
 /* Apply: the sent record. */
