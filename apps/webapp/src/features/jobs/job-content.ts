@@ -1,4 +1,5 @@
 import { normalizeText } from "@pinkslip/core/job-format";
+import { htmlText } from "./html-text";
 
 function normalizeHeading(value: string): string {
   return normalizeText(value)
@@ -52,9 +53,7 @@ const SALARY_PATTERNS = [
 
 export function extractSalaryFromHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const div = document.createElement("div");
-  div.innerHTML = decodeEntitiesIfEncoded(html);
-  const text = normalizeText(div.textContent ?? "");
+  const text = normalizeText(htmlText(html));
   if (!text) return null;
 
   const matches: string[] = [];
