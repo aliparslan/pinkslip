@@ -77,3 +77,26 @@
   from { opacity: 0; transform: translateX(var(--ui-space-6)); }
   to { opacity: 1; transform: none; }
 }
+
+/* A computer: the flow is one block in the middle of the window, the
+   actions right under the step rather than pinned to a tall window's
+   bottom edge (owner, 2026-12-04: it read as a stretched phone screen). */
+@media (min-width: 900px) {
+  .root {
+    max-width: 30rem;
+    justify-content: center;
+    padding-block: var(--ui-space-10);
+  }
+
+  .header,
+  .footer {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .body {
+    flex: none;
+    padding-block-end: var(--ui-space-4);
+  }
+}

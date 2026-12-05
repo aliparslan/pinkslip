@@ -9,8 +9,8 @@ import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
 import {
   useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSession, useSetAnswer, useUpdatePreferences,
 } from "@pinkslip/data";
-import { EmptyState, toast, ToggleGroup, UNDO_TOAST_DURATION } from "../../kit";
-import { Button, IconButton, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
+import { toast, ToggleGroup, UNDO_TOAST_DURATION } from "../../kit";
+import { Button, DateField, EmptyNote, IconButton, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
 import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Answers.module.css";
 
@@ -40,7 +40,7 @@ export function Answers() {
   const session = useSession();
   if (!session.data?.me?.features?.auto_apply_enabled) {
     return <SettingsPage title="Application answers">
-      <EmptyState icon={ClipboardText} title="Coming soon" message="Answers you give once will fill in every application." />
+      <EmptyNote icon={ClipboardText} title="Coming soon" message="Answers you give once will fill in every application." />
     </SettingsPage>;
   }
   return <AnswerBank />;
@@ -139,10 +139,10 @@ function AnswerBank() {
       <SettingsRow label="Earliest start" layout="field">
         {startDate && !ISO_DATE.test(startDate)
           ? <CommitText key={startDate} label="Earliest start" value={startDate} maxLength={60} onCommit={(raw) => commitText("start_date", raw)} />
-          : <TextField aria-label="Earliest start" look="compact" type="date" value={startDate} onChange={(value) => commitText("start_date", value)} />}
+          : <DateField aria-label="Earliest start" value={startDate} placeholder="Add a date" onChange={(value) => commitText("start_date", value)} />}
       </SettingsRow>
       <SettingsRow label="Graduation" layout="field">
-        <TextField aria-label="Graduation" look="compact" type="month" value={graduation}
+        <DateField month aria-label="Graduation" value={graduation} placeholder="Add a month"
           onChange={(value) => commitText("graduation", value ? formatResumeDate(value) : "")} />
       </SettingsRow>
       <SettingsRow label="Salary expectation" layout="field">

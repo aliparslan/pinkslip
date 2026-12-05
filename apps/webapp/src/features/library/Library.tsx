@@ -3,11 +3,11 @@ import { useEffect, useMemo } from "react";
 import { BookmarkSimple, CheckCircle } from "@phosphor-icons/react";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useAppliedJobs, useSavedJobs } from "@pinkslip/data";
-import { EmptyState, Heading, Tabs } from "../../kit";
+import { Heading, Tabs } from "../../kit";
+import { ButtonLink, EmptyNote } from "../../ui";
 import { JobList } from "../jobs/JobList";
 import { useJobActions } from "../jobs/useJobActions";
 import { PageFailure, PageLoading } from "../states/LoadStates";
-import { LinkButton } from "../navigation/LinkButton";
 import styles from "./Library.module.css";
 
 export type LibraryView = "saved" | "applied";
@@ -41,10 +41,11 @@ export function Library({ view, selectedId, onOrderChange }: LibraryProps) {
     {active.isPending ? <PageLoading label="Loading your jobs" />
       : active.isError && !active.data ? <PageFailure title="Tracker didn't load" onRetry={() => void active.refetch()} retrying={active.isFetching} />
       : jobs.length === 0 ? (view === "saved"
-        ? <EmptyState icon={BookmarkSimple} title="No saved jobs"
-          message="Save promising roles from their job page and they'll stay here."
-          actions={<LinkButton to="/jobs" variant="secondary">Browse jobs</LinkButton>} />
-        : <EmptyState icon={CheckCircle} title="No applications yet"
+        ? <EmptyNote icon={BookmarkSimple} title="No saved jobs"
+          message="Save promising roles from their job page and they'll stay here.">
+          <ButtonLink size="small" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+        </EmptyNote>
+        : <EmptyNote icon={CheckCircle} title="No applications yet"
           message="Jobs you mark as applied will become your application history." />)
       : <div className={styles.list}>
         <JobList jobs={jobs} label={view === "saved" ? "Saved jobs" : "Applied jobs"} selectedId={selectedId}

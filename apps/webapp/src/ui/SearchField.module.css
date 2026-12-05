@@ -41,6 +41,14 @@
   font-size: var(--ui-desk-type-base-size);
 }
 
+/* Focus as TextField's compact one: a fine accent edge with a soft halo
+   (owner, 2026-12-04), not the app's thick ring set apart. */
+.root[data-look="compact"]:focus-within {
+  outline: 3px solid color-mix(in oklch, var(--ui-accent) 28%, transparent);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+
 /* Under 16 a tapped field zooms iPhone Safari; touch keeps the Body size. */
 @media (pointer: coarse) {
   .root[data-look="compact"] .input {

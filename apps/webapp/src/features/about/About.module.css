@@ -1,4 +1,32 @@
+/* The desktop page title over the job page's reading text, as Legal sets
+   Privacy and Terms. */
 .root {
-  max-width: 40rem;
+  max-width: var(--ui-desk-size-reading-column);
   padding-block: var(--ui-space-8);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+.title {
+  margin: 0 0 var(--ui-space-4);
+  font-size: var(--ui-desk-type-page-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-page-line);
+}
+
+.lede,
+.body {
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-reading-size);
+  line-height: var(--ui-desk-type-reading-line);
+  text-wrap: pretty;
+}
+
+.lede {
+  color: var(--ui-ink);
+}
+
+.actions {
+  margin-block-start: var(--ui-space-6);
 }

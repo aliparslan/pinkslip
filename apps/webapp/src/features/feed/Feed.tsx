@@ -1,12 +1,11 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, SortDescending, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
-import { Button, EmptyState, IconButton, Skeleton, Spinner, Text, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Text as UiText, Tooltip as UiTooltip } from "../../ui";
-import { LinkButton } from "../navigation/LinkButton";
+import { Skeleton, Spinner, toast, VisuallyHidden } from "../../kit";
+import { Button as UiButton, ButtonLink, EmptyNote, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Text as UiText, Tooltip as UiTooltip } from "../../ui";
 import { JobList, type ListSection } from "../jobs/JobList";
 import { LiveSendsLine } from "../jobs/LiveSendsLine";
 import type { JobRowJob } from "../jobs/JobRow";
@@ -233,9 +232,9 @@ function SetupPrompt() {
   if (dismissed) return null;
   return <div className={styles.setup}>
     <Sparkle size={20} weight="fill" aria-hidden className={styles.setupIcon} />
-    <Text weight="medium">Get jobs that fit you</Text>
-    <LinkButton to="/welcome" variant="primary" size="compact">Set up</LinkButton>
-    <IconButton icon={X} label="Dismiss" size="sm" iconSize={16} onClick={() => {
+    <UiText role="subhead" weight="medium">Get jobs that fit you</UiText>
+    <ButtonLink variant="primary" size="small" render={(props) => <Link to="/welcome" {...props} />}>Set up</ButtonLink>
+    <UiIconButton icon={X} label="Dismiss" look="quiet" onClick={() => {
       try { localStorage.setItem(SETUP_DISMISSED, "1"); } catch { /* still hides for now */ }
       setDismissed(true);
     }} />
@@ -275,9 +274,10 @@ function EmptyFeed({ search, refinements, live, refreshing, onRefresh, onClear }
     : refinements > 0 ? "Try widening or clearing your filters."
       : saved ? "Save roles from the job page to keep them handy."
         : "New roles show up here as they’re posted.";
-  return <EmptyState icon={refinements > 0 ? Funnel : undefined} title={title} message={message}
-    actions={live && <>
-      {refinements > 0 && <Button variant="secondary" onClick={onClear}>Clear filters</Button>}
-      <Button variant="secondary" icon={ArrowClockwise} pending={refreshing} onClick={onRefresh}>Refresh now</Button>
-    </>} />;
+  return <EmptyNote icon={refinements > 0 ? Funnel : undefined} title={title} message={message}>
+    {live && <>
+      {refinements > 0 && <UiButton size="small" onClick={onClear}>Clear filters</UiButton>}
+      <UiButton size="small" icon={ArrowClockwise} disabled={refreshing} onClick={onRefresh}>{refreshing ? "Refreshing…" : "Refresh now"}</UiButton>
+    </>}
+  </EmptyNote>;
 }

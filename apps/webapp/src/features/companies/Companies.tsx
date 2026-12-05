@@ -4,9 +4,9 @@ import type { Company } from "@pinkslip/core/api";
 import { companyCareersUrl } from "@pinkslip/domain/company-sources";
 import { useCompanies, useReportCompany, useRequestCompany, useSetCompanyHidden } from "@pinkslip/data";
 import {
-  Button as KitButton, Dialog, EmptyState, Field, Input, Stack, Textarea, toast, UNDO_TOAST_DURATION,
+  Button as KitButton, Dialog, Field, Input, Stack, Textarea, toast, UNDO_TOAST_DURATION,
 } from "../../kit";
-import { Button, CompanyLogo, IconButton, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
+import { Button, CompanyLogo, EmptyNote, IconButton, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Companies.module.css";
 
@@ -77,7 +77,7 @@ export function Companies({ desk = false }: { desk?: boolean }) {
       : companies.isError && !companies.data
         ? <PageFailure title="Companies didn't load" onRetry={() => void companies.refetch()} retrying={companies.isFetching} />
       : shown.length === 0 && !offerRequest
-        ? <EmptyState icon={view === "hidden" ? EyeSlash : Buildings} title={view === "hidden" ? "No hidden companies" : "No companies found"}
+        ? <EmptyNote icon={view === "hidden" ? EyeSlash : Buildings} title={view === "hidden" ? "No hidden companies" : "No companies found"}
           message={view === "hidden" ? "Companies you hide from jobs show up here." : "Try a different name."} />
       : <>
         <SettingsGroup list>

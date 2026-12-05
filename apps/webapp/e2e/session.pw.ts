@@ -81,7 +81,7 @@ test("a failed session load offers a retry", async ({ page }) => {
   let fail = true;
   await mockMe(page, () => fail ? [500, { error: "Down" }] : [200, guest]);
   await page.goto("/library/saved");
-  const failure = page.getByRole("alert").filter({ hasText: "Couldn't load your account" });
+  const failure = page.getByRole("alert").filter({ hasText: /Couldn.t load your account/ });
   await expect(failure).toBeVisible({ timeout: 10_000 });
   fail = false;
   await failure.getByRole("button", { name: "Try again" }).click();

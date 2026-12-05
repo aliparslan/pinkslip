@@ -7,6 +7,12 @@
   grid-template-rows: 45fr auto 55fr;
 }
 
+/* The whole page (Page not found): the window's height, less the page's
+   own padding, so the note rests above the middle of the window. */
+.root[data-page] {
+  min-height: 80dvh;
+}
+
 .note {
   display: flex;
   max-width: 34em;

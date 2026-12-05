@@ -2,8 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import { useFeed, usePreferences, usePublicJobs } from "@pinkslip/data";
-import { EmptyState, Spinner, VisuallyHidden, toast } from "../../kit";
-import { IconButton, RecentList, SearchField, Segmented, Text, Tooltip } from "../../ui";
+import { Spinner, VisuallyHidden, toast } from "../../kit";
+import { EmptyNote, IconButton, RecentList, SearchField, Segmented, Text, Tooltip } from "../../ui";
 import { availableStages, feedParams, profileLocations } from "../feed/criteria";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { JobList, type ListSection } from "../jobs/JobList";
@@ -171,7 +171,7 @@ export function SearchPage({ search, onSearchChange, selectedId, onOrderChange }
     </div> : <div className={styles.list} aria-busy={feed.isFetching || undefined}>
       {waiting ? <div className={styles.waiting}><Spinner label="Searching" /></div>
         : showPersonal && feed.isError && !feed.data ? <PageFailure title="Search didn't load" onRetry={() => void feed.refetch()} retrying={feed.isFetching} />
-        : jobs.length === 0 ? <EmptyState icon={MagnifyingGlass} title="No matches"
+        : jobs.length === 0 ? <EmptyNote icon={MagnifyingGlass} title="No matches"
           message={search.in === "all" ? "Try a different company, title or city." : "Try a different company, title or city, or search all jobs."} />
         : <>
           <JobList jobs={jobs} total={total} label="Search results" selectedId={selectedId} from="search" density={wide ? "two" : undefined}

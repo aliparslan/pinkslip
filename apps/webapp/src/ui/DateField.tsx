@@ -10,6 +10,8 @@ export interface DateFieldProps {
   "aria-label": string;
   /** A time as well as the day (an interview). */
   time?: boolean;
+  /** Only a month and year, `YYYY-MM` (a graduation). */
+  month?: boolean;
   /** `quiet` reads as text until pointed at (a step's date in a timeline);
    * `field` is a small filled control (the next step's date). */
   look?: "field" | "quiet";
@@ -18,10 +20,11 @@ export interface DateFieldProps {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** "Thu, Dec 3", with " · 2:00 PM" when there's a time. */
-function written(value: string, time: boolean): string {
-  const date = new Date(time ? value : `${value}T12:00`);
+/** "Thu, Dec 3", with " · 2:00 PM" when there's a time; "Dec 2026" for a month. */
+function written(value: string, time: boolean, month = false): string {
+  const date = new Date(time ? value : month ? `${value}-01T12:00` : `${value}T12:00`);
   if (Number.isNaN(date.getTime())) return value;
+  if (month) return date.toLocaleDateString([], { month: "short", year: "numeric" });
   const day = date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
   return time ? `${day} · ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : day;
 }
@@ -32,7 +35,7 @@ function written(value: string, time: boolean): string {
  * opens the browser's picker, the most dependable way to choose one,
  * from a hidden input; with no date it says what to add.
  */
-export function DateField({ value, onChange, time = false, look = "field", placeholder = "Add date", ref, "aria-label": label }: DateFieldProps) {
+export function DateField({ value, onChange, time = false, month = false, look = "field", placeholder = "Add date", ref, "aria-label": label }: DateFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const open = () => {
     const node = input.current;
@@ -45,11 +48,11 @@ export function DateField({ value, onChange, time = false, look = "field", place
   };
   return <span className={styles.root} data-look={look}>
     <button ref={ref} type="button" className={styles.button} data-empty={value ? undefined : ""}
-      aria-label={value ? `${label}: ${written(value, time)}` : label} onClick={open}>
+      aria-label={value ? `${label}: ${written(value, time, month)}` : label} onClick={open}>
       <CalendarBlank size={16} aria-hidden />
-      <span>{value ? written(value, time) : placeholder}</span>
+      <span>{value ? written(value, time, month) : placeholder}</span>
     </button>
-    <input ref={input} className={styles.input} type={time ? "datetime-local" : "date"} value={value}
+    <input ref={input} className={styles.input} type={time ? "datetime-local" : month ? "month" : "date"} value={value}
       tabIndex={-1} aria-hidden onChange={(event) => onChange(event.target.value)} />
   </span>;
 }

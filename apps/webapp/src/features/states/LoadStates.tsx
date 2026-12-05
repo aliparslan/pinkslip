@@ -1,6 +1,7 @@
 import { ArrowClockwise, WarningCircle, CloudSlash } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { Alert, Button, EmptyState, Spinner } from "../../kit";
+import { Alert, Spinner } from "../../kit";
+import { Button, EmptyNote } from "../../ui";
 import styles from "./States.module.css";
 
 /** A page or section that is still loading (the current `.page-loading`):
@@ -22,11 +23,12 @@ interface RetryProps {
 export function PageFailure({
   title = "Unable to load", message = "Check your connection and try again.", onRetry, retrying, level = 2, actions,
 }: RetryProps & { level?: 1 | 2; actions?: ReactNode }) {
-  return <EmptyState level={level} alert icon={CloudSlash} title={title} message={message}
-    actions={(onRetry || actions) && <>
-      {onRetry && <Button variant="secondary" icon={ArrowClockwise} pending={retrying} onClick={onRetry}>Try again</Button>}
+  return <EmptyNote level={level} alert icon={CloudSlash} title={title} message={message}>
+    {(onRetry || actions) && <>
+      {onRetry && <Button size="small" icon={ArrowClockwise} disabled={retrying} onClick={onRetry}>{retrying ? "Trying…" : "Try again"}</Button>}
       {actions}
-    </>} />;
+    </>}
+  </EmptyNote>;
 }
 
 /** One section of a page that didn't load (`InlineFailure.svelte`); the rest
@@ -35,8 +37,8 @@ export function InlineFailure({
   title = "Unable to load", message = "Check your connection and try again.", onRetry, retrying,
 }: RetryProps) {
   return <Alert tone="error" icon={WarningCircle} title={title}
-    action={onRetry && <Button variant="secondary" size="compact" icon={ArrowClockwise} pending={retrying}
-      onClick={onRetry}>Try again</Button>}>
+    action={onRetry && <Button size="small" icon={ArrowClockwise} disabled={retrying}
+      onClick={onRetry}>{retrying ? "Trying…" : "Try again"}</Button>}>
     {message}
   </Alert>;
 }

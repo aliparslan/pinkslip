@@ -14,7 +14,7 @@ test("unknown paths get a 404 and a way back", async ({ page }) => {
 test("a missing job gets its own 404 page", async ({ page }) => {
   const response = await page.goto("/jobs/port-fixture-does-not-exist");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1, name: "This job isn't available" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /This job isn.t available/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Browse jobs" })).toHaveAttribute("href", "/jobs");
 });
 
