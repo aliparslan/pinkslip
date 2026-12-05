@@ -37,12 +37,261 @@ export function isDuplicateLeadingJobHeading(
 // (e.g. "&lt;p&gt;…&lt;/p&gt;"), which otherwise renders as literal "<p>" text.
 // Decode once when we see encoded tags but no real tags. The guard prevents
 // double-decoding content that is already real HTML.
+function isEncodedMarkup(html: string): boolean {
+  return /&lt;\/?[a-z]/i.test(html) && !/<[a-z][\s\S]*>/i.test(html);
+}
+
 function decodeEntitiesIfEncoded(html: string): string {
-  if (!/&lt;\/?[a-z]/i.test(html)) return html;
-  if (/<[a-z][\s\S]*>/i.test(html)) return html;
+  if (!isEncodedMarkup(html)) return html;
   const textarea = document.createElement("textarea");
   textarea.innerHTML = html;
   return textarea.value;
+}
+
+// Names a posting actually uses. The HTML4 ones (and their uppercase aliases)
+// are accepted without a semicolon; later names are not. Lookup is
+// case-sensitive, as in the HTML table.
+const CHARACTER_REFERENCES: Record<string, string> = {
+  amp: "&", AMP: "&",
+  lt: "<", LT: "<",
+  gt: ">", GT: ">",
+  quot: "\"", QUOT: "\"",
+  apos: "'",
+  nbsp: "\u00a0",
+  ndash: "\u2013",
+  mdash: "\u2014",
+  minus: "\u2212",
+  pound: "\u00a3",
+  euro: "\u20ac",
+  yen: "\u00a5",
+  dollar: "$",
+  thinsp: "\u2009",
+  ensp: "\u2002",
+  emsp: "\u2003",
+  Tab: "\t",
+  NewLine: "\n",
+};
+
+const OPTIONAL_REFERENCE = new Set([
+  "amp", "AMP", "lt", "LT", "gt", "GT", "quot", "QUOT", "nbsp", "pound", "yen",
+]);
+
+// Numeric references in 0x80–0x9F are Windows-1252, so &#151; is an em dash.
+const WINDOWS_1252: Record<number, number> = {
+  0x80: 0x20ac, 0x82: 0x201a, 0x83: 0x0192, 0x84: 0x201e, 0x85: 0x2026,
+  0x86: 0x2020, 0x87: 0x2021, 0x88: 0x02c6, 0x89: 0x2030, 0x8a: 0x0160,
+  0x8b: 0x2039, 0x8c: 0x0152, 0x8e: 0x017d, 0x91: 0x2018, 0x92: 0x2019,
+  0x93: 0x201c, 0x94: 0x201d, 0x95: 0x2022, 0x96: 0x2013, 0x97: 0x2014,
+  0x98: 0x02dc, 0x99: 0x2122, 0x9a: 0x0161, 0x9b: 0x203a, 0x9c: 0x0153,
+  0x9e: 0x017e, 0x9f: 0x0178,
+};
+
+function decodeReferenceCodePoint(code: number): string {
+  if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return "\ufffd";
+  if (code >= 0x80 && code <= 0x9f) {
+    const mapped = WINDOWS_1252[code];
+    return mapped == null ? "\ufffd" : String.fromCodePoint(mapped);
+  }
+  return String.fromCodePoint(code);
+}
+
+function readNumericReference(value: string, start: number): { text: string; next: number } | null {
+  let index = start + 2;
+  const hex = value[index] === "x" || value[index] === "X";
+  if (hex) index += 1;
+  const digitsStart = index;
+  const digit = hex ? /[0-9a-f]/i : /[0-9]/;
+  while (index < value.length && digit.test(value[index] ?? "")) index += 1;
+  if (index === digitsStart) return null;
+  const code = Number.parseInt(value.slice(digitsStart, index), hex ? 16 : 10);
+  if (value[index] === ";") index += 1;
+  return { text: decodeReferenceCodePoint(code), next: index };
+}
+
+function readCharacterReference(value: string, start: number): { text: string; next: number } | null {
+  if (value[start + 1] === "#") return readNumericReference(value, start);
+  let end = start + 1;
+  while (end < value.length && /[A-Za-z0-9]/.test(value[end] ?? "")) end += 1;
+  const name = value.slice(start + 1, end);
+  if (!name) return null;
+  let matched = "";
+  for (let length = name.length; length > 0; length -= 1) {
+    const candidate = name.slice(0, length);
+    if (Object.hasOwn(CHARACTER_REFERENCES, candidate)) {
+      matched = candidate;
+      break;
+    }
+  }
+  if (!matched) return null;
+  const after = start + 1 + matched.length;
+  const semicolon = value[after] === ";";
+  if (!semicolon && !OPTIONAL_REFERENCE.has(matched)) return null;
+  return { text: CHARACTER_REFERENCES[matched] ?? "", next: after + (semicolon ? 1 : 0) };
+}
+
+function decodeCharacterReferences(value: string): string {
+  let out = "";
+  for (let index = 0; index < value.length; index += 1) {
+    if (value.charCodeAt(index) !== 38) {
+      out += value[index];
+      continue;
+    }
+    const decoded = readCharacterReference(value, index);
+    if (!decoded) {
+      out += "&";
+      continue;
+    }
+    out += decoded.text;
+    index = decoded.next - 1;
+  }
+  return out;
+}
+
+// textContent keeps the source of these elements and does not decode
+// references inside them. textarea and title are the exception: they do.
+const RAW_TEXT_TAGS = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes", "noscript", "plaintext"]);
+const RCDATA_TAGS = new Set(["textarea", "title"]);
+
+function isMarkupStart(html: string, index: number): boolean {
+  const next = html[index + 1];
+  if (!next) return false;
+  return next === "!" || next === "?" || next === "/" || /[A-Za-z]/.test(next);
+}
+
+function skipToGt(html: string, index: number): number {
+  const gt = html.indexOf(">", index);
+  return gt === -1 ? html.length : gt + 1;
+}
+
+function skipCommentLike(html: string, index: number): number {
+  if (html.startsWith("<!--", index)) {
+    if (html[index + 4] === ">") return Math.min(html.length, index + 5);
+    if (html.startsWith("<!--->", index)) return index + 6;
+    const end = html.indexOf("-->", index + 4);
+    return end === -1 ? html.length : end + 3;
+  }
+  return skipToGt(html, index);
+}
+
+function readTagName(html: string, index: number): number {
+  let end = index;
+  while (end < html.length && /[A-Za-z0-9:-]/.test(html[end] ?? "")) end += 1;
+  return end;
+}
+
+function skipAttributeValue(html: string, index: number): number {
+  let cursor = index;
+  while (cursor < html.length && /\s/.test(html[cursor] ?? "")) cursor += 1;
+  const quote = html[cursor];
+  if (quote === "\"" || quote === "'") {
+    const end = html.indexOf(quote, cursor + 1);
+    return end === -1 ? html.length : end + 1;
+  }
+  if (quote === ">") return cursor;
+  while (cursor < html.length && !/\s/.test(html[cursor] ?? "") && html[cursor] !== ">") cursor += 1;
+  return cursor;
+}
+
+function skipStartTag(html: string, index: number): number {
+  let cursor = index;
+  while (cursor < html.length) {
+    const character = html[cursor];
+    if (character === ">") return cursor + 1;
+    if (character === "/" && html[cursor + 1] === ">") return cursor + 2;
+    if (character === "=") {
+      cursor = skipAttributeValue(html, cursor + 1);
+      continue;
+    }
+    cursor += 1;
+  }
+  return cursor;
+}
+
+function readUntilEndTag(html: string, index: number, name: string): { content: string; next: number } {
+  const rest = html.slice(index);
+  const match = new RegExp(`</${name}(?=$|[\\s>/])`, "i").exec(rest);
+  if (!match) return { content: rest, next: html.length };
+  return { content: rest.slice(0, match.index), next: skipToGt(html, index + match.index) };
+}
+
+function skipNested(html: string, index: number, name: string): number {
+  let cursor = index;
+  let depth = 1;
+  while (cursor < html.length && depth > 0) {
+    const lt = html.indexOf("<", cursor);
+    if (lt === -1) return html.length;
+    if (!isMarkupStart(html, lt)) {
+      cursor = lt + 1;
+      continue;
+    }
+    const next = html[lt + 1];
+    if (next === "!" || next === "?") {
+      cursor = skipCommentLike(html, lt);
+      continue;
+    }
+    if (next === "/") {
+      const nameEnd = readTagName(html, lt + 2);
+      const endName = html.slice(lt + 2, nameEnd).toLowerCase();
+      cursor = skipToGt(html, nameEnd);
+      if (endName === name) depth -= 1;
+      continue;
+    }
+    const nameEnd = readTagName(html, lt + 1);
+    const startName = html.slice(lt + 1, nameEnd).toLowerCase();
+    cursor = skipStartTag(html, nameEnd);
+    if (startName === "plaintext") return html.length;
+    if (RAW_TEXT_TAGS.has(startName) || RCDATA_TAGS.has(startName)) {
+      cursor = readUntilEndTag(html, cursor, startName).next;
+      continue;
+    }
+    if (startName === name) depth += 1;
+  }
+  return cursor;
+}
+
+function consumeMarkup(html: string, index: number): { text: string; next: number } {
+  const next = html[index + 1];
+  if (next === "!" || next === "?") return { text: "", next: skipCommentLike(html, index) };
+  if (next === "/") return { text: "", next: skipToGt(html, index) };
+  const nameEnd = readTagName(html, index + 1);
+  const name = html.slice(index + 1, nameEnd).toLowerCase();
+  const afterTag = skipStartTag(html, nameEnd);
+  if (name === "plaintext") return { text: html.slice(afterTag), next: html.length };
+  if (RAW_TEXT_TAGS.has(name)) {
+    const raw = readUntilEndTag(html, afterTag, name);
+    return { text: raw.content, next: raw.next };
+  }
+  if (RCDATA_TAGS.has(name)) {
+    const raw = readUntilEndTag(html, afterTag, name);
+    return { text: decodeCharacterReferences(raw.content), next: raw.next };
+  }
+  if (name === "template") return { text: "", next: skipNested(html, afterTag, name) };
+  return { text: "", next: afterTag };
+}
+
+// The text a browser exposes for a description: tags and comments drop out,
+// references decode, and a fully encoded Greenhouse body is decoded once first.
+function textFromSalaryHtml(html: string): string {
+  const source = isEncodedMarkup(html) ? decodeCharacterReferences(html) : html;
+  let out = "";
+  let index = 0;
+  while (index < source.length) {
+    const lt = source.indexOf("<", index);
+    if (lt === -1) {
+      out += decodeCharacterReferences(source.slice(index));
+      break;
+    }
+    out += decodeCharacterReferences(source.slice(index, lt));
+    if (!isMarkupStart(source, lt)) {
+      out += "<";
+      index = lt + 1;
+      continue;
+    }
+    const consumed = consumeMarkup(source, lt);
+    out += consumed.text;
+    index = consumed.next;
+  }
+  return out;
 }
 
 const SALARY_PATTERNS = [
@@ -52,9 +301,7 @@ const SALARY_PATTERNS = [
 
 export function extractSalaryFromHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const div = document.createElement("div");
-  div.innerHTML = decodeEntitiesIfEncoded(html);
-  const text = normalizeText(div.textContent ?? "");
+  const text = normalizeText(textFromSalaryHtml(html));
   if (!text) return null;
 
   const matches: string[] = [];
