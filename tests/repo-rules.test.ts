@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
+import { checkApprovedDependencies, checkCommit, checkKitFile, checkManifest, checkServerFunctions, checkWranglerName } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -46,5 +46,17 @@ describe("kit and API boundaries", () => {
 
   it("keeps the website's server on Hono", () => {
     expect(checkServerFunctions("apps/webapp/src/x.ts", "export const load = createServerFn().handler(() => 1);")).toHaveLength(1);
+  });
+});
+
+describe("approved dependencies", () => {
+  // Every salary-parser run in the Dec 5 eval added parse5 to the website
+  // instead of reusing the Worker's string-only extractor.
+  it("refuses a dependency nobody approved, and names where to approve it", () => {
+    const manifest = JSON.stringify({ dependencies: { react: "19", parse5: "7.3.0" } });
+    const errors = checkApprovedDependencies("apps/webapp/package.json", manifest, { "apps/webapp/package.json": { react: "" } });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("parse5 is a new dependency");
+    expect(errors[0]).toContain("scripts/approved-dependencies.json");
   });
 });

@@ -9,6 +9,8 @@
  *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
  *             import no features, routes, data layer or Worker code
  *   api       Hono is the only API: no TanStack Start server functions
+ *   deps      every workspace dependency is in scripts/approved-dependencies.json,
+ *             so a new one is a choice with a reason, not a reflex
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -66,6 +68,14 @@ export function checkManifest(path: string, contents: string): string[] {
   return errors;
 }
 
+export function checkApprovedDependencies(path: string, contents: string, approved: Record<string, Record<string, string>>): string[] {
+  const manifest = JSON.parse(contents) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  const allowed = approved[path] ?? {};
+  return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
+    .filter((name) => !(name in allowed))
+    .map((name) => `${path}: ${name} is a new dependency; use what the repo already has (shared/, packages/, the Worker), or add "${name}": "<why>" under "${path}" in scripts/approved-dependencies.json`);
+}
+
 export function checkWranglerName(path: string, contents: string): string[] {
   const name = /^name\s*=\s*"([^"]+)"/m.exec(contents)?.[1];
   return name && NEXT_NAME.test(name) ? [`${path}: rename the Worker "${name}"; nothing is named "next"`] : [];
@@ -101,7 +111,11 @@ function main() {
   const errors: string[] = [];
   for (const commit of unpushedCommits()) errors.push(...checkCommit(commit));
   const manifests = execFileSync("git", ["ls-files", "*package.json"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
-  for (const manifest of manifests) errors.push(...checkManifest(manifest, readFileSync(join(root, manifest), "utf8")));
+  const approved = JSON.parse(readFileSync(join(root, "scripts/approved-dependencies.json"), "utf8")) as Record<string, Record<string, string>>;
+  for (const manifest of manifests) {
+    const contents = readFileSync(join(root, manifest), "utf8");
+    errors.push(...checkManifest(manifest, contents), ...checkApprovedDependencies(manifest, contents, approved));
+  }
   for (const toml of execFileSync("git", ["ls-files", "*wrangler*.toml"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)) {
     errors.push(...checkWranglerName(toml, readFileSync(join(root, toml), "utf8")));
   }
