@@ -21,19 +21,6 @@ const sourceRoot = resolve(repoRoot, "apps/webapp/src");
 const kitRoots = [resolve(sourceRoot, "kit"), resolve(sourceRoot, "ui")];
 const inKit = (path: string) => kitRoots.some((root) => path.startsWith(`${root}/`));
 
-/** Screens that wrote their own controls before rule 5 (2026-11-13). The
- * list only shrinks: move a control into the kit and take its file out. */
-const RAW_CONTROLS_BEFORE_THE_RULE = new Set([
-  "features/admin/Inbox.tsx",
-  "features/answers/Answers.tsx",
-  "features/apply/OutreachDialog.tsx",
-  "features/companies/Companies.tsx",
-  "features/job-detail/JobDetail.tsx",
-  "features/onboarding/Onboarding.tsx",
-  "features/resume/Resume.tsx",
-  // The kit catalog shows raw controls beside the kit's on purpose.
-  "routes/[_]kit.tsx",
-]);
 const RAW_CONTROL = /<(button|input|select|textarea)(?=[\s>/])/g;
 
 const TAILWIND_IMPORT = /(?:from\s+["']|import\(\s*["']|import\s+["'])((?:tailwindcss|@tailwindcss\/|nativewind)[^"']*)["']/;
@@ -183,11 +170,13 @@ export function checkWebappSource(path: string, source: string): string[] {
   }
 
   if (path.endsWith(".tsx") && !inKit(path)) {
-    const file = relative(sourceRoot, path);
-    if (!RAW_CONTROLS_BEFORE_THE_RULE.has(file)) {
-      for (const match of source.matchAll(RAW_CONTROL)) {
-        violations.push(`${label}: writes a raw <${match[1]}>; use the kit's control, or add the one it lacks to src/ui`);
-      }
+    const lines = source.split("\n");
+    for (const match of source.matchAll(RAW_CONTROL)) {
+      const lineNo = source.slice(0, match.index ?? 0).split("\n").length;
+      const line = lines[lineNo - 1] ?? "";
+      const previous = lines[lineNo - 2] ?? "";
+      if (/raw-control:/.test(line) || /raw-control:/.test(previous)) continue;
+      violations.push(`${label}:${lineNo}: writes a raw <${match[1]}>; use the kit's control, or add the one it lacks to src/ui. A control the kit cannot draw yet needs \`raw-control:\` and a reason on its line`);
     }
   }
 

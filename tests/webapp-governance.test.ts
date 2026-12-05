@@ -38,8 +38,11 @@ describe("webapp governance", () => {
     expect(checkWebappSource(join(sourceRoot, "ui/Chip.tsx"), `<button type="button" />`)).toEqual([]);
     expect(checkWebappSource(join(sourceRoot, "ui/Sheet.tsx"), `import { Dialog } from "@base-ui/react/dialog";`)).toEqual([]);
     expect(checkWebappSource(routeFile, `<Button variant="primary">Save</Button>`)).toEqual([]);
-    // A screen that wrote its own before the rule keeps it until it moves.
-    expect(checkWebappSource(join(sourceRoot, "features/resume/Resume.tsx"), `<input />`)).toEqual([]);
+    // A file that used to be exempt wholesale is not. The reason sits on the line.
+    const inbox = join(sourceRoot, "features/admin/Inbox.tsx");
+    expect(checkWebappSource(inbox, `<button type="button">Save</button>`)).toHaveLength(1);
+    expect(checkWebappSource(inbox, `{/* raw-control: text action */}\n<button type="button">Save</button>`)).toEqual([]);
+    expect(checkWebappSource(join(sourceRoot, "features/resume/Resume.tsx"), `<input />`)).toHaveLength(1);
   });
 
   test("rejects Tailwind dependencies and imports", () => {

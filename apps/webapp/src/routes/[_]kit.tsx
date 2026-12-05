@@ -45,12 +45,14 @@ function Kit() {
       <Inline gap="4" wrap>
         <label className={styles.control}>
           Mode
+          {/* raw-control: the catalog shows a raw select beside the kit */}
           <select value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
             <option value="dark">Dark</option>
             <option value="light">Light</option>
           </select>
         </label>
         <label className={styles.control}>
+          {/* raw-control: the catalog shows a raw checkbox beside the kit */}
           <input type="checkbox" checked={contrast} onChange={(event) => setContrast(event.target.checked)} />
           Increased contrast
         </label>
