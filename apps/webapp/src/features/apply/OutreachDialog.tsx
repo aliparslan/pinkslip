@@ -113,12 +113,12 @@ function Composer({ jobId, threadId, thread, onClose }: { jobId: string; threadI
       </div>
       <div className={styles.secondary}>
         {thread.status === "draft"
-          ? <button type="button" className={styles.textButton} disabled={busy}
+          ? <button type="button" className={styles.textButton} disabled={busy} // raw-control: text action; the kit's Button is filled
             onClick={() => action.mutate({ kind: "discard", threadId: thread.id }, { onSuccess: onClose, onError: failed })}>Discard</button>
           : <>
-            <button type="button" className={styles.textButton} disabled={busy}
+            <button type="button" className={styles.textButton} disabled={busy} // raw-control: text action; the kit's Button is filled
               onClick={() => action.mutate({ kind: "replied", threadId: thread.id }, { onSuccess: () => toast.success("Follow-ups stopped"), onError: failed })}>They replied</button>
-            <button type="button" className={styles.textButton} disabled={busy}
+            <button type="button" className={styles.textButton} disabled={busy} // raw-control: text action; the kit's Button is filled
               onClick={() => action.mutate({ kind: "stop", threadId: thread.id }, { onSuccess: () => toast.success("Follow-ups stopped"), onError: failed })}>Stop follow-ups</button>
           </>}
       </div>

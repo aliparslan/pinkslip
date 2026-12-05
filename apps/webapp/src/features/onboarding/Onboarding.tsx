@@ -143,6 +143,7 @@ function Steps({ initial }: { initial: Profile }) {
         {step === 3 && <Stack gap="6">
           <h1 ref={heading} tabIndex={-1} id="onboarding-title" className={styles.title}>Add your resume</h1>
           <Text tone="ink-2">It fills in applications for you. You can skip this and add it later.</Text>
+          {/* raw-control: file picker; the kit has no file input */}
           <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden
             onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importFile(file); }} />
           {resume.state === "done"

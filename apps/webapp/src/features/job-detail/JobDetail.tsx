@@ -295,7 +295,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
 
   const statusLine = (closed || !job.url) && !applied ? <p className={styles.barStatus} id="application-status">
     {closed ? "This listing is closed." : "Application link unavailable."}
-    {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button>}
+    {access.personal && <button type="button" className={styles.textButton} onClick={() => setReporting(true)}>Report listing</button> /* raw-control: text action beside the status */}
   </p> : null;
   // Grouped as Matter groups its menu (owner, 2026-11-29), with the page's
   // own key beside what has one.

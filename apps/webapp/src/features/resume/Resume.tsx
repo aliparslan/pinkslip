@@ -310,6 +310,7 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
     : null;
 
   return <SettingsPage title="Resume" aside={title}>
+    {/* raw-control: file picker; the kit has no file input */}
     <input ref={fileInput} type="file" accept="application/pdf,.pdf" className={styles.hidden} aria-hidden tabIndex={-1}
       onChange={(event) => {
         const file = event.target.files?.[0];
