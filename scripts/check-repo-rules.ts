@@ -83,6 +83,22 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+/** Titles that fit faded, then the fade was all or nothing, then unread and
+ * density widened the text without a new measure (Nov 30 and Dec 4). */
+export function checkTitleMeasure(path: string, source: string): string[] {
+  if (!path.endsWith("apps/webapp/src/ui/JobRow.tsx")) return [];
+  const errors: string[] = [];
+  if (!source.includes("titleCut(")) {
+    errors.push(`${path}: set the title fade with titleCut() from src/ui/title-cut.ts`);
+  }
+  const deps = /useLayoutEffect\([\s\S]*?,\s*\[([^\]]*)\]\s*\)/.exec(source)?.[1] ?? "";
+  const missing = ["title", "unread", "density"].filter((name) => !new RegExp(`\\b${name}\\b`).test(deps));
+  if (missing.length > 0) {
+    errors.push(`${path}: remeasure the title when ${missing.join(", ")} changes; add them to the useLayoutEffect dependencies`);
+  }
+  return errors;
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -111,7 +127,11 @@ function main() {
     if (/\.test\.|\/demo/.test(file)) continue;
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
-  for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const file of files(join(root, "apps/webapp/src"), source)) {
+    const text = readFileSync(file, "utf8");
+    errors.push(...checkServerFunctions(rel(file), text));
+    errors.push(...checkTitleMeasure(rel(file), text));
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);

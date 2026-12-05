@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "reac
 import { BotMark } from "./BotMark";
 import { CompanyLogo } from "./CompanyLogo";
 import styles from "./JobRow.module.css";
+import { titleCut } from "./title-cut";
 
 /**
  * How the row lays out in a wide list (the `joblines` container, set by the
@@ -69,24 +70,18 @@ export interface JobRowProps {
  * place on hover.
  */
 export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, leading, last, density = "line", render }: JobRowProps) {
-  // The title fades out only when it's actually cut short (owner, 2026-11-30:
-  // a fade on a title that fits read as a rendering fault). Checked again
-  // whenever the title's box changes, so dragging the list wider unfades it.
-  // The fade grows with how much is hidden (`--_cut`, full from 40 hidden),
-  // so it eases away as the title comes to fit rather than vanishing at the
-  // last pixel (owner, 2026-12-04).
   const titleRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const node = titleRef.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     const check = () => {
-      const hidden = node.scrollWidth - node.clientWidth;
-      if (hidden > 1) {
-        node.dataset.cut = "";
-        node.style.setProperty("--_cut", String(Math.min(hidden / 40, 1)));
-      } else {
+      const fade = titleCut(node.scrollWidth - node.clientWidth);
+      if (fade === null) {
         delete node.dataset.cut;
         node.style.removeProperty("--_cut");
+      } else {
+        node.dataset.cut = "";
+        node.style.setProperty("--_cut", fade);
       }
     };
     check();
