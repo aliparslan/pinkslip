@@ -1,41 +1,58 @@
+import * as Font from "expo-font";
+import { useSyncExternalStore } from "react";
 import type { TextStyle } from "react-native";
 
 /**
- * The app draws in SF, the system font, for now (owner, 2026-11-04: getting
- * ready for the App Store before the Klim licences are bought; the trial
- * cuts can't ship in a store build, so nothing here loads them). `face` is
- * the one switch: each role's family and weight. SF Mono isn't open to apps,
- * so the stub's stamps keep SF with even-width digits.
+ * The app draws in Untitled Sans the whole way through, as the website does
+ * (owner, 2026-12-04: no more Founders, just Untitled; shipped to the owner's
+ * phone to see it while the licence is bought). Display is Untitled Medium,
+ * text Regular and Medium, and the stub's stamps Untitled with even-width
+ * digits. These are the trial cuts (about 67 characters), so iOS draws
+ * missing punctuation in the system font. Buy the app licence before an App
+ * Store build ships them.
  *
- * Back to Klim once licensed: point `face` at `klim` (with no weights; each
- * file is its own), and load the files from assets/fonts in loadUiFonts:
- * FoundersGrotesk-Semibold, UntitledSans-Regular and -Medium, and
- * FoundersGroteskMono-Medium and -Regular.
+ * `face` is the one switch: each role's family (each file is its own
+ * weight). To go back to SF, point each role at "System" with a weight and
+ * make loadUiFonts resolve without loading.
  */
 export const klim = {
-  display: "FoundersGrotesk-Semibold",
+  display: "UntitledSans-Medium",
   text: "UntitledSans-Regular",
   textMedium: "UntitledSans-Medium",
-  stamp: "FoundersGroteskMono-Medium",
-  stampDetail: "FoundersGroteskMono-Regular",
+  stamp: "UntitledSans-Medium",
+  stampDetail: "UntitledSans-Regular",
 } as const;
 
 type Face = Pick<TextStyle, "fontFamily" | "fontWeight" | "fontVariant">;
 
+// No weight: each Untitled file is its own weight, and a weight on a named
+// family can send iOS looking for a face that isn't there.
 export const face = {
-  display: { fontFamily: "System", fontWeight: "600" },
-  text: { fontFamily: "System", fontWeight: "400" },
-  textMedium: { fontFamily: "System", fontWeight: "500" },
-  stamp: { fontFamily: "System", fontWeight: "500", fontVariant: ["tabular-nums"] },
-  stampDetail: { fontFamily: "System", fontWeight: "400", fontVariant: ["tabular-nums"] },
+  display: { fontFamily: klim.display, fontWeight: undefined },
+  text: { fontFamily: klim.text, fontWeight: undefined },
+  textMedium: { fontFamily: klim.textMedium, fontWeight: undefined },
+  stamp: { fontFamily: klim.stamp, fontWeight: undefined, fontVariant: ["tabular-nums"] },
+  stampDetail: { fontFamily: klim.stampDetail, fontWeight: undefined, fontVariant: ["tabular-nums"] },
 } as const satisfies Record<keyof typeof klim, Face>;
 
-/** Nothing to load while the app is on SF. */
+let loaded = false;
+let loading: Promise<void> | undefined;
+const listeners = new Set<() => void>();
+
+/** Loads the two Untitled files once. Text draws in the system font until
+ * they land. */
 export function loadUiFonts(): Promise<void> {
-  return Promise.resolve();
+  loading ??= Font.loadAsync({
+    [klim.text]: require("../../assets/fonts/UntitledSans-Regular.otf"),
+    [klim.textMedium]: require("../../assets/fonts/UntitledSans-Medium.otf"),
+  }).then(() => {
+    loaded = true;
+    for (const listener of listeners) listener();
+  }, () => { loading = undefined; });
+  return loading;
 }
 
-/** False while on SF, so text and fields take the system font and a weight. */
+/** True once Untitled has loaded, so text and fields take its families. */
 export function useUiFontsLoaded(): boolean {
-  return false;
+  return useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); }, () => loaded);
 }
