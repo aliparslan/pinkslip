@@ -713,12 +713,12 @@ export async function sendForCodeEmail(db: D1Database, userId: string, subject: 
  * can bring it before the send has seen the code box. The Workflow keeps an
  * event that comes early until it waits for it (owner, 2026-11-08: the
  * forwarded code went unused and the app asked for it instead). */
-export async function deliverSendCode(env: Env, userId: string, code: string, sendId?: string): Promise<boolean> {
-  if (!env.APPLY_SEND) return false;
+export async function deliverSendCode(env: Env, userId: string, code: string, sendId: string): Promise<boolean> {
+  if (!env.APPLY_SEND || !sendId) return false;
   const row = await env.DB.prepare(
-    `SELECT id FROM apply_sends WHERE user_id = ? AND status IN ('code_needed', 'submitting') ${sendId ? "AND id = ?" : ""}
+    `SELECT id FROM apply_sends WHERE user_id = ? AND id = ? AND status IN ('code_needed', 'submitting')
      ORDER BY updated_at DESC LIMIT 1`
-  ).bind(...(sendId ? [userId, sendId] : [userId])).first<{ id: string }>();
+  ).bind(userId, sendId).first<{ id: string }>();
   if (!row) return false;
   const instance = await env.APPLY_SEND.get(row.id);
   await instance.sendEvent({ type: "code", payload: { code } });

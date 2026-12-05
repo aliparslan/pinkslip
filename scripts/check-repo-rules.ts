@@ -82,6 +82,21 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+/** A code with no send id went to whichever send updated last (a3d0cefa). */
+export function checkCodeDelivery(path: string, source: string): string[] {
+  const errors: string[] = [];
+  const signature = /function deliverSendCode\(([^)]*)\)/.exec(source);
+  if (signature && /sendId\?:/.test(signature[1]!)) {
+    errors.push(`${path}: deliverSendCode's send id is optional, so a code with no id goes to the newest waiting send; require the id`);
+  }
+  for (const match of source.matchAll(/deliverSendCode\(([^()]*)\)/g)) {
+    if (source.slice(Math.max(0, (match.index ?? 0) - 9), match.index).includes("function")) continue;
+    const args = match[1]!.split(",").map((part) => part.trim()).filter(Boolean);
+    if (args.length < 4) errors.push(`${path}: deliverSendCode has no send id; pass the id sendForCodeEmail returned`);
+  }
+  return errors;
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -112,6 +127,7 @@ function main() {
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const file of files(join(root, "worker"), source)) errors.push(...checkCodeDelivery(rel(file), readFileSync(file, "utf8")));
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
