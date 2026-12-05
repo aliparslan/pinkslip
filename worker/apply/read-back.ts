@@ -103,6 +103,14 @@ function sameNumber(wanted: string, shown: string): boolean {
   return Number.isFinite(want) && want === number(shown) ? true : plain(wanted) === plain(shown);
 }
 
+/** The chosen option, or only the dial code its closed menu shows
+ * ("United States +1" shows "+1", and so does "Canada +1"). */
+function showsOption(expected: string, shown: string): boolean {
+  if (norm(shown) === norm(expected)) return true;
+  const dial = norm(expected).match(/ (\+\d{1,3})$/)?.[1];
+  return dial !== undefined && norm(shown) === dial;
+}
+
 /** Whether a filled control shows what its step put there. */
 export function showsWanted(step: FillStep, shown: string | string[], options: string[]): boolean {
   const wanted = list(step.value);
@@ -115,13 +123,13 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
     case "radio":
     case "buttons": {
       const expected = options.length > 0 ? bestOption(options, wanted[0]!) : undefined;
-      return expected ? norm(showing[0]!) === norm(expected) : couldBe(wanted[0]!, showing[0]!);
+      return expected ? showsOption(expected, showing[0]!) : couldBe(wanted[0]!, showing[0]!);
     }
     case "combobox":
     case "checkboxes":
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
-        return showing.some((entry) => (expected ? norm(entry) === norm(expected) : couldBe(value, entry)));
+        return showing.some((entry) => (expected ? showsOption(expected, entry) : couldBe(value, entry)));
       });
     case "date":
       return sameDate(wanted.join(" "), showing.join(" "));

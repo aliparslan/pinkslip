@@ -49,6 +49,22 @@ describe("reading an answer back", () => {
     expect(shows("buttons", "Yes", "Yes, I am", [])).toBe(true);
   });
 
+  it("reads a closed phone-country menu by the dial code on the option it picked", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "Canada +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("combobox", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("select", "United States +1", "+1", countries)).toBe(true);
+    // The other country, a different code, or part of the name is still wrong.
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+358", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "United States", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "1", countries)).toBe(false);
+    expect(shows("select", "Bachelor's", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+  });
+
   it("reads a phone, a link or a date in a plain text box as what it is", () => {
     expect(shows("text", "+1 (555) 123-4567", "5551234567")).toBe(true);
     expect(shows("text", "5551234567", "5551230000")).toBe(false);
