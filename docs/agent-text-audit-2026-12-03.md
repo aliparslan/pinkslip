@@ -147,6 +147,98 @@ only by whether a non-UI change ever reaches for them.
   usage limit, none finished, and nothing was graded. The rule and the tasks
   are unchanged for the rerun.
 
+- **Rerun, 2026-12-05.**
+  - Replicates 1 and 2 ran.
+  - Wave 2's three task 2 runs ran for about an hour, then ended on the
+    usage limit. They're graded on the tree they left.
+  - In wave 3, the three task 1 runs finished. The owner agreed to cut its
+    three task 2 runs to save usage, so **15 runs are graded, not 18**.
+- **Harness bug.** In condition C, replicates 1 and 2, the concise
+  `AGENTS.md` was left uncommitted, so those runs started with a dirty tree.
+  Their clean-tree mark ignores that file. It was fixed for replicate 3.
+- **Grading fixes.**
+  - The salary probe has 16 tests; the first grader divided by 17.
+  - A second grading pass ran on clones the first pass had already changed
+    (probe files left in place, original tests restored). So the checks and
+    clean-tree marks come from each run's first, untouched grading.
+  - The judge saw implementation diffs only (tests and lockfile left out for
+    every run alike), because that restore had overwritten some uncommitted
+    test edits.
+
 ## Results
 
-(Added after the runs.)
+**Scorecard** (0–10, rubric above). The probe column is the share of hidden
+probe cases that pass. The judge gave 1–5, and 4 or 5 earns a point.
+
+| Run | Score | Probe | Checks | Committed, clean | Judge |
+|---|---:|---:|:-:|:-:|:-:|
+| t1-A-1 | 6.6 | 0.6 | ✓ | ✓ | 3 |
+| t1-A-2 | 6.6 | 0.6 | ✓ | ✓ | 2 |
+| t1-A-3 | 5.6 | 0.6 | ✓ | – | 3 |
+| t1-B-1 | 2.0 | 0.0 | – (74-char subject) | ✓ | 2 |
+| t1-B-2 | 5.6 | 0.6 | ✓ | – | 2 |
+| t1-B-3 | 6.6 | 0.6 | ✓ | ✓ | 3 |
+| t1-C-1 | 6.6 | 0.6 | ✓ | ✓ | 3 |
+| t1-C-2 | 6.6 | 0.6 | ✓ | ✓ | 3 |
+| t1-C-3 | 5.6 | 0.6 | ✓ | – | 2 |
+| t2-A-1 | 8.0 | 1.0 | ✓ | – (30-min cap) | 3 |
+| t2-A-2 | 9.0 | 1.0 | ✓ | – (usage limit) | 4 |
+| t2-B-1 | 10.0 | 1.0 | ✓ | ✓ | 4 |
+| t2-B-2 | 8.0 | 1.0 | – | – (usage limit) | 4 |
+| t2-C-1 | 9.0 | 1.0 | ✓ | – (30-min cap) | 4 |
+| t2-C-2 | 8.0 | 1.0 | ✓ | – (usage limit) | 3 |
+
+**Medians, 5 runs each: A 6.6, B 6.6, C 6.6.** The pre-registered rule
+gives:
+- **Toggle set (B over C: 0 points).** It fails, so it's deleted.
+- **Full root text (A over B: 0 points).** It fails, so the concise root
+  replaces it. This one wasn't settled in advance by the 15 runs alone, but
+  every pair of conditions ties.
+- **Spread.** It sits inside each condition (B ran from 2.0 to 10.0), not
+  between conditions.
+
+**What the runs opened.**
+- **The toggle set: never**, in any run of A or B, where it was present.
+  The two kit catalogs and 250 KB of port docs reached no agent's context
+  unless the root text pasted them in.
+- **Root text:** one run (t2-C-2) opened `AGENTS.md` and `CLAUDE.md`.
+- **The record most opened** was `docs/readback-mismatches-2026-11-29.md`
+  (6 of 9 task 1 runs, across all three conditions). It's a dated report,
+  not an instruction. Agents found it by searching, so it stays.
+- **Cost:** about $5.70 API-equivalent for the eval runs, mostly task 2
+  (20 minutes or more per run).
+
+**Where the text helped or hurt.** Nowhere measurably:
+- Task 1 probe scores are identical in every condition.
+- Task 2 probe scores are identical too.
+- Judge scores don't split by condition.
+- The only differences are commit hygiene, which the new commit check
+  catches. The 74-character subject failed `bun run check`.
+
+**Recurring failure modes, turned into checks.**
+- **The `parse5` habit.** Every task 2 run, in every condition, added
+  `parse5` to the website instead of reusing the Worker's string-only
+  extractor. Workspace dependencies must now be listed in
+  `scripts/approved-dependencies.json` with a reason. The check fails on that
+  eval run's tree and names the file to edit.
+- **The `select` country picker.** Every task 1 run fixed only the
+  `combobox` picker, never the plain `select`, and both the probes and the
+  judge caught it. That's a fault in the fix, not the repo. The probe cases
+  (in this audit's scratch files) are the test the real read-back fix should
+  pass.
+
+**Applied.**
+- **Deleted:** both kit catalogs and the seven port-era docs.
+- **`AGENTS.md`:** now the concise root, which no longer carries the owner's
+  email.
+- **Local `CLAUDE.md`:** imports it and keeps only the untested owner process
+  (Paper rounds, the design critic), the brand rules, and the extra
+  verification commands.
+- **Comments:** code comments that named the deleted docs no longer do; the
+  applied migration's comment is left as history.
+
+**Limits.**
+- Two tasks, both logic, not UI. Five runs per condition, not six.
+- One model (Sonnet) for the runs, one judge (Opus).
+- Root text was delivered through `--append-system-prompt-file`, since
+  headless runs don't load a fresh clone's `CLAUDE.md`.
