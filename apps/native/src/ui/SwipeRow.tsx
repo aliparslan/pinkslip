@@ -167,8 +167,8 @@ export function SwipeRow({ id, leading: given = [], trailing: givenTrailing = []
   const settled = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leadingKey = leading.map((action) => action.label).join("|");
   const trailingKey = trailing.map((action) => action.label).join("|");
-  const lead = useMemo(() => pillGeometry(leading), [leadingKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const trail = useMemo(() => pillGeometry(trailing), [trailingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lead = useMemo(() => pillGeometry(leading), [leadingKey]); // eslint-disable-line react-hooks/exhaustive-deps -- `leading` is left out
+  const trail = useMemo(() => pillGeometry(trailing), [trailingKey]); // eslint-disable-line react-hooks/exhaustive-deps -- `trailing` is left out
   const leadReveal = useSharedValue(lead.reveal);
   const trailReveal = useSharedValue(trail.reveal);
   useEffect(() => { leadReveal.value = lead.reveal; }, [lead.reveal, leadReveal]);
@@ -311,7 +311,7 @@ export function SwipeRow({ id, leading: given = [], trailing: givenTrailing = []
       const stayOpen = success && reveal > 0 && outward > -150 && heading >= threshold;
       x.value = withSpring(stayOpen ? sign * reveal : 0, { ...settleSpring, velocity: event.velocityX });
       scheduleOnRN(markOpen, stayOpen ? side : null);
-    }), [given.length > 0, givenTrailing.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+    }), [given.length > 0, givenTrailing.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps -- `perform` is left out
 
   // The swiped row becomes a card: corners round off the moment it moves,
   // and it takes the grey of a pressed row as it goes.

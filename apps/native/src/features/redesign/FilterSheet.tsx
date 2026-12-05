@@ -45,7 +45,7 @@ function FilterStep<T extends string>({ title, options, label, chosen, onDone, o
     if (!onDraft || sameItems(draft, chosen)) return;
     const timer = setTimeout(() => onDraft(draft), DRAFT_SETTLES_MS);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the ticks
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the ticks; `onDraft` `chosen` are left out
   }, [draft]);
   return <SheetStep id={title}>
     <SheetHeader title={title} />

@@ -459,7 +459,7 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
       })();
     }, 600);
     return () => { stopped = true; clearTimeout(timer); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per list asked for
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per list asked for; `prefetch` `search` are left out
   }, [ahead, ready, plain, levels.join(), roleOptions.join(), defaults]);
 
   const update = (key: "stage" | "roles" | "loc" | "min", value: string | number | undefined) => {

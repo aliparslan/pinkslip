@@ -233,7 +233,7 @@ function TrackerRow({ application, sample, thread, onMove }: {
     if (!opens) return;
     if (application.stage === "saved") void queryClient.prefetchQuery({ ...jobQueryOptions(api, opens), staleTime: READY_FOR });
     else void queryClient.prefetchQuery({ ...applicationQueryOptions(api, opens), staleTime: READY_FOR });
-  }, [opens, application.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [opens, application.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps -- `queryClient` `api` are left out
   const outreach = thread && application.stage !== "saved" ? trackerOutreachLine(thread) : null;
   const row = <JobRow headline="company" company={companyName(application)} title={jobTitle(application)}
     facts={outreach ?? trackerFacts(application)} age={trackerAge(application.stage_changed_at)}

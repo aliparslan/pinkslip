@@ -52,7 +52,7 @@ function Home() {
     // Today is a place on the computer's rail; the phone's tab bar doesn't have it yet.
     if (needsYou.count > 0 && window.matchMedia("(min-width: 900px)").matches) void navigate({ to: "/today", replace: true });
     else void navigate({ to: "/jobs", search: rememberedFeedSearch(), replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session answer
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session answer; `navigate` is left out
   }, [access.state, needsYou.known, needsYou.failed]);
   return <Landing />;
 }

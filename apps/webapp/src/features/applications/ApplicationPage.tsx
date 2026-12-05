@@ -255,7 +255,7 @@ function Notes({ application }: { application: ApplicationDetail }) {
       setSaved(application.notes);
       setText(application.notes);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the stored notes only
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the stored notes only; `saved` is left out
   }, [application.notes]);
   const save = () => {
     if (text === saved) return;

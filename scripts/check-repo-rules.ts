@@ -83,6 +83,53 @@ export function checkServerFunctions(path: string, source: string): string[] {
   return /\bcreateServerFn\b/.test(source) ? [`${path}: uses createServerFn; add the endpoint to the Hono Worker (worker/routes) instead`] : [];
 }
 
+const HOOK_DISABLE = /eslint-disable(?:-next-line|-line)\s+react-hooks\/exhaustive-deps(?:\s*--\s*([^\n]*))?/;
+
+function hookStatement(lines: string[], index: number): string {
+  let start = index;
+  for (let cursor = index; cursor >= Math.max(0, index - 80); cursor--) {
+    if (/\b(?:useEffect|useLayoutEffect|useMemo|useCallback)\s*\(/.test(lines[cursor]!)) {
+      start = cursor;
+      break;
+    }
+  }
+  let end = index;
+  for (let cursor = start; cursor < Math.min(lines.length, start + 80); cursor++) {
+    end = cursor;
+    if (cursor >= index && /\]\s*\)/.test(lines[cursor]!)) break;
+  }
+  return lines.slice(start, end + 1).join("\n").replace(/eslint-disable(?:-next-line|-line)\s+react-hooks\/exhaustive-deps[^\n]*/g, "");
+}
+
+/** A dependency disable has to name each binding it leaves out, in backticks.
+ * "once" and "see above" hide the next omitted name. */
+export function checkHookDeps(path: string, source: string): string[] {
+  const lines = source.split("\n");
+  const errors: string[] = [];
+  for (let index = 0; index < lines.length; index++) {
+    const match = HOOK_DISABLE.exec(lines[index]!);
+    if (!match) continue;
+    const names = [...(match[1] ?? "").matchAll(/`([A-Za-z_][\w.]*)`/g)].map((hit) => hit[1]!);
+    const statement = hookStatement(lines, index);
+    const list = [...statement.matchAll(/\[([^\[\]]*)\]/g)].at(-1);
+    const deps = list?.[1] ?? "";
+    const callback = list ? statement.replace(list[0], "") : statement;
+    const where = `${path}:${index + 1}`;
+    if (names.length === 0) {
+      errors.push(`${where}: name each binding this hook leaves out, in backticks (\`markSeen\`); a reason with no name hides the next one`);
+      continue;
+    }
+    for (const name of names) {
+      const ident = name.split(".")[0]!;
+      const word = new RegExp(`\\b${ident}\\b`);
+      if (!word.test(callback) || word.test(deps)) {
+        errors.push(`${where}: \`${name}\` is not a binding this hook uses and leaves out of its dependency list`);
+      }
+    }
+  }
+  return errors;
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -112,6 +159,9 @@ function main() {
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
+  for (const dir of ["apps/webapp/src", "apps/native/src"]) {
+    for (const file of files(join(root, dir), source)) errors.push(...checkHookDeps(rel(file), readFileSync(file, "utf8")));
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);

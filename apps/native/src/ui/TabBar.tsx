@@ -181,7 +181,7 @@ export function TabBarFollowsTransition() {
     followersChanged();
     return () => unfollowOnceIn(follower);
     // Once per page: its tab and what's under it don't change while it's up.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- `below` `tab` `zoom` are left out
   return null;
 }
 
@@ -463,7 +463,7 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
     if (placeAt === name) setPlaceAt(null);
     x.value = inPlace ? slotX(selected) : withSpring(slotX(selected), GLIDE);
     placed.current = true;
-  }, [selected, launching, x, current]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, launching, x, current]); // eslint-disable-line react-hooks/exhaustive-deps -- `tabs` `placeAt` are left out
 
   // Search's X goes back to the tab you were on before it.
   const previous = useRef("(jobs)");

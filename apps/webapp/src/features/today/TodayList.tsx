@@ -62,7 +62,7 @@ export function TodayList({ selectedId }: TodayListProps) {
     if (seen.current) return;
     seen.current = true;
     markSeen.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when Today opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when Today opens; `markSeen` is left out
   }, []);
 
   const plan = useMemo(() => (today.data ? websitePlan(today.data, lastLook) : null), [today.data, lastLook]);

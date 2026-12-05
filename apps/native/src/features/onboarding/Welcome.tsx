@@ -70,7 +70,7 @@ export function Welcome({ saves, counts, onDone, onAccount }: WelcomeProps) {
   const [feedGone, setFeedGone] = useState(false);
   useEffect(() => {
     if (sheetGone && feedGone) onDone();
-  }, [sheetGone, feedGone]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sheetGone, feedGone]); // eslint-disable-line react-hooks/exhaustive-deps -- `onDone` is left out
 
   const saved = useMemo(() => (preferences.data ? normalizeSearchProfile(preferences.data.search_profile) : null), [preferences.data]);
   // The questions start unanswered, from the search as it was.

@@ -38,7 +38,7 @@ function Digit({ from, to, up, role, tone, onDone }: { from: string; to: string;
   const progress = useSharedValue(0);
   useEffect(() => {
     if (height > 0) progress.value = withTiming(1, ROLL, (finished) => { if (finished) scheduleOnRN(onDone); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the digit is measured
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the digit is measured; `onDone` is left out
   }, [height, progress]);
   const sign = up ? 1 : -1;
   const leaving = useAnimatedStyle(() => ({ opacity: 1 - progress.value, transform: [{ translateY: -sign * height * progress.value }] }));

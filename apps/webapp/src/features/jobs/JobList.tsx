@@ -78,7 +78,7 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
     if (selectedIndex < 0) return;
     if (virtual) virtualizer.scrollToIndex(selectedIndex, { align: "auto" });
     else listRef.current?.querySelector(`[data-index="${selectedIndex}"]`)?.scrollIntoView({ block: "nearest" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the selection moves
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the selection moves; `virtualizer` `listRef` `virtual` are left out
   }, [selectedIndex]);
 
   const items = virtual

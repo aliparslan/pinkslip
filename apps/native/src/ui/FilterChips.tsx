@@ -82,7 +82,7 @@ export function FilterChips({ chips, onClear }: { chips: readonly FilterChipSpec
       if (timer) clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` stands for the chips and Clear
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- now stands for `chips` and `onClear`
   }, [now, words.now]);
   const pick = (chip: FilterChipSpec, choice: FilterChoice) => {
     // A menu that stays open has no glass to wait for, and can't lose its chip.

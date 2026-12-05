@@ -46,7 +46,7 @@ export function Commands() {
     if (open) built.current = commandGroups({ go: (place) => void go(place), search, shortcuts, job, picked, tracker });
     return built.current;
     // The closures are remade every render; opening is the cue to take them.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- built when it opens; `go` `search` `shortcuts` `job` `picked` `tracker` are left out
   }, [open]);
   const crumb = tracker ? `${tracker.count} picked` : picked ? `${picked.count} jobs` : job ? job.company
     : page?.rail ? rails[page.rail] : page?.root ? roots[page.root] : page?.title ?? "Pinkslip";
