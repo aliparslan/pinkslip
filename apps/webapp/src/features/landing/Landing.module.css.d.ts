@@ -22,7 +22,6 @@ declare const styles: {
   readonly "item": string;
   readonly "lede": string;
   readonly "legal": string;
-  readonly "lift": string;
   readonly "link": string;
   readonly "main": string;
   readonly "nav": string;

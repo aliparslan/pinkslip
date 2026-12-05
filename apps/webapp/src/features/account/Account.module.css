@@ -1,8 +1,9 @@
 /* The guest's way in: one card, a short stack at a form's width (Apple,
    then email and its code), each control the stack's full width. */
+/* The sign-in fills its card: capped narrower, it left an empty band down
+   the card's right side wherever the card was wide (owner, 2026-12-05). */
 .signIn {
   display: grid;
-  max-width: calc(var(--ui-desk-space-18) * 22);
   padding: var(--ui-space-5) calc(var(--ui-desk-space-2) * 8) var(--ui-space-6);
   gap: var(--ui-space-4);
 }

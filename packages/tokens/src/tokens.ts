@@ -418,7 +418,9 @@ export const uiLight = {
   // and paper too (owner, 2026-10-15; docs/design-audit-2026-10-15.md).
   "--ui-ink-3": "oklch(0.51 0.006 285)",
   "--ui-ink-4": "oklch(0.78 0.004 285)",
-  "--ui-separator": "oklch(0.18 0.006 285 / 0.1)",
+  // 14%, not 10: the hairlines between settings rows and list rows were
+  // barely there on white (owner, 2026-12-05); still lighter than iOS's own.
+  "--ui-separator": "oklch(0.18 0.006 285 / 0.14)",
   // See-through, as Apple's fills are, so a field or round button reads on
   // the Mist page and on a white card or sheet alike.
   "--ui-fill": "oklch(0.18 0.006 285 / 0.055)",

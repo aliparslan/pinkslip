@@ -28,9 +28,11 @@
   padding: calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-desk-space-10) calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-space-4);
   margin-inline: auto;
   border-radius: var(--ui-desk-radius-card);
-  background: var(--ui-desk-tip);
-  box-shadow: var(--ui-desk-tip-shadow);
-  color: var(--ui-desk-tip-ink);
+  /* The page's own colours, as a menu: light in light mode (owner,
+     2026-12-05: "Signed in" came up as a black box on a white page). */
+  background: var(--ui-desk-raised);
+  box-shadow: var(--ui-desk-menu-shadow);
+  color: var(--ui-ink);
   font-size: var(--ui-desk-type-base-size);
   font-weight: 500;
   gap: var(--ui-desk-space-14);
@@ -73,7 +75,7 @@
 .icon {
   display: grid;
   flex: none;
-  color: color-mix(in oklch, var(--ui-desk-tip-ink) 62%, transparent);
+  color: var(--ui-ink-3);
 }
 
 .toast[data-type="success"] .icon { color: var(--ui-good); }

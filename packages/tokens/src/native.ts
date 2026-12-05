@@ -446,7 +446,7 @@ export const ui = {
       "ink-2": "#47474b",
       "ink-3": "#656669",
       "ink-4": "#b7b7ba",
-      separator: "rgba(17, 17, 20, 0.1)",
+      separator: "rgba(17, 17, 20, 0.14)",
       fill: "rgba(17, 17, 20, 0.055)",
       accent: "#c82e88",
       "accent-fill": "#ee5fac",
