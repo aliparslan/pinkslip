@@ -39,6 +39,28 @@ describe("reading an answer back", () => {
     expect(shows("email", "Ali@Example.com", "ali@example.com")).toBe(true);
   });
 
+  it("reads a phone country picker that shows only its dial code as the country it picked", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44", "Åland Islands +358"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "Canada +1", "+1", countries)).toBe(true);
+    expect(shows("select", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United Kingdom +44", "+44", countries)).toBe(true);
+    expect(shows("combobox", "Åland Islands +358", "+358", countries)).toBe(true);
+    expect(shows("combobox", "United States (+1)", "+1", ["Canada (+1)", "United States (+1)"])).toBe(true);
+    expect(shows("combobox", "United States (+1)", "(+1)", ["Canada (+1)", "United States (+1)"])).toBe(true);
+    expect(shows("combobox", "United States +1", "United States +1", countries)).toBe(true);
+    // Another country, another code, or a shortened name is still a mismatch.
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+    expect(shows("combobox", "United Kingdom +44", "+1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "United States", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "1", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "+15", countries)).toBe(false);
+    expect(shows("select", "United States +15", "+1", ["United States +15", "Canada +1"])).toBe(false);
+    expect(shows("select", "Bachelor's Degree", "Degree", ["Bachelor's Degree", "Master's Degree"])).toBe(false);
+    expect(shows("text", "United States +1", "+1")).toBe(false);
+  });
+
   it("counts the option the filler would pick as right, and another as wrong", () => {
     const degrees = ["Bachelor's Degree", "Master's Degree"];
     expect(bestOption(degrees, "Bachelor's")).toBe("Bachelor's Degree");
