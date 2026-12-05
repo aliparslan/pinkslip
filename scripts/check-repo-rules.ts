@@ -10,6 +10,8 @@
  *   api       Hono is the only API: no TanStack Start server functions
  *   deps      every workspace dependency is in scripts/approved-dependencies.json,
  *             so a new one is a choice with a reason, not a reflex
+ *   pay       one salary extractor, and pay files use formatPayRange
+ *   axe       e2e does not exclude the whole primary button from axe
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -97,6 +99,52 @@ export function checkCodeDelivery(path: string, source: string): string[] {
   return errors;
 }
 
+const TAG_STRIP = /<\[\^>\][+*]?/;
+
+/** A function that removes tags before `&lt;` becomes `<` keeps the escaped
+ * tags as text. `flattenHtml` decodes first. */
+export function checkFlattenOrder(path: string, source: string): string[] {
+  const errors: string[] = [];
+  const starts = [...source.matchAll(/(?:^|\n)(?:export )?(?:async )?function |\n(?:export )?const \w+ = /g)].map((match) => match.index ?? 0);
+  const chunks = starts.length > 0 ? starts.map((start, index) => source.slice(start, starts[index + 1] ?? source.length)) : [source];
+  for (const chunk of chunks) {
+    const tag = TAG_STRIP.exec(chunk);
+    if (!tag || tag.index === undefined) continue;
+    const lt = chunk.indexOf("&lt;");
+    const decodes = /&(?:amp|nbsp|quot|apos|#39);/.test(chunk) || /decodeEntities\(/.test(chunk);
+    if (lt === -1 ? decodes : lt > tag.index) {
+      errors.push(`${path}: decode &lt; before stripping tags; use flattenHtml from shared/html-text`);
+    }
+  }
+  return errors;
+}
+
+const SALARY_EXTRACTOR = "shared/salary-text.ts";
+const PAY_DIALECT = /toLocaleString\s*\(/;
+
+/** Pay is written in one place. A second extractor, or `toLocaleString` in a
+ * pay file, is how "$150,000 – $210,000" and the Coinbase typo came back. */
+export function checkSalaryWriter(path: string, source: string): string[] {
+  const errors: string[] = [];
+  if (path !== SALARY_EXTRACTOR && /function extractSalaryFromHtml\b/.test(source)) {
+    errors.push(`${path}: defines extractSalaryFromHtml; import it from @pinkslip/domain/salary-text`);
+  }
+  if (PAY_DIALECT.test(source) && /(^|\/)(salary(?:-text)?|job-format|pay-ranges)\.ts$/.test(path)) {
+    errors.push(`${path}: toLocaleString writes a second pay dialect; use formatPayRange from shared/pay-ranges.ts`);
+  }
+  return errors;
+}
+
+/** Excluding the primary button drops every axe rule on it, which is how the
+ * contrast exception was copied into kit, a11y, and landing. */
+export function checkAxeExclude(path: string, source: string): string[] {
+  if (!path.startsWith("apps/webapp/e2e/") || path.endsWith("axe-filter.ts") || path.endsWith("axe-scan.ts")) return [];
+  if (/\.exclude\([\s\S]{0,80}primary/.test(source)) {
+    return [`${path}: .exclude() on the primary button drops every axe rule; use axeViolations from apps/webapp/e2e/axe-scan.ts, which ignores only color-contrast`];
+  }
+  return [];
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -128,6 +176,13 @@ function main() {
   }
   for (const file of files(join(root, "apps/webapp/src"), source)) errors.push(...checkServerFunctions(rel(file), readFileSync(file, "utf8")));
   for (const file of files(join(root, "worker"), source)) errors.push(...checkCodeDelivery(rel(file), readFileSync(file, "utf8")));
+  for (const dir of ["worker", "apps", "packages", "shared"]) {
+    for (const file of files(join(root, dir), source)) errors.push(...checkFlattenOrder(rel(file), readFileSync(file, "utf8")));
+  }
+  for (const dir of ["worker", "apps/webapp/src", "packages/core/src", "shared", "apps/native/src"]) {
+    for (const file of files(join(root, dir), source)) errors.push(...checkSalaryWriter(rel(file), readFileSync(file, "utf8")));
+  }
+  for (const file of files(join(root, "apps/webapp/e2e"), /\.(ts|tsx)$/)) errors.push(...checkAxeExclude(rel(file), readFileSync(file, "utf8")));
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);

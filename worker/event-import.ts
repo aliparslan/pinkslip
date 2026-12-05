@@ -9,6 +9,7 @@
 // blank for the admin.
 
 import type { Env } from "./types";
+import { flattenHtml } from "../shared/html-text";
 
 export interface EventDraft {
   title: string;
@@ -58,7 +59,7 @@ function decodeEntities(value: string): string {
 }
 
 function plain(value: string, max: number): string {
-  const flat = decodeEntities(value.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  const flat = flattenHtml(value);
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
 

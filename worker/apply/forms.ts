@@ -4,6 +4,7 @@ import type {
   ApplicationForm,
   ApplicationFormAts,
 } from "../../shared/application-form";
+import { flattenHtml } from "../../shared/html-text";
 import { answerKey, sectionFor } from "./answers";
 
 const USER_AGENT = "Pinkslip/1.0 (+https://pinkslip.work)";
@@ -16,13 +17,7 @@ function cleanLabel(label: string): string {
 }
 
 function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'")
-    .slice(0, 500);
+  return flattenHtml(html).slice(0, 500);
 }
 
 function field(

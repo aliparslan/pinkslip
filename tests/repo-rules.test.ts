@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkApprovedDependencies, checkCommit, checkKitFile, checkManifest, checkServerFunctions } from "../scripts/check-repo-rules";
+import { checkApprovedDependencies, checkAxeExclude, checkCommit, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -56,5 +56,23 @@ describe("approved dependencies", () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain("parse5 is a new dependency");
     expect(errors[0]).toContain("scripts/approved-dependencies.json");
+  });
+});
+
+describe("one pay writer", () => {
+  it("rejects the second extractor and the comma dialect that used to ship", () => {
+    const oldWeb = `export function extractSalaryFromHtml(html) {\n  div.innerHTML = html;\n}`;
+    const oldGreenhouse = `const min = Math.round(range.min_cents / 100).toLocaleString();\n  return \`\${prefix}\${min} – \${prefix}\${max}\`;`;
+    expect(checkSalaryWriter("apps/webapp/src/features/jobs/job-content.ts", oldWeb)[0]).toContain("salary-text");
+    expect(checkSalaryWriter("worker/adapters/salary.ts", oldGreenhouse)[0]).toContain("formatPayRange");
+    expect(checkSalaryWriter("shared/salary-text.ts", "export function extractSalaryFromHtml(html: string) { return html; }")).toEqual([]);
+  });
+});
+
+describe("axe on the primary button", () => {
+  it("rejects the copied exclude that dropped every rule", () => {
+    const old = `.exclude('button[data-variant="primary"]').exclude('a[data-variant="primary"]')`;
+    expect(checkAxeExclude("apps/webapp/e2e/kit.pw.ts", old)[0]).toContain("axe-scan.ts");
+    expect(checkAxeExclude("apps/webapp/e2e/axe-scan.ts", old)).toEqual([]);
   });
 });
