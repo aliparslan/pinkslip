@@ -48,7 +48,6 @@ export function baseSalary(salary: string | null): Record<string, unknown> | nul
     })
     .filter((number) => Number.isFinite(number) && number > 0);
   if (values.length === 0) return null;
-  // "$150–180K": the K belongs to both.
   if (values.length >= 2 && values[0]! < 1000 && values[1]! >= 1000) values[0] = values[0]! * 1000;
   const hourly = /\/\s*h(?:ou)?r|per hour|hourly/i.test(band) || values[0]! < 500;
   const [min, max] = [Math.min(...values.slice(0, 2)), Math.max(...values.slice(0, 2))];
@@ -63,8 +62,6 @@ export function baseSalary(salary: string | null): Record<string, unknown> | nul
   };
 }
 
-/** Internships and co-ops are INTERN; contracts and part-time say so in the
- * title; everything else in the catalog is a full-time role. */
 export function employmentType(title: string): string {
   if (/\bintern(?:ship)?s?\b|\bco-?op\b/i.test(title)) return "INTERN";
   if (/\bcontract(?:or)?\b/i.test(title)) return "CONTRACTOR";

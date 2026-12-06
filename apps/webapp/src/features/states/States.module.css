@@ -1,5 +1,3 @@
-/* `.page-loading`: tall enough that the page doesn't jump when content
-   replaces the spinner. */
 .loading {
   display: grid;
   place-items: center;

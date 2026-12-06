@@ -1,5 +1,3 @@
-/* `.logo-mark`: a filled tile with a hairline, the favicon contained inside,
-   or the company's initial in Medium. Radii are concentric with the size. */
 .root {
   display: grid;
   flex: none;

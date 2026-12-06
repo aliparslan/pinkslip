@@ -16,7 +16,6 @@ import styles from "./Inbox.module.css";
 
 const failed = () => toast.error("Couldn't update that. Try again.");
 
-/** One thing waiting on the admin, whatever kind it is. */
 type Entry =
   | { kind: "feedback"; id: string; item: FeedbackSubmission }
   | { kind: "report"; id: string; item: ContentReport }
@@ -31,7 +30,6 @@ const kindFilters: { value: Kind | "all"; label: string }[] = [
   { value: "review", label: "Needs review" },
 ];
 
-// "feature_request" reads "Feature request".
 const sentence = (code: string) => { const words = readable(code); return words.charAt(0).toUpperCase() + words.slice(1); };
 const reasonOf = (code: string) => REVIEW_REASONS[code] ?? sentence(code);
 
@@ -74,7 +72,6 @@ export function Inbox() {
   const moderateReview = useModerateReview();
   const refresh = useRefreshInbox();
   const [kind, setKind] = useState<Kind | "all">("all");
-  // undefined: the first entry; null: the pane closed.
   const [selected, setSelected] = useState<string | null | undefined>(undefined);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -94,7 +91,6 @@ export function Inbox() {
   const order = shown.map((entry) => entry.id);
   const current = shown.find((entry) => entry.id === selected) ?? (selected === null ? null : shown[0] ?? null);
 
-  // The entry that takes the decided one's place: the next, else the one before.
   const after = (id: string) => {
     const at = order.indexOf(id);
     return order[at + 1] ?? order[at - 1] ?? null;
@@ -102,7 +98,6 @@ export function Inbox() {
   const leave = (entry: Entry) => {
     const next = after(entry.id);
     setSelected(next);
-    // Keyboard and screen reader users land on the next entry's title.
     requestAnimationFrame(() => {
       const target = next && document.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(next)}"] button`);
       if (target && (document.activeElement === document.body || !document.activeElement?.closest("table"))) target.focus({ preventScroll: true });
@@ -228,7 +223,6 @@ export function Inbox() {
   </TableScreen>;
 }
 
-/** The open entry: what was said or flagged, then the decision. */
 function EntryDetail({ entry, note, onNote, onDecide }: {
   entry: Entry;
   note: string;

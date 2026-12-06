@@ -17,7 +17,6 @@ import styles from "./SearchPage.module.css";
 
 const SEARCH_DEBOUNCE_MS = 220;
 
-/** Visitors see the public preview; their search runs over it locally. */
 function matches(job: JobRowJob, query: string): boolean {
   const needle = query.trim().toLowerCase();
   return !needle || [job.title, job.company_name, job.location].some((field) => field?.toLowerCase().includes(needle));
@@ -27,7 +26,6 @@ export interface SearchPageProps {
   search: PageSearch;
   onSearchChange: (search: PageSearch) => void;
   selectedId?: string;
-  /** Reports the visible order, for next/previous beside an open job. */
   onOrderChange?: (ids: string[]) => void;
 }
 
@@ -49,12 +47,9 @@ export function SearchPage({ search, onSearchChange, selectedId, onOrderChange }
   const available = useMemo(() => availableStages(profile?.target_levels), [profile?.target_levels]);
   const defaults = useMemo(() => profileLocations(profile), [profile]);
   const params = useMemo(() => feedParams(effectiveSearch(search), available, defaults), [search, available, defaults]);
-  // Nothing is asked until there's something to look for.
   const feed = useFeed(params, reader && preferences.isSuccess && Boolean(query));
   const preview = usePublicJobs();
 
-  // The field answers each keystroke; the URL and the request follow once
-  // typing pauses (or at once on Enter).
   const [text, setText] = useState(search.q ?? "");
   const [lastQuery, setLastQuery] = useState(search.q);
   if (search.q !== lastQuery) {
@@ -62,8 +57,6 @@ export function SearchPage({ search, onSearchChange, selectedId, onOrderChange }
     setText(search.q ?? "");
   }
   const timer = useRef<number | null>(null);
-  // The pause's timer outlives the render that set it; it commits against
-  // the URL as it is then.
   const current = useRef({ search, onSearchChange });
   current.current = { search, onSearchChange };
   const commit = (value: string) => {
@@ -77,8 +70,6 @@ export function SearchPage({ search, onSearchChange, selectedId, onOrderChange }
   };
   useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
 
-  // Matter's recents: shown with nothing typed, and added to when a search
-  // is finished (Enter, a job opened, or the page closed).
   const [recents, setRecents] = useState<string[]>([]);
   useEffect(() => setRecents(recentSearches()), []);
   const remember = (value: string) => setRecents(addRecentSearch(value));
@@ -98,7 +89,6 @@ export function SearchPage({ search, onSearchChange, selectedId, onOrderChange }
 
   useEffect(() => { onOrderChange?.(jobs.map((job) => job.id)); }, [jobs, onOrderChange]);
 
-  // Load the next page as the end of the list comes near.
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
   useEffect(() => {

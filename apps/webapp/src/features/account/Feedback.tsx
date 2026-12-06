@@ -13,8 +13,6 @@ const types = [
   { value: "general_feedback", label: "Problem or other feedback" },
 ] as const;
 
-/** "Help and feedback": an idea or a problem, sent to the admin inbox. A
- * successful send goes back to You; a failure keeps the draft. */
 export function Feedback() {
   const navigate = useNavigate();
   const submit = useSubmitFeedback();

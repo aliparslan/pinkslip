@@ -25,7 +25,6 @@ function display(value: ApplicationAnswerValue): string {
   return value;
 }
 
-/** "He/him/his" still reads as the "He/him" preset. */
 function samePronoun(value: string, option: string): boolean {
   const words = (input: string) => input.toLowerCase().replace(/[^a-z]+/g, " ").trim();
   return value !== "" && (words(value) === words(option) || words(value).startsWith(`${words(option)} `));
@@ -188,7 +187,6 @@ function Question({ label, children }: { label: string; children: React.ReactNod
   return <SettingsRow label={label} layout="stack"><div className={styles.stack}>{children}</div></SettingsRow>;
 }
 
-/** A text field that saves when it loses focus, as the old defaultValue ones did. */
 function CommitText({ label, value, placeholder, maxLength, onCommit }: {
   label: string; value: string; placeholder?: string; maxLength: number; onCommit: (value: string) => void;
 }) {
@@ -197,8 +195,6 @@ function CommitText({ label, value, placeholder, maxLength, onCommit }: {
     onChange={setText} onBlur={() => onCommit(text)} />;
 }
 
-/** Edits one remembered answer in place: yes/no as chips, lists as
- * removable chips, text as a field that saves when it loses focus. */
 function AnswerEditor({ answer, onSave, onDone }: { answer: SavedApplicationAnswer; onSave: (value: ApplicationAnswerValue) => void; onDone: () => void }) {
   const { value } = answer;
   if (value === "yes" || value === "no") {

@@ -3,7 +3,6 @@ import { pages, pageHead } from "../features/navigation/pages";
 import { Tracker } from "../features/tracker/Tracker";
 import { isStageGroup, type StageGroup } from "../features/tracker/tracker-facts";
 
-// Tracker as a table: the whole window, with the stage filter in the URL.
 export const Route = createFileRoute("/tracker")({
   ssr: false,
   staticData: { page: pages["/tracker"] },

@@ -1,5 +1,3 @@
-/* The hero's framed product: the desktop site's list pane and reading pane
-   in a rounded window, lifted by its shadow alone. */
 .stage {
   position: relative;
   isolation: isolate;
@@ -17,8 +15,6 @@
   grid-template-columns: minmax(var(--ui-desk-size-list-pane), 42%) minmax(0, 1fr);
 }
 
-/* The title and the chips start where the rows' logos do: a desktop row is
-   inset 12 and padded 14 (ui/JobRow), so its highlight reaches past them. */
 .list {
   display: flex;
   min-height: 0;
@@ -42,7 +38,6 @@
   line-height: var(--ui-desk-type-title-line);
 }
 
-/* The Jobs list's filter chips, as a picture of them. */
 .chips {
   display: flex;
   flex-shrink: 0;
@@ -108,16 +103,11 @@
   overflow: hidden;
 }
 
-/* The open job, as the job pane sets it (JobDetail.module.css): the
-   pane's own padding and width, the logo beside the company and title, the
-   ticket across the column. */
 .preview {
   display: grid;
   max-width: 720px;
   box-sizing: border-box;
   padding: var(--ui-space-6) var(--ui-size-gutter) var(--ui-space-8);
-  /* Pointing at another job fades the pane over to it: the same place, new
-     contents, so nothing moves. */
   animation: arrive 160ms ease-out both;
   gap: var(--ui-space-6);
 }
@@ -136,14 +126,12 @@
   gap: calc(var(--ui-space-1) / 2);
 }
 
-/* The posting's own opening lines, fading out at the end. */
 .excerpt {
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-desk-type-base-size);
-  /* 22 under 14: a reading line for a paragraph, not the page's 26. */
   line-height: calc(var(--ui-desk-type-base-line) + var(--ui-desk-space-2));
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
@@ -196,7 +184,6 @@
   }
 }
 
-/* A narrow window: the list alone, as the phone shows it. */
 @media (max-width: 56.249rem) {
   .frame {
     height: auto;
@@ -213,8 +200,6 @@
   }
 }
 
-/* The intro's last beat: the window lifts into place, then its rows arrive
-   one after another. Once a visit; at rest with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   :where(:root:not([data-intro-seen])) .stage {
     animation: window-in 900ms var(--ui-desk-motion-enter) 320ms both;

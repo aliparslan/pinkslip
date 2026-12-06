@@ -11,7 +11,6 @@ export type { ListSection } from "./list-section";
 
 export interface JobListProps {
   jobs: readonly JobRowJob[];
-  /** The full result count when the list is a page of a longer one. */
   total?: number;
   label?: string;
   viewed?: ReadonlySet<string>;
@@ -19,21 +18,14 @@ export interface JobListProps {
   from?: JobOrigin;
   onOpen?: (job: JobRowJob) => void;
   actions?: JobRowActions;
-  /** Replaces a row's timing label, e.g. "Applied 3d ago". */
   contextLabel?: (job: JobRowJob) => string | undefined;
-  /** The Jobs list: its headings. With them the rows are the app kit's
-   * (`FeedRow`); without, the port's row (Tracker, until its own task). */
   sections?: readonly ListSection[];
-  /** Mark the jobs Pinkslip can send, for accounts that have Apply for me. */
   sendMark?: boolean;
-  /** How the app kit's row lays out in a wide list. */
   density?: JobRowDensity;
-  /** The first heading's menu: Jobs' sort. */
   sortMenu?: ReactNode;
 }
 
 const estimatedRowHeight = 76;
-/** The app kit's rows: two lines (`jobRow` less a line), and `listRow`. */
 const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44, two: 55 };
 
 /** `VirtualJobList.svelte` on TanStack Virtual: only rows near the viewport
@@ -43,7 +35,6 @@ const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44, two
  * users can move through all of them. Both modes render the same tree, keyed
  * by job, so switching never remounts a row (or closes its open menu). */
 export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel, sections, sendMark, density = "line", sortMenu }: JobListProps) {
-  // One line only where the list is wide; a narrow list gets the app's two-line row.
   const wide = useSplit();
   const estimate = sections === undefined ? estimatedRowHeight : estimatedHeights[wide ? density : "app"];
   const [mounted, setMounted] = useState(false);
@@ -72,13 +63,11 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
     getItemKey: (index) => jobs[index]?.id ?? index,
   });
 
-  // The job moved to by keys stays in view.
   const selectedIndex = selectedId ? jobs.findIndex((job) => job.id === selectedId) : -1;
   useEffect(() => {
     if (selectedIndex < 0) return;
     if (virtual) virtualizer.scrollToIndex(selectedIndex, { align: "auto" });
     else listRef.current?.querySelector(`[data-index="${selectedIndex}"]`)?.scrollIntoView({ block: "nearest" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the selection moves
   }, [selectedIndex]);
 
   const items = virtual
@@ -102,7 +91,6 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
         if (!job) return null;
         return <div key={job.id} ref={virtual ? virtualizer.measureElement : undefined} data-index={index}
           role="listitem" aria-posinset={index + 1} aria-setsize={setSize}>
-          {/* A heading sits in its first row's item, so the list stays a list of jobs. */}
           {sections?.filter((section) => section.start === index).map((section, position) => <SectionHeader key={section.title}
             title={section.title} count={section.count} first={index === 0 && position === 0}
             menu={index === 0 && position === 0 ? sortMenu : undefined} menuLabel="Sort" />)}

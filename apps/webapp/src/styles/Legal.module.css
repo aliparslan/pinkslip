@@ -1,6 +1,3 @@
-/* Long-form legal text at the desktop scale: the Settings page title over
-   the job page's reading text (16/26). Body markup is shared HTML, so its
-   elements are styled through the `.body` container. */
 .page {
   max-width: var(--ui-desk-size-reading-column);
   margin-inline: auto;

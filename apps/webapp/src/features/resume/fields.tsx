@@ -3,7 +3,6 @@ import { joinUsLocation, monthInputValue, splitUsLocation, US_STATES } from "@pi
 import { Button, Field, IconButton, Input, Select, Stack, Switch, Text, Textarea } from "../../kit";
 import styles from "./Resume.module.css";
 
-/** One labelled text input. */
 export function TextField({ label, value, onChange, optional, type = "text", autoComplete, placeholder, inputMode }: {
   label: string;
   value: string;
@@ -41,7 +40,6 @@ export function MonthField({ label, value, onChange, optional = true }: { label:
   </Field>;
 }
 
-/** Start and end months, with "I'm still here" setting the end to Present. */
 export function DateRange({ start, end, onChange, currentLabel }: {
   start: string;
   end: string;
@@ -61,7 +59,6 @@ export function DateRange({ start, end, onChange, currentLabel }: {
   </Stack>;
 }
 
-/** Accomplishment bullets: one text box each, always at least one. */
 export function Bullets({ label, items, placeholder, onChange }: { label: string; items: string[]; placeholder: string; onChange: (items: string[]) => void }) {
   return <Stack gap="2">
     <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
@@ -77,7 +74,6 @@ export function Bullets({ label, items, placeholder, onChange }: { label: string
 
 export interface Pair { category: string; items: string }
 
-/** Named groups (skills, certifications…): a title and its details. */
 export function PairList({ titleLabel, detailLabel, detailPlaceholder, items, onChange }: {
   titleLabel: string;
   detailLabel: string;

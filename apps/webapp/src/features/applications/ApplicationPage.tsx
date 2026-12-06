@@ -22,19 +22,11 @@ import { trackerNeighbours } from "../tracker/tracker-order";
 import { stageDateField, stageDateFromField, stepDayField, stepDayFromField } from "./dates";
 import styles from "./ApplicationPage.module.css";
 
-/** Endings sit in their own group after the stages an application moves through. */
 const MOVING = MOVE_TO.slice(0, 5);
 const ENDINGS = MOVE_TO.slice(5);
 
 const stageLabel = (stage: ApplicationStage) => MOVE_TO.find((option) => option.stage === stage)?.label ?? stage;
 
-/**
- * An application's page (the app's, apps/native/src/features/redesign/
- * ApplicationPage.tsx), in Matter's detail layout: a 48 toolbar with its
- * menu, then a 640 column. The stage is a menu where the app has its sheet,
- * the date that goes with the stage a field where the app opens its picker,
- * the stamps a timeline, and a send Pinkslip made shows what it sent.
- */
 export function ApplicationPage({ from = "today" }: { from?: "today" | "tracker" }) {
   const { applicationId } = useParams({ strict: false }) as { applicationId: string };
   const query = useApplication(applicationId);
@@ -56,11 +48,6 @@ export function ApplicationPage({ from = "today" }: { from?: "today" | "tracker"
   return <ApplicationView application={application} wide={wide} from={from} />;
 }
 
-/**
- * Opened from the Tracker: back to it, and the rows above and below, as the
- * job page steps through the list beside it. K and J (or the arrows) step,
- * Escape goes back; a field, menu or dialog keeps its own keys.
- */
 function TrackerSteps({ applicationId }: { applicationId: string }) {
   const navigate = useNavigate();
   const { previous, next } = trackerNeighbours(applicationId);
@@ -164,15 +151,12 @@ function ApplicationView({ application, wide, from }: { application: Application
   </article>;
 }
 
-/** The date that goes with the stage: when you'll hear back, what's due, the
- * interview. Stages without one have none. */
 function NextStep({ application }: { application: ApplicationDetail }) {
   const update = useUpdateApplication();
   const { stage, stage_date: stored } = application;
   if (!takesStageDate(stage)) return null;
   const facts = stored ? nextRowFacts(stored) : null;
   const title = stageDateTitles[stage] ?? "";
-  // A moved stage has no date yet; the one it had belonged to the old stage.
   const addLabel = addStageDateLabels[stage] ?? "Add a hear-back date";
   const save = (value: string | null) => update.mutate({ id: application.id, stage_date: value }, {
     onError: () => toast.error("Couldn't save the date. Try again."),
@@ -194,8 +178,6 @@ function NextStep({ application }: { application: ApplicationDetail }) {
   </section>;
 }
 
-/** What happened, oldest first as the app's stamps are: each step with its
- * day, which can be corrected, and "Not right?" on one an email recorded. */
 function Timeline({ application, stamps }: { application: ApplicationDetail; stamps: Stamp[] }) {
   const navigate = useNavigate();
   const stepDate = useSetStepDate();
@@ -244,18 +226,15 @@ function Timeline({ application, stamps }: { application: ApplicationDetail; sta
   </section>;
 }
 
-/** Notes save when you leave the field. */
 function Notes({ application }: { application: ApplicationDetail }) {
   const update = useUpdateApplication();
   const [text, setText] = useState(application.notes);
-  // Another device's change shows when this one isn't being edited.
   const [saved, setSaved] = useState(application.notes);
   useEffect(() => {
     if (application.notes !== saved) {
       setSaved(application.notes);
       setText(application.notes);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the stored notes only
   }, [application.notes]);
   const save = () => {
     if (text === saved) return;

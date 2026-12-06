@@ -2,7 +2,6 @@ import { ArrowUUpLeft, BookmarkSimple, CheckCircle, DotsThree, EnvelopeSimpleOpe
 import { IconButton, Menu, MenuItem, MenuSeparator } from "../../ui";
 import type { JobRowActions, JobRowJob } from "./JobRow";
 
-/** Whether a row has anything to offer in its menu. */
 export function hasRowMenu(job: JobRowJob, { onSave, onUnsave, onMarkApplied, onUnmarkApplied, onToggleRead, onHide, onBlock }: JobRowActions): boolean {
   const saved = Boolean(job.saved);
   const applied = Boolean(job.applied);
@@ -14,11 +13,9 @@ interface RowMenuProps {
   job: JobRowJob;
   viewed: boolean;
   actions: JobRowActions;
-  /** Runs an action that removes the row, after the row has slid out. */
   leave: (action: (job: JobRowJob) => void) => void;
 }
 
-/** A job row's actions, each shown only when the screen wires it. */
 export function RowMenu({ job, viewed, actions, leave }: RowMenuProps) {
   const { onSave, onUnsave, onMarkApplied, onUnmarkApplied, onToggleRead, onHide, onBlock } = actions;
   const saved = Boolean(job.saved);

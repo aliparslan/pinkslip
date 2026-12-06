@@ -9,8 +9,6 @@ export const compatibilityRedirects = {
   "/you/operations": "/admin",
 } as const;
 
-/** Sends a bare section path (/settings, /profile) to its first page,
- * keeping the search and anchor. */
 export function redirectTo(target: string, location: { searchStr: string; hash: string }): never {
   throw redirect({
     href: `${target}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,

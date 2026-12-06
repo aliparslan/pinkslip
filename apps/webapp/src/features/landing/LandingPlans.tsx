@@ -6,7 +6,6 @@ import styles from "./LandingPlans.module.css";
 
 const APP_STORE_URL = "https://apps.apple.com/us/app/pinkslip-job-search-apply/id6775630865";
 
-/* The rest of what Pinkslip does, each said as what it does for you. */
 const MORE = [
   { icon: IdentificationBadge, name: "Recruiter emails", line: "Write to the recruiter, with follow-ups that send themselves." },
   { icon: EnvelopeSimple, name: "Email tracking", line: "Company replies move your Tracker for you." },

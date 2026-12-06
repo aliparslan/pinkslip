@@ -22,8 +22,6 @@ import { useLastLook } from "./last-look";
 import { listSections } from "./sections";
 import styles from "./Feed.module.css";
 
-/** Until the browser has the local date and the last look, the wide list
- * holds its first heading's space, so the rows don't drop when it arrives. */
 const HEADING_HELD: readonly ListSection[] = [{ title: "", start: 0 }];
 
 // The poller runs every 15 minutes; past two hours it's clearly behind.
@@ -33,17 +31,9 @@ export interface FeedProps {
   search: FeedSearch;
   onSearchChange: (search: FeedSearch) => void;
   selectedId?: string;
-  /** Reports the visible order, for next/previous beside an open job. */
   onOrderChange?: (ids: string[]) => void;
 }
 
-/**
- * `Feed.svelte` for the web: the Jobs title, search and filters, the
- * poller's staleness notice, then the list with incremental loading. With a
- * session it's the personalized feed; a visitor reads the same feed as a new
- * guest would. Only the locked deployment (and the server render) shows the
- * public preview.
- */
 export function Feed({ search, onSearchChange, selectedId, onOrderChange }: FeedProps) {
   const { actions, dialog, onOpen, access } = useJobActions("feed");
   const { personal } = access;
@@ -55,12 +45,10 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
   const available = useMemo(() => availableStages(profile?.target_levels), [profile?.target_levels]);
   const defaults = useMemo(() => profileLocations(profile), [profile]);
   const params = useMemo(() => feedParams(search, available, defaults), [search, available, defaults]);
-  // Locations and stages default from the profile, so the request waits for it.
   const feed = useFeed(params, reader && preferences.isSuccess);
   const preview = usePublicJobs();
   const stats = useStats(reader);
   const viewed = useViewedJobs(personal);
-  // The row's send mark shows to accounts that have Apply for me today.
   const features = useSession().data?.me?.features;
   const sendMark = personal && Boolean(features?.auto_apply_enabled);
 
@@ -78,9 +66,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
 
   useEffect(() => { onOrderChange?.(jobs.map((job) => job.id)); }, [jobs, onOrderChange]);
 
-  // With no job open, J or the down arrow opens the first one; from there
-  // the job's own keys take over (JobDetail.tsx). Wide screens only, where
-  // the job opens beside the list.
   const wide = useSplit();
   const navigate = useNavigate();
   const firstId = jobs[0]?.id;
@@ -110,7 +95,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     [inBrowser, jobs, since, more, matching, search.sort],
   );
 
-  // Screen readers hear the result count after each change of criteria.
   const [announcement, setAnnouncement] = useState("");
   const announcedFor = useRef<string | null>(null);
   useEffect(() => {
@@ -122,7 +106,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     setAnnouncement(`${total} ${total === 1 ? "job" : "jobs"} found.`);
   }, [showPersonal, feed.isFetching, params, total]);
 
-  // One "displayed" event per fresh first page, as the current feed sent.
   const track = useTrack();
   const firstPageAt = feed.data?.pages.length === 1 ? feed.dataUpdatedAt : 0;
   const firstPageCount = feed.data?.pages[0]?.jobs.length ?? 0;
@@ -130,12 +113,10 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     if (firstPageAt && firstPageCount > 0) track("job_displayed", { type: "feed", properties: { count: firstPageCount } });
   }, [firstPageAt, firstPageCount, track]);
 
-  // A background refresh that fails keeps the rows and says so once.
   useEffect(() => {
     if (feed.isRefetchError) toast.error("Couldn't refresh jobs.", { dedupeKey: "feed-refresh" });
   }, [feed.isRefetchError]);
 
-  // Load the next page as the end of the list comes near.
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
   useEffect(() => {
@@ -158,7 +139,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
 
   const refresh = () => { void feed.refetch(); void stats.refetch(); };
   const lastPolled = stats.data?.lastPolled;
-  // Compared once per render; the notice only needs to be roughly right.
   const pollStale = Boolean(lastPolled && Date.now() - new Date(lastPolled).getTime() > POLL_STALE_AFTER_MS);
   const filters = filterCount(search, available, defaults);
   const refinements = filters - (search.saved ? 1 : 0);
@@ -175,14 +155,11 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     <div className={styles.bar}>
       <UiText as="h1" role="section" id="feed-title">Jobs</UiText>
       <span className={styles.spacer} />
-      {/* Sort is an icon with its menu on a computer, as Matter keeps it in
-          the toolbar; on a phone it stays on the first heading. */}
       {reader && wide && <UiMenu align="end" label="Sort" tip={{ content: "Sort" }} trigger={<UiIconButton icon={SortDescending} label="Sort" look="quiet" />}>
         {sortChoices}
       </UiMenu>}
       <UiTooltip content="Search" shortcut="/"><UiIconButton icon={MagnifyingGlass} label="Search" look="quiet"
         onClick={() => void navigate({ to: "/search", search: filtersOnly(search) })} /></UiTooltip>
-      {/* The list's own menu, wide only (the phone's list is the app's). */}
       {wide && <UiMenu align="end" label="More" trigger={<UiIconButton icon={DotsThree} label="More" look="quiet" />}>
         <UiMenuItem icon={SlidersHorizontal} onSelect={() => void navigate({ to: "/settings/preferences" })}>Edit your search…</UiMenuItem>
       </UiMenu>}
@@ -195,7 +172,6 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
 
       {reader && profile && (!profile.onboarding_completed_at || profile.onboarding_version < ONBOARDING_VERSION) && <SetupPrompt />}
 
-      {/* The app's note, quiet and boxless (JobsFeed.tsx): what's late and why it matters. */}
       {pollStale && lastPolled && <p className={styles.stale}>
         <WarningCircle size={16} aria-hidden />
         <span suppressHydrationWarning>Updated {timeAgo(lastPolled)}. New jobs may be missing.</span>
@@ -240,7 +216,7 @@ function SetupPrompt() {
       if (localStorage.getItem(SETUP_DISMISSED) !== "1") return;
       document.cookie = `${SETUP_DISMISSED_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
       setDismissed(true);
-    } catch { /* stays shown */ }
+    } catch {}
   }, []);
   if (dismissed) return null;
   // A quiet row on the list's fill (owner, 2026-12-05: the bordered card
@@ -256,13 +232,12 @@ function SetupPrompt() {
       try {
         localStorage.setItem(SETUP_DISMISSED, "1");
         document.cookie = `${SETUP_DISMISSED_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
-      } catch { /* still hides for now */ }
+      } catch {}
       setDismissed(true);
     }} />
   </div>;
 }
 
-/* Loading: rows the shape of the list's own, a logo tile and two lines. */
 function SkeletonRows() {
   return <div aria-hidden>
     {Array.from({ length: 6 }, (_, index) => <div key={index} className={styles.skeletonRow}>
@@ -278,7 +253,6 @@ function SkeletonRows() {
 interface EmptyFeedProps {
   search: FeedSearch;
   refinements: number;
-  /** The real feed (not the locked preview): it can filter and refresh. */
   live: boolean;
   refreshing: boolean;
   onRefresh: () => void;

@@ -3,8 +3,6 @@ import { jobCard } from "./server/job-card";
 import { isPageCard, pageCard } from "./server/page-card";
 import { isApiOwnedPath, isIndexablePath, legacyRedirect, sitemapXml, withNoIndex, withPageSecurity } from "./server/routing";
 
-/** Built from the API's public catalog, so it lists exactly the job pages
- * that render. */
 async function sitemap(env: WebBindings): Promise<Response> {
   const response = await env.API.fetch(new Request("https://pinkslip.work/api/v2/public/sitemap"));
   if (!response.ok) return new Response("Sitemap unavailable", { status: 503, headers: { "Retry-After": "300" } });
@@ -30,12 +28,10 @@ export default {
     if (pathname === "/sitemap.xml" && ["GET", "HEAD"].includes(request.method)) {
       return withNoIndex(await sitemap(env));
     }
-    // Each public page's own link preview (features/navigation/seo.ts).
     const pageCardMatch = /^\/og\/pages\/([a-z]+)\.png$/.exec(pathname);
     if (pageCardMatch && isPageCard(pageCardMatch[1]!) && ["GET", "HEAD"].includes(request.method)) {
       return withNoIndex(await pageCard(request, env.API, ctx, pageCardMatch[1]));
     }
-    // Each job's link preview (features/navigation/seo.ts points at it).
     const card = /^\/og\/jobs\/([^/]+)\.png$/.exec(pathname);
     if (card && ["GET", "HEAD"].includes(request.method)) {
       return withNoIndex(await jobCard(request, env.API, ctx, decodeURIComponent(card[1]!)));

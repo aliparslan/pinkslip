@@ -69,7 +69,6 @@ function Bar() {
       <nav aria-label="Account" className={styles.nav}>
         {/* One way to the app in view: the hero's button (owner, Nov 30:
             Browse jobs first, the App Store second). */}
-        {/* The source is public: GitHub's own mark, as airbnb.tech's bar has. */}
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.iconLink} aria-label="Pinkslip on GitHub">
           <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden><path d={siGithub.path} fill="currentColor" /></svg>
         </a>
@@ -80,8 +79,6 @@ function Bar() {
 }
 
 export function Landing() {
-  // Once the intro has played, coming back to this page within the visit
-  // (in the site) shows it at rest, as a reload already does (theme.js).
   useEffect(() => {
     const done = window.setTimeout(() => { document.documentElement.dataset.introSeen = ""; }, 1600);
     return () => window.clearTimeout(done);

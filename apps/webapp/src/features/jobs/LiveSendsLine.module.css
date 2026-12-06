@@ -1,4 +1,3 @@
-/* The live line stays at the foot of the window while the list scrolls. */
 .root {
   position: sticky;
   z-index: 2;

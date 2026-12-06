@@ -17,22 +17,13 @@ import styles from "./SelectionView.module.css";
 const density: JobRowDensity = "app";
 const list = (names: readonly string[]) => (names.length === 2 ? `${names[0]} and ${names[1]}` : String(names[0]));
 
-/** Whether a job can be sent now: not applied, not closed, a form Pinkslip sends. */
 const canSend = (job: Pick<Job, "source_type" | "applied" | "closed_at">) =>
   sendableJob(job, { applied: Boolean(job.applied), closed: Boolean(job.closed_at) });
 
-/**
- * Two or more jobs picked in the list, in the job pane's place (task 2, part
- * B): the jobs, and what can be done to all of them. Apply for me sends to
- * the ones Pinkslip can, one after another; Save and Not interested act on
- * every one. Enter applies, Escape clears.
- */
 export function SelectionView({ ids, onClear, onOpen, onHidden }: {
   ids: readonly string[];
   onClear: () => void;
-  /** Opens one job alone. */
   onOpen: (id: string) => void;
-  /** After the jobs were hidden: the open one is gone, so the pane leaves it. */
   onHidden: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -82,7 +73,6 @@ export function SelectionView({ ids, onClear, onOpen, onHidden }: {
     });
   };
 
-  // The ⌘K palette acts on these jobs with the buttons' own functions.
   useProvideCommands("picked", {
     count: ids.length,
     apply: startable.length > 0 ? { label: `Apply for me to ${startable.length}`, run: apply } : undefined,
@@ -91,7 +81,6 @@ export function SelectionView({ ids, onClear, onOpen, onHidden }: {
     clear: onClear,
   });
 
-  // Enter applies. Read through a ref so the listener isn't remade each render.
   const enter = useRef<() => void>(() => undefined);
   enter.current = apply;
   useEffect(() => {
@@ -99,7 +88,6 @@ export function SelectionView({ ids, onClear, onOpen, onHidden }: {
       if (event.key !== "Enter" || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=alertdialog]")) return;
-      // A focused control's Enter is its own; a row in the list picked from isn't.
       if (target?.closest("a, button") && !target.closest("[data-job-id]")) return;
       event.preventDefault();
       event.stopImmediatePropagation();

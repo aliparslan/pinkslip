@@ -4,7 +4,6 @@
   gap: var(--ui-space-4);
 }
 
-/* Full-bleed rows, like the feed. */
 .list {
   margin-inline: calc(-1 * var(--ui-size-gutter));
   border-block-start: 0.5px solid var(--ui-separator);

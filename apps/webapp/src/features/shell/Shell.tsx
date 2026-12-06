@@ -17,17 +17,13 @@ import styles from "./Shell.module.css";
 interface Destination {
   label: string;
   to: "/today" | "/jobs" | "/tracker" | "/you" | "/companies" | "/profile/resume";
-  /** Current when the page's root is this (Today, Jobs, Tracker, You). */
   root?: "jobs" | "library" | "you";
-  /** Or when the page marks this rail item (pages.ts `rail`). */
   rail?: "companies" | "profile";
-  /** Or when Today or what opens beside it is the page. */
   place?: "today";
   icon: PhosphorIcon;
   /** The tab bar and the rail differ (owner, 2026-11-30): You is a phone
    * tab; Companies and Profile are places on the computer's rail. */
   only?: "phone" | "wide";
-  /** A rule follows, setting the places below apart from these. */
   rule?: boolean;
 }
 
@@ -64,21 +60,11 @@ function FootLink({ to, label, icon: Glyph, current, shortcut }: {
   </li>;
 }
 
-/**
- * App frame. Wide screens get a narrow icon rail: the mark, then each
- * destination as an icon with its name in a tooltip (the name is also the
- * link's text, visually hidden there). Phones keep the bottom tab bar with
- * labels. You's sections live on the You screen; admin pages get a section
- * bar above the content at every width. Pages below a root get the current design's
- * screen bar: an icon-only Back and the centered title. Library's Saved and
- * Applied tabs and You's grouped list belong to those screens, not the shell.
- */
 export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const location = useRouterState({ select: (state) => state.location });
   const page = useMatches({ select: (matches) => matches.at(-1)?.staticData.page });
-  // A job opened from Tracker marks Tracker; one opened from the search marks Search.
   const origin = page?.root === "jobs" && page.depth > 0 ? jobRoot(location.search) : "/jobs";
   const root = origin.startsWith("/library") ? "library" : page?.root;
   const onToday = page?.place === "today" || origin === "/today";
@@ -86,14 +72,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const searching = page?.rail === "search" || origin === "/search";
   const admin = page?.shell === "admin";
   const isAdmin = Boolean(useSession().data?.me?.is_admin);
-  // Stepping the list by key hides hover and row actions (keyboard-mode.ts).
   useEffect(installKeyboardMode, []);
   const goBack = () => {
     if (canGoBack) router.history.back();
     else if (page) void router.navigate({ href: backTarget(page, location.pathname, location.search), replace: true });
   };
 
-  // Onboarding brings its own frame and landmarks.
   if (page?.shell === "focus") return <><OfflineBanner />{children}</>;
 
   return <div className={styles.frame}>
@@ -101,8 +85,6 @@ export function Shell({ children }: { children: ReactNode }) {
     <nav aria-label="Main navigation" className={styles.navigation}>
       <Tooltip content="Pinkslip" side="right">
         <Link to="/" className={styles.brand} aria-label="Pinkslip home">
-          {/* The app icon's drawing without its tile, centred in the
-              toolbars' 48 as Matter's mark is. */}
           <BrandMark size={28} />
         </Link>
       </Tooltip>
@@ -124,15 +106,12 @@ export function Shell({ children }: { children: ReactNode }) {
             ? root === destination.root && !((searching || onToday) && destination.root === "jobs")
             : page?.rail === destination.rail;
           const Glyph = destination.icon;
-          // Today carries what needs you: a count on its icon, and in its name.
           const badge = destination.to === "/today" && needsYou > 0 ? needsYou : 0;
           const place = destination.only === "phone" ? styles.phoneItem : destination.only === "wide" ? styles.wideItem : "";
           return <li key={destination.to} className={destination.rule ? `${place} ${styles.ruled}` : place || undefined}>
             <Tooltip content={destination.label} side="right">
               <Link
-                // /tracker is the Tracker task's route; the cast goes when it lands.
                 to={destination.to}
-                // Jobs returns to the filters it was left with.
                 search={destination.to === "/jobs" ? rememberedFeedSearch() : undefined}
                 className={styles.destination}
                 data-active={active || undefined}
@@ -146,11 +125,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </li>;
         })}
       </ul>
-      {/* The rail's foot: Manage for admins, then Help and Settings. The tab
-          bar has none of these; You lists them. */}
       <ul className={styles.foot}>
         {isAdmin ? <FootLink to="/admin" label="Manage" icon={Wrench} current={admin} /> : null}
-        {/* The App Store page, as Matter's rail offers its iPhone app. */}
         <li>
           <Tooltip content="Get the iPhone app" side="right">
             <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={styles.destination}>

@@ -49,7 +49,6 @@ export function Jev() {
   const current = visible.find((row) => row.cache_key === selected) ?? null;
 
   const judge = (row: ClassificationDisagreement, id: ClassificationVerdict | null) => {
-    // Judged from To review: it moves to Reviewed, so the pane goes on to the next.
     if (id && view === "open") {
       const at = order.indexOf(row.cache_key);
       setSelected(order[at + 1] ?? order[at - 1] ?? null);
@@ -134,7 +133,6 @@ export function Jev() {
   </TableScreen>;
 }
 
-/** A disagreement in the pane: both calls, every answer side by side, the verdict. */
 function Disagreement({ row, pending, onJudge }: { row: ClassificationDisagreement; pending: boolean; onJudge: (id: ClassificationVerdict | null) => void }) {
   return <>
     <p className={styles.meta}>{row.location ? `${row.company} · ${row.location}` : row.company}</p>

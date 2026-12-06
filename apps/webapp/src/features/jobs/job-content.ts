@@ -186,7 +186,6 @@ export function sanitizeJobDescriptionHtml(
   });
 
   for (const el of Array.from(template.content.querySelectorAll("*"))) {
-    // Skip elements already removed via an ancestor in a previous iteration.
     if (!template.content.contains(el)) continue;
 
     if (BLOCK_TAGS.has(el.tagName) && blockIsMostlyBoilerplate(el)) {
@@ -199,8 +198,6 @@ export function sanitizeJobDescriptionHtml(
       continue;
     }
 
-    // Capture the link target BEFORE stripping attributes — otherwise the href is
-    // already gone and the link resolves to the app's own origin.
     const originalHref = el.tagName === "A" ? el.getAttribute("href") : null;
 
     for (const attr of Array.from(el.attributes)) {
@@ -244,8 +241,6 @@ export function sanitizeJobDescriptionHtml(
     leadingHeading.remove();
   }
 
-  // "About the role" is the page's h2. Preserve the ATS's relative outline,
-  // but shift its highest remaining heading below that app-owned section.
   normalizeDescriptionHeadingLevels(template.content);
 
   return template.innerHTML.trim();

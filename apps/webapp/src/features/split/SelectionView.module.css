@@ -1,5 +1,3 @@
-/* Several jobs picked: the job pane's place, in its own toolbar and
-   reading column (JobDetail.module.css). */
 .root {
   display: flex;
   min-height: 100%;

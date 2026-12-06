@@ -4,8 +4,6 @@ import { pageCardImage, publicHead } from "../features/navigation/seo";
 import { validatePageSearch } from "../features/search/page-search";
 import { SelectJob } from "../features/split/SelectJob";
 
-// The search renders in the shared layout (features/split); this route owns
-// the URL's text and filters.
 export const Route = createFileRoute("/_split/search")({
   ssr: false,
   staticData: { page: pages["/search"] },

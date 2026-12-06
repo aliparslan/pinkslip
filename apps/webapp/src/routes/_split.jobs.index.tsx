@@ -7,8 +7,6 @@ import { SelectJob } from "../features/split/SelectJob";
 
 const description = "Early-career software jobs (internships, new grad and early career), straight from company career pages and updated every 15 minutes.";
 
-// The feed itself renders in the shared layout (features/split); this route
-// owns the URL's filters, the server-rendered catalog and the page metadata.
 export const Route = createFileRoute("/_split/jobs/")({
   ssr: true,
   staticData: { page: pages["/jobs"] },

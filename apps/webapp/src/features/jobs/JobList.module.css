@@ -4,8 +4,6 @@
   contain: layout style;
 }
 
-/* Virtualized: the list keeps the full height of every row, and the mounted
-   rows move down to where the first one belongs. */
 .root[data-virtual] {
   height: var(--list-height);
 }

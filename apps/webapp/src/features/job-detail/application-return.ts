@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/** A job whose application page the person opened. */
 export interface ApplicationIntent {
   jobId: string;
   title: string;
@@ -84,7 +83,6 @@ export function openApplication(job: { id: string; title: string; company_name: 
   window.open(job.url, "_blank", "noopener,noreferrer");
 }
 
-/** Picks up an intent from before a reload. Call once on mount. */
 export function restoreApplicationIntent() {
   const intent = stored();
   if (intent && !pending && !stopWatching && Date.now() - intent.openedAt >= RETURN_GUARD_MS) setPending(intent);

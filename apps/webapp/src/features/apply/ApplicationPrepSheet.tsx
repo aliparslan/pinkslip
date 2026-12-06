@@ -34,7 +34,6 @@ export function ApplicationPrepSheet({ jobId, companyName, open, onOpenChange, o
   onOpenApplication: (url: string | null) => void;
 }) {
   const prepared = usePreparedApplication(jobId, open);
-  // Fixed when the form loads, so answering a question doesn't move it.
   const [needsIds, setNeedsIds] = useState<Set<string> | null>(null);
   const data = prepared.data;
 

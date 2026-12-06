@@ -4,7 +4,6 @@
   min-height: 8rem;
 }
 
-/* Outreach: the email steps, then the composer. */
 .steps {
   display: grid;
   gap: var(--ui-space-2);

@@ -66,10 +66,7 @@ export function JobDetail() {
   return <JobDetailOf />;
 }
 
-/** The job page for the URL's job, or for another (Jobs' first, before one
- * is picked). */
 export function JobDetailOf({ jobId: given, shownFirst = false }: {
-  /** A job other than the URL's. */
   jobId?: string;
   /** Shown because it's first, not opened: it isn't marked read or counted. */
   shownFirst?: boolean;
@@ -98,8 +95,6 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
   }, [access.personal, jobId, markViewed, track, shownFirst]);
 
   if (!job) {
-    // Not in the public catalog: a signed-in person's own copy may still
-    // exist. The server and visitors get the 404 view straight away.
     if (access.personal && personal.isPending) return <PageLoading label="Loading job" />;
     if (publicJob.data === null) return <JobNotFoundPage />;
     if (publicJob.isError) {
@@ -124,10 +119,7 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
 interface JobViewProps {
   job: DetailJob;
   from?: JobOrigin;
-  /** False while only a list row's summary is known. */
   full: boolean;
-  /** Signed in, the person's own copy of the job has arrived (a visitor's
-   * public copy is already final). */
   ownCopy: boolean;
   pendingDescription: boolean;
   onRetryDescription: () => void;
@@ -135,7 +127,6 @@ interface JobViewProps {
   navigateTo: (id: string) => void;
   access: ReturnType<typeof useSessionAccess>;
   promote: () => void;
-  /** The recruiter email a follow-up reminder links to. */
   outreachThread?: string;
 }
 
@@ -154,7 +145,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   const track = useTrack();
   const session = useSession();
   const features = session.data?.me?.features;
-  // Until the session is known, Apply can't say whether it's Apply for me.
   const applyPending = access.state === undefined || session.isPending;
   const autoApply = access.personal && Boolean(features?.auto_apply_enabled);
   // Sending is its own switch (admins only while it's proven): without it,
@@ -162,7 +152,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   const canSend = autoApply && Boolean(features?.auto_apply_send_enabled);
   const outreach = access.personal && Boolean(features?.outreach_enabled);
   const [preparing, setPreparing] = useState(false);
-  // A follow-up reminder links here with ?outreach=<thread>.
   const requestedThread = outreach ? outreachThread ?? null : null;
   const [emailing, setEmailing] = useState(requestedThread !== null);
   useEffect(() => { if (requestedThread) setEmailing(true); }, [requestedThread]);
@@ -187,7 +176,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   const fits = useMemo(() => fitsYourSearch(job as Job, profile), [job, profile]);
   const blocks = useMemo(() => parseJobDescription(job.description, { title: job.title, companyName: job.company_name }),
     [job.description, job.title, job.company_name]);
-  // Announce when a pending posting arrives, or stops trying.
   const [descriptionNews, setDescriptionNews] = useState("");
   const wasPending = useRef(pendingDescription);
   useEffect(() => {
@@ -212,13 +200,11 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     },
     onError: () => toast.error("Couldn't update this job. Try again."),
   });
-  /** Hides the job; `moveOn` opens the one after it instead of closing (the H key). */
   const lastHide = useRef<{ undo: () => Promise<unknown>; timer: number } | null>(null);
   const notInterested = (moveOn = false) => {
     const after = next ?? previous;
     hideJob(job.id).then((hidden) => {
       promote();
-      // Z undoes it for as long as the toast's Undo is there.
       if (lastHide.current) window.clearTimeout(lastHide.current.timer);
       const mine = { undo: () => hidden.undo(), timer: window.setTimeout(() => { if (lastHide.current === mine) lastHide.current = null; }, UNDO_TOAST_DURATION) };
       lastHide.current = mine;
@@ -259,7 +245,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       return act(() => { undo().catch(() => { toast.error("Couldn't bring that job back."); }); });
     }
     if (key === "Escape") return act(leave);
-    // Enter on a focused link or button is that control's own.
     if (key === "Enter" && !target?.closest("a, button") && job.url && !closed && !applied) {
       return act(() => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)));
     }
@@ -278,15 +263,11 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   };
 
   const company = plainText(job.company_name);
-  // Greenhouse and Ashby forms Pinkslip can send, for accounts with Apply
-  // for me: the one button follows the job's send. Anything else keeps
-  // today's Apply on the employer's site.
   const flow = useSendFlow(job, {
     enabled: canSend, applied, closed, company, applyMyself: () => apply(null),
     reveal: () => document.getElementById("send-questions")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
     revealSent: () => document.getElementById("what-it-sent")?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
   });
-  // Check first's result, or a send that went out: what it filled, below the ticket.
   const sentSend = flow.latest && (flow.latest.status === "ready" || (!flow.latest.dry_run && (flow.latest.status === "submitted" || flow.latest.status === "unconfirmed")))
     ? flow.latest : null;
   const status = applyButtonState(asJob, applied, closed);
@@ -295,7 +276,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     : status.kind === "applied" ? { kind: "applied", date: status.date }
     : { kind: "stage", stage: status.stage, label: status.label };
 
-  // The ⌘K palette runs the same functions as the buttons and keys here.
   useProvideCommands("job", {
     company,
     apply: job.url && !closed && !applied ? () => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)) : undefined,
@@ -377,7 +357,6 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
 
       <section className={styles.about} aria-labelledby={blocks[0]?.kind === "heading" ? undefined : "about-role"} aria-label={blocks[0]?.kind === "heading" ? "About the role" : undefined}
         aria-busy={pendingDescription || !full || undefined}>
-        {/* A posting that opens with its own heading leads with it, as in the app. */}
         {blocks[0]?.kind !== "heading" && <Text as="h2" weight="medium" id="about-role">About the role</Text>}
         <VisuallyHidden><span role="status" aria-live="polite">{descriptionNews}</span></VisuallyHidden>
         {(!full || pendingDescription) && blocks.length === 0 ? <TextPlaceholders />

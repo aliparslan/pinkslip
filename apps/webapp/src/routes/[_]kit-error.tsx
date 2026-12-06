@@ -1,8 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { EmptyState } from "../kit";
 
-// Development only: the first load throws so the route error page and its
-// "Try again" can be exercised by hand and by e2e/kit.pw.ts.
 let failNextLoad = true;
 
 export const Route = createFileRoute("/_kit-error")({

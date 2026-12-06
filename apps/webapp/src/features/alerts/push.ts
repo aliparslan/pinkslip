@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "@pinkslip/core/api";
 
-/** What this browser can do about push (`web-environment.ts`). */
 export type PushStatus = "unsupported" | "requires-install" | "promptable" | "disabled" | "denied" | "enabled";
 
 /** Push only, no caching (port plan 4.8). The retired /sw.js stays a kill switch. */
@@ -56,9 +55,6 @@ function vapidKey(value: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
 }
 
-/** Asks for permission, registers the push worker and this browser's
- * subscription with the API. Resolves to the resulting status; throws when
- * permission was granted but registration failed (the UI offers Retry). */
 export async function enablePush(api: ApiClient): Promise<PushStatus> {
   const current = await readPushStatus();
   if (current === "unsupported" || current === "requires-install" || current === "denied") return current;

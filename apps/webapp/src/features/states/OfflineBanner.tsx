@@ -13,7 +13,6 @@ export function useOnline() {
   return useSyncExternalStore(subscribe, () => onlineManager.isOnline(), () => true);
 }
 
-/** The current `.feed-stale-notice` offline copy, for every page. */
 export function OfflineBanner() {
   const online = useOnline();
   if (online) return null;

@@ -1,7 +1,3 @@
-/* Deliberate browser baseline, ported from the frozen Svelte app and owned by
-   @layer reset so product layers always win. Keep this small and
-   product-specific; Pinkslip does not use a utility-CSS runtime, so importing
-   an entire framework for its preflight made the styling contract harder to see. */
 @layer reset {
   *,
   *::before,

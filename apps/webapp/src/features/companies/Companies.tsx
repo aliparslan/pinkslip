@@ -16,13 +16,11 @@ type View = "all" | "hidden";
 
 export const enabled = (company: Company) => Boolean(company.enabled);
 
-/** Name or ATS slug contains the query. */
 export function matchesQuery(company: Company, query: string): boolean {
   const needle = query.trim().toLowerCase();
   return needle === "" || company.name.toLowerCase().includes(needle) || company.ats_slug.toLowerCase().includes(needle);
 }
 
-/** The company name, linked to its careers page when the source has one. */
 export function CompanyName({ company }: { company: Company }) {
   const url = companyCareersUrl(company.ats_type, company.ats_slug);
   return url
@@ -30,11 +28,6 @@ export function CompanyName({ company }: { company: Company }) {
     : <span className={styles.name}>{company.name}</span>;
 }
 
-/** `Companies.svelte` (user mode): every company Pinkslip follows, with Hide
- * (Undo) and Report on each, and the hidden ones under their own tab with
- * Restore. A search with no exact match offers to request that company.
- * `desk` is the rail's page: a toolbar with the title and the list in the
- * reading column, as Tracker has, rather than the phone's screen with Back. */
 export function Companies({ desk = false }: { desk?: boolean }) {
   const companies = useCompanies();
   const setHidden = useSetCompanyHidden();

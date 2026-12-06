@@ -12,13 +12,10 @@ import { toast } from "../../kit";
 import { loadResumeBytes } from "../resume/resume-file";
 import { useGettingCode } from "./code-wait";
 
-/** A job Pinkslip's own browser can send: a Greenhouse or Ashby form that's
- * still open and not applied to. */
 export function sendableJob(job: { source_type?: string | null }, { applied, closed }: { applied: boolean; closed: boolean }) {
   return !applied && !closed && SENDABLE_ATS.has(job.source_type ?? "");
 }
 
-/** What a refused start says: a toast, or Resume when there is none. */
 function explainRefusal(error: unknown, company: string, navigate: ReturnType<typeof useNavigate>, retry: () => void) {
   const code = error instanceof ApiError ? error.code : undefined;
   const data = error instanceof ApiError ? error.data as { limit?: number; resets_at?: string } | undefined : undefined;
@@ -34,9 +31,6 @@ function explainRefusal(error: unknown, company: string, navigate: ReturnType<ty
   return code;
 }
 
-/** Sends need their own copy of the resume on the server; the first one
- * uploads the PDF this browser kept when it was imported. False when there's
- * none to upload. Counterpart of the app's `useEnsureSendResume`. */
 function useEnsureSendResume(enabled: boolean) {
   const server = useSendResume(enabled);
   const upload = useUploadSendResume();
@@ -49,7 +43,6 @@ function useEnsureSendResume(enabled: boolean) {
   };
 }
 
-/** Uploads the resume when the server has none; on false the caller stops. */
 async function readyResume(ensure: () => Promise<boolean>, navigate: ReturnType<typeof useNavigate>): Promise<boolean> {
   try {
     if (await ensure()) return true;
@@ -61,12 +54,6 @@ async function readyResume(ensure: () => Promise<boolean>, navigate: ReturnType<
   return false;
 }
 
-/**
- * Starts a real send or a Check first, uploading the resume first if the
- * server has none. With no PDF in this browser either, it opens Resume. A
- * refusal says why in a toast. Counterpart of the app's `useBeginSend`
- * (apps/native/src/features/redesign/sends/useSendFlow.tsx).
- */
 function useBeginSend(enabled: boolean) {
   const start = useStartSend();
   const ensureResume = useEnsureSendResume(enabled);
@@ -103,42 +90,27 @@ export function useStartSends(enabled: boolean) {
   };
 }
 
-/**
- * Auto-apply's sends on the job pane, ported from the app's `useSendFlow`.
- * The pane is the send page: one button follows the job's send, pink when the
- * next move is yours, and what a stopped send asks is answered in the pane.
- * Greenhouse and Ashby only; `state` is null when sends don't apply, so the
- * page keeps its own button.
- */
 export function useSendFlow(job: { id: string; source_type?: string | null }, { enabled, applied, closed, company, applyMyself, reveal, revealSent }: {
-  /** The account has auto-apply. */
   enabled: boolean;
   applied: boolean;
   closed: boolean;
   company: string;
   applyMyself: () => void;
-  /** Brings the questions the send asks into view. */
   reveal: () => void;
-  /** Brings "What it sent" into view. */
   revealSent: () => void;
 }) {
   const queryClient = useQueryClient();
   const sendable = enabled && sendableJob(job, { applied, closed });
   const sends = useApplySends(enabled && SENDABLE_ATS.has(job.source_type ?? ""));
   const send = sendable ? followedSend(sends.data, job.id) : null;
-  // The newest send whether or not the job can be sent now: one that went out
-  // marks the job applied, and its page ("What it sent") still follows it.
   const latest = enabled ? followedSend(sends.data, job.id) : null;
   const gettingCode = useGettingCode(sends.data, sendable);
   const { begin, starting } = useBeginSend(sendable);
   const answer = useAnswerSend();
   const code = useSendCode();
   const stopSend = useStopSend();
-  // Where Greenhouse sent its code: read only while a send waits for one.
   const email = useResumeProfile(sendable && send?.status === "code_needed").data?.data?.contact?.email ?? null;
 
-  // A send that went out makes the job applied on the server; the pane and
-  // Tracker hear about it now rather than on their next refresh.
   const lastStatus = useRef(send?.status);
   const status = send?.status;
   useEffect(() => {
@@ -164,8 +136,6 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
   useEffect(() => {
     if (afterCheck && raw && raw.kind !== "opening" && raw.kind !== "applying" && raw.kind !== "sending" && raw.kind !== "checked") setAfterCheck(false);
   }, [afterCheck, raw]);
-  // The send has gone out, though the job may not say applied yet: the stub
-  // tears as soon as it does.
   const wentOut = send !== null && !send.dry_run && (send.status === "submitted" || send.status === "unconfirmed");
 
   const onPress = (): (() => void) | undefined => {
@@ -190,27 +160,20 @@ export function useSendFlow(job: { id: string; source_type?: string | null }, { 
       ? `It's already sending to ${company}` : "Couldn't stop it. Try again."),
   }) : undefined;
 
-  // The questions the pane shows: a stopped send that waits on the person.
   const asking = send && state?.kind === "needsYou" && send.status === "needs_you" && sheetCanAsk(send)
     ? { kind: "needs" as const, send, needs: askedNeeds(send) } : null;
   const coding = send && state?.kind === "code" && send.status === "code_needed"
     ? { kind: "code" as const, send, email } : null;
 
   return {
-    /** The button for the send, or null to keep the pane's own. */
     state,
     onPress: onPress(),
-    /** Check first, in Apply for me's caret. */
     onCheckFirst: state?.kind === "applyForMe" ? () => go(true) : undefined,
-    /** Stops the send, while it's filling or waiting on you. */
     stop,
     wentOut,
-    /** The job's newest send, for "What it sent". */
     latest,
-    /** A real send now, from what Check first filled. */
     sendNow,
     starting,
-    /** What the pane asks of the person right now, if anything. */
     ask: asking ?? coding,
     answering: answer.isPending,
     answer: (sendId: string, answers: Record<string, string | string[]>) => answer.mutate({ sendId, answers }, {

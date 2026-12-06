@@ -7,8 +7,6 @@ import { cachedJob } from "../jobs/cached-job";
 import { usePromoteVisitor } from "../jobs/useJobActions";
 import { dismissApplicationIntent, restoreApplicationIntent, useApplicationIntent } from "./application-return";
 
-/** `ApplicationReturnPrompt.svelte`: back from an application tab, ask
- * whether they applied, so the history stays accurate. Mounted once. */
 export function ApplicationReturnPrompt() {
   const intent = useApplicationIntent();
   const queryClient = useQueryClient();
@@ -26,7 +24,6 @@ export function ApplicationReturnPrompt() {
     pending={markApplied.isPending}
     onConfirm={() => {
       if (!intent) return;
-      // The applied list refetches afterwards, so a partial record is enough here.
       const job = (cachedJob(queryClient, intent.jobId) ?? { id: intent.jobId, title: intent.title, company_name: intent.company }) as Job;
       markApplied.mutate(job, {
         onSuccess: () => {

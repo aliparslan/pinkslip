@@ -1,5 +1,3 @@
-/* Manage's Runs in a TableScreen: two tables under their section titles,
-   a run's details in the pane. */
 .status {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);
@@ -31,7 +29,6 @@
   line-height: var(--ui-desk-type-meta-line);
 }
 
-/* The header's words, as SortButton sets them, for columns that don't sort. */
 .head {
   color: var(--ui-ink-3);
   font-size: var(--ui-desk-type-meta-size);
@@ -102,7 +99,6 @@
   gap: var(--ui-desk-space-6);
 }
 
-/* Green when it went well, red with errors or overdue, a gray ring while running. */
 .dot {
   width: var(--ui-space-2);
   height: var(--ui-space-2);
@@ -135,7 +131,6 @@
   padding: var(--ui-space-2) var(--ui-size-gutter);
 }
 
-/* A narrower column: the counts go before the failing source. */
 @container (width < 760px) {
   .runs [data-col="pushes"],
   .runs [data-col="duration"],
@@ -152,7 +147,6 @@
   }
 }
 
-/* The pane. */
 .facts {
   display: grid;
   margin: 0;

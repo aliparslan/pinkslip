@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/** Whether the ⌘K palette is open; shared by the key and the host that draws it. */
 let open = false;
 const listeners = new Set<() => void>();
 

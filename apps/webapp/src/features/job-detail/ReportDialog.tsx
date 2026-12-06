@@ -10,7 +10,6 @@ const reasons: { value: ReportType; label: string }[] = [
   { value: "other", label: "Something else" },
 ];
 
-/** "Report listing" from the job's menu. */
 export function ReportDialog({ jobId, open, onOpenChange, onSent }: {
   jobId: string;
   open: boolean;

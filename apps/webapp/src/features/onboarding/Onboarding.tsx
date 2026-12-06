@@ -48,7 +48,6 @@ function Steps({ initial }: { initial: Profile }) {
       .catch(() => undefined);
 
   useEffect(() => { void readPushStatus().then((status) => { if (status === "enabled") setPush("enabled"); }); }, []);
-  // Each step starts at the top with its title focused for screen readers.
   useEffect(() => {
     window.scrollTo({ top: 0 });
     if (step > 1) heading.current?.focus();

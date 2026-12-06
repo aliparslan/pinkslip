@@ -19,10 +19,6 @@ export interface CommandContext {
 const theme = (id: "light" | "dark" | "system", label: string, icon: PaletteItem["icon"]): PaletteItem =>
   ({ id: `theme-${id}`, label, icon, run: () => setThemePreference(id) });
 
-/**
- * The palette's commands: what the open job or the picked jobs can do first,
- * then where to go. Each runs the function the page's own button calls.
- */
 export function commandGroups({ go, search, shortcuts, job, picked, tracker }: CommandContext): PaletteGroup[] {
   const groups: PaletteGroup[] = [];
 

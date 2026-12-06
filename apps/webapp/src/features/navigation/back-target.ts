@@ -2,8 +2,6 @@ import type { PageMetadata } from "./pages";
 
 type JobRoot = "/jobs" | "/today" | "/search" | "/library/saved" | "/library/applied";
 
-/** Where a job's Back goes: the list it was opened from. Only the known
- * origins (Today, the search and the two Library tabs) change it. */
 export function jobRoot(search: Record<string, unknown>): JobRoot {
   if (search.from === "today") return "/today";
   if (search.from === "search") return "/search";

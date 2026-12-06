@@ -50,7 +50,6 @@ function Composer({ jobId, threadId, thread, onClose }: { jobId: string; threadI
   const [opened, setOpened] = useState(false);
   const shown = useRef(next?.id);
 
-  // A new step (after "I sent it") brings its own draft.
   useEffect(() => {
     if (next && next.id !== shown.current) {
       shown.current = next.id;

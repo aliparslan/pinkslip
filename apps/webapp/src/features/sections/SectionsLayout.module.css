@@ -1,4 +1,3 @@
-/* Phones: only the page; You lists the same pages. */
 .menu {
   display: none;
 }
@@ -19,8 +18,6 @@
   list-style: none;
 }
 
-/* Matter's settings row: 32 high, radius 8, 14 in ink-2; the open one on the
-   selected fill in ink. */
 .row {
   display: flex;
   align-items: center;
@@ -40,7 +37,6 @@
   }
 }
 
-/* What waits in a section, at the row's end. */
 .count {
   margin-inline-start: auto;
   color: var(--ui-ink-3);
@@ -55,9 +51,7 @@
   color: var(--ui-ink);
 }
 
-/* Between the rail and the split: the menu is a row above the page. */
 @media (min-width: 900px) {
-  /* The page's own title (kit Heading) at the desktop page title. */
   .page h1[data-variant] {
     margin: 0;
     color: var(--ui-ink);
@@ -82,8 +76,6 @@
   }
 }
 
-/* The split (Shell.module.css gives these pages the whole width): the menu is
-   the list pane under its toolbar, the page a 640 column beside it. */
 @media (min-width: 1100px) {
   .root {
     display: grid;
@@ -91,7 +83,6 @@
     min-height: 100dvh;
   }
 
-  /* Manage's five pages need a menu's width, not a list's. */
   .root[data-which="admin"] {
     grid-template-columns: var(--ui-desk-size-menu) minmax(0, 1fr);
   }

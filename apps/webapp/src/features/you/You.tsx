@@ -38,8 +38,6 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
   </Stack>;
 }
 
-/** Each row's link is named by its label and described by its summary, so
- * a screen reader hears "Job preferences" first and where it stands after. */
 function Rows({ rows }: { rows: Row[] }) {
   const id = useId();
   return rows.map((row, index) => <Fragment key={row.to}>
@@ -88,8 +86,6 @@ export function You() {
   return <Stack gap="6">
     <Stack gap="2">
       <Heading level={1} variant="root">You</Heading>
-      {/* The session gate only renders this page once the session loaded, so
-          an error here is a failed refresh; the last state stays below it. */}
       {session.isError && <InlineFailure title="Couldn't refresh your account"
         onRetry={() => void session.refetch()} retrying={session.isFetching} />}
     </Stack>

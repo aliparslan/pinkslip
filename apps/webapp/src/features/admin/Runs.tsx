@@ -156,7 +156,6 @@ export function Runs() {
   </TableScreen>;
 }
 
-/** A run in the pane: its numbers, then every source that failed in it. */
 function RunDetail({ run }: { run: FetchRun }) {
   const issues = parseRunIssues(run.errors_json);
   return <>

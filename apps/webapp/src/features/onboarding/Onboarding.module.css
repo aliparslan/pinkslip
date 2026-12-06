@@ -1,5 +1,3 @@
-/* A focused, full-height screen: the mark and progress on top, one step,
-   and the action pinned to the bottom. */
 .root {
   display: flex;
   flex-direction: column;

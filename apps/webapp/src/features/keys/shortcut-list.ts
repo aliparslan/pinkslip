@@ -1,4 +1,3 @@
-/** Every key the site has, for the Shortcuts page. List only what works. */
 export interface Shortcut {
   action: string;
   keys: readonly string[];

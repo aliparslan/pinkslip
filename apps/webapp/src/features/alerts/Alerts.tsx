@@ -15,8 +15,6 @@ const statusLabel: Record<PushStatus, { text: string }> = {
   unsupported: { text: "Not available in this browser" },
 };
 
-/** `NotifySection.svelte`: the account-wide switch, this device's push
- * permission and registration (separate things), and a test once it works. */
 export function Alerts() {
   const api = useApi();
   const settings = usePushSettings();

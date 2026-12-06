@@ -1,5 +1,3 @@
-/* Phones and narrow windows: the list, or the open job, one at a time. The
-   "Select a job" pane only exists beside a list. */
 .root:not([data-detail]) > .detail {
   display: none;
 }
@@ -8,9 +6,6 @@
   outline: none;
 }
 
-/* Wide (matches SPLIT_QUERY): the list column scrolls with the window and
-   the job sits beside it in its own scrolling pane, the current desktop
-   layout. */
 @media (min-width: 1100px) {
   .root {
     display: grid;
@@ -43,12 +38,9 @@
      columns above until its own task. */
   .root[data-lines] {
     position: relative;
-    /* 380 unless the divider was dragged (PaneDivider sets `--list-width`). */
     grid-template-columns: var(--list-width, var(--ui-desk-size-list-pane)) minmax(0, 1fr);
   }
 
-  /* The app's page colour under the app kit's rows; the divider draws the
-     edge. */
   .root[data-lines] > .list {
     padding: 0;
     border-inline-end: 0;
@@ -56,15 +48,10 @@
     container: joblines / inline-size;
   }
 
-  /* The job beside it is on the app's page colour too: its ticket's holes
-     show the page behind. */
   .root[data-lines] > .detail {
     background: var(--ui-bg);
   }
 
-  /* The pane divider (PaneDivider.tsx), Matter's: a 1px rule that is also
-     the resize handle, drawn inside a wider hit area. It brightens on hover
-     after 60ms so passing over it doesn't flash. */
   .divider {
     position: absolute;
     z-index: 3;
@@ -99,7 +86,6 @@
   }
 }
 
-/* "Select a job": one quiet line in the middle of the pane. */
 .placeholder {
   display: grid;
   min-height: 100%;

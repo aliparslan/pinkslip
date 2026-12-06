@@ -2,12 +2,8 @@ import type { ApplySend } from "@pinkslip/core/api";
 import { useInbox } from "@pinkslip/data";
 import { useEffect, useState } from "react";
 
-/** As long as the server holds the code's push: forwarding usually brings
- * the code well inside it. The app's (apps/native/src/features/redesign/
- * sends/code-wait.ts). */
 export const CODE_WAIT_MS = 60_000;
 
-/** When this page first saw each send waiting on its code. */
 const firstSeen = new Map<string, number>();
 
 /**
@@ -30,7 +26,6 @@ export function useGettingCode(sends: readonly ApplySend[] | undefined, enabled:
       next = Math.min(next, ends);
     }
   }
-  // When the minute is up, it asks for the code.
   useEffect(() => {
     if (!Number.isFinite(next)) return;
     const timer = setTimeout(() => tick((count) => count + 1), Math.max(0, next - Date.now()) + 50);

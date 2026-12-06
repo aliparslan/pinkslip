@@ -23,7 +23,6 @@ import styles from "./Sources.module.css";
 
 const PAGE = 100;
 
-/** How a source is doing, for its Status column and pane. */
 type Health = "off" | "failing" | "paused" | "unchecked" | "working";
 
 const healthOf = (company: Company): Health =>
@@ -36,7 +35,6 @@ const healthOf = (company: Company): Health =>
 const healthLabels: Record<Health, string> = {
   failing: "Failing", paused: "Paused", unchecked: "Not checked", working: "Working", off: "Off",
 };
-// Status sorts what needs a look first.
 const healthRank: Record<Health, number> = { failing: 0, paused: 1, unchecked: 2, working: 3, off: 4 };
 
 type SortKey = "company" | "source" | "status" | "checked";
@@ -105,7 +103,6 @@ export function Sources() {
   const filter = (apply: () => void) => { apply(); setLimit(PAGE); clear(); };
   const sortBy = (key: SortKey) => setSort((current) => current.key === key
     ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
-    // Newest check and worst health read first; names A to Z.
     : { key, direction: key === "checked" ? "desc" : "asc" });
 
   const pick = useCallback((id: string, range: boolean) => {
@@ -146,7 +143,6 @@ export function Sources() {
       const next = order[Math.min(Math.max(at < 0 ? (by === 1 ? 0 : order.length - 1) : at + by, 0), order.length - 1)];
       if (!next) return;
       stop();
-      // With the pane open, stepping keeps it on the stepped-to source.
       if (open?.kind === "source") show(next);
       else setCurrentId(next);
       document.querySelector(`[data-source-id="${CSS.escape(next)}"]`)?.scrollIntoView({ block: "nearest" });
@@ -268,7 +264,6 @@ export function Sources() {
   </TableScreen>;
 }
 
-/** A source in its pane: how it's doing, then its fields to fix it. */
 function SourceDetail({ company, onEnabled, onRemoved }: { company: Company; onEnabled: (enabled: boolean) => void; onRemoved: () => void }) {
   const poll = usePollCompany();
   const [removing, setRemoving] = useState(false);
@@ -324,7 +319,6 @@ function SourceDetail({ company, onEnabled, onRemoved }: { company: Company; onE
   </>;
 }
 
-/** "Verify": asks the API to read the board and reports what it found. */
 function useVerification() {
   const verify = useVerifySource();
   const [result, setResult] = useState<{ tone: "good" | "bad"; message: string } | null>(null);
@@ -400,7 +394,6 @@ function AddSource({ onAdded }: { onAdded: (created: Company) => void }) {
   </form>;
 }
 
-/** Edit, then a one-off check so the fix shows at once. */
 function EditSource({ company }: { company: Company }) {
   const update = useUpdateCompany();
   const poll = usePollCompany();

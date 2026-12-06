@@ -36,9 +36,6 @@
   color: var(--ui-ink-3);
 }
 
-/* Beside a job (Split.module.css): the toolbar is 48 high and keeps to the
-   top of the pane with no rule under it, as Jobs' does; the rest keeps the
-   app's 16 margins. */
 .root[data-pane] {
   gap: 0;
 }
@@ -53,7 +50,6 @@
   gap: var(--ui-desk-space-2);
 }
 
-/* The field's own text at the UI's 14. */
 .root[data-pane] > .bar input {
   font-size: var(--ui-desk-type-base-size);
 }
@@ -66,7 +62,6 @@
   padding: var(--ui-space-2) var(--ui-space-2) 0 var(--ui-space-2);
 }
 
-/* The hint lines up with the recents' text, past their clocks. */
 .root[data-pane] > .idle > :first-child {
   padding: 0 var(--ui-space-2);
 }
@@ -75,7 +70,6 @@
   margin-inline: 0;
 }
 
-/* Rows carry their own inset, so the list bleeds by one gutter. */
 .list {
   margin-inline: calc(-1 * var(--ui-size-gutter));
 }

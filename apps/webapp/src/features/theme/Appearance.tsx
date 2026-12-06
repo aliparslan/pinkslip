@@ -7,9 +7,6 @@ const themes = [
   { value: "system", label: "System" },
 ] as const satisfies readonly { value: ThemePreference; label: string }[];
 
-/** The theme choice that sat on the You overview, now a page of Settings.
- * The same store, so the palette's Theme command and the phone's You agree
- * with it. */
 export function Appearance() {
   const theme = useThemePreference();
   return <SettingsPage title="Appearance">

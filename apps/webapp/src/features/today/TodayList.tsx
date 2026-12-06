@@ -10,12 +10,9 @@ import { useLastLook, websitePlan } from "./plan";
 import styles from "./Today.module.css";
 
 export interface TodayListProps {
-  /** The application or job open beside the list. */
   selectedId?: string;
 }
 
-/** Where a row goes. A saved job has no application page, so it opens the
- * job; stopped sends open their job, whose page shows the questions. */
 function targetOf(item: TodayItem): { kind: "application" | "job"; id: string } | null {
   const target = item.target;
   if (target.kind === "application") return { kind: "application", id: target.id };
@@ -24,7 +21,6 @@ function targetOf(item: TodayItem): { kind: "application" | "job"; id: string } 
   return null;
 }
 
-/** The id the open page has, as the row would name it, so the row can show it's open. */
 export const selectedIdOf = (item: TodayItem) => targetOf(item)?.id;
 
 function TodayRow({ item, selected, last }: { item: TodayItem; selected: boolean; last: boolean }) {
@@ -62,7 +58,6 @@ export function TodayList({ selectedId }: TodayListProps) {
     if (seen.current) return;
     seen.current = true;
     markSeen.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when Today opens
   }, []);
 
   const plan = useMemo(() => (today.data ? websitePlan(today.data, lastLook) : null), [today.data, lastLook]);

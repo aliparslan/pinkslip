@@ -1,5 +1,3 @@
-/* Product health: groups of figures in columns across the page, each a
-   title over hairline rows, the figure at the row's end. */
 .period {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);

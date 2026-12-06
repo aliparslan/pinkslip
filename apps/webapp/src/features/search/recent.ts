@@ -13,7 +13,7 @@ export function recentSearches(): string[] {
 }
 
 function write(items: string[]): string[] {
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* history is a convenience */ }
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   return items;
 }
 

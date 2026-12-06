@@ -9,13 +9,9 @@ const roleTitle = (id: RoleId) => ROLE_OPTIONS.find((option) => option.id === id
 export interface QuickFiltersProps {
   search: FeedSearch;
   onSearchChange: (search: FeedSearch) => void;
-  /** The saved search's stages, in order. */
   stages: readonly CareerStage[];
-  /** The saved search's roles. */
   roles: readonly RoleId[];
-  /** The saved search's places. */
   defaults: readonly FeedLocation[];
-  /** The account has Apply for me: offer "Pinkslip can send". */
   sends?: boolean;
 }
 

@@ -36,7 +36,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       // share images' face load on demand).
       { rel: "preload", href: untitledRoman, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       ...[themeCss, fontsCss, resetCss, baseCss, navigationCss].map((href) => ({ rel: "stylesheet", href })),
-      // The installable-app metadata the Svelte site shipped (apps/web/src/app.html).
       // Tab icons are the bare mark only: browsers that also saw the 192px
       // install icon (a pink tile) sometimes picked it for the tab.
       { rel: "icon", type: "image/svg+xml", sizes: "any", href: "/favicon.svg" },

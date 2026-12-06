@@ -3,7 +3,6 @@ import { pages } from "../features/navigation/pages";
 import { pageCardImage, publicHead } from "../features/navigation/seo";
 import { Companies } from "../features/companies/Companies";
 
-// The rail's Companies; `/you/companies` is the same page for a phone's You.
 export const Route = createFileRoute("/companies")({
   ssr: false,
   staticData: { page: pages["/companies"] },

@@ -33,10 +33,6 @@ const newId = () => crypto.randomUUID().slice(0, 8);
 const range = (start: string, end: string) => [formatResumeDate(start), formatResumeDate(end)].filter(Boolean).join(" – ");
 const firstBullet = (items: string[]) => items.find((item) => item.trim())?.trim() ?? "";
 
-/** The resume editor (`ResumeProfile.svelte`): an overview of every section,
- * each record edited on its own view (`?edit=…`, so Back returns to the
- * overview), PDF import with a review step, and Clear. Every change
- * autosaves. Empty new records are dropped on the way back. */
 export function Resume() {
   const resume = useResumeProfile();
   if (resume.isPending) return <PageLoading label="Loading your resume" />;
@@ -44,7 +40,6 @@ export function Resume() {
   return <Editor initial={tidy(normalizeResumeProfile(resume.data.data))} />;
 }
 
-/** Drops records the person left empty. */
 function tidy(profile: ResumeProfile): ResumeProfile {
   return {
     ...profile,
@@ -248,7 +243,6 @@ function ProjectEditor({ profile, id, update }: { profile: ResumeProfile; id: st
   </Stack>;
 }
 
-/** One section on the overview: its records as rows, then Add. */
 function Section({ title, count, children, addLabel, onAdd }: { title: string; count: number; children?: ReactNode; addLabel: string; onAdd: () => void }) {
   return <SettingsGroup title={title} list
     action={<Button size="small" icon={Plus} onClick={onAdd}>{addLabel}</Button>}>
@@ -283,7 +277,6 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
   const [fileName, setFileName] = useState<string | null>(null);
   const save = useSaveResume();
   const sendResume = useSyncSendResume();
-  // The PDF kept on this device for applications, if one was imported.
   useEffect(() => { void loadResumeFile().then((file) => setFileName(file?.name ?? null)); }, [pending]);
   const { contact } = profile;
   const contactLine = [contact.email, contact.phone, contact.location].map((value) => value.trim()).filter(Boolean).join(" · ");
@@ -400,7 +393,6 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
           <KitButton variant="secondary" onClick={() => setPending(null)}>Cancel</KitButton>
           <KitButton variant="primary" onClick={() => {
             onImported(applyImport(profile, pending.result.profile, normalizeResumeProfile));
-            // Kept on this device so applications can attach it.
             void saveResumeFile(pending.file)
               .then(async () => sendResume.replace(await pending.file.arrayBuffer(), pending.file.name || "resume.pdf"))
               .catch(() => toast.error("Couldn't keep the PDF for applications."));

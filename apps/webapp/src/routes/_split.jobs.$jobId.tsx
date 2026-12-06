@@ -16,8 +16,6 @@ function summary(html: string | null | undefined): string | undefined {
 export const Route = createFileRoute("/_split/jobs/$jobId")({
   ssr: true,
   staticData: { page: pages["/jobs/$jobId"] },
-  // Search and Library rows add their origin so Back returns there (features/navigation/back-target.ts).
-  // A follow-up reminder adds `outreach=<thread>` to open that email.
   validateSearch: (search: Record<string, unknown>): { from?: JobOrigin; outreach?: string } => ({
     ...(search.from === "today" || search.from === "search" || search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
     ...(typeof search.outreach === "string" && search.outreach ? { outreach: search.outreach } : {}),
@@ -52,8 +50,6 @@ export const Route = createFileRoute("/_split/jobs/$jobId")({
       title: `${name} · Pinkslip`,
       shareTitle: name,
       description: summary(loaderData.description) ?? `${name}.`,
-      // Pinkslip's own line in a chat, rather than the posting's first
-      // sentence ("Our mission at…").
       shareDescription: facts ? `${loaderData.company_name} · ${facts}` : undefined,
       // The card's design version: bump it when the card changes, so chats
       // and the edge cache fetch the new one rather than a day-old copy.

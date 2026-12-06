@@ -11,9 +11,7 @@ interface Section {
     | "/profile/resume" | "/profile/answers" | "/profile/tailoring"
     | "/admin" | "/admin/inbox" | "/admin/sources" | "/admin/runs" | "/admin/jev";
   label: string;
-  /** A table across the whole page rather than the 640 column. */
   wide?: boolean;
-  /** How many wait on the admin, beside the name. */
   count?: () => number | undefined;
 }
 
@@ -25,7 +23,6 @@ const settings: Section[] = [
   { to: "/settings/shortcuts", label: "Shortcuts" },
 ];
 
-// Manage (admins): the same frame as Settings, rather than the phone's tab row.
 const admin: Section[] = [
   { to: "/admin", label: "Overview", wide: true },
   { to: "/admin/inbox", label: "Inbox", wide: true, count: useInboxCount },

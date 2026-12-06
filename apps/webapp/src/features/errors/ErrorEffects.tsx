@@ -4,8 +4,6 @@ import { createWebApiClient } from "../../platform/api";
 
 let reporter: ((error: unknown) => unknown) | null = null;
 
-/** Sends an unexpected error to the API's errors table. Browser only; a
- * no-op during server rendering. */
 export function reportError(error: unknown) {
   if (typeof window === "undefined") return;
   reporter ??= createErrorReporter({
@@ -15,8 +13,6 @@ export function reportError(error: unknown) {
   reporter(error);
 }
 
-/** Uncaught errors and unhandled rejections anywhere on the page. Route
- * errors arrive through RouteErrorPage instead. Mounted once. */
 export function ErrorEffects() {
   useEffect(() => {
     const onError = (event: ErrorEvent) => reportError(event.error ?? event.message);

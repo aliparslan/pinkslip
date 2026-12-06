@@ -44,8 +44,6 @@ export function setThemePreference(preference: ThemePreference) {
   for (const listener of listeners) listener();
 }
 
-/** Mounted once at the root: matches the browser chrome to a chosen mode on
- * load, and keeps "System" following the OS on every page. */
 export function ThemeEffects() {
   useEffect(() => {
     apply(read());
@@ -57,7 +55,6 @@ export function ThemeEffects() {
   return null;
 }
 
-/** The Appearance setting. */
 export function useThemePreference(): ThemePreference {
   return useSyncExternalStore(
     (listener) => {

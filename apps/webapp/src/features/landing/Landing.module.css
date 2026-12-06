@@ -38,19 +38,14 @@
   }
 }
 
-/* A signed-in browser on its way to Jobs or Today (public/theme.js): the
-   landing page isn't shown first. */
 :where(:root[data-leaving]) .page {
   visibility: hidden;
 }
 
-/* Room under the fixed bar: its top padding, the capsule, its bottom
-   padding (`.header`, `.capsule`). */
 .main {
   padding-block-start: calc(var(--ui-space-3) + var(--ui-desk-size-toolbar) + var(--ui-space-2) + var(--ui-space-4));
 }
 
-/* Every block shares one width and gutter. */
 .main > section,
 .footer {
   width: 100%;
@@ -60,8 +55,6 @@
   padding-inline: var(--ui-size-gutter);
 }
 
-/* The capsule (airbnb.tech): floating, inset from the window's edges, on
-   the raised colour with a soft shadow, the page passing under it. */
 /* Fixed, not sticky: iOS Safari jittered the sticky blurred bar while
    scrolling (owner, 2026-12-05). The page keeps its room at the top
    (`.main`), so nothing moves under it. */
@@ -106,7 +99,6 @@
   text-decoration: none;
 }
 
-/* The name beside the mark, in the text face at the title's size. */
 .wordmark {
   font-size: var(--ui-desk-type-title-size);
   font-weight: 500;
@@ -173,8 +165,6 @@
   outline-offset: 2px;
 }
 
-/* The hero: Rex's small two-tone statement, the two ways in, then the
-   window, framed. */
 .hero {
   display: grid;
   padding-block: calc(var(--ui-space-10) * 1.5) calc(var(--ui-space-10) * 2);
@@ -212,9 +202,6 @@
   gap: var(--ui-space-2);
 }
 
-/* A section: its two-tone line, then what it shows. */
-/* One rhythm between sections. */
-/* 48 between sections on a phone, 80 from 600 wide. */
 .section {
   padding-block: calc(var(--ui-space-6) * 2);
 }
@@ -244,9 +231,6 @@
   color: var(--ui-ink-3);
 }
 
-/* Questions (Zed's lists): the heading on the left, the rows on the right,
-   each a hairline row that opens in place. */
-/* On the steps' seam: the rows start where the job pane's text starts. */
 .questions {
   display: grid;
   align-items: start;
@@ -345,7 +329,6 @@
   padding-block-end: var(--ui-space-10);
 }
 
-/* The hairline spans the content, not the section's margins. */
 .bandRow {
   display: flex;
   flex-wrap: wrap;
@@ -369,7 +352,6 @@
   color: var(--ui-ink-3);
 }
 
-/* Superlogical's footer: the mark, a hairline, a few quiet links. */
 .footer {
   display: flex;
   align-items: center;
@@ -401,9 +383,6 @@
   }
 }
 
-/* A computer: the buttons at the hero's right edge, level with the
-   headline's last line, so the row has two weights that meet the window's
-   edges (after Zed's section heads). */
 @media (min-width: 900px) {
   .heroCopy {
     max-width: none;
@@ -425,7 +404,6 @@
   }
 }
 
-/* From a tablet's width the page takes a wider margin than a phone's. */
 @media (min-width: 600px) {
   .main > section,
   .footer {
@@ -437,8 +415,6 @@
   }
 }
 
-/* A narrow window: the bar keeps the mark, Search and the app; the
-   questions stack. */
 @media (max-width: 56.249rem) {
   .pages {
     display: none;
@@ -449,8 +425,6 @@
   }
 
 
-  /* Stacked: the rows under the heading, on its edge, not indented to the
-     wide layout's seam. */
   .questions {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--ui-space-4);
@@ -461,9 +435,6 @@
   }
 }
 
-/* The intro, once a visit (public/theme.js marks the root once it has
-   played): the bar, then the headline, its grey line and the buttons rising
-   in turn as a slight blur clears. Reduced motion shows the page at rest. */
 @media (prefers-reduced-motion: no-preference) {
   :where(:root:not([data-intro-seen])) .capsule {
     animation: bar-in 600ms var(--ui-desk-motion-enter) both;

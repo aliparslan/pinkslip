@@ -12,7 +12,6 @@ export function opensHere(item: TodayItem): boolean {
   return target.kind === "application" || target.kind === "job" || (target.kind === "waiting" && Boolean(target.jobId));
 }
 
-/** The server's Today as the website lists it. */
 export function websitePlan(today: TodayResponse, lastLook: number | null = null): TodayPlan {
   const plan = planFromToday(today);
   return {
@@ -22,8 +21,6 @@ export function websitePlan(today: TodayResponse, lastLook: number | null = null
   };
 }
 
-/** How many things need you, as the rail's badge and the landing choice
- * count them. Zero until Today has answered, and for visitors. */
 export function useNeedsYouCount(): { count: number; known: boolean; failed: boolean } {
   const access = useSessionAccess();
   const today = useToday(access.personal);
@@ -42,8 +39,6 @@ function readLastLook(): number | null {
   }
 }
 
-/** The last look before this visit, for What changed: read as Today opens and
- * written as it closes, so a visit's list holds still while you're on it. */
 export function useLastLook(): number | null {
   const [lastLook, setLastLook] = useState<number | null>(null);
   // Read once per visit: a development double-mount would otherwise read
@@ -53,7 +48,7 @@ export function useLastLook(): number | null {
     visit.current ??= { look: readLastLook() };
     setLastLook(visit.current.look);
     const write = () => {
-      try { window.localStorage.setItem(LAST_LOOK, String(Date.now())); } catch { /* private windows keep nothing */ }
+      try { window.localStorage.setItem(LAST_LOOK, String(Date.now())); } catch {}
     };
     window.addEventListener("pagehide", write);
     return () => { window.removeEventListener("pagehide", write); write(); };

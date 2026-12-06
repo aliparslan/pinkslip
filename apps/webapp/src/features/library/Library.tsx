@@ -18,15 +18,11 @@ export interface LibraryProps {
   onOrderChange?: (ids: string[]) => void;
 }
 
-/** `JobLibrary.svelte`: a "Library" title over Saved/Applied tabs (links, so
- * each tab is its own URL) with their counts, and the jobs in each. Removing
- * a job from either list is optimistic and offers Undo. */
 export function Library({ view, selectedId, onOrderChange }: LibraryProps) {
   const saved = useSavedJobs();
   const applied = useAppliedJobs();
   const active = view === "saved" ? saved : applied;
   const { actions, dialog, onOpen } = useJobActions(view);
-  // Each list implies its flag, whatever the row payload carries.
   const jobs = useMemo(() => (active.data ?? []).map((job) => (view === "saved" ? { ...job, saved: true } : { ...job, applied: true })),
     [active.data, view]);
 

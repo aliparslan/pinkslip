@@ -31,9 +31,6 @@ export function LandingSteps({ headingId }: { headingId: string }) {
   const list = useRef<HTMLOListElement>(null);
   const [armed, setArmed] = useState(false);
 
-  // Each step's product plays one small moment the first time it's in view
-  // (the reminders arrive, a row moves, the proof ticks in), then rests.
-  // Without script or with reduced motion it simply rests.
   useEffect(() => {
     const root = list.current;
     if (!root || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -67,7 +64,6 @@ export function LandingSteps({ headingId }: { headingId: string }) {
   </div>;
 }
 
-/* Today's real jobs, each with the site that holds its posting. */
 function FindSample({ jobs }: { jobs: PublicJobSummary[] }) {
   return <div className={styles.card}>
     <div className={styles.cardBar}><span>Jobs</span></div>
@@ -131,8 +127,6 @@ function SentSample() {
   </div>;
 }
 
-/* What's due, as the phone shows it: Pinkslip's reminders stacked, newest on
-   top. */
 function Reminders({ company }: { company?: Company }) {
   const who = company?.company_name ?? "the company";
   const reminders = [

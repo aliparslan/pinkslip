@@ -1,7 +1,3 @@
-/* Manage's Inbox in a TableScreen: the queue drops columns as the pane
-   narrows it; the pane reads top to bottom, the decision last. */
-
-/* A choice in the Kind menu, its count at the end. */
 .choice {
   display: flex;
   flex: 1;
@@ -22,7 +18,6 @@
   line-height: var(--ui-desk-type-menu-line);
 }
 
-/* The header's words, as SortButton sets them, for columns that don't sort. */
 .head {
   color: var(--ui-ink-3);
   font-size: var(--ui-desk-type-meta-size);
@@ -93,7 +88,6 @@
   }
 }
 
-/* The pane. */
 .meta {
   margin: 0;
   color: var(--ui-ink-3);
@@ -175,7 +169,6 @@
   }
 }
 
-/* The decision: the buttons on the right, the keys under them. */
 .decide {
   display: grid;
   padding-block-start: var(--ui-space-4);

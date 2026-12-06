@@ -2,18 +2,13 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import styles from "./Tracker.module.css";
 
 const KEY = "tracker-column-widths";
-/** No column narrower than this, so its header and a short value still fit. */
 const NARROWEST = 72;
-/** One arrow key's step. */
 const STEP = 16;
 
 export interface ColumnWidths {
-  /** A column's width in pixels when it's been resized; otherwise its share. */
   of: (column: string) => number | undefined;
   set: (column: string, width: number) => void;
-  /** Back to its share of the table. */
   reset: (column: string) => void;
-  /** Keep the widths for this browser. */
   save: () => void;
 }
 
@@ -28,10 +23,10 @@ export function useColumnWidths(): ColumnWidths {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
       setWidths(Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, number] => typeof entry[1] === "number")));
-    } catch { /* their shares */ }
+    } catch {}
   }, []);
   const save = useCallback(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(latest.current)); } catch { /* kept until reload */ }
+    try { localStorage.setItem(KEY, JSON.stringify(latest.current)); } catch {}
   }, []);
   return {
     of: (column) => widths[column],
@@ -50,8 +45,6 @@ export function useColumnWidths(): ColumnWidths {
   };
 }
 
-/** The handle on a header's end edge: drag it, or focus it and use the
- * arrow keys; a double-click puts the column back. */
 export function ColumnResizer({ label, column, widths }: { label: string; column: string; widths: ColumnWidths }) {
   const drag = useRef<{ x: number; width: number } | null>(null);
   const headerWidth = (element: HTMLElement) => element.closest("th")?.getBoundingClientRect().width ?? NARROWEST;

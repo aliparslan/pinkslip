@@ -16,8 +16,6 @@ import { InlineFailure, PageFailure, PageLoading } from "../features/states/Load
 import { JobList } from "../features/jobs/JobList";
 import { demoJobs } from "../features/jobs/demo-jobs";
 
-/** Development-only catalog of every kit component and state. Phase 2.4
- * screenshots this page in each theme and width. */
 export const Route = createFileRoute("/_kit")({
   ssr: false,
   beforeLoad: () => {

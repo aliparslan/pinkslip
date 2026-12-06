@@ -8,10 +8,8 @@ export interface GlobalKeyHandlers {
 }
 
 const SEQUENCE_MS = 1000;
-// G then one of these; Settings has ⌘, instead.
 const places = { d: "today", j: "jobs", t: "tracker", c: "companies", p: "profile" } as const;
 
-/** A field, menu or dialog has the keyboard: single keys are its own. */
 export const holdsKeys = (target: EventTarget | null) =>
   Boolean((target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=menu], [role=dialog], [role=alertdialog]"));
 

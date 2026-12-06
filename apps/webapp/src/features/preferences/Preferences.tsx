@@ -10,9 +10,6 @@ import {
 } from "./PreferenceRows";
 import { resetProfile, type Profile } from "./profile";
 
-/** Job preferences (`JobsSection` + `SearchProfileFields`): roles, career
- * stage and experience, then where and how. Every change autosaves; the feed
- * refetches once a save lands. */
 export function Preferences() {
   const preferences = usePreferences();
   if (preferences.isPending) return <PageLoading label="Loading preferences" />;
@@ -26,7 +23,6 @@ function PreferencesForm({ initial }: { initial: Profile }) {
   const api = useApi();
   const update = useUpdatePreferences();
   const [profile, setProfile] = useState(initial);
-  // Resetting remounts the fields so their local text (years, lists) follows.
   const [generation, setGeneration] = useState(0);
   const change = (patch: Partial<Profile>) => setProfile((current) => ({ ...current, ...patch }));
   const autosave = useAutosave({

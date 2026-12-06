@@ -24,7 +24,6 @@ export class LocalResumeImportError extends Error {
   }
 }
 
-/** Keep the local fast path under the same file contract as server conversion. */
 export async function validateResumePdf(file: File): Promise<void> {
   if (file.size > MAX_RESUME_BYTES) {
     throw new LocalResumeImportError("file_too_large", "Choose a PDF smaller than 5 MB.");
@@ -44,7 +43,6 @@ export async function validateResumePdf(file: File): Promise<void> {
   }
 }
 
-/** Server failures that are safe to recover from without changing the selected file. */
 export function shouldUseLocalPdfFallback(error: unknown): boolean {
   if (!error || typeof error !== "object") return true;
   const failure = error as { code?: unknown; status?: unknown };
@@ -55,7 +53,6 @@ export function shouldUseLocalPdfFallback(error: unknown): boolean {
     || (typeof failure.status === "number" && failure.status >= 500);
 }
 
-/** Browser-only local fallback. The shared parser remains free of PDF.js and DOM imports. */
 export async function parsePdfToProfile(file: File): Promise<Partial<ResumeProfile>> {
   const { text, links } = await extractPdfText(file);
   return parseResumeText(text, links);

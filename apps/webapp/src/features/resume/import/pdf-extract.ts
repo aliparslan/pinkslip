@@ -39,7 +39,6 @@ function textItemValue(item: unknown): { str: string; x: number; y: number; widt
   };
 }
 
-/** Browser-only PDF.js extraction used as the offline import fallback. */
 export async function extractPdfText(file: File): Promise<{ text: string; links: PdfLink[] }> {
   const loadedPdf = await loadPdf(file);
   const pdf = loadedPdf.document;

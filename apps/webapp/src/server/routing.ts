@@ -50,7 +50,6 @@ export function withNoIndex(response: Response): Response {
  * site's /api, which redirects to Apple or Google, and form-action covers
  * that redirect too, so their hosts are allowed. */
 export function withPageSecurity(response: Response, indexable = false): Response {
-  // Only a page that rendered (not a 404 or an error) can be indexed.
   const result = secure(response, indexable && response.status === 200);
   result.headers.set("X-Frame-Options", "DENY");
   result.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
@@ -62,7 +61,6 @@ export function withPageSecurity(response: Response, indexable = false): Respons
 
 const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The sitemap: the public pages, then every public job (newest first). */
 export function sitemapXml(jobs: ReadonlyArray<{ id: string; lastmod: string | null }>): string {
   const day = (value: string | null) => {
     const time = value ? Date.parse(value.includes("T") ? value : `${value.replace(" ", "T")}Z`) : NaN;

@@ -36,8 +36,6 @@ export function useSessionAccess() {
   };
 }
 
-/** After a visitor's first change the API has made them a guest; reload the
- * session so the page switches to their personal data. */
 export function usePromoteVisitor() {
   const queryClient = useQueryClient();
   const { state } = useSessionAccess();
@@ -46,14 +44,8 @@ export function usePromoteVisitor() {
   };
 }
 
-// Rows in personal lists are full jobs; public rows only reach the actions
-// that need an id.
 const full = (job: JobRowJob) => job as Job;
 
-/** Row actions for a job list, wired to the data hooks with the current
- * app's feedback: a toast per change, Undo for the ones that remove a row,
- * and a confirmation before an admin blocks a job for everyone. Render
- * `dialog` once next to the list. */
 export function useJobActions(context: JobListContext) {
   const access = useSessionAccess();
   const promote = usePromoteVisitor();

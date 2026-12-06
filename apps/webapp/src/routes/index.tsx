@@ -32,11 +32,7 @@ function Home() {
   const access = useSessionAccess();
   const navigate = useNavigate();
   const needsYou = useNeedsYouCount();
-  // Once, when the session first says so: a later change of location (an old
-  // "#/…" link being moved on by NavigationEffects) isn't this page's to undo (the URL has left "/" or still has the hash).
   const sent = useRef(false);
-  // theme.js held the landing page back for a signed-in browser; anyone the
-  // session says isn't signed in after all (or who asked for ?landing) sees it.
   useEffect(() => {
     if (!access.state) return;
     if (access.state !== "authenticated" || new URLSearchParams(window.location.search).has("landing")) {
@@ -45,15 +41,12 @@ function Home() {
   }, [access.state]);
   useEffect(() => {
     if (access.state !== "authenticated" || sent.current) return;
-    // Today's answer decides where; a failed one leaves Jobs.
     if (!needsYou.known && !needsYou.failed) return;
     sent.current = true;
     if (window.location.pathname !== "/" || window.location.hash.startsWith("#/")) return;
     if (new URLSearchParams(window.location.search).has("landing")) return;
-    // Today is a place on the computer's rail; the phone's tab bar doesn't have it yet.
     if (needsYou.count > 0 && window.matchMedia("(min-width: 900px)").matches) void navigate({ to: "/today", replace: true });
     else void navigate({ to: "/jobs", search: rememberedFeedSearch(), replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session answer
   }, [access.state, needsYou.known, needsYou.failed]);
   return <Landing />;
 }
