@@ -461,6 +461,7 @@ describe("facts Pinkslip needn't ask again", () => {
       ["How soon can you start full-time?", "start_date"],
       ["Home Address Line 1", "address"],
       ["Home Address Zip Code", "postal_code"],
+      ["Current Role Title", "current_title"],
     ];
     for (const [label, key] of expected) expect([label, answerKey("q", label, "text")]).toEqual([label, key]);
   });

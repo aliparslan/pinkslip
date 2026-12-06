@@ -85,7 +85,7 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/how did you (first )?(hear|find|learn)|where did you (first )?(hear|find|learn)|hear about|learn(ed)? about (this|the|us)|brought you to/i, "how_heard"],
   [/pronoun/i, "pronouns"],
   [/current ?(or|\/) ?(most recent |previous |last )?(company|employer)|current (company|employer)|(most recent|last) (company|employer)/i, "current_company"],
-  [/current ?(or|\/) ?(most recent |previous |last )?(job )?title|current (job )?title|(most recent|last) (job )?title/i, "current_title"],
+  [/current ?(or|\/) ?(most recent |previous |last )?(job |role )?title|current (job |role )?title|(most recent|last) (job |role )?title/i, "current_title"],
   [/\bgpa\b|grade point/i, "gpa"],
   [/graduat/i, "graduation"],
   [/school|university|college|institution/i, "school"],
