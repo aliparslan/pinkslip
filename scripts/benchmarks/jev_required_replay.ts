@@ -3,7 +3,11 @@
  * the facts a send would have given it at the time, and compares with what the
  * person later answered to that question. Read-only: nothing is filled or sent.
  *
- *   bun scripts/benchmarks/jev_required_replay.ts <out-dir>
+ *   bun scripts/benchmarks/jev_required_replay.ts <out-dir> [--legal]
+ *
+ * --legal replays only legal and status questions (sponsorship, work
+ * authorization, citizenship, export control, clearance, government work),
+ * which sends never give Jev, to see what it would do with them.
  *
  * The output holds people's answers, so keep <out-dir> outside Git.
  */
@@ -14,18 +18,20 @@ import { normalizeResumeProfile } from "../../shared/resume-profile";
 import { DEFAULT_SEARCH_PROFILE, normalizeSearchProfile } from "../../shared/search-profile";
 import { commonAnswerFacts } from "../../worker/apply/answer-bank";
 import { normalizeQuestion } from "../../worker/apply/answers";
-import { acceptedJevAnswer, answerWithJev, jevMayAnswerRequired, type JevQuestion } from "../../worker/apply/jev-answers";
+import { acceptedJevAnswer, answerWithJev, jevBarForRequired, type JevQuestion } from "../../worker/apply/jev-answers";
 import { applicantFacts } from "../../worker/apply/plan";
 import { bestOption } from "../../worker/apply/read-back";
 import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../../worker/jev";
 
 const CHOICE = new Set(["select", "combobox", "radio", "buttons", "checkboxes"]);
-/** Voluntary disclosures never go to Jev; the rest is the rule sends use (jevMayAnswerRequired). */
+/** Voluntary disclosures never go to Jev; the rest is the rule sends use with no facts stated (jevBarForRequired). */
 const VOLUNTARY = /gender|\brace\b|ethnic|hispanic|veteran|disab|pronoun|sexual orientation|transgender/i;
-const keptBack = (label: string) => VOLUNTARY.test(label) || !jevMayAnswerRequired(label);
+const LEGAL = /sponsor|authori[sz]|citizen|export control|\bvisa\b|immigration|clearance|permanent resident|national of|government|public official/i;
+const legalOnly = process.argv.includes("--legal");
+const keptBack = (label: string) => VOLUNTARY.test(label) || (legalOnly ? !LEGAL.test(label) : jevBarForRequired(label, () => false) === null);
 
-const outDir = process.argv[2];
+const outDir = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
 if (!outDir) throw new Error("Give an output directory outside Git.");
 
 function d1<T>(sql: string): T[] {
@@ -104,6 +110,8 @@ for (const stop of stops) {
 interface Row {
   id: string; user: string; company: string; dry: boolean; label: string; options: string[];
   jev: string | null; probability: number | null; accepted: string | null; truth: string | null; verdict: string;
+  /** Jev's own pick against the later answer, whatever its probability. */
+  guess: "right" | "wrong" | "not stated" | null;
 }
 const rows: Row[] = [];
 let cost = 0;
@@ -134,12 +142,14 @@ for (const { stop, questions, truth } of forms) {
     const accepted = acceptedJevAnswer(answer);
     const known = truth[ref] ?? null;
     const expected = known === null ? undefined : bestOption(question.options, known) ?? known;
+    const guess = known === null || !answer ? null : answer.choice === "Not stated" ? "not stated"
+      : answer.choice.toLowerCase() === String(expected).toLowerCase() ? "right" : "wrong";
     const verdict = known === null ? (accepted ? "answered, no truth" : "left to person, no truth")
       : !accepted ? "left to person"
       : accepted.toLowerCase() === String(expected).toLowerCase() ? "right" : "wrong";
     rows.push({
       id: `${stop.user_id}|${keyOf(question.label)}`, user: stop.user_id.slice(0, 6), company: stop.company, dry: stop.dry_run === 1, label: question.label, options: question.options,
-      jev: answer?.choice ?? null, probability: answer?.probability ?? null, accepted, truth: known, verdict,
+      jev: answer?.choice ?? null, probability: answer?.probability ?? null, accepted, truth: known, verdict, guess,
     });
   }
   process.stdout.write(".");
@@ -160,4 +170,12 @@ const through = (threshold: number) => formNeeds.filter((ids) => ids.length > 0 
 })).length;
 const blocked = formNeeds.filter((ids) => ids.some((id) => id === null)).length;
 console.log(`stopped forms: ${formNeeds.length}; ${blocked} also stopped on a question Jev isn't asked (text, legal or status)`);
+for (const threshold of [0.75, 0.9, 0.95]) {
+  const taken = (row: Row) => Boolean(row.jev && row.jev !== "Not stated" && (row.probability ?? 0) >= threshold);
+  const checkable = rows.filter((row) => row.guess !== null);
+  const kept = checkable.filter(taken);
+  const left = checkable.filter((row) => !taken(row));
+  const tally = (list: Row[], guess: string) => list.filter((row) => row.guess === guess).length;
+  console.log(`at ${threshold}: answered ${rows.filter(taken).length} of ${rows.length}; checkable answered ${kept.length} (right ${tally(kept, "right")}, wrong ${tally(kept, "wrong")}); checkable left out ${left.length} (its guess right ${tally(left, "right")}, wrong ${tally(left, "wrong")}, not stated ${tally(left, "not stated")})`);
+}
 console.log(`forms Jev would have finished: at 0.75 ${through(0.75)}, at 0.9 ${through(0.9)}, at 0.95 ${through(0.95)}`);

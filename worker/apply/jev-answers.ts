@@ -10,13 +10,32 @@ export const JEV_MIN_PROBABILITY = 0.75;
  * scripts/benchmarks/jev_required_replay.ts). */
 export const JEV_REQUIRED_MIN_PROBABILITY = 0.9;
 
-/** Required questions Jev never answers on a send: legal and status ones stay
- * the person's (owner, 2026-10-29); experience it can't measure, where both of
- * the replay's mistakes were; and statements it could only answer from
- * silence, like a non-compete. */
-const PERSON_ONLY = /sponsor|authori[sz]|citizen|export control|\bvisa\b|immigration|clearance|felon|convict|criminal|background check|experience|\d+\+? years|how many years|non-?compet|agreement|military|served in|currently (employed|a .* employee)|employment history|worked (for|at)|interviewed/i;
+/** A legal or status question needs Jev this sure, and the facts it turns on. */
+export const JEV_LEGAL_MIN_PROBABILITY = 0.95;
 
-export const jevMayAnswerRequired = (label: string) => !PERSON_ONLY.test(label);
+/** Required questions Jev never answers on a send: experience it can't
+ * measure, where both of the replay's mistakes were, and statements it could
+ * only answer from silence, like a non-compete. */
+const NEVER = /felon|convict|criminal|background check|experience|\d+\+? years|how many years|non-?compet|agreement|military|served in|currently (employed|a .* employee)|employment history|worked (for|at)|interviewed/i;
+
+/** Legal and status questions, worded dozens of ways, and the facts that settle
+ * them. Jev answers one only once the person has stated those facts: from
+ * silence it would claim things nobody said (owner, 2026-12-06). */
+const LEGAL: Array<[RegExp, string[]]> = [
+  [/citizen|nationality|national of|permanent resident|export control/i, ["citizenship", "other_citizenship"]],
+  [/sponsor|authori[sz]|\bvisa\b|immigration|petition|eligible to work|right to work/i, ["work_authorization"]],
+  [/clearance/i, ["security_clearance"]],
+  [/government|public official/i, ["government_official"]],
+];
+
+/** How sure Jev must be to answer a send's required question, or null when it
+ * mustn't. `stated` says whether the person has given a fact. */
+export function jevBarForRequired(label: string, stated: (fact: string) => boolean): number | null {
+  if (NEVER.test(label)) return null;
+  const topics = LEGAL.filter(([pattern]) => pattern.test(label));
+  if (topics.length === 0) return JEV_REQUIRED_MIN_PROBABILITY;
+  return topics.every(([, facts]) => facts.every(stated)) ? JEV_LEGAL_MIN_PROBABILITY : null;
+}
 export const NOT_STATED = "Not stated";
 
 export interface JevQuestion {

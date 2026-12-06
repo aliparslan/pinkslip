@@ -187,6 +187,40 @@ describe("planning a page", () => {
     ]);
   });
 
+  it("lets Jev answer a legal rewording at 0.95, once the facts it turns on are stated", async () => {
+    const { env, sqlite } = await planDb();
+    const on = { ...env, AUTO_APPLY_JEV_REQUIRED: "on" } as Env;
+    const asked: string[] = [];
+    const jev = (p: number): JevRunner => ({
+      async run(_model, inputs) {
+        const { questions } = inputs as { questions: Record<string, { instructions: string }> };
+        return { state: "Completed", result: { answers: Object.fromEntries(Object.keys(questions).map((ref) => {
+          asked.push(ref);
+          return [ref, { choice: "No", probabilities: { No: p } }];
+        })), usage: { input_tokens: 1000 } } };
+      },
+    });
+    const controls = [
+      control("e1", "select", "US Export Control laws 2026: Are you a citizen, national or permanent resident of Iran, Cuba, North Korea or Syria?", { options: ["Yes", "No"] }),
+      control("e2", "select", "If yes, will you now or in the future require Appian to file a petition on your behalf?", { options: ["Yes", "No"] }),
+      control("e3", "select", "Do you hold an active security clearance?", { options: ["Yes", "No"] }),
+    ];
+
+    // Nothing stated yet: citizenship and clearance aren't Jev's; work authorization is, from preferences.
+    const unstated = await planApplication(on, "user-1", { jobId: "job-1", controls }, jev(0.97));
+    expect(asked).toEqual(["e2"]);
+    expect(unstated.needs.map((need) => need.ref)).toEqual(["e1", "e3"]);
+
+    sqlite.run(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES
+      ('user-1', 'citizenship', 'Citizenship', '"us_citizen"', '2026-12-06T00:00:00Z'),
+      ('user-1', 'other_citizenship', 'Other citizenships', '"none"', '2026-12-06T00:00:00Z'),
+      ('user-1', 'security_clearance', 'Security clearance', '"none"', '2026-12-06T00:00:00Z')`);
+    const sure = await planApplication(on, "user-1", { jobId: "job-1", controls }, jev(0.97));
+    expect(sure.steps.map((step) => step.ref).sort()).toEqual(["e1", "e2", "e3"]);
+    const unsure = await planApplication(on, "user-1", { jobId: "job-1", controls }, jev(0.93));
+    expect(unsure.needs.map((need) => need.ref)).toEqual(["e1", "e2", "e3"]);
+  });
+
   it("declines a voluntary question that asks for your sex, as it does gender", async () => {
     const { env } = await planDb();
     const options = ["Female", "Male", "Other", "I don't wish to answer"];

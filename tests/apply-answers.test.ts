@@ -237,6 +237,17 @@ describe("up-front answer rules", () => {
     expect(validCommonAnswer("pronouns", "  ")).toBeNull();
   });
 
+  it("keeps work status to its choices, and says each as a plain fact", () => {
+    expect(validCommonAnswer("citizenship", "us_citizen")).toBe("us_citizen");
+    expect(validCommonAnswer("citizenship", "yes")).toBeNull();
+    expect(validCommonAnswer("other_citizenship", "none")).toBe("none");
+    expect(validCommonAnswer("other_citizenship", "Canada")).toBe("Canada");
+    expect(validCommonAnswer("security_clearance", "active")).toBe("active");
+    expect(validCommonAnswer("government_official", "maybe")).toBeNull();
+    expect(describeCommonAnswer("other_citizenship", "none")).toContain("no citizenship, nationality or permanent residence");
+    expect(describeCommonAnswer("government_official", "relative")).toBe("Not a government official, but a close relative is one");
+  });
+
   it("drops saved answers that contradict a new work authorization", () => {
     const saved = [
       { key: "sponsorship", value: "yes" },

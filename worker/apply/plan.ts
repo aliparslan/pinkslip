@@ -30,7 +30,7 @@ import {
   storedAnswer,
   workStatusOption,
 } from "./answers";
-import { acceptedJevAnswer, answerWithJev, JEV_REQUIRED_MIN_PROBABILITY, jevMayAnswerRequired, type JevQuestion } from "./jev-answers";
+import { acceptedJevAnswer, answerWithJev, jevBarForRequired, type JevQuestion } from "./jev-answers";
 import { commonAnswerFacts } from "./answer-bank";
 import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../jev";
@@ -326,6 +326,12 @@ export async function planApplication(
   const needs: ApplyPlan["needs"] = [];
   const inferred: ApplyPlan["inferred"] = [];
   const jevQuestions: Record<string, JevQuestion> = {};
+  const jevBars = new Map<string, number>();
+  const jevOnRequired = env.AUTO_APPLY_JEV_REQUIRED?.trim().toLowerCase() === "on";
+  /** Facts the person stated: their answers, and a work authorization they chose. */
+  const stated = (fact: string) => fact === "work_authorization"
+    ? workAuthorization === "authorized" || workAuthorization === "sponsorship"
+    : saved.has(fact);
   const byRef = new Map(pending.map((control) => [control.ref, control]));
   const need = (control: FormControl) => {
     if (control.required) {
@@ -438,10 +444,11 @@ export async function planApplication(
       && control.options.length >= 2
       && control.options.length <= MAX_JEV_OPTIONS
       && field?.section !== "voluntary";
-    // On a send, a required choice goes to Jev only with AUTO_APPLY_JEV_REQUIRED on.
-    const jevRequired = env.AUTO_APPLY_JEV_REQUIRED?.trim().toLowerCase() === "on" && jevMayAnswerRequired(control.label);
-    if (askable && (!control.required || input.guessRequired || jevRequired)) {
+    // On a send, a required choice goes to Jev only with AUTO_APPLY_JEV_REQUIRED on, at its own bar.
+    const bar = jevOnRequired && control.required && !input.guessRequired ? jevBarForRequired(control.label, stated) : null;
+    if (askable && (!control.required || input.guessRequired || bar !== null)) {
       jevQuestions[control.ref] = { label: control.label, options: control.options };
+      if (bar !== null) jevBars.set(control.ref, bar);
       continue;
     }
     need(control);
@@ -470,7 +477,7 @@ export async function planApplication(
     }
     for (const ref of asked) {
       const control = byRef.get(ref)!;
-      const choice = acceptedJevAnswer(answers[ref], control.required && !input.guessRequired ? JEV_REQUIRED_MIN_PROBABILITY : undefined);
+      const choice = acceptedJevAnswer(answers[ref], jevBars.get(ref));
       if (control.kind === "checkbox") {
         if (choice === "Yes") {
           steps.push({ ref, kind: "checkbox", value: "checked" });
