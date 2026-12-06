@@ -4,8 +4,13 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.pw.ts",
   outputDir: "../../.playwright-results/react",
-  workers: 1,
-  reporter: "line",
+  // Every test fakes the API in its own page, so tests share nothing and
+  // run side by side, within a file too. Workers default to half the cores.
+  fullyParallel: true,
+  reporter: process.env.CI ? [["line"], ["github"]] : "line",
+  // The screenshot baselines are drawn on macOS and can't match Linux's
+  // font rendering; CI runs those tests for their behaviour only.
+  ignoreSnapshots: Boolean(process.env.CI),
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "retain-on-failure",
@@ -18,7 +23,8 @@ export default defineConfig({
     env: { VITE_SERVER_RENDERS_SIGNED_OUT: "1" },
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    // A cold CI runner bundles every dependency before the first page.
+    timeout: process.env.CI ? 180_000 : 60_000,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });
