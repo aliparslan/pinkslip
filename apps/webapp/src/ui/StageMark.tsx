@@ -10,7 +10,6 @@ const fills: Partial<Record<StageMarkKind, string>> = {
   interview: "M7 7V3.2A3.8 3.8 0 1 1 3.2 7Z",
 };
 
-// Lines inside an ending's ring: Closed's dash, Rejected's ✕, Withdrawn's arrow back.
 const lines: Partial<Record<StageMarkKind, string>> = {
   closed: "M4.5 7h5",
   rejected: "M5.1 5.1L8.9 8.9M8.9 5.1L5.1 8.9",

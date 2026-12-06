@@ -35,7 +35,6 @@ function remembered(host: string): { fills: boolean; fresh: boolean } | null {
 function ask(host: string): Promise<void> {
   const pending = asking.get(host);
   if (pending) return pending;
-  // Only a real answer is kept: a miss asks again next time.
   const request = fetch(`/api/v2/logo/shape?domain=${encodeURIComponent(host)}`)
     .then((response) => (response.ok ? response.json() as Promise<{ fills?: unknown }> : null))
     .then((body) => {

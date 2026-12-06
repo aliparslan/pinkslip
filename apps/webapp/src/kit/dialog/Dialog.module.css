@@ -50,7 +50,6 @@
   padding: 0;
 }
 
-/* Dialog card */
 .card {
   --_width: 380px;
 
@@ -187,7 +186,6 @@
   }
 }
 
-/* Bottom sheet (the feed filter sheet) */
 .sheet {
   display: flex;
   flex-direction: column;

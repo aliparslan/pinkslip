@@ -48,19 +48,16 @@ export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
   const piece = useRef<HTMLDivElement>(null);
   const [flight, setFlight] = useState<{ top: number; height: number } | null>(null);
   const before = useRef(torn);
-  // Where the stub sat when last drawn: by the time `torn` arrives it's gone.
-  const sat = useRef<{ top: number; height: number } | null>(null);
+  const lastStubSpot = useRef<{ top: number; height: number } | null>(null);
   useLayoutEffect(() => {
-    if (held.current) sat.current = { top: held.current.offsetTop + TEAR_STRIP, height: held.current.offsetHeight - TEAR_STRIP };
+    if (held.current) lastStubSpot.current = { top: held.current.offsetTop + TEAR_STRIP, height: held.current.offsetHeight - TEAR_STRIP };
   });
 
-  // Torn while it's showing: the stub comes free where it sat. A ticket that
-  // never showed its stub has nothing to tear, and one coming back has it back.
   useLayoutEffect(() => {
     if (before.current === torn) return;
     before.current = torn;
-    const spot = sat.current;
-    sat.current = null;
+    const spot = lastStubSpot.current;
+    lastStubSpot.current = null;
     if (!torn || !spot || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setFlight(null);
     setFlight(spot);
   }, [torn]);

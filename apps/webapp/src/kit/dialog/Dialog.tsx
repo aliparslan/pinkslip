@@ -40,7 +40,6 @@ export interface DialogProps extends OverlayProps {
 /** Modal.svelte: a centered card on wide screens and a swipe-to-dismiss
  * bottom sheet at 640px and below. */
 export function Dialog({ open, onOpenChange, title, subtitle, busy, size = "md", children }: DialogProps) {
-  // The 120Hz sheet on a phone that has it switched on (ScrollSheet.tsx).
   if (useScrollSheets()) {
     return <ScrollSheet open={open} onOpenChange={onOpenChange} busy={busy} className={styles.card}>
       <div className={styles.handle} aria-hidden />
