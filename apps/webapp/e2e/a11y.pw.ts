@@ -18,7 +18,8 @@ const json = (body: unknown) => ({ status: 200, contentType: "application/json",
 
 for (const [width, scheme] of [[390, "light"], [1280, "light"], [1280, "dark"]] as const) {
   test(`every screen passes axe at ${width}px, ${scheme}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    // Every screen in one test; CI's dev server is slower.
+    test.setTimeout(process.env.CI ? 360_000 : 120_000);
     await page.setViewportSize({ width, height: 900 });
     // Pages at rest: entrances fade content in, and axe measuring a half-faded
     // page reports contrast faults that aren't there (seen on /welcome).
