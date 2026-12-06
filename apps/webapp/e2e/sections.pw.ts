@@ -70,7 +70,8 @@ test("Jobs' … menu opens Job preferences", async ({ page }) => {
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit your search…" }).click();
   await expect(page).toHaveURL(/\/settings\/preferences$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Job preferences");
+  // By name: for a moment after the click the Jobs page's headings are still up.
+  await expect(page.getByRole("heading", { level: 1, name: "Job preferences" })).toBeVisible();
 });
 
 test("phones keep the three tabs and You, and the new pages still open", async ({ page }) => {
