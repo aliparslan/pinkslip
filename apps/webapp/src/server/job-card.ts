@@ -3,7 +3,7 @@ import { ImageResponse } from "workers-og";
 import interMedium from "@fontsource/inter/files/inter-latin-500-normal.woff?inline";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline";
 import mark from "../../public/brand/mark.svg?raw";
-import { cardFacts, cardTitle } from "../features/job-detail/card-facts";
+import { cardFacts, cardTitle, JOB_CARD_VERSION } from "../features/job-detail/card-facts";
 import untitledMedium from "./card/untitled-sans-medium.otf?inline";
 import untitledRegular from "./card/untitled-sans-regular.otf?inline";
 
@@ -100,13 +100,22 @@ export function cardFonts() {
 /** The full mark as an image source, for the cards' corner. */
 export const MARK_SRC = `data:image/svg+xml;base64,${btoa(mark)}`;
 
+/** The cache entry for a card: its path at the current version, whatever
+ * else the request's query says, so a made-up query can't skip the cache and
+ * make the Worker draw the card again. */
+export function cardCacheKey(request: Request, version: string | number): Request {
+  const url = new URL(request.url);
+  return new Request(`${url.origin}${url.pathname}?v=${version}`);
+}
+
 /** GET /og/jobs/:id.png: the card for a public job, from the edge cache
  * when it's there. A job the public catalog doesn't list is a 404, and the
  * page falls back to the site's own preview. */
 export async function jobCard(request: Request, api: Fetcher, ctx: ExecutionContext, jobId: string): Promise<Response> {
   // Workers' own cache; the DOM's CacheStorage type has no `default`.
   const cache = (caches as unknown as { default: Cache }).default;
-  const cached = await cache.match(request);
+  const key = cardCacheKey(request, JOB_CARD_VERSION);
+  const cached = await cache.match(key);
   if (cached) return cached;
   const found = await api.fetch(`https://pinkslip.work/api/v2/public/jobs/${encodeURIComponent(jobId)}`);
   if (!found.ok) return new Response("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=600" } });
@@ -120,6 +129,6 @@ export async function jobCard(request: Request, api: Fetcher, ctx: ExecutionCont
   const response = new Response(await image.arrayBuffer(), {
     headers: { "Content-Type": "image/png", "Cache-Control": `public, max-age=${CACHE_SECONDS}` },
   });
-  ctx.waitUntil(cache.put(request, response.clone()));
+  ctx.waitUntil(cache.put(key, response.clone()));
   return response;
 }

@@ -5,10 +5,11 @@ import { ApiError } from "@pinkslip/core/api";
 import { askedNeeds, followedSend, refusal, sendButtonState, sheetCanAsk, stoppable } from "@pinkslip/core/send-facts";
 import type { ApplyState } from "@pinkslip/core/apply-state";
 import {
-  queryKeys, useAnswerSend, useApplySends, useResumeProfile, useSendCode, useSendResume, useStartSend, useStopSend,
+  queryKeys, useAnswerSend, useApplySends, useResumeProfile, useSendCode, useSendResume, useStartSend, useStopSend, useUploadSendResume,
 } from "@pinkslip/data";
 import { SENDABLE_ATS } from "@pinkslip/domain/auto-apply";
 import { toast } from "../../kit";
+import { loadResumeBytes } from "../resume/resume-file";
 import { useGettingCode } from "./code-wait";
 
 /** A job Pinkslip's own browser can send: a Greenhouse or Ashby form that's
@@ -33,24 +34,45 @@ function explainRefusal(error: unknown, company: string, navigate: ReturnType<ty
   return code;
 }
 
+/** Sends need their own copy of the resume on the server; the first one
+ * uploads the PDF this browser kept when it was imported. False when there's
+ * none to upload. Counterpart of the app's `useEnsureSendResume`. */
+function useEnsureSendResume(enabled: boolean) {
+  const server = useSendResume(enabled);
+  const upload = useUploadSendResume();
+  return async (): Promise<boolean> => {
+    if (server.data ?? (await server.refetch()).data) return true;
+    const local = await loadResumeBytes();
+    if (!local) return false;
+    await upload.mutateAsync({ pdf: local.bytes, name: local.name });
+    return true;
+  };
+}
+
+/** Uploads the resume when the server has none; on false the caller stops. */
+async function readyResume(ensure: () => Promise<boolean>, navigate: ReturnType<typeof useNavigate>): Promise<boolean> {
+  try {
+    if (await ensure()) return true;
+    toast.show("Add your resume to send applications");
+    void navigate({ to: "/you/resume" });
+  } catch {
+    toast.error("Couldn't add your resume for sends. Try again.");
+  }
+  return false;
+}
+
 /**
- * Starts a real send or a Check first. No resume on the server means there is
- * nothing to send with: the website says so and opens Resume (the app uploads
- * the PDF it keeps, which the website doesn't have). A refusal says why in a
- * toast. Counterpart of the app's `useBeginSend`
+ * Starts a real send or a Check first, uploading the resume first if the
+ * server has none. With no PDF in this browser either, it opens Resume. A
+ * refusal says why in a toast. Counterpart of the app's `useBeginSend`
  * (apps/native/src/features/redesign/sends/useSendFlow.tsx).
  */
 function useBeginSend(enabled: boolean) {
   const start = useStartSend();
-  const resume = useSendResume(enabled);
+  const ensureResume = useEnsureSendResume(enabled);
   const navigate = useNavigate();
   const begin = async (jobId: string, company: string, dryRun: boolean): Promise<void> => {
-    const have = resume.data ?? (await resume.refetch()).data;
-    if (!have) {
-      toast.show("Add your resume to send applications");
-      void navigate({ to: "/you/resume" });
-      return;
-    }
+    if (!await readyResume(ensureResume, navigate)) return;
     start.mutate({ jobId, dryRun }, {
       onError: (error) => explainRefusal(error, company, navigate, () => void begin(jobId, company, dryRun)),
     });
@@ -66,15 +88,10 @@ function useBeginSend(enabled: boolean) {
  */
 export function useStartSends(enabled: boolean) {
   const start = useStartSend();
-  const resume = useSendResume(enabled);
+  const ensureResume = useEnsureSendResume(enabled);
   const navigate = useNavigate();
   return async (jobs: readonly { id: string; company: string }[]): Promise<void> => {
-    const have = resume.data ?? (await resume.refetch()).data;
-    if (!have) {
-      toast.show("Add your resume to send applications");
-      void navigate({ to: "/you/resume" });
-      return;
-    }
+    if (!await readyResume(ensureResume, navigate)) return;
     for (const job of jobs) {
       try {
         await start.mutateAsync({ jobId: job.id, dryRun: false });

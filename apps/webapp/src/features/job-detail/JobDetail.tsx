@@ -107,7 +107,7 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
     }
     return <PageLoading label="Loading job" />;
   }
-  return <JobView job={job} from={from} full={Boolean(personal.data ?? publicJob.data)}
+  return <JobView key={job.id} job={job} from={from} full={Boolean(personal.data ?? publicJob.data)}
     ownCopy={!access.personal || Boolean(personal.data)}
     pendingDescription={Boolean(personal.data?.content_pending && !personal.data.description && personal.isFetching)}
     onRetryDescription={() => void (access.personal ? personal.refetch() : publicJob.refetch())}
@@ -369,7 +369,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
         <span>Fits your search: {fits.join(", ")}</span>
       </p>}
 
-      {flow.ask && <SendQuestions ask={flow.ask} company={company} dryRun={flow.ask.send.dry_run} pending={flow.answering}
+      {flow.ask && <SendQuestions key={flow.ask.send.id} ask={flow.ask} company={company} dryRun={flow.ask.send.dry_run} pending={flow.answering}
         codePending={flow.codePending} codeFailed={flow.codeFailed} onAnswer={flow.answer} onCode={flow.sendCode} onDontSend={flow.stop} />}
 
       {sentSend && <SentSection send={sentSend} company={company} sending={flow.starting}

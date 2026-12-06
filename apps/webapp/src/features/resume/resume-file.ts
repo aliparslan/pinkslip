@@ -40,10 +40,20 @@ export async function saveResumeFile(file: File): Promise<void> {
   await run("readwrite", (store) => store.put(stored, KEY));
 }
 
+/** The saved resume's PDF bytes, for uploading to sends. */
+export async function loadResumeBytes(): Promise<{ name: string; bytes: ArrayBuffer } | null> {
+  try {
+    const stored = await run<StoredResume | undefined>("readonly", (store) => store.get(KEY));
+    return stored ? { name: stored.name, bytes: stored.bytes } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The saved resume as base64, for handing to the autofill script. */
 export async function loadResumeFile(): Promise<{ name: string; base64: string } | null> {
   try {
-    const stored = await run<StoredResume | undefined>("readonly", (store) => store.get(KEY));
+    const stored = await loadResumeBytes();
     if (!stored) return null;
     const bytes = new Uint8Array(stored.bytes);
     let binary = "";

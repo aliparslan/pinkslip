@@ -1,6 +1,7 @@
 import type { PublicJobSummary } from "@pinkslip/domain/public-jobs";
 import { ImageResponse } from "workers-og";
-import { CACHE_SECONDS, cardFonts, companyLogo, FIELD, h, HEIGHT, MARK_SRC, WIDTH, type Node } from "./job-card";
+import { PAGE_CARD_VERSION } from "../features/navigation/seo";
+import { CACHE_SECONDS, cardCacheKey, cardFonts, companyLogo, FIELD, h, HEIGHT, MARK_SRC, WIDTH, type Node } from "./job-card";
 
 /**
  * Each public page's own link preview (owner, 2026-12-05: "individualized
@@ -69,13 +70,14 @@ async function todaysTiles(api: Fetcher, count: number): Promise<Node[]> {
  * there. */
 export async function pageCard(request: Request, api: Fetcher, ctx: ExecutionContext, name: PageCardName): Promise<Response> {
   const cache = (caches as unknown as { default: Cache }).default;
-  const cached = await cache.match(request);
+  const key = cardCacheKey(request, PAGE_CARD_VERSION);
+  const cached = await cache.match(key);
   if (cached) return cached;
   const tiles = await todaysTiles(api, PAGE_CARDS[name].tiles);
   const image = new ImageResponse(card(name, tiles) as unknown as React.ReactNode, { width: WIDTH, height: HEIGHT, fonts: cardFonts() });
   const response = new Response(await image.arrayBuffer(), {
     headers: { "Content-Type": "image/png", "Cache-Control": `public, max-age=${CACHE_SECONDS}` },
   });
-  ctx.waitUntil(cache.put(request, response.clone()));
+  ctx.waitUntil(cache.put(key, response.clone()));
   return response;
 }

@@ -44,7 +44,7 @@ describe("React web Worker routing", () => {
     const page = withPageSecurity(new Response("<html></html>", { headers: { "Content-Type": "text/html" } }));
     expect(page.headers.get("X-Frame-Options")).toBe("DENY");
     expect(page.headers.get("Permissions-Policy")).toBe("camera=(), microphone=(), geolocation=(), payment=()");
-    expect(page.headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'");
+    expect(page.headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://appleid.apple.com https://accounts.google.com");
     expect(page.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     const own = withPageSecurity(new Response("", { headers: { "Content-Security-Policy": "default-src 'self'" } }));
     expect(own.headers.get("Content-Security-Policy")).toBe("default-src 'self'");

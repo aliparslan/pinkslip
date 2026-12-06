@@ -45,14 +45,17 @@ export function withNoIndex(response: Response): Response {
 /** The page-level policy the Svelte shell sends from `_headers`. API responses
  * keep the Hono Worker's own policy, so this only wraps Start's responses.
  * A script CSP needs per-request nonces for Start's inline hydration data;
- * until then, framing is the policy enforced here. */
+ * until then the policy covers what needs none: framing, plugins, a planted
+ * <base>, and forms posting anywhere but here. Sign-in forms post to this
+ * site's /api, which redirects to Apple or Google, and form-action covers
+ * that redirect too, so their hosts are allowed. */
 export function withPageSecurity(response: Response, indexable = false): Response {
   // Only a page that rendered (not a 404 or an error) can be indexed.
   const result = secure(response, indexable && response.status === 200);
   result.headers.set("X-Frame-Options", "DENY");
   result.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
   if (!result.headers.has("Content-Security-Policy")) {
-    result.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+    result.headers.set("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://appleid.apple.com https://accounts.google.com");
   }
   return result;
 }
