@@ -1,5 +1,6 @@
 import { Outlet, useMatches, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { Feed } from "../feed/Feed";
 import { rememberedFeedSearch, rememberFeedSearch, type FeedSearch } from "../feed/criteria";
 import { Library, type LibraryView } from "../library/Library";
@@ -10,7 +11,7 @@ import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../kit";
 import { useWideLayout } from "./media";
-import { ListLengthContext, NeighboursContext, type Neighbours } from "./neighbours";
+import { FirstJobContext, ListLengthContext, NeighboursContext, type Neighbours } from "./neighbours";
 import { SelectionContext, useSelectionState } from "./selection";
 import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
@@ -86,6 +87,11 @@ export function SplitLayout() {
   const jobsLike = collection === "feed" || collection === "search" || collection === "today";
 
   const [order, setOrder] = useState<readonly string[]>([]);
+  // Jobs' first job, for the pane before one is picked: the list's own order
+  // once it's reported, and before that (the server's frame and the
+  // browser's first) the first job of the list's data already loaded.
+  const queryClient = useQueryClient();
+  const firstJob = onFeed && wide ? order[0] ?? firstLoadedJob(queryClient) : undefined;
   const reportOrder = useCallback((ids: string[]) => setOrder((previous) => (same(previous, ids) ? previous : ids)), []);
   const neighbours = useCallback((id: string): Neighbours => {
     const index = order.indexOf(id);
@@ -140,7 +146,7 @@ export function SplitLayout() {
   let list: ReactNode = null;
   if (!detail || wide) {
     list = collection === "feed"
-      ? <Feed search={feedSearch} onSearchChange={setFeedSearch} selectedId={jobId} onOrderChange={reportOrder} />
+      ? <Feed search={feedSearch} onSearchChange={setFeedSearch} selectedId={jobId ?? firstJob} onOrderChange={reportOrder} />
       : collection === "search"
         ? <SearchPage search={pageSearch} onSearchChange={setPageSearch} selectedId={jobId} onOrderChange={reportOrder} />
         : collection === "today"
@@ -159,10 +165,12 @@ export function SplitLayout() {
         tabIndex={detail && wide ? -1 : undefined} data-route-focus={detail && wide ? true : undefined}>
         <NeighboursContext.Provider value={wide ? neighbours : none}>
           <ListLengthContext.Provider value={order.length}>
+          <FirstJobContext.Provider value={firstJob}>
           {picked >= 2
             ? <SelectionView ids={selection.ids} onClear={selection.clear} onHidden={leaveHidden}
               onOpen={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: {}, resetScroll: false })} />
             : <Outlet />}
+          </FirstJobContext.Provider>
           </ListLengthContext.Provider>
         </NeighboursContext.Provider>
       </div>
@@ -170,4 +178,14 @@ export function SplitLayout() {
     <VisuallyHidden><span role="status" aria-live="polite" aria-atomic="true">{picked >= 2 ? `${picked} jobs selected` : ""}</span></VisuallyHidden>
     </SelectionContext.Provider>
   </SplitContext.Provider>;
+}
+
+/** The first job of the Jobs list's data already in the cache: the feed's
+ * first page, or the public preview's. */
+function firstLoadedJob(queryClient: QueryClient): string | undefined {
+  for (const [, data] of queryClient.getQueriesData<InfiniteData<{ jobs: { id: string }[] }>>({ queryKey: ["personal", "jobs"] })) {
+    const id = data?.pages?.[0]?.jobs?.[0]?.id;
+    if (id) return id;
+  }
+  return queryClient.getQueryData<{ jobs: { id: string }[] }>(["public", "jobs"])?.jobs?.[0]?.id;
 }

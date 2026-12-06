@@ -125,8 +125,11 @@ test.describe("job page", () => {
     await installApiMocks(page, { jobs });
     await page.goto("/jobs");
     // Two panes from the start (owner, 2026-11-29): the list in a narrow
-    // column of the app's rows, and the empty side says how to begin.
-    await expect(page.getByText("Pick a job to read it here, or press J for the first.")).toBeVisible();
+    // column of the app's rows, and beside it the list's first job, shown
+    // without leaving /jobs (owner, 2026-12-05).
+    await expect(page.locator('[data-job-id="job-a"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
+    await expect(page).toHaveURL("/jobs");
     const row = page.locator('[data-job-id="job-b"]');
     const width = (await row.boundingBox())?.width ?? 0;
     expect(width).toBeLessThan(440);
@@ -148,17 +151,15 @@ test.describe("job page", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
   });
 
-  test("keys: J opens the first job, the arrows move, S saves, H hides and moves on, Escape closes", async ({ page }) => {
+  test("keys: the first job shows, J and the arrows move, S saves, H hides and moves on, Escape closes", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const writes: { method: string; path: string; body: unknown }[] = [];
     await installApiMocks(page, { jobs, onWrite: (write) => writes.push(write) });
     await page.goto("/jobs");
-    await expect(page.locator('[data-job-id="job-a"]')).toBeVisible();
+    // The first job is already showing (owner, 2026-12-05), so J moves on.
+    await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
 
     await page.keyboard.press("j");
-    await expect(page).toHaveURL("/jobs/job-a");
-    await expect(page.getByRole("heading", { level: 1, name: "Frontend Engineer" })).toBeVisible();
-    await page.keyboard.press("ArrowDown");
     await expect(page).toHaveURL("/jobs/job-b");
     await expect(page.getByRole("heading", { level: 1, name: "Platform Engineer" })).toBeVisible();
 

@@ -63,7 +63,19 @@ async function share(job: DetailJob) {
  * and applied state and why it fits.
  */
 export function JobDetail() {
-  const { jobId } = useParams({ strict: false }) as { jobId: string };
+  return <JobDetailOf />;
+}
+
+/** The job page for the URL's job, or for another (Jobs' first, before one
+ * is picked). */
+export function JobDetailOf({ jobId: given, shownFirst = false }: {
+  /** A job other than the URL's. */
+  jobId?: string;
+  /** Shown because it's first, not opened: it isn't marked read or counted. */
+  shownFirst?: boolean;
+}) {
+  const params = useParams({ strict: false }) as { jobId?: string };
+  const jobId = given ?? params.jobId ?? "";
   const search = useSearch({ strict: false });
   const from = ("from" in search ? search.from : undefined) as JobOrigin | undefined;
   const outreachThread = ("outreach" in search ? search.outreach : undefined) as string | undefined;
@@ -80,10 +92,10 @@ export function JobDetail() {
   const markViewed = useMarkViewed();
   const track = useTrack();
   useEffect(() => {
-    if (!access.personal) return;
+    if (!access.personal || shownFirst) return;
     markViewed(jobId);
     track("job_opened", { type: "job", id: jobId });
-  }, [access.personal, jobId, markViewed, track]);
+  }, [access.personal, jobId, markViewed, track, shownFirst]);
 
   if (!job) {
     // Not in the public catalog: a signed-in person's own copy may still
