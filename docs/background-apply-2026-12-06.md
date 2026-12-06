@@ -131,6 +131,25 @@ To switch it on for the owner: deploy the Worker, give the owner's account Pro
 (`PUT /api/v2/plan/admin`), and choose Apply for me in You → Auto-apply.
 Nobody has Pro today, so nobody can choose it.
 
+## Jev on required questions: the replay
+
+`scripts/benchmarks/jev_required_replay.ts` replays every required choice
+question that stopped a send through Jev, with only the facts the send had then
+and never the person's answer to that question. Legal, status and voluntary
+questions are left out. Run on 2026-12-06, two people, under a cent:
+
+- 275 questions. Where the person answered later (93), Jev answered 26 at 0.75:
+  24 right, 2 wrong. Both wrong were years of experience. At 0.9 it answered 9
+  checkable ones, all right, and 37 of the 275 in all.
+- **It barely finishes forms.** Of 216 stopped forms, 167 also stopped on
+  something Jev isn't asked: free text in 81, long text in 58, legal or status
+  in 58. Jev alone would have finished 12 at 0.75 and 3 at 0.9.
+- Free text splits into essays only the person can write (why this company,
+  writing samples) and facts Pinkslip already holds that still stop sends:
+  name, email, phone, address, ZIP code, start date, desired pay.
+- Jev also answered attestations from silence ("Are you subject to a
+  non-compete?" No), which shouldn't count as known.
+
 ## Not covered here
 
 - Why 256 asks went unanswered: an app and push question, not a server one.
