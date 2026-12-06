@@ -200,7 +200,6 @@ export function liveBar(
   const current = going.find((send) => send.status !== "queued") ?? going[0] ?? null;
   const queue = { now: current, next: going.filter((send) => send !== current), sent };
   const name = (send: ApplySend) => send.company ?? "the company";
-  // While one waits, the rest keep going, and the bar says so.
   const detail = going.length > 0 ? `${going.length} applying` : undefined;
   if (waiting) {
     const asks = waiting.status === "code_needed" ? { words: `${name(waiting)} needs Greenhouse's code`, action: "Enter" }

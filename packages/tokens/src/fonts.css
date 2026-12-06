@@ -1,8 +1,5 @@
-/* Shared product typography for the browser and the native WebView. The
-   existing WOFF2 trial files live in the tokens package so both Vite bundles
-   fingerprint and emit the exact same source assets. The semantic
-   `--font-*` / `--leading-*` / `--tracking-*` values are generated into
-   tokens.css from src/tokens.ts. */
+/* The semantic `--font-*` / `--leading-*` / `--tracking-*` values are
+   generated into tokens.css from src/tokens.ts. */
 @font-face {
   font-family: "Pinkslip Untitled Sans";
   src: url("../fonts/untitled-sans-vf-roman.woff2") format("woff2");

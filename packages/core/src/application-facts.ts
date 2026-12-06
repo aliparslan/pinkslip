@@ -64,10 +64,7 @@ export function stubStamps(application: ApplicationDetail): Stamp[] {
   return stamps;
 }
 
-/**
- * An application Pinkslip sent (Paper "6 · After: proof it went through").
- * The backend doesn't record sends yet, so only the kit's samples carry one.
- */
+/** An application Pinkslip sent (Paper "6 · After: proof it went through"). */
 export interface SentProof {
   /** The board it went through: "Greenhouse". */
   via: string;
@@ -111,7 +108,6 @@ export const stageDateTitles: Partial<Record<ApplicationStage, string>> = {
   offer: "Reply to the offer by",
 };
 
-/** The date step's question. */
 /** Fixing a step's date (a stamp on your stub; owner, 2026-10-19, Paper
  * "Step dates · Oct 19"): the question each step asks. */
 export const stepDatePrompts: Record<ApplicationStage, string> = {

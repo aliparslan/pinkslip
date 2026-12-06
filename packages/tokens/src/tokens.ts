@@ -5,8 +5,8 @@
  *
  * `bun run generate` writes those files; `bun run check` fails when they drift.
  * Values mirror the frozen Svelte design, and `check-equivalence.ts` compares
- * every resolved value against that frozen copy until chunk 3.4 deletes the
- * old app. Deliberate changes are listed in `intentionalDivergences`.
+ * every resolved value against its copy in `reference/`. Deliberate changes
+ * are listed in `intentionalDivergences`.
  *
  * Modes are expressed the way the browser cascades them: `dark` is the base
  * semantic set, `light` overrides it, and the `prefers-contrast` media query
@@ -49,7 +49,6 @@ export const colorScheme = {
  * keeping the exact existing scale at the default 16px root.
  */
 export const base = {
-  // Environment and layout
   "--safe-top": "env(safe-area-inset-top, 0)",
   "--safe-bottom": "env(safe-area-inset-bottom, 0)",
   "--app-mobile-width": "480px",
@@ -65,7 +64,6 @@ export const base = {
   "--control-height-small": "32px",
   "--pill-height": "32px",
 
-  // Type
   "--fs-3xs": "0.6875rem",
   "--fs-2xs": "0.75rem",
   "--fs-xs": "0.8125rem",
@@ -99,14 +97,12 @@ export const base = {
   "--space-8": "32px",
   "--space-10": "40px",
 
-  // Motion
   "--duration-instant": "140ms",
   "--duration-fast": "180ms",
   "--duration-standard": "220ms",
   "--ease-standard": "cubic-bezier(0.2, 0.7, 0.2, 1)",
   "--ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
 
-  // Layering
   "--z-navigation": "20",
   "--z-overlay": "40",
   "--z-toast": "60",
@@ -172,7 +168,6 @@ export const dark = {
   // Image edges only. Must stay pure white/black with alpha — a tinted neutral
   // picks up whatever surface sits behind it and reads as dirt on the edge.
   "--color-image-outline": "oklch(1 0 0 / 0.1)",
-  // Opaque base for the nav transition dim; App.svelte animates its opacity.
   "--color-nav-dim": "oklch(0 0 0)",
 
   "--shadow-control-active": "0 1px 4px oklch(0 0 0 / 0.3)",
@@ -306,9 +301,6 @@ export const singleGroups = {
 } as const;
 
 export type CssTokenName = keyof typeof base | keyof typeof dark;
-
-// ---------------------------------------------------------------------------
-// The October 2026 redesign (Take A)
 
 /**
  * The redesign's palette, iOS first. The generator emits it as `ui` in

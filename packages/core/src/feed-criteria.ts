@@ -10,7 +10,7 @@ import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, type CareerStage, type Location
  *
  * - `q`: search text
  * - `loc`: comma-separated metro ids and/or `remote`, or `all` for anywhere;
- *   absent means the profile's own metros, as the current app preselected
+ *   absent means the profile's own metros
  * - `stage`: comma-separated career stages (a subset of the profile's)
  * - `roles`: comma-separated roles, a subset of the profile's (the Role chip)
  * - `min`, `max`: salary bounds in thousands of dollars
@@ -76,10 +76,9 @@ export interface LocationProfile {
   work_modes?: readonly string[];
 }
 
-/** The metros the current app preselected from the profile
- * (`syncFeedPreferences`): only Remote for remote-only searches, otherwise
- * the profile's metros (plus Remote when it's allowed), or anywhere when the
- * profile picked every metro or none. */
+/** The metros preselected from the profile: only Remote for remote-only
+ * searches, otherwise the profile's metros (plus Remote when it's allowed), or
+ * anywhere when the profile picked every metro or none. */
 export function profileLocations(profile: LocationProfile | undefined): FeedLocation[] {
   const metros = (profile?.location_ids ?? []).filter((id) => locationIds.has(id)) as FeedLocation[];
   const modes = profile?.work_modes ?? [];
@@ -170,7 +169,7 @@ export function withoutRefinements(search: FeedSearch): FeedSearch {
   return next;
 }
 
-/** Short metro names for the filter, as in the current app. */
+/** Short metro names for the filter. */
 export const locationLabels: Record<FeedLocation, string> = {
   remote: "Remote",
   sf_bay: "SF Bay Area",

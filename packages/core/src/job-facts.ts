@@ -7,7 +7,7 @@ import { companySourceLabel, isCompanySourceType } from "@pinkslip/domain/compan
 import { formatPayRange, paySpread, rangeForPlace, rangesNamePlaces } from "@pinkslip/domain/pay-ranges";
 import { LOCATION_OPTIONS, ROLE_OPTIONS, type SearchProfile } from "@pinkslip/domain/search-profile";
 
-/** What the app's and the website's job screens read from a job (a feed row or the full posting). Moved from apps/native/src/features/redesign. */
+/** What the app's and the website's job screens read from a job (a feed row or the full posting). */
 export type FactsJob = Pick<Job, "title" | "location" | "salary" | "posted_at" | "first_seen_at"> &
   Partial<Pick<Job, "match_fact" | "sponsorship_available" | "source_type" | "specialties" | "applied_at" | "pay_ranges">>;
 
@@ -210,8 +210,7 @@ const LATER_STAGES: Partial<Record<ApplicationStage, string>> = {
 
 /** The Apply button's state from what's known today (Paper "1 · The Apply
  * button, every state"): Apply, Applied, or on later visits the stage it
- * reached. The auto-apply states (queued, applying, sent) wait on sends
- * being recorded. */
+ * reached. */
 export function applyButtonState(job: FactsJob & { application_stage?: ApplicationStage | null }, applied: boolean, closed: boolean):
   | { kind: "apply"; closed: boolean }
   | { kind: "applied"; date: string | null }

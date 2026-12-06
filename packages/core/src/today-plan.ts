@@ -13,7 +13,7 @@ import { companyName, jobTitle, shortDate, trackerAge } from "./tracker-facts";
  * away, and what's coming up. The live screen reads the server's Today
  * (GET /today, planFromToday), which applies these rules; the samples still
  * plan from applications, emails and threads (planToday). Both lay out rows
- * with the same builders. Auto-apply's card comes with its feature.
+ * with the same builders.
  */
 
 export type TodayTarget =
@@ -31,7 +31,6 @@ export interface TodayItem {
   company: string;
   /** Line two, the one dark line: the thing to do or the news. */
   headline: string;
-  /** Line three. */
   facts: string;
   /** Trailing on line one: how long ago, or Coming up's time. */
   trailing?: string;
@@ -118,7 +117,6 @@ function needsYou(applications: readonly Application[], emails: readonly Inbound
   const byId = new Map(applications.map((application) => [application.id, application]));
   for (const email of emails) {
     if (email.status !== "needs_choice") continue;
-    // The logo of the company it's from, through the applications it matched.
     const match = email.candidates.map((candidate) => byId.get(candidate.id)).find(Boolean);
     rows.push(whichRow(email, match ? logoOf(match) : { name: email.company_name ?? email.sender_name }, now));
   }

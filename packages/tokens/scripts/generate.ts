@@ -64,9 +64,6 @@ const UI_SHADOW_PREFIX = "--ui-shadow-";
 const uiColorNames = Object.keys(uiDark).filter((name) => !name.startsWith(UI_SHADOW_PREFIX));
 const uiShadowNames = Object.keys(uiDark).filter((name) => name.startsWith(UI_SHADOW_PREFIX));
 
-// ---------------------------------------------------------------------------
-// Web stylesheet
-
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/([a-z])(\d)/g, "$1-$2");
 const rem = (points: number) => `${Math.round((points / REM_BASE) * 10000) / 10000}rem`;
 
@@ -173,9 +170,6 @@ ${rule(':root[data-mode="light"]', uiContrastLight, "    ")}
 }
 `;
 }
-
-// ---------------------------------------------------------------------------
-// Native values
 
 /** Replaces `var(--x)` references so native gets final values, not aliases. */
 function resolveVars(map: TokenMap, value: string, seen: string[] = []): string {
@@ -347,9 +341,6 @@ ${sections.join("\n\n")}
 `;
 }
 
-// ---------------------------------------------------------------------------
-// Kit prop unions
-
 const tokenName = (key: string) => `${key[0].toUpperCase()}${key.slice(1)}Token`;
 
 function renderTypes(): string {
@@ -382,9 +373,6 @@ function union(values: readonly string[]): string {
   return values.map((value) => JSON.stringify(value)).join(" | ");
 }
 
-// ---------------------------------------------------------------------------
-// Serialization
-
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const tsKey = (key: string) => (IDENTIFIER.test(key) ? key : JSON.stringify(key));
 const indent = (depth: number) => "  ".repeat(depth);
@@ -401,9 +389,6 @@ function tsValue(value: NativeValue, depth = 0): string {
     `${indent(depth)}}`,
   ].join("\n");
 }
-
-// ---------------------------------------------------------------------------
-// Entry point
 
 export const outputs = {
   "src/tokens.css": renderCss,

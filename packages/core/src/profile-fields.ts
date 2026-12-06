@@ -29,8 +29,7 @@ export function roleChips(profile: Profile): string[] {
     || (option.id === "software_engineering" && profile.roles.includes("forward_deployed"))).map((option) => option.id);
 }
 
-/** Turns the chips' next value into roles (`SearchProfileFields.svelte`'s
- * toggles): "No preference" is exclusive, and picking a role while it's on
+/** Turns the chips' next value into roles: "No preference" is exclusive, and picking a role while it's on
  * starts a selection with just that role. */
 export function rolesFromChips(profile: Profile, next: readonly string[]): ProfilePatch | null {
   const wasAny = hasNoRolePreference(profile);

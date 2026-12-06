@@ -1,10 +1,9 @@
 // OKLCH → sRGB for React Native, whose color parser stops at hex, rgb() and
 // hsl(). Matrices are Björn Ottosson's reference OKLab → linear-sRGB pair.
 //
-// Reviewed from the earlier `port-1.2-tokens` attempt on 2026-10-09 and kept
-// with its gamut policy: every Pinkslip token sits inside sRGB, so conversion
-// refuses out-of-gamut values instead of gamut-mapping them. Web and native
-// then show the same color on an sRGB screen.
+// Every Pinkslip token sits inside sRGB, so conversion refuses out-of-gamut
+// values instead of gamut-mapping them. Web and native then show the same
+// color on an sRGB screen.
 
 export type Oklch = { l: number; c: number; h: number; alpha: number };
 type Rgb = [number, number, number];

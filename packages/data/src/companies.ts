@@ -67,8 +67,6 @@ export function useRequestCompany() {
   });
 }
 
-/* Admin source management. */
-
 export function useToggleCompany() {
   const api = useApi();
   const queryClient = useQueryClient();

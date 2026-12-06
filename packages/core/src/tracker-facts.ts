@@ -24,7 +24,6 @@ export const stageGroupLabels: Record<StageGroup, string> = {
   closed: "Closed",
 };
 
-/** The endings share Closed. */
 export function groupOf(stage: ApplicationStage): StageGroup {
   return stage === "rejected" || stage === "withdrawn" || stage === "ghosted" ? "closed" : stage;
 }

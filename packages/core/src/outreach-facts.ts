@@ -61,12 +61,10 @@ export function emailRows(thread: OutreachThread, now = new Date()): EmailRow[] 
   });
 }
 
-/** The first email, until it's sent. */
 export function unsentFirst(thread: OutreachThread): OutreachMessage | undefined {
   return thread.messages.find((message) => message.step === 0 && message.status === "draft");
 }
 
-/** The next follow-up waiting to go. */
 export function nextFollowUp(thread: OutreachThread): OutreachMessage | undefined {
   if (thread.status !== "active") return undefined;
   return thread.messages.filter((message) => message.status === "scheduled" && message.due_at)
@@ -81,7 +79,6 @@ export function trackerOutreachLine(thread: OutreachThread, now = new Date()): s
   return next?.due_at ? `Emailed ${thread.contact.name} · follow-up ${shortDate(next.due_at, now)}` : `Emailed ${thread.contact.name}`;
 }
 
-/** When the first email went. */
 export function firstSentAt(thread: OutreachThread): string | null {
   return thread.messages.find((message) => message.step === 0 && message.sent_at)?.sent_at ?? null;
 }

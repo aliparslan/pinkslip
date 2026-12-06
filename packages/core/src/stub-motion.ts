@@ -42,12 +42,10 @@ function hinge(angle: number, width: number, height: number) {
 export function stubPose(time: number, width: number, height: number): StubPose {
   "worklet";
   const p = Math.min(Math.max(time, 0), RELEASE) / RELEASE;
-  // Ease-in: the hinge gives faster as fewer holes hold.
   const angle = tear.angle * p * p;
   const turned = hinge(angle, width, height);
   if (time <= RELEASE) return { x: turned.x, y: turned.y, angle, scale: 1 };
 
-  // Free: it carries on at the speed and spin it tore with.
   const s = time - RELEASE;
   const spin = (2 * tear.angle) / RELEASE;
   const c = Math.cos(tear.angle * RAD);

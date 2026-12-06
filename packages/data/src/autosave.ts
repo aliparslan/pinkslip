@@ -10,7 +10,7 @@ export interface Autosave {
 }
 
 /**
- * Saves `value` a moment after it stops changing (`autosave-lifecycle.ts`):
+ * Saves `value` a moment after it stops changing:
  * one save at a time, edits made during a save are saved right after it, a
  * failure keeps the edit and offers Retry, and leaving the page saves what's
  * pending. The first value seen while `ready` is the saved baseline. Shared
@@ -66,7 +66,6 @@ export function useAutosave<T>({ value, ready, save, delay = 800 }: {
     }, delay);
   }, [key, ready, delay, run]);
 
-  // Leaving the page saves what's pending.
   useEffect(() => () => {
     if (timer.current !== null) {
       clearTimeout(timer.current);

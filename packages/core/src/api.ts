@@ -106,9 +106,8 @@ function createClientContext(config: ApiClientConfig): ClientContext {
   return { config };
 }
 
-/** Resolve an API-relative path against one client's origin. The web app keeps
- * its same-origin `/api/v2` base, while the packaged iOS WebView uses the
- * configured HTTPS origin instead of resolving assets under capacitor://. */
+/** Resolve an API-relative path against one client's origin, the same-origin
+ * `/api/v2` unless the client is given a `baseUrl`. */
 function resolveUrlFor(context: ClientContext, path: string): string {
   const baseUrl = (context.config.baseUrl ?? "/api/v2").replace(/\/$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;

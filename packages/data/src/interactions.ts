@@ -20,8 +20,6 @@ export function useViewedJobs(enabled = true) {
   return useQuery({ ...viewedJobsQueryOptions(useApi()), select: toSet, enabled });
 }
 
-/** Opening a job marks it read immediately; persistence is best effort, as in
- * the current app, so a failed write never interrupts navigation. */
 /** Jobs already marked viewed this visit. Opening a job from a row and the
  * job page itself both mark it, so the API hears it once (live check,
  * 2026-12-03: three requests per open). Marking a job unread clears it. */
