@@ -62,7 +62,6 @@ describe("sourceCompany", () => {
     const result = await sourceCompany("Acme", "acme.example", fakeSearch, fakeLookup);
     expect(result.mail).toEqual({ domain: "getacme.example", exchanges: ["aspmx.l.google.com"], source: "format pages" });
     expect(result.provider).toBe("google");
-    // mailmo.io is ignored, so both remaining sources agree.
     expect(result.pattern).toEqual({ template: "{first}.{last}", votes: 2, total: 2, source: "pages" });
     expect(result.people.map((row) => [row.person.name?.display, row.kind, row.reason])).toEqual([
       ["Avery Testerson", "early_career", null],
@@ -127,7 +126,6 @@ async function setup() {
     sqlite.exec(readFileSync(`${migrationsDir}${file}`, "utf8"));
   }
   sqlite.exec("PRAGMA foreign_keys = ON");
-  // Migrations seed the real catalog; only the made-up companies take part.
   sqlite.run("UPDATE companies SET enabled = 0");
   sqlite.run("INSERT INTO users (id, role) VALUES ('admin', 'admin'), ('someone', 'user')");
   sqlite.run(`INSERT INTO companies (id, name, ats_type, ats_slug, website) VALUES
@@ -169,7 +167,6 @@ describe("recruiter review storage", () => {
     await labelCandidate(db, kit!.id, { works_there: "yes", actual_role: "early_career" }, "2026-10-14T11:03:00.000Z");
     expect(await labelCandidate(db, "missing", { works_there: "yes" }, "2026-10-14T11:04:00.000Z")).toBeNull();
 
-    // A second run refreshes what the search says and keeps the labels.
     await saveSourcing(db, acme, result, "2026-10-15T10:00:00.000Z");
     review = await recruiterReview(db);
     expect(review.candidates).toHaveLength(5);
@@ -178,13 +175,11 @@ describe("recruiter review storage", () => {
       works_there: { yes: 1, labelled: 2 },
       role: { right: 1, labelled: 2 },
       early_career: { right: 1, labelled: 1 },
-      // Avery's older early-career answer is what "University Recruiter" suggests.
       titles: { right: 1, labelled: 1 },
       wrongly_left_out: 1,
       left_out_labelled: 1,
     });
 
-    // Clearing a label un-reviews the person.
     expect(await labelCandidate(db, avery!.id, { works_there: null }, "2026-10-15T11:00:00.000Z"))
       .toMatchObject({ works_there: null, reviewed_at: null });
   });
@@ -228,7 +223,6 @@ describe("choosing companies and their formats", () => {
     expect(review.candidates!.find((row) => row.name === "Avery Testerson")).toMatchObject({
       email_guess: "atesterson@acme.example", email_confidence: "format from you",
     });
-    // Left-out people get the new guess but no confidence, as from a search.
     expect(review.candidates!.find((row) => row.name === "Rowan Placeholder")).toMatchObject({ email_guess: "rplaceholder@acme.example", email_confidence: null });
     expect(sqlite.query("SELECT email, status FROM company_contacts ORDER BY email").all()).toEqual([
       { email: "atesterson@acme.example", status: "listed" },

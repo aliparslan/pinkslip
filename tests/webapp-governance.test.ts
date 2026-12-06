@@ -34,7 +34,6 @@ describe("webapp governance", () => {
     expect(checkWebappSource(routeFile, `<button type="button">Save</button>`)).toHaveLength(1);
     expect(checkWebappSource(routeFile, `<form><input /><select></select><textarea /></form>`)).toHaveLength(3);
     expect(checkWebappSource(kitFile, `<button type="button" />`)).toEqual([]);
-    // The app's kit for the web is a kit too.
     expect(checkWebappSource(join(sourceRoot, "ui/Chip.tsx"), `<button type="button" />`)).toEqual([]);
     expect(checkWebappSource(join(sourceRoot, "ui/Sheet.tsx"), `import { Dialog } from "@base-ui/react/dialog";`)).toEqual([]);
     expect(checkWebappSource(routeFile, `<Button variant="primary">Save</Button>`)).toEqual([]);

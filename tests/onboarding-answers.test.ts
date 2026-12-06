@@ -24,7 +24,6 @@ describe("the pool behind the questions", () => {
       [job("eastern-evening", "2026-10-18T20:00:00-04:00")],
       [job("utc-night", "2026-10-18T23:00:00.000Z")],
     ]);
-    // 20:00 at -04:00 is midnight UTC, an hour after 23:00 UTC.
     expect(pool.map((row) => row.id)).toEqual(["eastern-evening", "utc-night"]);
   });
 });

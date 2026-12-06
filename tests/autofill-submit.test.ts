@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
 
 const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor as new (body: string) => () => Promise<string>;
-/** Runs the script exactly as it goes to the page. */
 const submitForm = async () => JSON.parse(await new AsyncFunction(SUBMIT_FORM_BODY)()) as { status: string; errors: string[] };
 
 const BFRAME = "https://www.recaptcha.net/recaptcha/enterprise/bframe?hl=en";
@@ -11,7 +10,6 @@ const FAILURE = ".ashby-application-form-failure-container";
 
 interface FakeFrame { src: string; visibility: string; box: { width: number; height: number; bottom: number } }
 
-/** A page after Submit: `boxes` are what's on it at each poll, in order. */
 function page(frames: FakeFrame[], boxes: Array<Record<string, string>>) {
   let polls = 0;
   const button = { type: "submit", offsetParent: {}, click() {}, textContent: "Submit Application", value: "" };

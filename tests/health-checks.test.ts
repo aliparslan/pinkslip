@@ -128,7 +128,6 @@ describe("runHealthChecks", () => {
       { title: "Feed check still failing", body: "HTTP 500", data: { url: "/admin" } },
       { title: "Checks pass again", body: "Feed, sign-in and push all work.", data: { url: "/admin" } },
     ]);
-    // Push still worked, so nothing went by email.
     expect(harness.emails).toEqual([]);
   });
 
@@ -148,7 +147,6 @@ describe("runHealthChecks", () => {
     await runHealthChecks(harness.env, harness.deps, hoursLater(0.25));
 
     expect(health.results[2]).toMatchObject({ name: "push", ok: false, detail: "APNs 403: InvalidProviderToken" });
-    // Tried twice before it counted.
     expect(harness.pushes).toHaveLength(3);
     const failed = { title: "Push check failed", body: "APNs 403: InvalidProviderToken", data: { url: "/admin" } };
     const recovered = { title: "Checks pass again", body: "Feed, sign-in and push all work.", data: { url: "/admin" } };

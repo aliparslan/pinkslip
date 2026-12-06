@@ -46,7 +46,6 @@ describe("application stages", () => {
       stage_changed_at: "2026-10-01", created_at: "2026-10-01", updated_at: "2026-10-01",
       ...overrides,
     });
-    // A later save on a guest device doesn't undo an application.
     expect(mergedApplicationFields(
       side({ stage: "saved", stage_changed_at: "2026-10-09", updated_at: "2026-10-09" }),
       side({ stage: "applied", applied_at: "2026-10-03", stage_changed_at: "2026-10-03", notes: "Referral from Sam" }),
@@ -54,7 +53,6 @@ describe("application stages", () => {
       stage: "applied", notes: "Referral from Sam", applied_at: "2026-10-03",
       stage_changed_at: "2026-10-03", stage_date: null, created_at: "2026-10-01", updated_at: "2026-10-09",
     });
-    // Between two applied copies, the later change wins and notes combine.
     expect(mergedApplicationFields(
       side({ stage: "interview", applied_at: "2026-10-04", stage_changed_at: "2026-10-08", notes: "Onsite Tuesday" }),
       side({ stage: "applied", applied_at: "2026-10-02", stage_changed_at: "2026-10-02", notes: "Referral" }),
@@ -81,7 +79,6 @@ describe("guest application merge", () => {
 
     expect(sqlite.query("SELECT id, user_id, stage, notes, applied_at FROM applications ORDER BY id").all()).toEqual([
       { id: "a1", user_id: "account", stage: "applied", notes: "Referral", applied_at: "2026-10-03" },
-      // Not a conflict: the account merge moves it with the rest.
       { id: "g2", user_id: "guest", stage: "saved", notes: "", applied_at: null },
     ]);
     expect(sqlite.query("SELECT id FROM application_events WHERE application_id = 'a1' ORDER BY id").all())
@@ -149,7 +146,6 @@ describe("applications API", () => {
       sqlite.run(`INSERT INTO jobs (id, company_id, external_id, title, url, location, posted_at)
         VALUES ('${id}', 'co', '${id}', 'Software Engineer', 'https://example.com/${id}', 'New York, NY', '${new Date().toISOString()}')`);
     }
-    // The poller classifies every job it stores; the job lists join on that.
     await ensureJobFeaturesForIds(db, ["job-a", "job-b"]);
     const app = new Hono<{ Bindings: Env; Variables: Variables }>();
     app.use("*", async (c, next) => {
@@ -191,16 +187,13 @@ describe("applications API", () => {
     expect(await lists()).toEqual({ saved: [], applied: ["job-a"] });
     expect(events("job-a")).toEqual(["saved", "applied"]);
 
-    // Unsaving an application past Saved doesn't remove it.
     await patchJob("job-a", { saved: false });
     expect(stages()).toEqual([{ job_id: "job-a", stage: "applied" }]);
 
-    // "I didn't apply" returns a saved job to Saved, without the applied step.
     await patchJob("job-a", { applied: false, dismissed: false });
     expect(await lists()).toEqual({ saved: ["job-a"], applied: [] });
     expect(events("job-a")).toEqual(["saved"]);
 
-    // Applying without saving starts at Applied; undoing it removes it.
     await patchJob("job-b", { applied: true, dismissed: true });
     expect(events("job-b")).toEqual(["applied"]);
     await patchJob("job-b", { applied: false, dismissed: false });
@@ -212,13 +205,11 @@ describe("applications API", () => {
 
   it("leaves jobs past Saved out of the feed, even ones never hidden", async () => {
     const { sqlite, call, patchJob } = await setup();
-    // The feed matches jobs with a posting to read.
     sqlite.run("UPDATE jobs SET description = 'Build and ship the product.'");
     const feed = async () => ((await call("/jobs")).body.jobs as Array<{ id: string }>).map((job) => job.id).sort();
     expect(await feed()).toEqual(["job-a", "job-b"]);
     await patchJob("job-a", { saved: true });
     expect(await feed()).toEqual(["job-a", "job-b"]);
-    // Email tracking moves an application on without hiding the job.
     sqlite.run("UPDATE applications SET stage = 'rejected' WHERE job_id = 'job-a'");
     expect(await feed()).toEqual(["job-b"]);
   });
@@ -229,7 +220,6 @@ describe("applications API", () => {
     const first = await call("/jobs?limit=1");
     expect(first.body.jobs).toHaveLength(1);
     expect(first.body.meta).toMatchObject({ has_more: true, matching: 2 });
-    // Later pages skip the count.
     const second = await call("/jobs?limit=1&offset=1");
     expect(second.body.meta.matching).toBeUndefined();
   });
@@ -251,7 +241,6 @@ describe("applications API", () => {
     expect(interview.body.events.map((event: { stage: string }) => event.stage)).toEqual(["saved", "interview"]);
     expect(await lists()).toEqual({ saved: [], applied: ["job-a"] });
 
-    // Setting the same stage again records nothing.
     await call(`/applications/${id}`, { method: "PATCH", body: JSON.stringify({ stage: "interview" }) });
     expect(events("job-a")).toEqual(["saved", "interview"]);
 
@@ -269,20 +258,16 @@ describe("applications API", () => {
     const id = (await call("/applications", { method: "POST", body: JSON.stringify({ job_id: "job-a", stage: "applied" }) })).body.id as string;
     const patch = (body: object) => call(`/applications/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
-    // Moving to Interviewing with its time; the time is stored as an instant.
     const invited = await patch({ stage: "interview", stage_date: "2026-10-15T11:00:00-04:00" });
     expect(invited.body).toMatchObject({ stage: "interview", stage_date: "2026-10-15T15:00:00.000Z" });
-    // A second round: same stage, a new date, no new step.
     expect((await patch({ stage: "interview", stage_date: "2026-10-22" })).body.stage_date).toBe("2026-10-22");
     expect((await call("/applications")).body.applications[0].stage_date).toBe("2026-10-22");
     expect(sqlite.query("SELECT COUNT(*) AS n FROM application_events WHERE application_id = ?").get(id)).toEqual({ n: 2 });
 
-    // A new stage starts without one; null clears one.
     expect((await patch({ stage: "offer" })).body.stage_date).toBeNull();
     expect((await patch({ stage_date: "2026-10-30" })).body.stage_date).toBe("2026-10-30");
     expect((await patch({ stage_date: null })).body.stage_date).toBeNull();
 
-    // Saved and the endings have no date; dates must be real.
     expect((await patch({ stage: "rejected", stage_date: "2026-10-30" })).status).toBe(400);
     expect((await patch({ stage_date: "2026-02-30" })).status).toBe(400);
     expect((await patch({ stage_date: "next Thursday" })).status).toBe(400);

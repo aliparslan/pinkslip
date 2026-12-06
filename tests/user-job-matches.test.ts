@@ -547,7 +547,6 @@ describe("notification-scoped matching", () => {
     createNotificationSchema(sqlite);
     seedMatchingProfile(sqlite, "guest");
     seedNewJob(sqlite, "before", at(-60));
-    // Same poll as the watermark: re-evaluated, never skipped.
     seedNewJob(sqlite, "boundary", T0);
     seedNewJob(sqlite, "after-1", at(1));
     seedNewJob(sqlite, "after-2", at(2));

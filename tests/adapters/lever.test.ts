@@ -68,7 +68,6 @@ describe("LeverAdapter", () => {
     expect(first.location).toBe("New York, NY");
     expect(first.department).toBe("Engineering");
     expect(first.url).toBe("https://jobs.lever.co/robinhood/abc-123-def");
-    // createdAt 1746100800000 ms → ISO string
     expect(first.postedAt).toBe(new Date(1746100800000).toISOString());
   });
 

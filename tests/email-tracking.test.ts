@@ -166,7 +166,6 @@ describe("forwarded email", () => {
 
     await send(greenhouse("Next steps for Software Engineer, New Grad", "We'd like to invite you to a phone screen.", "invite-1"));
     expect(applications()).toEqual([{ job_id: "z1", stage: "interview" }]);
-    // A late receipt doesn't move it back.
     await send(greenhouse("Application received", "Thank you for applying for Software Engineer, New Grad.", "receipt-2"));
     expect(applications()).toEqual([{ job_id: "z1", stage: "interview" }]);
     expect(records().map((row: any) => row.status)).toEqual(["created", "applied", "unchanged"]);
@@ -238,7 +237,6 @@ describe("forwarded email", () => {
     await trackJob(db, "u1", "z2", "applied");
     await send(greenhouse("Thank you for applying", "Thanks for applying for the Software Engineer, New Grad position.", "receipt-4"));
     expect(applications()).toEqual([{ job_id: "z1", stage: "applied" }, { job_id: "z2", stage: "applied" }]);
-    // With two applications there now, a generic invite asks instead of guessing.
     await send(greenhouse("Update from Zephyr Labs", "We'd like to invite you to a phone screen.", "invite-3"));
     expect(applications()).toEqual([{ job_id: "z1", stage: "applied" }, { job_id: "z2", stage: "applied" }]);
     expect(records().map((row: any) => row.status)).toEqual(["created", "needs_choice"]);
@@ -269,7 +267,6 @@ describe("forwarded email", () => {
     await trackJob(db, "u1", "z3", "applied");
     await send(greenhouse("Update from Zephyr Labs", "We'd like to invite you to a phone screen.", "invite-generic"));
     expect((await call("/inbox/emails?status=needs_choice")).body.emails).toHaveLength(1);
-    // Both moved on by hand before it was answered.
     sqlite.run("UPDATE applications SET stage = 'interview'");
     await expireNeedsChoice(db);
     expect((await call("/inbox/emails?status=needs_choice")).body.emails).toEqual([]);

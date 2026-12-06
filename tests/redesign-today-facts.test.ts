@@ -3,7 +3,6 @@ import type { Application } from "../shared/application-stages";
 import type { InboundEmail } from "../shared/email-tracking";
 import { companyNames, planFromToday, planToday, sinceLastLook, untilWords, type TodayItem } from "../apps/native/src/features/redesign/today-facts";
 
-// Thursday, Oct 15, 2 PM where the tests run.
 const now = new Date(2026, 9, 15, 14, 0);
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
 
@@ -122,7 +121,6 @@ describe("stopped sends on Today", () => {
 });
 
 describe("what changed since you last looked", () => {
-  // Wednesday, 6pm where the test runs.
   const now = new Date(2026, 10, 4, 18, 0);
   const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 0).getTime();
   const item = (key: string, when: number) => ({ key, at: when }) as unknown as TodayItem;
@@ -134,9 +132,7 @@ describe("what changed since you last looked", () => {
   });
 
   test("news you saw on an earlier day drops off, but today's stays", () => {
-    // Last looked yesterday evening: yesterday's 3pm news was seen.
     expect(keys(sinceLastLook(news, at(3, 20), now))).toEqual(["today-noon", "today-early"]);
-    // Looked again at 1pm today: today's news still shows.
     expect(keys(sinceLastLook(news, at(4, 13), now))).toEqual(["today-noon", "today-early"]);
   });
 

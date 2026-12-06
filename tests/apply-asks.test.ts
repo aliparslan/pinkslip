@@ -15,11 +15,8 @@ import { sqliteD1 } from "./sqlite-d1";
 // Every person, company and job here is made up.
 
 const migrationsDir = new URL("../migrations/", import.meta.url).pathname;
-// A Tuesday, 3pm in Chicago.
 const NOW = new Date("2026-10-27T20:00:00Z");
 
-// Freshness reads the real clock (isFreshPostedAt), so the file runs on NOW's
-// day; otherwise its postings age past 30 days and stop being strong matches.
 beforeAll(() => { setSystemTime(NOW); });
 afterAll(() => { setSystemTime(); });
 const PROFILE = { version: SEARCH_PROFILE_VERSION, target_levels: ["new_grad", "early_career"], roles: ["software_engineering"] };
@@ -79,7 +76,6 @@ const jobs = [
   { jobId: "j3", listing: listing("Software Engineer, New Grad") },
 ];
 
-/** Starts sends without a browser, recording what it was asked; a check is a dry run. */
 function fakeQueue(queued: string[] = [], refuse?: SendError): AskDeps {
   return {
     queue: async (_env, userId, input) => {
@@ -90,7 +86,6 @@ function fakeQueue(queued: string[] = [], refuse?: SendError): AskDeps {
   };
 }
 
-/** The check's dry run ends (sends.ts calls this from finish). */
 const checked = (env: Env, jobId: string, status: ApplySendStatus = "ready", needs: SendNeed[] = [], at = NOW, userId = "owner") =>
   concludeAskCheck(env, { user_id: userId, job_id: jobId }, status, needs, at);
 
@@ -103,10 +98,8 @@ describe("strong matches", () => {
     expect(isStrongMatch(base)).toBe(true);
     expect(isStrongMatch({ ...base, atsType: "lever" })).toBe(false);
     expect(isStrongMatch({ ...base, evergreen: true })).toBe(false);
-    // Posted 30 or more days ago, even when it isn't marked as kept.
     const aged = { ...base.listing, postedAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString() };
     expect(isStrongMatch({ ...base, listing: aged })).toBe(false);
-    // Outside the search entirely.
     const senior = listing("Staff Software Engineer", { description: "10+ years of experience required." });
     expect(isStrongMatch({ ...base, listing: senior, features: classifyJob(senior) })).toBe(false);
   });
@@ -125,7 +118,6 @@ describe("asking as strong matches post", () => {
     const queued: string[] = [];
     expect(await askForStrongMatches(env, jobs, NOW, fakeQueue(queued))).toBe(1);
     expect(queued).toEqual(["owner:j1:check"]);
-    // While the form is checked: no push yet, and the alert waits.
     expect(sqlite.query("SELECT status FROM apply_asks").all()).toEqual([{ status: "checking" }]);
     expect(sqlite.query("SELECT COUNT(*) AS n FROM notification_log").get()).toEqual({ n: 0 });
     expect(sqlite.query("SELECT status FROM notification_candidates WHERE id = 'c1'").get()).toEqual({ status: "skipped" });
@@ -138,7 +130,6 @@ describe("asking as strong matches post", () => {
       scheduled_for: NOW.toISOString(),
     }]);
     expect(sqlite.query("SELECT status FROM notification_candidates WHERE id = 'c1'").get()).toEqual({ status: "skipped" });
-    // Never twice.
     expect(await askForStrongMatches(env, jobs, NOW, fakeQueue())).toBe(0);
     expect((await db.prepare("SELECT COUNT(*) AS n FROM notification_log").first<{ n: number }>())?.n).toBe(1);
   });
@@ -155,7 +146,6 @@ describe("asking as strong matches post", () => {
     await saveAutoApplySettings(env, "away", { pause: "week" }, NOW);
     await askForStrongMatches(env, jobs, NOW, fakeQueue());
     expect(sqlite.query("SELECT user_id FROM apply_asks ORDER BY user_id").all()).toEqual([{ user_id: "owner" }, { user_id: "tester" }]);
-    // With sends off, nothing.
     const off = setup({ AUTO_APPLY_SEND: "off" });
     expect(await askForStrongMatches(off.env, jobs, NOW, fakeQueue())).toBe(0);
   });
@@ -169,7 +159,6 @@ describe("asking as strong matches post", () => {
     sqlite.run("INSERT INTO user_blocked_companies (user_id, company_id) VALUES ('owner', 'acme')");
     expect(await askForStrongMatches(env, jobs, NOW, fakeQueue())).toBe(0);
     sqlite.run("DELETE FROM user_blocked_companies");
-    // Free's three sends a week, all used.
     for (const id of ["l1", "l2", "l3"]) {
       sqlite.run("INSERT INTO usage_ledger (id, user_id, kind, ref_id, created_at) VALUES (?, 'owner', 'auto_apply_send', NULL, ?)", [id, NOW.toISOString()]);
     }
@@ -237,7 +226,6 @@ describe("the check before an ask", () => {
     const { env, sqlite } = setup();
     const many = Array.from({ length: 7 }, (_, index) => {
       const id = `n${index}`;
-      // n6 is the newest; n0 the oldest.
       const posted = new Date(NOW.getTime() - (7 - index) * 60_000).toISOString();
       sqlite.run(`INSERT INTO jobs (id, company_id, external_id, title, url, location, description, posted_at, first_seen_at, evergreen)
         VALUES (?, 'acme', ?, 'Software Engineer, New Grad', '', 'Austin, TX', 'x', ?, ?, 0)`, [id, id, posted, posted]);
@@ -246,11 +234,9 @@ describe("the check before an ask", () => {
     const queued: string[] = [];
     expect(await askForStrongMatches(env, many, NOW, fakeQueue(queued))).toBe(5);
     expect(queued).toEqual(["n6", "n5", "n4", "n3", "n2"].map((id) => `owner:${id}:check`));
-    // A check that didn't ask frees its place.
     await checked(env, "n6", "blocked");
     expect(await askForStrongMatches(env, many, NOW, fakeQueue(queued))).toBe(1);
     expect(queued.at(-1)).toBe("owner:n1:check");
-    // The next day starts over.
     const tomorrow = new Date(NOW.getTime() + 24 * 60 * 60 * 1000);
     expect(await askForStrongMatches(env, many, tomorrow, fakeQueue(queued))).toBe(1);
     expect(queued.at(-1)).toBe("owner:n0:check");
@@ -305,7 +291,6 @@ describe("the push's buttons", () => {
   it("Apply starts the send and Not this one dismisses the job", async () => {
     const { env, sqlite } = setup();
     await askForStrongMatches(env, jobs, NOW, fakeQueue());
-    // Nothing to answer while the form is checked.
     await expect(answerAsk(env, "owner", "j1", "apply", NOW, fakeQueue())).rejects.toMatchObject({ code: "not_found" });
     await checked(env, "j1");
     const queued: string[] = [];

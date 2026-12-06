@@ -23,7 +23,6 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-/** An RGBA PNG whose alpha is `opaque(x, y)`. */
 function png(opaque: (x: number, y: number) => boolean): Uint8Array {
   const raw = new Uint8Array(SIZE * (SIZE * 4 + 1));
   for (let y = 0; y < SIZE; y++) {

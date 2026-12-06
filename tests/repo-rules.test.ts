@@ -11,7 +11,6 @@ describe("commit rules", () => {
     expect(commit("docs: what reproducing the tab bar faults found, and the fixes")).toEqual([]);
   });
 
-  // Each of these is a real subject from main's history.
   it("catches the past breaks: no type, an unknown type, a capital, length", () => {
     expect(commit("native: the job page's logo tops with the company name")[0]).toContain("type(scope): subject");
     expect(commit("config(worker): tips on for everyone")[0]).toContain("type(scope): subject");

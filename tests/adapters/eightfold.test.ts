@@ -263,7 +263,6 @@ describe("EightfoldAdapter", () => {
     const jobs = await new EightfoldAdapter().fetchJobs(SOURCE);
     expect(jobs).toHaveLength(11);
     expect(jobs[10].location).toBe("USA - Remote");
-    // Each accepted classic snapshot is independently exhausted twice.
     expect(fetchMock).toHaveBeenCalledTimes(6);
 
     installFetch(() => jsonResponse({ message: "Forbidden" }, 403));
@@ -383,7 +382,6 @@ describe("EightfoldAdapter", () => {
       });
 
       await expect(new EightfoldAdapter().fetchJobs(SOURCE)).resolves.toEqual([]);
-      // One retry completes scan one; the third request is the verification scan.
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
   }

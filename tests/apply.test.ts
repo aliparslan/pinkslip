@@ -297,7 +297,6 @@ describe("preparing a job", () => {
     expect(first.ats).toBe("greenhouse");
     expect(first.apply_url).toBe("https://job-boards.greenhouse.io/embed/job_app?for=aptoslabs&token=4720881005");
     expect(calls).toEqual(["https://boards-api.greenhouse.io/v1/boards/aptoslabs/jobs/4720881005?questions=true"]);
-    // Work authorization and sponsorship are unanswered; the resume covers the rest.
     expect(first.missing_required).toBe(2);
     await prepareApplication(env, "user-1", "gh-job", fakeAts(calls));
     expect(calls).toHaveLength(1);

@@ -22,7 +22,6 @@ describe("parseJobDescription", () => {
       { kind: "heading", runs: [{ text: "Minimum Qualifications" }] },
       { kind: "list", ordered: false, items: [[{ text: "Experience writing software" }], [{ text: "Swift or C++" }]] },
     ]);
-    // HTML's own line breaks between tags change nothing.
     expect(parseJobDescription("<h2>About</h2>\n<p>One</p>\n<p>Two</p>")).toEqual([
       { kind: "heading", runs: [{ text: "About" }] },
       { kind: "paragraph", runs: [{ text: "One" }] },

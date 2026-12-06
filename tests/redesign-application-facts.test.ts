@@ -48,7 +48,7 @@ describe("the application's stub", () => {
 });
 
 describe("the stage's date", () => {
-  const now = new Date(2026, 9, 13, 9, 0); // Tuesday, Oct 13
+  const now = new Date(2026, 9, 13, 9, 0);
 
   test("a day stays that day where you are; a time is an instant", () => {
     expect(stageDateValue("2026-10-15").getDate()).toBe(15);

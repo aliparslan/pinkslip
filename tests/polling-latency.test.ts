@@ -79,7 +79,6 @@ describe("loadPollingLatency", () => {
         sources: 2,
         overdue_sources: 1,
         poll_gap: { p50_minutes: 15, p95_minutes: 15, samples: 2 },
-        // The three-day-old job was a repair, not a new-posting alert.
         alert_delay: { p50_minutes: 1, p95_minutes: 2, samples: 2 },
         estimated_p95_minutes: 17,
       },

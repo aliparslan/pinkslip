@@ -21,7 +21,6 @@ afterEach(() => {
   for (const db of databases.splice(0)) db.close();
 });
 
-/** Only the errors table: any other query fails, which is how the API test breaks a route. */
 function errorsDb() {
   const harness = sqliteD1();
   databases.push(harness.sqlite);

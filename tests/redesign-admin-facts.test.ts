@@ -120,7 +120,6 @@ describe("recruiters", () => {
     expect(recruiterEmail(person("b", { email_guess: "dana@mail.stripe.com" }), stripe).warning).toBeNull();
     expect(recruiterEmail(person("c", { company: "Weave", email_guess: "jordan@weaveinc.org" }), { site: "weaveos.com", pattern_source: "pages" }).warning)
       .toBe("Not at weaveos.com: maybe another Weave.");
-    // Your own format is trusted, even at another domain (Notion's mail is at makenotion.com).
     expect(recruiterEmail(person("d", { email_guess: "dkim@makenotion.com" }), { site: "notion.so", pattern_source: "owner" }).warning).toBeNull();
     expect(recruiterEmail(person("e", { email_confidence: "no pattern found" }), stripe)).toEqual({ detail: "no pattern found", warning: null });
   });

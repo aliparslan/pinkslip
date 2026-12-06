@@ -140,20 +140,16 @@ describe("Today", () => {
     const harness = await setup();
     const { sqlite, db, send, applicationId } = harness;
     const now = new Date();
-    // Needs you: an offer, an interview without a date.
     await trackJob(db, "u1", "z1", "offer");
     await trackJob(db, "u1", "z2", "interview");
-    // What changed: an email moved an application (receipt, then a rejection).
     await send(greenhouse(
       "Thanks for applying",
       "Thank you for applying to the Data Scientist role.\nhttps://boards.greenhouse.io/zephyrlabs-test/jobs/9100003",
       "receipt-3"
     ));
-    // Coming up: a hear-back date two days out, and one past the two weeks.
     await trackJob(db, "u1", "z4", "applied");
     const soon = new Date(now.getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
     await updateApplication(db, "u1", applicationId("z4"), { stage_date: soon });
-    // A follow-up that's due.
     sqlite.run("INSERT INTO company_contacts (id, company_id, email, name, source, created_at) VALUES ('cc', 'zephyr', 'jane@zephyr.example', 'Jane Doe', 'test', ?)", [now.toISOString()]);
     sqlite.run("INSERT INTO outreach_threads (id, user_id, company_id, job_id, contact_id, status, created_at, updated_at) VALUES ('t1', 'u1', 'zephyr', 'z1', 'cc', 'active', ?, ?)", [now.toISOString(), now.toISOString()]);
     sqlite.run("INSERT INTO outreach_messages (id, thread_id, step, subject, body, status, due_at, created_at, updated_at) VALUES ('m1', 't1', 1, 'Following up', 'Hi', 'scheduled', ?, ?, ?)",
@@ -203,7 +199,6 @@ describe("Today", () => {
     await trackJob(db, "u1", "z3", "saved");
     sqlite.run("UPDATE jobs SET closed_at = ?, missed_polls = 2 WHERE id = 'z3'", [new Date(Date.now() - 3_600_000).toISOString()]);
     await queueSavedJobClosings(env);
-    // A board move matched it back to its posting.
     sqlite.run("UPDATE jobs SET closed_at = NULL, missed_polls = 0 WHERE id = 'z3'");
     expect((await buildToday(db, "u1")).changed).toEqual([]);
   });

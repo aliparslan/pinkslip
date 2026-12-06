@@ -225,9 +225,7 @@ describe("LinkedIn search results", () => {
     expect(at("Campus Recruiter | ex-Acme", "Globex")).toBe("former");
     expect(at("Former University Recruiter at Acme", null)).toBe("former");
     expect(at("University Recruiter at Globex", "Globex")).toBe("none");
-    // A different company whose name merely contains this one.
     expect(at("Recruiter at Acmeworks", null)).toBe("none");
-    // "Ex-" about another employer, in another clause.
     expect(at("University Recruiter @Acme | Ex- Globex", null, "University Recruiter @Acme | Ex- Globex · Campus hiring")).toBe("headline");
   });
 
@@ -316,7 +314,6 @@ describe("tech recruiters only", () => {
     expect(outside("University Recruiter at Acme")).toBe(false);
     expect(outside("Senior Talent Acquisition Recruiter")).toBe(false);
     expect(outside("Recruiting Operations Coordinator")).toBe(false);
-    // The role, the actual position, decides over an older headline.
     expect(outside("Sales Recruiter turned tech", "Technical Recruiter")).toBe(false);
   });
 });
@@ -339,7 +336,6 @@ describe("which company it is", () => {
 
   it("counts the companies that share the name", () => {
     expect(sameNameQuery("Zephyr")).toBe('site:linkedin.com/company "Zephyr"');
-    // getzephyr, zephyr-inc and zephyr-dev; not Zephyr Bio, not a Jobs tab twice.
     expect(namesakes(RESULTS, "Zephyr")).toBe(3);
     expect(namesakes(RESULTS, "Zephyr Bio")).toBe(1);
   });

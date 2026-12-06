@@ -95,7 +95,6 @@ function recordPoll(
   ).run(crypto.randomUUID(), companyId, error ? "error" : "ok", startedAt, startedAt, error);
 }
 
-/** YC refusals for `companyId`, newest `minutesAgo(from)`, a minute apart. */
 function recordRefusals(
   sqlite: ReturnType<typeof sqliteD1>["sqlite"],
   companyId: string,
@@ -210,9 +209,7 @@ describe("claimDueSources", () => {
     addCompany(blocked, "ashby", { tier: 2, sourceType: "ashby", lastPolledAt: minutesAgo(60) });
     recordRefusals(blocked, "limited", YC_REFUSALS_BEFORE_PAUSE);
     expect(await claimDueYcSources(blockedDb, 2, NOW)).toEqual([]);
-    // The rest of tier 2 carries on.
     expect((await claimDueSources(blockedDb, 2, NOW)).map((row) => row.id)).toEqual(["ashby"]);
-    // Ten minutes after the latest refusal, YC is tried again.
     const later = new Date(NOW.getTime() + 10 * 60 * 1000);
     expect((await claimDueYcSources(blockedDb, 2, later)).map((row) => row.id)).toEqual(["limited"]);
   });
@@ -289,9 +286,7 @@ describe("claimDueSources", () => {
 
 describe("dispatchLimitPerTick", () => {
   it("keeps twice the steady-state rate, with a floor for small tiers", () => {
-    // 316 tier-1 sources every 15 minutes need ~21 polls a minute.
     expect(dispatchLimitPerTick(1, 316)).toBe(43);
-    // ~800 hourly long-tail sources need ~14 a minute.
     expect(dispatchLimitPerTick(2, 799)).toBe(27);
     expect(dispatchLimitPerTick(1, 12)).toBe(10);
   });

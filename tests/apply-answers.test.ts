@@ -62,7 +62,6 @@ const control = (ref: string, kind: FormControl["kind"], label: string, extra: P
   ref, kind, label, required: true, options: [], searchable: false, value: null, ...extra,
 });
 
-/** A Jev that says "Yes" only when the applicant facts contain `needle`. */
 function jevWhenFactsSay(needle: string, seen: string[] = []): JevRunner {
   return {
     async run(_model, inputs) {
@@ -90,7 +89,6 @@ describe("answers routes", () => {
       ["relocation", "yes"],
     ]);
 
-    // A form-specific key travels in the path, spaces and all.
     const key = encodeURIComponent("q:what s your favorite programming language");
     const edited = await call(`/answers/${key}`, put("Rust"));
     expect(edited.status).toBe(200);
@@ -198,20 +196,16 @@ describe("up-front answers when filling a page", () => {
     const { env } = await answersDb();
     const call = routes(env);
     await call("/answers/office_days", put("3"));
-    // 45 learned answers, all newer than the up-front one.
     await learnAnswers(env.DB, "user-1", Array.from({ length: 45 }, (_, index) =>
       control(`l${index}`, "text", `Question number ${index}`, { value: `Answer ${index}` })), new Date(Date.now() + 60_000));
 
     const question = [control("q", "radio", "This role requires 3 days a week in San Mateo. Are you able to do this?", { options: ["Yes", "No"] })];
     const seen: string[] = [];
-    // Assisted apply, where Jev may guess at a required question.
     const plan = await planApplication(env, "user-1", { jobId: null, controls: question, guessRequired: true }, jevWhenFactsSay("office: Up to 3 (hybrid)", seen));
     expect(plan.steps).toEqual([{ ref: "q", kind: "radio", value: "Yes" }]);
     expect(seen[0]).toContain("Answers the applicant set for every application:");
-    // The learned list stays capped and doesn't repeat the up-front answer.
     expect(seen[0].match(/- Question number/g)).toHaveLength(40);
 
-    // Remote only: the same question goes back to the user.
     await call("/answers/office_days", put("0"));
     const remote = await planApplication(env, "user-1", { jobId: null, controls: question, guessRequired: true }, jevWhenFactsSay("office: Up to 3 (hybrid)"));
     expect(remote.needs.map((need) => need.ref)).toEqual(["q"]);

@@ -19,8 +19,6 @@ describe("choosing swipe actions", () => {
 
   test("Queue never lands on the edge, even by a swap", () => {
     const queued = withSwipe(DEFAULT_SWIPES, "right", 1, "queue");
-    // Hide (left's full swipe) picked for right's inner button: Queue would
-    // have gone to the left edge, so it moves inside and Applied comes out.
     expect(withSwipe(queued, "right", 1, "hide")).toEqual({ right: ["save", "hide"], left: ["applied", "queue"] });
   });
 

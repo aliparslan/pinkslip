@@ -72,9 +72,7 @@ describe("pay by place on the job page", () => {
     const pay = (target: FactsJob, search?: SearchProfile) => ticketRows(target, search)[2]![0]!.value;
     expect(pay(job({ pay_ranges: zoned }), profile)).toBe("$147k–$172k");
     expect(pay(job({ pay_ranges: zoned }))).toBe("$166k–$195k");
-    // Zones with no places: the whole spread.
     expect(pay(job({ pay_ranges: [range({ label: "Zone 1", min: 128_000, max: 176_000 }), range({ label: "Zone 2", min: 108_800, max: 149_600 })] }))).toBe("$109k–$176k");
-    // No ranges: the salary as before.
     expect(pay(job({}))).toBe("$166k–$195k");
   });
 

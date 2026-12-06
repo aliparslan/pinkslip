@@ -75,7 +75,6 @@ describe("public job projection", () => {
     expect(Object.keys(body.jobs[0]!).sort()).toEqual([
       "id", "title", "url", "location", "department", "salary", "posted_at",
       "first_seen_at", "evergreen", "company_name", "company_domain",
-      // The job's own level and stated years (its features, not a match).
       "match_fact",
     ].sort());
     expect(body.jobs[0]!.evergreen).toBe(false);
@@ -114,12 +113,10 @@ describe("public job projection", () => {
         salary, posted_at, first_seen_at, evergreen, closed_at, description FROM jobs WHERE id = 'open'`, [id]);
     }
     sqlite.run("UPDATE job_features SET seniority = 'senior', min_years = 8 WHERE job_id = 'senior'");
-    // A senior title that asks for few years is still an early-career catalog role.
     sqlite.run("UPDATE job_features SET seniority = 'senior', min_years = 2 WHERE job_id = 'senior-short'");
     sqlite.run("UPDATE job_features SET requires_security_clearance = 1 WHERE job_id = 'clearance'");
     sqlite.run("UPDATE jobs SET location = 'London, United Kingdom' WHERE id = 'abroad'");
     sqlite.run("UPDATE jobs SET description = '  ' WHERE id = 'no-description'");
-    // Engineering, but not one of the software roles a new guest starts with.
     sqlite.run(`UPDATE job_features SET specialties_json = '["mechanical"]' WHERE job_id = 'not-software'`);
     sqlite.run("UPDATE jobs SET title = 'Senior Weld Engineer' WHERE id = 'not-software'");
     const body = await (await request("/public/jobs")).json() as { jobs: { id: string }[] };
@@ -167,8 +164,6 @@ describe("public job projection", () => {
   it("serves company logos behind the invite gate, like the catalog", async () => {
     const { request, env } = fixture();
     env.ACCESS_CODE = "invite-gate";
-    // An invalid domain is rejected by the proxy itself (no upstream fetch),
-    // which proves the request got past the access gate.
     const response = await request("/logo?domain=not-a-domain");
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: "Invalid domain" });
@@ -176,7 +171,6 @@ describe("public job projection", () => {
 
   it("leaves personal routes protected, including behind the invite gate", async () => {
     const { request, env, queries } = fixture();
-    // The feed list itself is readable (as the catalog account; see auth tests).
     for (const path of ["/jobs/saved/list", "/profile", "/companies"]) {
       const response = await request(path);
       expect(response.status).toBe(401);

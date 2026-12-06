@@ -899,11 +899,9 @@ describe("pollCompany after a company moves boards", () => {
     }
     sqlite.run(`INSERT INTO companies (id, name, ats_type, source_type, ats_slug)
       VALUES ('acme', 'Acme', 'greenhouse', 'greenhouse', 'acme-moved-test')`);
-    // Read from YC until the move; the move's first reads closed it.
     const closed = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
     sqlite.run(`INSERT INTO jobs (id, company_id, external_id, title, url, location, closed_at, missed_polls)
       VALUES ('j1', 'acme', '101758', 'Software Engineer, Data', 'https://www.ycombinator.com/companies/acme/jobs/2C7MiL1', 'New York, NY', ?, 2)`, [closed]);
-    // Listed on the new board since July: past the window for new jobs, but still up.
     fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () => new Response(JSON.stringify({ jobs: [{
       id: 555, title: "Software Engineer, Data", absolute_url: "https://job-boards.greenhouse.io/acme/jobs/555",
       location: { name: "New York, NY" }, updated_at: "2026-07-27T00:00:00Z", first_published: "2026-07-27T00:00:00Z",
@@ -993,7 +991,6 @@ describe("pollCompany with real posted dates", () => {
   afterEach(() => fetchSpy?.mockRestore());
 
   const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-  // Stored date, kept flag, and the date the board lists now.
   const jobs = {
     hidden: { ext: "301", stored: daysAgo(60), evergreen: 0, listed: daysAgo(120) },
     looksNew: { ext: "302", stored: daysAgo(3), evergreen: 0, listed: daysAgo(90) },
@@ -1018,8 +1015,6 @@ describe("pollCompany with real posted dates", () => {
          VALUES (?, 'gh', ?, 'Software Engineer', ?, 'Remote', ?, ?)`
       ).run(name, job.ext, `https://example.com/${job.ext}`, job.stored, job.evergreen);
     }
-    // The listed date goes in both fields, so the board reads the same whichever
-    // date the registry's adapter takes; the adapter's own test covers that.
     fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
       new Response(JSON.stringify({
         jobs: Object.values(jobs).map((job) => ({
@@ -1051,8 +1046,6 @@ describe("pollCompany with real posted dates", () => {
       expect(rows.fresh).toMatchObject({ posted_at: jobs.fresh.stored, evergreen: 0, visible: 1 });
       expect(rows.kept).toMatchObject({ evergreen: 1, visible: 1 });
       expect(rows.agesOutLater).toMatchObject({ evergreen: 1, visible: 1 });
-      // No first-published date: undated, so it reads "Found" and stays while
-      // listed, except a job the age rule already hides.
       expect(rows.undatedShown).toMatchObject({ posted_at: null, evergreen: 0, visible: 1 });
       expect(rows.undatedKept).toMatchObject({ posted_at: null, evergreen: 0, visible: 1 });
       expect(rows.undatedHidden).toMatchObject({ posted_at: jobs.undatedHidden.stored, evergreen: 0, visible: 0 });
@@ -1065,7 +1058,6 @@ describe("pollCompany with real posted dates", () => {
     await pollCompany(company, db, [], { realPostedDatesFrom: null });
     const rows = stored();
     for (const [name, job] of Object.entries(jobs)) expect(rows[name].posted_at).toBe(job.stored);
-    // Without the hold, an old listed date brings the hidden job back.
     expect(rows.hidden).toMatchObject({ evergreen: 1, visible: 1 });
   });
 });

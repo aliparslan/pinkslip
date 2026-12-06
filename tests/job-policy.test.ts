@@ -92,7 +92,6 @@ describe("keepsPastWindow", () => {
   });
 
   test("keeps a job already hidden before the switch hidden", () => {
-    // Stored 30+ days before the switch and not kept: hidden by then.
     expect(keepsPastWindow(old, { evergreen: false, postedAt: "2026-09-01T00:00:00.000Z" }, from, now)).toBe(false);
   });
 
@@ -103,7 +102,6 @@ describe("keepsPastWindow", () => {
   test("keeps a job that was still in the window at the switch", () => {
     // Greenhouse's last edit made it look recent; its real date is old.
     expect(keepsPastWindow(old, { evergreen: false, postedAt: "2026-11-05T00:00:00.000Z" }, from, now)).toBe(true);
-    // Its stored date already moved to the real one, and it ages out after the switch.
     expect(keepsPastWindow(
       { title: "Software Engineer", postedAt: "2026-10-20T00:00:00.000Z" },
       { evergreen: false, postedAt: "2026-10-20T00:00:00.000Z" },

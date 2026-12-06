@@ -62,16 +62,16 @@ describe("buildApnsJwt", () => {
 
     const payload = base64urlToJson(payloadSeg);
     expect(payload.iss).toBe("TEAM999999");
-    expect(payload.iat).toBe(1_700_000_000); // ms → seconds
+    expect(payload.iat).toBe(1_700_000_000);
   });
 
   it("caches the token within the TTL and refreshes after it", async () => {
     const t0 = 1_700_000_000_000;
     const first = await buildApnsJwt(CONFIG(), t0);
-    const cached = await buildApnsJwt(CONFIG(), t0 + 60_000); // +1 min
+    const cached = await buildApnsJwt(CONFIG(), t0 + 60_000);
     expect(cached).toBe(first);
 
-    const refreshed = await buildApnsJwt(CONFIG(), t0 + 60 * 60 * 1000); // +1 hr
+    const refreshed = await buildApnsJwt(CONFIG(), t0 + 60 * 60 * 1000);
     expect(refreshed).not.toBe(first);
   });
 });

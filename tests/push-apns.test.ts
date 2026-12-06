@@ -52,7 +52,6 @@ function fakeDb() {
               : null) as T | null;
           }
           if (sql.includes("COUNT(*) AS count FROM auth_identities")) {
-            // The bearer user is a real authenticated account, so it has an identity.
             return { count: 1 } as T | null;
           }
           if (sql.includes("FROM push_subscriptions WHERE endpoint")) {

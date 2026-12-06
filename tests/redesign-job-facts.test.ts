@@ -49,7 +49,6 @@ describe("level and experience", () => {
     const newGrad = job({ match_fact: "New-grad role" });
     expect(rowFacts(newGrad)).toBe("New grad · New York · $145k–$175k");
     expect(rowFacts(newGrad, "new_grad")).toBe("New York · $145k–$175k");
-    // A row of another level still says it.
     expect(rowFacts(job({ match_fact: "Early-career role" }), "new_grad")).toBe("1–3 yrs · New York · $145k–$175k");
   });
 });
@@ -112,19 +111,15 @@ describe("feed sections", () => {
     const tuesday = job({ posted_at: new Date(2026, 9, 7, 9, 0).toISOString() });
     const old = job({ posted_at: new Date(2026, 8, 20, 9, 0).toISOString() });
     const sections = feedSections([today, tuesday, tuesday, old], now);
-    // All loaded: each counts what it holds.
     expect(sections.map((_, index) => sectionCount(sections, index, false, undefined))).toEqual([1, 2, 1]);
-    // More to load: the last is the feed's total less the sections above.
     expect(sectionCount(sections, 2, true, 40)).toBe(37);
     expect(sectionCount(sections, 0, true, 40)).toBe(1);
     // An older Worker sends no total: no count rather than a wrong one.
     expect(sectionCount(sections, 2, true, undefined)).toBeUndefined();
-    // Only New today loaded so far: how many so far, never the whole feed.
     const onlyToday = [{ title: "New today", jobs: [job(), job()] }];
     expect(sectionCount(onlyToday, 0, true, 2597)).toBe("2+");
     expect(sectionCount(onlyToday, 0, false, 2597)).toBe(2);
     expect(sectionCount([{ title: "Earlier this week", jobs: [job()] }], 0, true, 2597)).toBe("1+");
-    // Never fewer than the rows already on screen.
     expect(sectionCount(sections, 2, true, 2)).toBe(1);
   });
 });

@@ -167,7 +167,6 @@ describe("WorkdayAdapter", () => {
     expect(ageDays).toBeLessThan(31.5);
     expect(isEligibleJobListing(jobs[0])).toBe(false);
 
-    // A genuinely unrecognised label must still yield null rather than a guess.
     expect(jobs[1].postedAt).toBeNull();
   });
 

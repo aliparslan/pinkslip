@@ -77,7 +77,6 @@ describe("confirmed recruiters", () => {
       await syncCandidateContact(db, "dana", NOW);
       expect((sqlite.query("SELECT status FROM company_contacts").get() as { status: string }).status).toBe(expected);
     }
-    // Nobody without a guessed address, or without a label.
     candidate("nameless", { works: "yes", email: null });
     candidate("unlabelled", { email: "sam@zephyrlabs.example" });
     await syncCompanyCandidates(db, "zephyr", NOW);
@@ -135,7 +134,6 @@ describe("who users can write to", () => {
     contact("dana", "zephyr", "dana@zephyrlabs.example");
     const thread = await startThread(env, "u1", { contactId: "dana" }, NOW);
     expect(thread.contact).toMatchObject({ name: "Dana Whitfield", email: "me@example.com", test: true });
-    // A company with nobody listed gets the stand-in itself, as before.
     const other = await startThread(env, "u1", { jobId: "o1" }, NOW);
     expect(other.contact).toMatchObject({ name: "", email: "me@example.com", title: "Recruiter (test)", test: true });
   });
@@ -164,7 +162,6 @@ describe("who users can write to", () => {
     for (const index of [1, 2, 3, 4, 5]) await sent("u1", { contactId: `c${index}` });
     contact("c7", "zephyr", "c7@zephyrlabs.example");
     await expect(startThread(env, "u1", { contactId: "c7" }, NOW)).rejects.toMatchObject({ code: "daily_cap", status: 429 });
-    // A thread already started still opens, and the next day there's room.
     expect((await startThread(env, "u1", { contactId: "c6" }, NOW)).company_id).toBe("co6");
     expect((await startThread(env, "u1", { contactId: "c7" }, new Date("2026-10-21T15:01:00Z"))).company_id).toBe("zephyr");
   });
@@ -181,7 +178,6 @@ describe("who users can write to", () => {
     expect(aboutCompany.messages[0]!.subject).toBe("Zephyr Labs — Ali Arslan");
     expect(aboutCompany.messages[0]!.body).toContain("I'd love to work at Zephyr Labs");
     expect(aboutCompany.messages[1]!.body).toContain("my note about roles at Zephyr Labs");
-    // Once per person.
     expect((await startThread(env, "u1", { contactId: "dana" }, NOW)).id).toBe(aboutCompany.id);
     expect((await listThreads(env.DB, "u1", { companyId: "zephyr" })).map((thread) => thread.id).sort()).toEqual([aboutJob.id, aboutCompany.id].sort());
     await expect(startThread(env, "u1", { contactId: "nobody" }, NOW)).rejects.toMatchObject({ code: "not_found" });
@@ -230,7 +226,6 @@ describe("removal and taking someone off", () => {
     const after = await loadThread(env.DB, "u1", thread.id);
     expect(after?.status).toBe("stopped");
     expect(after?.contact).toEqual({ name: "", email: "", title: "", test: false });
-    // Found and confirmed again later, or imported: still not listed.
     candidate("dana-again", { works: "yes" });
     await syncCandidateContact(db, "dana-again", NOW);
     expect(sqlite.query("SELECT COUNT(*) AS n FROM company_contacts WHERE status = 'listed'").get()).toEqual({ n: 0 });
@@ -278,7 +273,6 @@ describe("importing a list", () => {
       updated: 1,
       skipped: [{ row: 5, email: "a@nowhere.example", reason: "no company" }, { row: 6, email: "not an email", reason: "bad email" }],
     });
-    // Zephyr is listed twice (two job sources, one website): both get Jane.
     expect(sqlite.query("SELECT company_id, status, source FROM company_contacts WHERE email = 'jane@zephyrlabs.example' ORDER BY company_id").all()).toEqual([
       { company_id: "zephyr", status: "listed", source: "import" },
       { company_id: "zephyr-2", status: "listed", source: "import" },

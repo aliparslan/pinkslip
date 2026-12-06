@@ -108,10 +108,8 @@ const MOCK_SUBSCRIPTION: PushSubscription = {
 // Valid P-256 VAPID keys generated for this test suite (test-only, not secrets).
 const MOCK_VAPID: VapidConfig = {
   subject: "mailto:test@example.com",
-  // Uncompressed P-256 public key (base64url, 65 bytes starting with 0x04)
   publicKey:
     "BDthKSn35TQLXUcgRuaAaS0dmaUE2e53yD1TBJ1PLYZ6F5Qg8Zx_J---3G-7CBXBme1EBPkqVgVPDeFm9E5m6UM",
-  // 32-byte private scalar d (base64url)
   privateKey: "SLixpHeAFbjntXnIvTWgggZd2zLAJhigWnYkBJOWs8c",
 };
 

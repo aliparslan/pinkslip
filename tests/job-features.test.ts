@@ -132,9 +132,7 @@ describe("parseExperienceRequirement", () => {
       "We run a great summer internship program. This role is for experienced engineers."
     )).toEqual({ min: null, max: null });
 
-    // The title is still authoritative for genuine internships.
     expect(parseExperienceRequirement("Software Engineering Intern", null)).toEqual({ min: 0, max: 0 });
-    // And explicit new-grad language in the body still counts.
     expect(parseExperienceRequirement(
       "Software Engineer",
       "This is an entry level position open to new graduates."
@@ -748,10 +746,8 @@ describe("classifyJob", () => {
     expect(classifyJob(listing("Member of Technical Staff (KV)")).seniority).toBe("early_career");
     expect(classifyJob(listing("Technical Staff, Frontend")).seniority).toBe("early_career");
 
-    // Genuine staff-level titles are unaffected.
     expect(classifyJob(listing("Staff Software Engineer")).seniority).toBe("staff_plus");
     expect(classifyJob(listing("Principal Engineer, Platform")).seniority).toBe("staff_plus");
-    // And a senior marker still wins inside the MoTS family.
     expect(classifyJob(listing("Senior Member of Technical Staff")).seniority).toBe("senior");
   });
 

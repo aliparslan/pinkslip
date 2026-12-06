@@ -39,7 +39,6 @@ describe("a date or GPA asked as ranges", () => {
     expect(rangeOption(GPA, "gpa", "3.7")).toBe("3.6 or above (out of 4.0)");
     expect(rangeOption(GPA, "gpa", "3.42/4.0")).toBe("3.4 - 3.5 (out of 4.0)");
     expect(rangeOption(GPA, "gpa", "2.1")).toBe("2.4 or below");
-    // Between "3.3" and "3.4", and a 10-point scale.
     expect(rangeOption(GPA, "gpa", "3.35")).toBeNull();
     expect(rangeOption(GPA, "gpa", "8.5/10")).toBeNull();
   });
@@ -56,7 +55,6 @@ describe("where the applicant lives, as a choice", () => {
     expect(placeOption(PHONE_COUNTRIES, "Dallas, TX", "United States")).toBe("United States +1");
     expect(placeOption(["Canada", "USA", "Mexico"], "Austin, Texas", "United States")).toBe("USA");
     expect(placeOption(["Canada", "Mexico"], "Austin, Texas", "United States")).toBeNull();
-    // Two Illinois regions and no city to choose between them.
     expect(placeOption(REGIONS, "Illinois", "United States")).toBeNull();
   });
 });
@@ -107,7 +105,6 @@ async function planDb() {
   sqlite.run(`INSERT INTO jobs VALUES ('job-1', 'acme', 'Software Engineer', 'Chicago, Illinois')`);
   sqlite.run(`INSERT INTO user_profiles (user_id, data) VALUES ('user-1', '${JSON.stringify(graduate).replace(/'/g, "''")}')`);
   sqlite.run(`INSERT INTO user_search_profiles VALUES ('user-1', '{"work_authorization":"authorized"}', '2026-10-01')`);
-  // What the applicant typed when earlier sends stopped.
   sqlite.run(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES
     ('user-1', 'location', 'If located in the US, in what city and state do you reside?', '"Dallas, TX"', '2026-10-29T18:08:00Z'),
     ('user-1', 'gpa', 'What is your GPA?', '"3.7"', '2026-10-29T18:10:00Z')`);
@@ -136,7 +133,6 @@ describe("a send that used to stop on these", () => {
     expect(value("p3")).toBe(AUTHORISED[0]);
     expect(value("p4")).toBe("US - Texas");
     expect(value("p5")).toBe("United States +1");
-    // Never answered before, so it still waits for the person.
     expect(plan.needs.map((need) => need.ref)).toEqual(["p6"]);
   });
 });

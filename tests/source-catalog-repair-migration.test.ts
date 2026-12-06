@@ -41,9 +41,6 @@ describe("source catalog repair migration", () => {
     const db = new Database(":memory:");
     await applyMigrations(db, (file) => file < "0087");
 
-    // Production-like state: failing sources in quarantine, open jobs on dead
-    // boards, one source an admin already fixed, and one new board that some
-    // other row already polls.
     db.run(`UPDATE companies
             SET last_poll_status = 'error', last_poll_error = 'Greenhouse API 404',
                 poll_failure_count = 9, quarantined_at = '2026-08-01T00:00:00.000Z'
@@ -80,16 +77,13 @@ describe("source catalog repair migration", () => {
     expect(company(db, ghEightSleep)).toMatchObject({ enabled: 1, source_type: "ashby", ats_slug: "eightsleep" });
     expect(company(db, ycEightSleep)).toMatchObject({ enabled: 0 });
 
-    // Retired: disabled, out of "needs attention", reason kept.
     expect(company(db, kagi)).toMatchObject({
       enabled: 0, quarantined_at: null, last_poll_status: null, last_poll_error: "Greenhouse API 404",
     });
 
-    // The new board is already another source: retire, don't collide.
     expect(company(db, applied)).toMatchObject({ enabled: 0, ats_slug: "appliedintuition" });
     expect(company(db, "dup")).toMatchObject({ enabled: 1, ats_slug: "applied" });
 
-    // Already fixed in the admin: untouched.
     expect(company(db, pulumi)).toMatchObject({ enabled: 1, source_type: "greenhouse", ats_slug: "pulumicorporation" });
 
     const jobs = db.query("SELECT id, url, closed_at FROM jobs ORDER BY id").all() as {

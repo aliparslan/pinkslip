@@ -222,7 +222,6 @@ describe("the scheduler", () => {
     }, NOW);
 
     expect(await deliverDueNotifications(harness.env, NOW, harness.send)).toEqual({ sent: 1, held: 1, skipped: 0, failed: 0 });
-    // The time-sensitive one went; the passive one waits for 4 hours from now.
     expect(harness.sent.map(({ payload }) => [payload.title, payload.timeSensitive])).toEqual([["Interview with Stripe tomorrow", true]]);
     const held = harness.log().find((row) => row.kind === "saved_job_closed")!;
     expect(held).toMatchObject({ status: "scheduled", scheduled_for: hours(4).toISOString(), error: "Waiting for the daily cap" });
@@ -259,7 +258,6 @@ describe("the scheduler", () => {
     await followUp("f1", NOW);
     expect((await deliverDueNotifications(harness.env, NOW, harness.send)).sent).toBe(1);
 
-    // Now three in 24 hours (the one above, the closing and one more): it waits.
     insert("earlier", hours(-20));
     await followUp("f2", hours(0.5));
     expect((await deliverDueNotifications(harness.env, hours(0.5), harness.send)).held).toBe(1);
@@ -411,7 +409,6 @@ describe("new-job alerts (N1, N2)", () => {
 
     expect(sent).toBe(5);
     expect(harness.sent).toHaveLength(5);
-    // One buzz: only the first of the run makes a sound.
     expect(harness.sent.map(({ payload }) => payload.silent)).toEqual([false, true, true, true, true]);
     for (const { payload } of harness.sent) {
       expect(payload).toMatchObject({ kind: "new_jobs", category: "job_alert" });
@@ -498,7 +495,6 @@ describe("new-job alerts (N1, N2)", () => {
   it("keeps once-a-day people's jobs for their time, then sends one digest", async () => {
     const harness = setup();
     await matchedJobs(harness, 6, { daily: true, zone: "America/New_York" });
-    // As-they-post delivery passes them by.
     expect(await deliverPendingNotifications(harness.db, harness.env, 200, { now: NOW, send: harness.send })).toBe(0);
 
     const early = new Date("2026-10-16T11:30:00.000Z"); // 7:30 in New York
@@ -510,7 +506,6 @@ describe("new-job alerts (N1, N2)", () => {
     expect(harness.sent).toHaveLength(1);
     const { payload } = harness.sent[0]!;
     expect([payload.title, payload.data.url]).toEqual(["6 new jobs today", "/"]);
-    // Three companies named, the jobs at the fourth counted.
     expect(payload.body).toMatch(/^\w+, \w+, \w+ and 1 more$/);
     expect(await dailyDigestsDue(harness.db, hours(1))).toEqual([]);
   });

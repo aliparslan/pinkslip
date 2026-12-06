@@ -5,7 +5,6 @@ import { JOB_EMAILS } from "./fixtures/job-emails";
 
 const ZONE = "America/New_York";
 
-/** What the rules make of one email: opened, the step, the date. */
 function read(fixture: (typeof JOB_EMAILS)[number]) {
   const opened = shouldOpen({ from: fixture.email.from, subject: fixture.email.subject }, []);
   const stage = opened ? detectStage(fixture.email) : null;

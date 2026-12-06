@@ -57,31 +57,21 @@ const control = (ref: string, kind: FormControl["kind"], label: string, extra: P
 type SubmitStatus = "submitted" | "captcha" | "invalid" | "no_button" | "unknown";
 const FILL_PREFIX = `return JSON.stringify(await (${FILL_FORM_FUNCTION})(`;
 
-/** A form page that answers the engine's scripts the way a real form would. */
 function fakePage(options: {
   controls: FormControl[];
-  /** What the site writes into the form after reading the uploaded resume. */
   onUpload?: Record<string, string>;
-  /** Fields whose first fill doesn't take (a search the site clears). */
   flaky?: string[];
   submits?: SubmitStatus[];
   asksForCode?: boolean;
   status?: number;
-  /** Typing the code sends the form, and the page navigates mid-script. */
   codeNavigates?: boolean;
-  /** Options a search box lists once opened. */
   revealed?: string[];
-  /** Searches that match nothing typed (their options load only when opened). */
   unmatched?: string[];
-  /** Fields the reader stops seeing after the fill (an open list hid them). */
   hiddenAfterFill?: string[];
-  /** Validation messages on screen right now. */
   errors?: () => string[];
   /** The site writes these once this many reads have happened (Ashby's late autofill). */
   late?: { afterReads: number; values: Record<string, string> };
-  /** What the site makes of a value as it's filled: a date box that rewrites the year. */
   mangle?: Record<string, string>;
-  /** The same, on the first fill only. */
   mangleOnce?: Record<string, string>;
 }) {
   const controls = options.controls.map((entry) => ({ ...entry }));
@@ -195,7 +185,6 @@ describe("the send engine", () => {
     if (prepared.kind !== "ready") throw new Error("no form");
     expect(prepared.resumeRef).toBe("p3");
     expect(prepared.siteFilled.sort()).toEqual(["p2", "p4"]);
-    // Planned as empty, so Pinkslip's location wins where it has one.
     expect(prepared.planning.find((entry) => entry.ref === "p2")?.value).toBeNull();
     expect(prepared.controls.find((entry) => entry.ref === "p2")?.value).toBe("Austin, TX");
   });
@@ -219,7 +208,6 @@ describe("the send engine", () => {
         { ref: "p3", kind: "file", value: "resume" },
       ],
     }, prepared, RESUME);
-    // The resume went first and isn't uploaded twice.
     expect(page.calls.filter((call) => call === "fill p3")).toHaveLength(1);
     expect(page.calls.filter((call) => call === "fill p2")).toHaveLength(2);
     expect(filled.controls.find((entry) => entry.ref === "p2")?.value).toBe("New York, NY");
@@ -244,7 +232,6 @@ describe("the send engine", () => {
   it("fills again when the site's autofill lands after the fill", async () => {
     const page = fakePage({
       controls: [control("p1", "text", "First Name"), control("p3", "file", "Resume/CV")],
-      // Reads: before upload, three to settle, after the fill, then the recheck.
       late: { afterReads: 6, values: { p1: "Taylor" } },
     });
     const prepared = await prepareForm(page, RESUME);
@@ -395,8 +382,6 @@ describe("Greenhouse's emailed code", () => {
   });
 });
 
-// ─── Sends, with the database ────────────────────────────────────────────────
-
 function memoryBucket() {
   const objects = new Map<string, { bytes: Uint8Array; customMetadata?: Record<string, string>; httpMetadata?: { contentDisposition?: string }; uploaded: Date }>();
   const bucket = {
@@ -526,7 +511,6 @@ describe("queueing a send", () => {
     await bucket.put(applyResumeKey("u1"), new Uint8Array([37, 80, 68, 70]));
     expect((await loadResume(bucket as unknown as R2Bucket, "u1", "Ali Arslan"))?.name).toBe("Ali_Arslan_Resume.pdf");
     expect((await loadResume(bucket as unknown as R2Bucket, "u1"))?.name).toBe("Resume.pdf");
-    // The script keeps the file's own name as the content disposition.
     await bucket.put(applyResumeKey("u1"), new Uint8Array([37, 80, 68, 70]), { httpMetadata: { contentDisposition: 'attachment; filename="Alip_Arslan_resume.pdf"' } });
     expect((await loadResume(bucket as unknown as R2Bucket, "u1", "Alip"))?.name).toBe("Alip_Arslan_resume.pdf");
   });
@@ -563,7 +547,6 @@ describe("running a send", () => {
     const row = context.row(send.id);
     expect(row.status).toBe("submitted");
     expect(row.confirmation_text).toBe("Thank you for applying to Acme!");
-    // The resume and both answers: the job page's button read "3 of 3 filled".
     expect([row.fill_done, row.fill_total]).toEqual([3, 3]);
     expect(JSON.parse(String(row.sent_json))).toEqual([
       { label: "First Name", value: "Ali", by: "pinkslip" },
@@ -580,7 +563,6 @@ describe("running a send", () => {
     expect(application).toEqual({ stage: "applied", source: "auto_apply" });
     const activity = context.sqlite.query("SELECT source FROM activity WHERE kind = 'stage_moved'").get();
     expect(activity).toEqual({ source: "auto_apply" });
-    // Running it again changes nothing.
     expect(await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps))).toEqual({ outcome: "submitted" });
   });
 
@@ -588,7 +570,6 @@ describe("running a send", () => {
     const context = setup();
     const send = await queued(context);
     const page = fakePage({ controls: form() });
-    // The form waits, open, for the answer.
     expect(await runSend(context.env, send.id, deps(page, steps.slice(0, 2)))).toEqual({ outcome: "needs_you", session_id: "session-1" });
     expect(page.calls).not.toContain("submit");
     expect(JSON.parse(String(context.row(send.id).needs_json))).toEqual([
@@ -609,7 +590,6 @@ describe("running a send", () => {
     expect(answered.send!.id).not.toBe(send.id);
     const bank = context.sqlite.query("SELECT label, value_json FROM application_answers WHERE user_id = 'u1'").all();
     expect(bank).toEqual([{ label: "Are you authorized to work in the US?", value_json: "\"yes\"" }]);
-    // The first send isn't waiting any more once it's answered.
     context.sqlite.run("UPDATE apply_sends SET status = 'ready' WHERE id = ?", [send.id]);
     expect(await rejected(answerSend(context.env, "u1", send.id, { p5: "Yes" }))).toBe("not_waiting");
   });
@@ -637,7 +617,6 @@ describe("running a send", () => {
   it("checks a form before an ask: no browser held, not in the sends, and the ask goes out", async () => {
     const context = setup();
     await saveApplyResume(context.bucket as unknown as R2Bucket, "u1", PDF, "Ali Arslan Resume");
-    // 11am in New York.
     const at = "2026-10-24T15:00:00.000Z";
     context.sqlite.run("INSERT INTO apply_asks (id, user_id, job_id, status, notify_at, created_at) VALUES ('k1', 'u1', 'j1', 'checking', ?, ?)", [at, at]);
     const check = await queueSend(context.env, "u1", { jobId: "j1", dryRun: true, forAsk: true }, { fetcher: context.greenhouseUp });
@@ -690,7 +669,6 @@ describe("running a send", () => {
     await expect(stopSend(context.env, "u2", send.id)).rejects.toMatchObject({ code: "not_found" });
   });
 
-  /** Two sends waiting on codes: one to Acme, one to Globex. */
   async function twoCompanies(context: ReturnType<typeof setup>) {
     await saveApplyResume(context.bucket as unknown as R2Bucket, "u1", PDF, "Ali Arslan Resume");
     const acme = await queueSend(context.env, "u1", { jobId: "j1", dryRun: false }, { fetcher: context.greenhouseUp });
@@ -714,7 +692,6 @@ describe("running a send", () => {
     const context = setup();
     const { globex } = await twoCompanies(context);
     expect(await sendForCodeEmail(context.db, "u1", "Security code for your application to Initech")).toBeNull();
-    // With only one waiting there's nothing to mix up, whatever the name.
     context.sqlite.run("UPDATE apply_sends SET status = 'submitted' WHERE id != ?", [globex.id]);
     expect(await sendForCodeEmail(context.db, "u1", "Security code for your application to Initech")).toBe(globex.id);
   });
@@ -826,9 +803,7 @@ describe("running a send", () => {
     expect(context.row(send.id).form_shot_key).toBe(`apply/u1/sends/${send.id}/form.jpg`);
   });
 
-  /** A minute after the tests' clock: within the nine minutes a form is kept. */
   const SOON = new Date("2026-10-24T15:01:00Z");
-  /** A planner that, like the real one, plans only what's still empty. */
   const planEmpty = (all: ApplyPlan["steps"]) => async (_env: Env, _user: string, input: { controls: FormControl[] }) => ({
     steps: all.filter((step) => input.controls.some((entry) => entry.ref === step.ref && (entry.value === null || entry.value === ""))),
     needs: [],
@@ -847,7 +822,6 @@ describe("running a send", () => {
     const filledOnce = fills(page).length;
 
     const real = await queueSend(context.env, "u1", { jobId: "j1", dryRun: false }, { fetcher: context.greenhouseUp, now: SOON });
-    // Taken over once: the check lets go, so its Workflow won't close it.
     expect(context.row(checked.id).browser_session).toBeNull();
     expect(context.row(real.id)).toMatchObject({ browser_session: "session-1", continued_from: checked.id });
     let opened = false;
@@ -856,7 +830,6 @@ describe("running a send", () => {
     expect(opened).toBe(false);
     expect(fills(page)).toHaveLength(filledOnce);
     expect(page.calls).toContain("submit");
-    // Who filled what, and the resume, carry over from the check.
     expect(JSON.parse(String(context.row(real.id).sent_json))).toEqual(JSON.parse(String(context.row(checked.id).sent_json)));
   });
 
@@ -870,7 +843,6 @@ describe("running a send", () => {
     expect(context.row(send!.id)).toMatchObject({ continued_from: first.id, browser_session: "session-1" });
     expect(await runSend(context.env, send!.id, { ...deps(page), plan: planEmpty(steps) })).toEqual({ outcome: "submitted" });
     expect(fills(page).slice(before)).toEqual(["fill p5"]);
-    // The count carries on: the resume and the name, then the answer.
     expect([context.row(send!.id).fill_done, context.row(send!.id).fill_total]).toEqual([3, 3]);
   });
 
@@ -1052,7 +1024,6 @@ describe("send routes", () => {
     expect((await user.call(`/api/v2/apply/sends/${send.id}`, { method: "GET" })).status).toBe(404);
     expect((await admin.call(`/api/v2/apply/sends/${send.id}/answers`, { body: JSON.stringify({ answers: { p1: "Yes" } }) })).status).toBe(409);
     expect((await admin.call(`/api/v2/apply/sends/${send.id}/answers`, { body: JSON.stringify({ answers: [] }) })).status).toBe(400);
-    // The app learns that sends are on for this account.
     const me = async (caller: typeof admin) => ((await (await caller.call("/api/v2/me", { method: "GET" })).json()) as { features: { auto_apply_send_enabled: boolean } }).features;
     expect((await me(admin)).auto_apply_send_enabled).toBe(true);
     expect((await me(user)).auto_apply_send_enabled).toBe(false);

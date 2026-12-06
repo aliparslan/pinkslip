@@ -3,7 +3,6 @@ import type { CompanyEvent } from "../shared/company-events";
 import { eventHours, eventLength, toEventView } from "../apps/native/src/features/redesign/event-facts";
 import { planFromToday } from "../apps/native/src/features/redesign/today-facts";
 
-// Thursday, Oct 15, 2 PM where the tests run.
 const now = new Date(2026, 9, 15, 14, 0);
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 9, day, hour, minute).toISOString();
 

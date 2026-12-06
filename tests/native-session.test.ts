@@ -76,7 +76,6 @@ describe("native session lifecycle", () => {
     guest.resolve(Response.json({ token: "obsolete-guest" }));
     expect<unknown>(await reads).toEqual([{ bearer: "Bearer signed-in" }, { bearer: "Bearer signed-in" }]);
     expect(mintCalls).toBe(1); expect(stored).toEqual([null, "signed-in"]);
-    // The app ended up signed in, so there's no sign-out to tell anyone about.
     expect(rejections).toBe(0);
   });
   test("a session the server ended is reported once, after a guest one replaces it", async () => {
@@ -102,7 +101,6 @@ test("universal links and app links map only supported trusted URLs", () => {
   // Sign-in links are gone; an old one opens nothing in the app.
   expect(appPathFor("https://pinkslip.work/auth/email/verify?token=abc")).toBeNull();
   expect(appPathFor("/library?view=applied")).toBe("/library?view=applied");
-  // An event reminder (N19) opens the event's page.
   expect(appPathFor("/events/ev-1")).toBe("/events/ev-1");
   for (const url of ["https://evil.example/jobs/abc", "ftp://pinkslip.work/jobs/abc", "javascript:alert(1)", "/library-evil"]) expect(appPathFor(url)).toBeNull();
 });
@@ -116,7 +114,6 @@ test("admin alert links open the in-app admin", () => {
 
 test("notification links open Today and an application's page", () => {
   expect(appPathFor("/today")).toBe("/today");
-  // Several stopped sends' push opens Today with their sheet.
   expect(appPathFor("/today?answer=sends")).toBe("/today?answer=sends");
   expect(appPathFor("/applications/app-123")).toBe("/applications/app-123");
   expect(appPathFor("https://pinkslip.work/applications/app-123")).toBe("/applications/app-123");

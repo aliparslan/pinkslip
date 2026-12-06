@@ -14,7 +14,6 @@ afterEach(() => {
   for (const db of databases.splice(0)) db.close();
 });
 
-/** Saturday, October 24, 2026, 11am in New York. */
 const SATURDAY = new Date("2026-10-24T15:00:00Z");
 
 function setup() {
@@ -63,7 +62,6 @@ describe("allowance windows", () => {
   });
 
   it("follow the clocks changing", () => {
-    // New York leaves daylight time on Sunday, November 1, 2026.
     expect(allowanceWindow("week", "America/New_York", new Date("2026-10-28T15:00:00Z"))).toEqual({
       since: "2026-10-26T04:00:00.000Z", resetsAt: "2026-11-02T05:00:00.000Z",
     });
@@ -109,7 +107,6 @@ describe("plans", () => {
     expect(await reserveAllowance(env, userId, "auto_apply_send", "job-3", SATURDAY)).toEqual({ ok: false, limit: 3, resets_at: "2026-10-26T04:00:00.000Z" });
     await releaseAllowance(db, (sends[0] as { id: string }).id, SATURDAY);
     expect((await reserveAllowance(env, userId, "auto_apply_send", "job-3", SATURDAY)).ok).toBe(true);
-    // A new week starts Monday.
     expect((await reserveAllowance(env, userId, "auto_apply_send", "job-4", new Date("2026-10-26T15:00:00Z"))).ok).toBe(true);
   });
 

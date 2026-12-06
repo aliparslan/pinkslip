@@ -290,8 +290,6 @@ SKILLS AND INTERESTS
   });
 });
 
-// The lines PDF.js gives for tests/fixtures/resume-import/latex-resume.pdf:
-// the common LaTeX layout, with LaTeX's default "–" bullets.
 const LATEX_RESUME_LINES = `Jordan Lee
 jordan.lee@example.com | (555) 010-2030 | linkedin.com/in/jordanlee-example | github.com/jordanlee-example
 Education

@@ -37,7 +37,6 @@ describe("isUsJobLocation", () => {
     expect(isUsJobLocation("Bengaluru, KA, IN / Austin, TX")).toBe(true);
     expect(isUsJobLocation("Brooklyn, New York, NY")).toBe(true);
     expect(isUsJobLocation("Austin, TX, 78701")).toBe(true);
-    // Two parts stay a city and a state.
     expect(isUsJobLocation("Indianapolis, IN")).toBe(true);
     expect(isUsJobLocation("San Francisco, CA")).toBe(true);
   });
@@ -47,7 +46,6 @@ describe("isUsJobLocation", () => {
     // also exists in the US cannot rescue a foreign-qualified location.
     expect(isUsJobLocation("Cambridge, United Kingdom")).toBe(false);
     expect(isUsJobLocation("Cambridge, England")).toBe(false);
-    // But an explicit US state signal still wins alongside the city name.
     expect(isUsJobLocation("Cambridge, MA")).toBe(true);
   });
   it("reads a country code written first, where the code is also a US state", () => {

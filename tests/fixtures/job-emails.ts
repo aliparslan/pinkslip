@@ -34,7 +34,6 @@ function ics(start: string, summary: string): string {
 }
 
 export const JOB_EMAILS: JobEmailFixture[] = [
-  // ─── Receipts ──────────────────────────────────────────────────────────────
   {
     id: "greenhouse-receipt", service: "Greenhouse", open: true, stage: "applied",
     email: email("Stripe", "no-reply@us.greenhouse-mail.io", "Thank you for applying to Stripe",
@@ -77,7 +76,6 @@ export const JOB_EMAILS: JobEmailFixture[] = [
       "Dear Alex,\n\nThank you for applying to the Software Engineer I (Full Time) - United States position (Job ID 1423456). We appreciate your interest in Cisco."),
   },
 
-  // ─── Rejections ────────────────────────────────────────────────────────────
   {
     id: "greenhouse-rejection", service: "Greenhouse", open: true, stage: "rejected",
     email: email("Stripe", "no-reply@us.greenhouse-mail.io", "Your application to Stripe",
@@ -109,7 +107,6 @@ export const JOB_EMAILS: JobEmailFixture[] = [
       "Dear Alex,\n\nThank you for your interest in Visa. The position you applied for has been filled. We encourage you to apply for other openings that match your skills."),
   },
 
-  // ─── Interviews ────────────────────────────────────────────────────────────
   {
     id: "goodtime-availability", service: "GoodTime", open: true, stage: "interview",
     email: email("Datadog Recruiting", "scheduling@goodtime.io", "Datadog - Please share your interview availability",
@@ -168,7 +165,6 @@ export const JOB_EMAILS: JobEmailFixture[] = [
       "Hi Alex,\n\nGreat news: the team would like to invite you to an onsite interview. I'll send the details soon.\n\nOn Mon, Oct 13, 2026 at 9:15 AM Alex Kim <alex@gmail.com> wrote:\n> Thanks for the call on Friday, October 10 at 3:00 PM ET!"),
   },
 
-  // ─── Assessments ───────────────────────────────────────────────────────────
   {
     id: "hackerrank-invite", service: "HackerRank", open: true, stage: "assessment", date: "2026-10-25T06:59:00.000Z",
     email: email("HackerRank", "support@hackerrankforwork.com", "Invitation: Coinbase Software Engineer Assessment",
@@ -193,7 +189,6 @@ export const JOB_EMAILS: JobEmailFixture[] = [
       "Hi Alex,\n\nThanks for your time on the phone. The next step is a take-home assignment, linked below. Please submit it by Friday, October 23."),
   },
 
-  // ─── Offers ────────────────────────────────────────────────────────────────
   {
     id: "offer-email", service: "Recruiter", open: true, stage: "offer",
     email: email("Stripe Recruiting", "recruiting@stripe.com", "Your offer from Stripe",
@@ -205,7 +200,6 @@ export const JOB_EMAILS: JobEmailFixture[] = [
       "Ramp sent you a document to review and sign.\n\nPlease review and sign your offer letter."),
   },
 
-  // ─── Not a step ────────────────────────────────────────────────────────────
   {
     id: "linkedin-alert", service: "LinkedIn", open: false, stage: null,
     email: email("LinkedIn Job Alerts", "jobalerts-noreply@linkedin.com", "Software Engineer: Stripe - New Grad and more",

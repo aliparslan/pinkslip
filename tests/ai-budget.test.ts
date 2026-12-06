@@ -74,7 +74,6 @@ describe("alertOnAiBudget", () => {
     await check();
     expect(alerts.map((payload) => payload.title)).toEqual(["AI spending at 50% of budget"]);
 
-    // Jumping past two thresholds sends only the highest.
     spend("2026-10-03", 5);
     await check();
     expect(alerts.at(-1)).toEqual({
@@ -85,7 +84,6 @@ describe("alertOnAiBudget", () => {
     await check();
     expect(alerts).toHaveLength(2);
 
-    // A new month starts over.
     spend("2026-11-01", 6);
     await alertOnAiBudget(env, await aiBudgetStatus(env, new Date("2026-11-02T00:00:00Z")), alert);
     expect(alerts.at(-1)?.title).toBe("AI spending at 50% of budget");

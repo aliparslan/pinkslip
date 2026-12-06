@@ -18,7 +18,6 @@ describe("lines rebuilt from a PDF's text items", () => {
 
   test("keeps a superscript on its line and the PDF's order for columns", () => {
     expect(pdfTextLines([run("GPA 3.9", 50, 700), run("*", 86, 703, 3, 6)])).toEqual(["GPA 3.9*"]);
-    // A sidebar written first, then the main column from the top again.
     expect(pdfTextLines([run("Skills", 40, 700), run("Go, SQL", 40, 688), run("Experience", 220, 700)]))
       .toEqual(["Skills", "Go, SQL", "Experience"]);
   });

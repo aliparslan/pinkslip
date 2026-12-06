@@ -21,7 +21,6 @@ function setup() {
     sqlite.exec(readFileSync(`${migrationsDir}${file}`, "utf8"));
   }
   sqlite.exec("PRAGMA foreign_keys = ON");
-  // Ahead of every seeded company alphabetically, so the run picks it.
   sqlite.run(`INSERT INTO companies (id, name, ats_type, ats_slug, website)
     VALUES ('aaa', 'Aardvark Labs', 'greenhouse', 'aardvarklabs-test', 'https://aardvark.example')`);
   for (const [id, title, external] of [["j1", "Software Engineer, New Grad", "501"], ["j2", "Data Engineer", "502"], ["j3", "Product Designer", "503"]]) {
@@ -45,7 +44,6 @@ describe("test emails", () => {
     const stages = sqlite.query("SELECT title, stage, stage_date, stage_date_source FROM applications ORDER BY title").all();
     expect(stages).toEqual([
       { title: "Data Engineer", stage: "offer", stage_date: null, stage_date_source: null },
-      // The newest job is A. The interview's calendar invite: 11 am in New York, two days out.
       { title: "Product Designer", stage: "interview", stage_date: "2026-10-22T15:00:00.000Z", stage_date_source: "email" },
       { title: "Software Engineer, New Grad", stage: "applied", stage_date: null, stage_date_source: null },
     ]);

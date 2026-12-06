@@ -126,7 +126,6 @@ describe("Pro from Apple", () => {
       ends_at: new Date(NOW.getTime() + 3 * DAY).toISOString(),
     });
 
-    // The first paid week: a renewal moves the end.
     const renewed = transaction({ transactionId: "2000000112", purchaseDate: NOW.getTime() + 3 * DAY, expiresDate: NOW.getTime() + 10 * DAY, appAccountToken: userId });
     await syncAppleSubscription(db, config, { transactionId: "2000000100", fetcher: fakeApple({ status: 1, transaction: renewed, autoRenew: 0 }), now: NOW });
     expect(await planState(env, userId, NOW)).toMatchObject({ plan: "pro", source: "apple", will_renew: false, trial: { available: false } });

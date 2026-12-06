@@ -68,8 +68,6 @@ function fakeDb(
   const userRoles = new Map<string, "user" | "admin">(
     Object.values(tokens).map((userId) => [userId, roles[userId] ?? "user"])
   );
-  // Real bearer users are authenticated and therefore have a sign-in identity, so
-  // default every token's user to 1 identity unless a test overrides the count.
   const identityCount = new Map<string, number>(
     Object.values(tokens).map((userId) => [userId, identityCounts?.[userId] ?? 1])
   );

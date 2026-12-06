@@ -286,7 +286,6 @@ describe("classifyTitleScope", () => {
     expect(classifyTitleScope("Quantitative Developer").admitted).toBe(true);
     expect(classifyTitleScope("Trading Systems Analyst").admitted).toBe(true);
 
-    // Still not a route back in for the business side of a trading firm.
     expect(classifyTitleScope("Trading Operations Manager").admitted).toBe(false);
     expect(classifyTitleScope("Equity Research Associate").admitted).toBe(false);
     expect(classifyTitleScope("Algorithmic Trading Intern").admitted).toBe(true);

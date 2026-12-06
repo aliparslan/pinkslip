@@ -18,7 +18,6 @@ describe("the torn stub's path", () => {
 
   test("tears from its left end: the hinge on the right stays put", () => {
     const pose = stubPose(RELEASE, WIDTH, HEIGHT);
-    // The top-right corner, turned round itself, doesn't move.
     const corner = { x: WIDTH / 2, y: -HEIGHT / 2 };
     const a = (pose.angle * Math.PI) / 180;
     const x = pose.x + corner.x * Math.cos(a) - corner.y * Math.sin(a);
@@ -35,7 +34,6 @@ describe("the torn stub's path", () => {
     const after = stubPose(RELEASE + step, WIDTH, HEIGHT);
     expect(Math.abs(after.y - atRelease.y)).toBeLessThan(0.5);
     expect(Math.abs(after.angle - atRelease.angle)).toBeLessThan(0.5);
-    // The fall starts at the tear's own speed and spin (within 5%).
     const speedIn = (atRelease.y - before.y) / step;
     const speedOut = (after.y - atRelease.y) / step;
     expect(Math.abs(speedOut - speedIn)).toBeLessThan(Math.abs(speedIn) * 0.05 + GRAVITY * step);

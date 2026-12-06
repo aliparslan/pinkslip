@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { ICONS } from "../shared/icons";
 import { TAB_ICON_FILLS, type TabIconName } from "../apps/native/src/ui/tab-icons";
 
-/** The first shape of a Phosphor icon's regular weight: its outer edge. */
 function restingEdge(name: TabIconName): string {
   const source = readFileSync(join(import.meta.dir, `../apps/native/node_modules/phosphor-react-native/src/defs/${ICONS[name]}.tsx`), "utf8");
   const regular = source.slice(source.indexOf("'regular'"));

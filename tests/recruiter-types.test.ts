@@ -78,7 +78,6 @@ describe("labelling types in Admin", () => {
     const confirmed = await labelCandidate(db, "c1", { job: "recruiter", hires: ["new_grads"], hires_for: ["engineering"], agency: false }, NOW.toISOString());
     expect(confirmed).toMatchObject({ types: { hires: ["new_grads"], hires_for: ["engineering"], job: "recruiter", agency: false }, types_confirmed: true });
     expect(confirmed!.reviewed_at).toBe(NOW.toISOString());
-    // Leaving a type out keeps it; null goes back to the suggestion.
     expect((await labelCandidate(db, "c1", { agency: true }, NOW.toISOString()))!.types).toMatchObject({ hires: ["new_grads"], agency: true });
     expect((await labelCandidate(db, "c1", { hires: null }, NOW.toISOString()))!.types.hires).toEqual(["interns", "new_grads"]);
     // An older Admin build's one answer fills the job it implies.
@@ -91,7 +90,6 @@ describe("labelling types in Admin", () => {
     const { db, candidate } = setup();
     candidate("c1", "University Recruiter");
     let row = (await labelCandidate(db, "c1", {}, NOW.toISOString()))!;
-    // L2's Save, then L1's answer with the types as shown, then a cleared type.
     const steps: RecruiterLabels[] = [
       { hires: ["new_grads"] },
       { works_there: "yes", ...row.types, hires: ["new_grads"], agency: true },
@@ -139,7 +137,6 @@ describe("People", () => {
     candidate("hr", "People Partner");
     for (const id of ["rec", "contract", "hr"]) await syncCandidateContact(db, id, NOW);
     expect([listed("rec"), listed("contract"), listed("hr")]).toEqual(["listed", null, null]);
-    // The owner's answer wins over the title.
     await labelCandidate(db, "contract", { agency: false }, NOW.toISOString());
     await syncCandidateContact(db, "contract", NOW);
     expect(listed("contract")).toBe("listed");
@@ -180,7 +177,6 @@ describe("People", () => {
     const asGuest = await call(guest.id, "/api/v2/outreach/companies/acme/people");
     expect(asGuest.status).toBe(200);
     expect(await asGuest.json() as unknown).toEqual({ people: [], count: 2, signed_in: false });
-    // Signing in shows the people.
     await call(guest.id, "/api/v2/auth/email/code/start", { method: "POST", body: JSON.stringify({ email: "sam@example.com" }) });
     const code = mail.at(-1)?.text?.match(/code is (\d{6})/)?.[1] ?? "";
     const { native_token: token } = await (await call(guest.id, "/api/v2/auth/email/code/verify", { method: "POST", body: JSON.stringify({ email: "sam@example.com", code }) })).json() as { native_token: string };

@@ -10,7 +10,6 @@ const migrationsDir = new URL("../migrations/", import.meta.url).pathname;
 const databases: Database[] = [];
 afterEach(() => { for (const db of databases.splice(0)) db.close(); });
 
-/** The API over a real schema, with every statement it prepares written down. */
 function setup() {
   const { sqlite, db } = sqliteD1();
   databases.push(sqlite);

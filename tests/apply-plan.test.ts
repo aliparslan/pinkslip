@@ -29,7 +29,6 @@ const control = (ref: string, kind: FormControl["kind"], label: string, extra: P
   ref, kind, label, required: true, options: [], searchable: false, value: null, ...extra,
 });
 
-/** What the in-page reader returned for Roblox's Greenhouse form. */
 const roblox: FormControl[] = [
   control("p1", "text", "First Name"),
   control("p2", "text", "Last Name"),
@@ -69,7 +68,6 @@ async function planDb() {
   return { sqlite, db, env: { DB: db } as Env };
 }
 
-/** A fake Jev that answers from a table and records what it was asked. */
 function fakeJev(table: Record<string, { choice: string; p: number }>, seen: string[] = []): JevRunner {
   return {
     async run(_model, inputs) {
@@ -89,7 +87,6 @@ describe("planning a page", () => {
   it("fills Roblox from the resume, preferences, rules, and Jev", async () => {
     const { env, sqlite } = await planDb();
     const seen: string[] = [];
-    // Assisted apply, where Jev may guess at required questions.
     const plan = await planApplication(env, "user-1", { jobId: "job-1", controls: roblox, guessRequired: true }, fakeJev({
       "employed by Roblox": { choice: "No", p: 0.95 },
     }, seen));
@@ -113,10 +110,8 @@ describe("planning a page", () => {
     // A field the user already filled is never touched.
     expect(step("p21")).toBeUndefined();
 
-    // Roblox isn't on the resume, so that one never reaches Jev.
     expect(plan.inferred).toEqual([]);
     expect(seen[0]).not.toContain("employed by Roblox");
-    // 18+ isn't in the profile and Jev said "Not stated", so it's asked once.
     expect(plan.needs.map((need) => need.ref)).toEqual(["p13"]);
     expect(seen[0]).toContain("Every employer the applicant has worked for: Software Engineer Intern at Ramp");
     expect(seen[0]).toContain("Applying to: Software Engineer at Roblox (San Mateo, CA).");
@@ -146,7 +141,6 @@ describe("planning a page", () => {
       .toEqual([{ ref: "q3", kind: "radio", value: "No" }, { ref: "q5", kind: "text", value: "Ali" }]);
     expect(send.needs.map((need) => need.ref)).toEqual(["q1", "q2", "q4"]);
     expect(send.inferred.map((item) => item.ref)).toEqual(["q3"]);
-    // Only the optional question reached Jev.
     expect(seen).toHaveLength(1);
     expect(seen[0]).not.toContain("Kubernetes");
 
@@ -184,7 +178,6 @@ describe("planning a page", () => {
   it("asks about legal status only once the facts settle it, and works without Jev", async () => {
     const { env } = await planDb();
     const controls = [control("q", "radio", "Please confirm that you are a U.S. citizen or permanent resident", { options: ["Yes", "No"] })];
-    // The profile doesn't say, so Jev answers "Not stated" and the user is asked.
     const plan = await planApplication(env, "user-1", { jobId: null, controls }, fakeJev({}));
     expect(plan.needs.map((need) => need.ref)).toEqual(["q"]);
     const offline = await planApplication(env, "user-1", { jobId: null, controls: roblox }, undefined);
@@ -204,7 +197,6 @@ describe("planning a page", () => {
         control("c5", "checkbox", "I consent to Spotify contacting me about future job opportunities", { required: false }),
         // The same consent is given when the form won't take the application without it.
         control("c6", "checkbox", "I consent to being considered for future roles and to Acme keeping my resume for that"),
-        // Column's: the question sits above the box, which only says "I agree".
         control("c7", "checkbox", "I agree", { required: false }),
       ],
     }, fakeJev({ "18 years": { choice: "Yes", p: 0.9 }, "citizen": { choice: "Not stated", p: 1 } }));
@@ -235,7 +227,6 @@ describe("planning a page", () => {
     expect(residenceAnswer(yesNo("Are you located in the US or Canada?"), dallas)).toBe("Yes");
     expect(residenceAnswer(yesNo("Do you currently reside in the United States?"), { location: "Dallas, Texas", country: "" })).toBe("Yes");
     expect(residenceAnswer(control("q", "text", "Are you based in the U.S.?"), dallas)).toBe("Yes");
-    // Moving, commuting, another country, or a person who isn't in the US.
     expect(residenceAnswer(yesNo("Are you located in or willing to relocate to the US?"), dallas)).toBeNull();
     expect(residenceAnswer(yesNo("Are you located within 50 miles of our New York office?"), dallas)).toBeNull();
     expect(residenceAnswer(yesNo("Are you located in Canada?"), dallas)).toBeNull();
@@ -257,14 +248,11 @@ describe("planning a page", () => {
     expect(formerEmployerAnswer(yesNo("Have you ever worked at MongoDB before?"), student, "MongoDB")).toBe("No");
     expect(formerEmployerAnswer(yesNo("Are you a current or former employee of Roblox?"), student, "Roblox")).toBe("No");
     expect(formerEmployerAnswer(yesNo("Have you ever been employed by us?", "text"), student, "Roblox")).toBe("No");
-    // Ramp is on the resume: which kind of employment is Jev's to say.
     expect(formerEmployerAnswer(yesNo("Have you ever worked at Ramp?"), student, "Ramp")).toBeNull();
-    // Not about the applicant's own employment there.
     expect(formerEmployerAnswer(yesNo("Have you worked with Roblox products before?"), student, "Roblox")).toBeNull();
     expect(formerEmployerAnswer(yesNo("Do you have a relative employed by Roblox?"), student, "Roblox")).toBeNull();
     expect(formerEmployerAnswer(yesNo("Have you previously applied to Roblox?"), student, "Roblox")).toBeNull();
     expect(formerEmployerAnswer(yesNo("If you worked at Roblox, list dates", "text"), student, "Roblox")).toBeNull();
-    // Phase 0's forms, which went unanswered only because the test left out the job.
     expect(formerEmployerAnswer(yesNo("Have you previously been employed by Peloton?"), student, "Peloton")).toBe("No");
     expect(formerEmployerAnswer(yesNo("Have you ever been previously employed by Spotify?"), student, "Spotify")).toBe("No");
     expect(formerEmployerAnswer(yesNo("Are you currently, or have you previously, worked for Instacart?"), student, "Instacart")).toBe("No");
@@ -275,9 +263,7 @@ describe("planning a page", () => {
     expect(formerEmployerAnswer(squarespace, student, "Squarespace")).toBe("No");
     const groups = control("q", "checkboxes", "Have you ever worked for Spotify?", { options: ["Yes", "No"] });
     expect(formerEmployerAnswer(groups, student, "Spotify")).toBe("No");
-    // A follow-up that names "current employee" among its choices isn't the question.
     expect(formerEmployerAnswer(yesNo('If you chose "search engine", "current customer", "current employee", or "other", please specify here.', "text"), student, "Applied Intuition")).toBeNull();
-    // No resume, no employer list to go on.
     expect(formerEmployerAnswer(yesNo("Have you ever worked at Roblox?"), empty, "Roblox")).toBeNull();
   });
 

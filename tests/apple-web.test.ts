@@ -34,7 +34,6 @@ async function jwt(payload: Record<string, unknown>) {
 function setup() {
   const { sqlite, db } = sqliteD1();
   databases.push(sqlite);
-  // Exercise account linking and guest merges against the actual schema.
   const migrations = resolve(import.meta.dir, "../migrations");
   for (const name of readdirSync(migrations).filter((name) => name.endsWith(".sql")).sort()) {
     sqlite.exec(readFileSync(resolve(migrations, name), "utf8"));

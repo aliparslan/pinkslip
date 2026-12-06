@@ -10,7 +10,6 @@ describe("React web Worker routing", () => {
       "/apple-app-site-association", "/.well-known/apple-app-site-association"]) {
       expect(isApiOwnedPath(path)).toBe(true);
     }
-    // Legal pages render in the React app with the product's own styles.
     for (const path of ["/", "/jobs/123", "/you", "/privacy", "/terms", "/support", "/legal.css", "/apiary", "/supporting", "/auth/email/verify"]) {
       expect(isApiOwnedPath(path)).toBe(false);
     }

@@ -38,7 +38,6 @@ const summary = (reminders: ReturnType<typeof plannedReminders>) =>
 
 describe("plannedReminders", () => {
   it("reminds about an interview with a time the evening before and an hour before", () => {
-    // Noon in New York.
     expect(summary(plannedReminders(application({ stage_date: "2026-10-22T16:00:00.000Z" }), NY))).toEqual([
       ["interview_evening_before", "2026-10-21T22:00:00.000Z", "Interview with Stripe tomorrow at 12:00 PM", false],
       ["interview_hour_before", "2026-10-22T15:00:00.000Z", "Interview with Stripe in an hour, at 12:00 PM", true],
@@ -138,7 +137,6 @@ describe("queueDueReminders", () => {
     const { db, env, appId } = setup();
     await trackJob(db, "u1", "z1", "interview");
     await updateApplication(db, "u1", appId(), { stage_date: "2026-10-22T16:00:00.000Z" });
-    // Twenty minutes late for the hour-before: still worth it. After noon: not.
     expect(await queueDueReminders(env, new Date("2026-10-22T15:20:00.000Z"))).toBe(1);
     const fresh = setup();
     await trackJob(fresh.db, "u1", "z1", "interview");
@@ -233,7 +231,6 @@ describe("applications", () => {
       body: JSON.stringify({ occurred_at: "2026-10-02" }),
     });
     expect(response.status).toBe(200);
-    // Midday in New York.
     expect(await response.json()).toMatchObject({
       applied_at: "2026-10-02T16:00:00.000Z",
       stage_changed_at: "2026-10-02T16:00:00.000Z",

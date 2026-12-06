@@ -35,7 +35,6 @@ const NEEDS: Record<string, SendNeed[]> = {
   ],
 };
 
-/** 6:14 PM in New York, Nov 4. */
 const STOPPED = "2026-11-04T23:14:00.000Z";
 
 function setup() {
@@ -125,7 +124,6 @@ describe("sends that stopped on questions", () => {
     sqlite.run("UPDATE apply_sends SET finished_at = NULL WHERE job_id = 'intercom'");
     const now = new Date(STOPPED);
 
-    // Intercom is still going, so nothing is said yet.
     expect(await tellWaiting(env, "u1", now)).toBe(false);
     sqlite.query("UPDATE apply_sends SET status = 'needs_you', finished_at = ? WHERE job_id = 'intercom'").run(STOPPED);
     expect(await tellWaiting(env, "u1", now)).toBe(true);
@@ -164,7 +162,6 @@ describe("sends that stopped on questions", () => {
     stop("glean", NEEDS.glean!);
     stop("intercom", NEEDS.intercom!);
     await tellWaiting(env, "u1", new Date(STOPPED));
-    // 7:59 in New York isn't 8; 8:00 is.
     expect(await remindWaiting(env, new Date("2026-11-05T12:59:00.000Z"))).toBe(0);
     expect(await remindWaiting(env, new Date("2026-11-05T13:00:00.000Z"))).toBe(1);
     expect(await remindWaiting(env, new Date("2026-11-05T13:01:00.000Z"))).toBe(0);
@@ -198,7 +195,6 @@ describe("sends that stopped on questions", () => {
     expect(result.failed).toEqual([]);
     expect(result.started.map((send) => send.job_id).sort()).toEqual(["databricks", "glean"]);
     expect(created).toHaveLength(2);
-    // The typed GPA is the GPA fact, for Databricks' ranges and every later form.
     expect(sqlite.query("SELECT value_json FROM application_answers WHERE answer_key = 'gpa'").get()).toEqual({ value_json: "\"3.7\"" });
     expect(await waitingRows(db, "u1", now)).toEqual([]);
   });

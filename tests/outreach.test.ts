@@ -34,7 +34,6 @@ async function outreachDb() {
   sqlite.exec(await Bun.file(new URL("../migrations/0104_recruiter_types.sql", import.meta.url)).text());
   const notifications = await Bun.file(new URL("../migrations/0094_notifications.sql", import.meta.url)).text();
   sqlite.exec(notifications.slice(notifications.indexOf("CREATE TABLE notification_log")));
-  // Tables the Activity stream points at, which these tests don't otherwise need.
   sqlite.exec("CREATE TABLE applications (id TEXT PRIMARY KEY); CREATE TABLE application_events (id TEXT PRIMARY KEY); CREATE TABLE inbound_emails (id TEXT PRIMARY KEY);");
   const activity = await Bun.file(new URL("../migrations/0095_activity.sql", import.meta.url)).text();
   sqlite.exec(activity.slice(activity.indexOf("CREATE TABLE activity"), activity.indexOf("-- When the person last opened Today")));
@@ -61,21 +60,17 @@ function profile(overrides: Partial<ResumeProfile> = {}): ResumeProfile {
 
 describe("follow-up schedule", () => {
   it("counts business days and lands at 9am in the sender's time zone", () => {
-    // Thursday 2026-10-08 at 4pm in New York.
     const sent = new Date("2026-10-08T20:00:00Z");
-    // Three business days later is Tuesday the 13th, 9am EDT.
     expect(addBusinessDaysAt(sent, 3, "America/New_York").toISOString()).toBe("2026-10-13T13:00:00.000Z");
     expect(addBusinessDaysAt(sent, 3, "America/Los_Angeles").toISOString()).toBe("2026-10-13T16:00:00.000Z");
   });
 
   it("uses the sender's local date, not UTC's", () => {
-    // Friday 9pm in Los Angeles is already Saturday in UTC.
     const sent = new Date("2026-10-10T04:00:00Z");
     expect(addBusinessDaysAt(sent, 1, "America/Los_Angeles").toISOString()).toBe("2026-10-12T16:00:00.000Z");
   });
 
   it("stays on 9am across a daylight saving change", () => {
-    // Friday 2026-10-30; New York falls back on Sunday 2026-11-01.
     const sent = new Date("2026-10-30T15:00:00Z");
     expect(addBusinessDaysAt(sent, 1, "America/New_York").toISOString()).toBe("2026-11-02T14:00:00.000Z");
   });
@@ -200,7 +195,6 @@ describe("contacts", () => {
     const { db } = await outreachDb();
     const contacts = await rankedContactsForCompany(envWith(db), "stripe", "user-1");
     expect(contacts.map((contact) => [contact.email, contact.source])).toEqual([["me@example.com", "test"]]);
-    // Asking again does not duplicate it.
     expect(await rankedContactsForCompany(envWith(db), "stripe", "user-1")).toHaveLength(1);
   });
 
@@ -222,7 +216,6 @@ describe("contacts", () => {
     expect(await rankedContactsForCompany(env, "stripe", "user-5", now)).toEqual([]);
     // The cap counts other users; someone already in a thread still sees the contact.
     expect(await rankedContactsForCompany(env, "stripe", "user-2", now)).toHaveLength(1);
-    // A week later the recruiter is available again.
     expect(await rankedContactsForCompany(env, "stripe", "user-5", new Date("2026-10-16T12:00:00Z"))).toHaveLength(1);
   });
 });

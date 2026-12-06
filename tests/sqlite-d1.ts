@@ -2,10 +2,6 @@ import { Database } from "bun:sqlite";
 
 type SqliteBinding = string | number | bigint | boolean | null | Uint8Array;
 
-/**
- * Minimal D1Database over in-memory SQLite, for tests that need real SQL
- * semantics (claims, RETURNING, conflict handling) rather than mocks.
- */
 export function sqliteD1() {
   const sqlite = new Database(":memory:");
 

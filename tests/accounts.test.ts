@@ -36,7 +36,6 @@ function setup() {
     GOOGLE_CLIENT_SECRET: "google-secret",
   } as unknown as Env;
   const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
-  /** Calls the API as the iPhone app does, with its bearer session. */
   const app = (token: string) => (path: string, body?: unknown, method = "POST") => worker.fetch(new Request(`${ORIGIN}${path}`, {
     method,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-pinkslip-client": "ios" },
@@ -139,12 +138,10 @@ describe("email and password", () => {
     expect(await made.json()).toMatchObject({ account: { has_password: true } });
     expect((await app(await guest(db))("/api/v2/auth/password/login", { email: "alex@example.com", password: "hunter2hunter2" })).status).toBe(200);
 
-    // A quarter of an hour later the code no longer vouches for the session.
     const earlier = new Date(Date.now() - 20 * 60_000).toISOString();
     sqlite.run("UPDATE email_login_tokens SET consumed_at = ?", [earlier]);
     sqlite.run("UPDATE auth_sessions SET created_at = ?", [earlier]);
     expect((await signedIn("/api/v2/auth/password", { password: "another-one-2" })).status).toBe(403);
-    // A guest can't set one at all.
     expect((await app(await guest(db))("/api/v2/auth/password", { password: "another-one-2" })).status).toBe(401);
   });
 
@@ -189,7 +186,6 @@ describe("one person, one account", () => {
   });
 });
 
-/** A fake Google: real RS256 tokens from a key made here, its JWKS, its token endpoint. */
 async function fakeGoogle(claims: Record<string, unknown>) {
   const pair = await crypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
@@ -243,7 +239,6 @@ describe("Google sign-in", () => {
     expect(callback.status).toBe(303);
     expect(callback.headers.get("location")).toBe("/you/account?google=success");
     expect(sqlite.query("SELECT user_id, email_verified FROM auth_identities WHERE provider = 'google'").get()).toEqual({ user_id: "existing", email_verified: 1 });
-    // The flow can't be used twice.
     const again = await worker.fetch(new Request(`${ORIGIN}/api/v2/auth/google/callback?state=${state}&code=good-code`, { headers: { cookie } }), env, ctx);
     expect(again.headers.get("location")).toBe("/you/account?google=error");
   });
@@ -277,14 +272,12 @@ describe("Google sign-in", () => {
 
   it("adds Google to the account you're signed into, and never another account's Google", async () => {
     const { sqlite, db, env, ctx, app, lastCode } = setup();
-    // Signed in by code as jordan@lee.dev, on the iPhone.
     const signUp = app(await guest(db));
     await signUp("/api/v2/auth/email/code/start", { email: "jordan@lee.dev" });
     const { native_token: token } = await (await signUp("/api/v2/auth/email/code/verify", { email: "jordan@lee.dev", code: lastCode() })).json() as { native_token: string };
     const call = app(token);
     const userId = (sqlite.query("SELECT user_id FROM auth_identities WHERE provider = 'email'").get() as { user_id: string }).user_id;
     const connect = async (sub: string) => {
-      // Each fake signs with a new key, so the cached keys go first.
       _resetGoogleKeyCache();
       const google = await fakeGoogle({ sub, email: "jordan.lee@gmail.com", email_verified: true });
       const started = await (await call("/api/v2/auth/google/native/start")).json() as { url: string; state: string };
@@ -298,10 +291,8 @@ describe("Google sign-in", () => {
     expect(connected.status).toBe(200);
     const body = await connected.json() as Record<string, unknown>;
     expect(body).toMatchObject({ session: { state: "authenticated" }, account: { email: "jordan@lee.dev", providers: ["email", "google"] } });
-    // The session stays the one the app has.
     expect(body.native_token).toBeUndefined();
     expect(sqlite.query("SELECT user_id FROM auth_identities WHERE provider = 'google'").get()).toEqual({ user_id: userId });
-    // Connecting the same Google again changes nothing.
     expect((await connect("google-mine")).status).toBe(200);
     expect(sqlite.query("SELECT COUNT(*) AS count FROM auth_identities WHERE provider = 'google'").get()).toEqual({ count: 1 });
 
@@ -350,7 +341,6 @@ describe("accounts", () => {
     expect(await support()).toBeNull();
     Object.assign(env, { SUPPORT: "on" });
     expect(await support()).toEqual({ once: [{ dollars: 5, url: "https://buy.stripe.com/five" }], other: "https://buy.stripe.com/other", monthly: [], checkout: null });
-    // With the Stripe key and product, any amount, once or monthly.
     Object.assign(env, { STRIPE_SECRET_KEY: "rk_test_key", SUPPORT_STRIPE_PRODUCT: "prod_support", SUPPORT_LINKS: undefined });
     expect(await support()).toEqual({ once: [], other: null, monthly: [], checkout: { amounts: [3, 5, 10], min: 1, max: 500 } });
   });

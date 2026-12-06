@@ -30,7 +30,6 @@ describe("migration 0098 rebuilds auth_identities", () => {
     expect(sqlite.query("PRAGMA foreign_key_check").all()).toEqual([]);
     sqlite.run(`INSERT INTO auth_identities (id, user_id, provider, provider_subject, email, email_verified, password_hash)
       VALUES ('i3', 'u1', 'google', 'google-sub', 'a@gmail.com', 1, NULL)`);
-    // Deleting an identity still removes its Apple token, as before.
     sqlite.run("DELETE FROM auth_identities WHERE id = 'i1'");
     expect(sqlite.query("SELECT COUNT(*) AS count FROM apple_refresh_tokens").get()).toEqual({ count: 0 });
     expect(sqlite.query("SELECT name FROM sqlite_master WHERE name LIKE '%0098%'").all()).toEqual([]);

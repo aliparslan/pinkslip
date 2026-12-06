@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { recordLook } from "../apps/webapp/src/features/feed/look";
 import { listSections, sinceLabel } from "../apps/webapp/src/features/feed/sections";
 
-// Local noon, so "today" and "yesterday" hold in any time zone.
 const now = new Date(2026, 10, 13, 12, 0, 0);
 const HOUR = 60 * 60 * 1000;
 const at = (hoursAgo: number) => ({ posted_at: new Date(now.getTime() - hoursAgo * HOUR).toISOString(), first_seen_at: null });
@@ -40,10 +39,8 @@ describe("the wide Jobs list's headings", () => {
 
   test("while pages remain, the last group is still filling", () => {
     expect(listSections(jobs.slice(0, 3), { since: null, more: true, now }).at(-1)?.count).toBe("3+");
-    // Older is the rest of what the feed matched.
     expect(listSections(jobs, { since: null, more: true, total: 40, now }).at(-1)).toEqual({ title: "Older", start: 5, count: 35 });
     expect(listSections(jobs, { since: null, more: true, now }).at(-1)?.count).toBeUndefined();
-    // Everything loaded so far is new: there may be more of it.
     expect(listSections(jobs.slice(0, 2), { since: now.getTime() - 3 * HOUR, more: true, now })[0].count).toBe("2+");
   });
 

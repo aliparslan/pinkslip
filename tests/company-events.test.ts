@@ -54,7 +54,6 @@ async function setup() {
     const session = await createGuestSession(db);
     return { token: session.id, userId: session.user_id, call: app(session.id) };
   };
-  /** Signed in by code, as the iPhone does. */
   const signedIn = async (email: string, role: "user" | "admin" = "user") => {
     const start = await guest();
     await start.call("/api/v2/auth/email/code/start", { email });
@@ -103,7 +102,6 @@ describe("events", () => {
     const inPerson = readStructuredEvent(html({ "@type": "EducationEvent", name: "Women in payments night", startDate: "2026-11-21T18:30:00-08:00",
       location: { "@type": "Place", name: "Zephyr HQ", address: { addressLocality: "San Francisco", addressRegion: "CA" } } }), "https://x.example");
     expect(inPerson).toMatchObject({ location: "Zephyr HQ · San Francisco, CA", online: false });
-    // A date without a time isn't guessed at.
     expect(readStructuredEvent(html({ "@type": "Event", name: "Fair", startDate: "2026-11-21" }), "https://x.example")?.starts_at).toBeNull();
     expect(readPageBasics('<meta property="og:title" content="Résumé review &amp; chat"><meta name="description" content="One on one.">', "https://x.example"))
       .toMatchObject({ title: "Résumé review & chat", about: "One on one.", starts_at: null, source: "page_title" });
@@ -152,7 +150,6 @@ describe("events", () => {
     expect((await (await admin.call(`/api/v2/events/${event.id}`, { title: "Info session" }, "PATCH")).json() as { title: string; reminders: number }))
       .toMatchObject({ title: "Info session", reminders: 1 });
 
-    // N19 on its own clock: 6 pm the day before, where the person is.
     sqlite.run("UPDATE users SET time_zone = 'America/New_York' WHERE id = ?", [person.userId]);
     sqlite.run("UPDATE company_events SET starts_at = '2026-11-20T22:00:00.000Z' WHERE id = ?", [event.id]);
     expect(await queueDueEventReminders(env, new Date("2026-11-19T22:59:00Z"))).toBe(0);
@@ -162,7 +159,6 @@ describe("events", () => {
       { kind: "event_reminder", title: "Zephyr Labs tomorrow at 5:00 PM", body: "Info session", url: `/events/${event.id}`, entity_type: "company_event" },
     ]);
 
-    // It leaves the company's page the day after, in the person's time zone.
     expect(await listCompanyEvents(db, "zephyr", person.userId, new Date("2026-11-21T04:00:00Z"))).toHaveLength(1);
     expect(await listCompanyEvents(db, "zephyr", person.userId, new Date("2026-11-21T05:01:00Z"))).toHaveLength(0);
 
@@ -182,7 +178,6 @@ describe("events", () => {
              ('ev2', 'other', 'Fair', ?, 'Boston', 'https://otherco.example/e/2', ?, ?),
              ('far', 'zephyr', 'Next month', ?, 'Online', 'https://zephyrlabs.example/e/3', ?, ?)`,
     [at, NOW, NOW, at, NOW, NOW, new Date(Date.now() + 30 * 86_400_000).toISOString(), NOW, NOW]);
-    // A saved Pinkslip job, an application added by hand, and a Remind me.
     await trackJob(db, saver.userId, "z1", "saved");
     await createManualApplication(db, manual.userId, { company: "other co", title: "Engineer", url: "https://otherco.example/jobs/1", stage: "applied" });
     sqlite.run("INSERT INTO event_reminders (user_id, event_id, created_at) VALUES (?, 'ev2', ?)", [reminded.userId, NOW]);
@@ -200,7 +195,6 @@ describe("events", () => {
     sqlite.run(`INSERT INTO company_events (id, company_id, title, starts_at, url, created_at, updated_at)
       VALUES ('ev', 'zephyr', 'Info session', ?, 'https://zephyrlabs.example/events/1', ?, ?)`,
     [new Date(Date.now() + 5 * 86_400_000).toISOString(), NOW, NOW]);
-    // Browsing as a guest on another phone, then signing in there.
     const visitor = await guest();
     await visitor.call("/api/v2/events/ev/reminder", undefined, "PUT");
     // One code a minute per email: the first one is spent.

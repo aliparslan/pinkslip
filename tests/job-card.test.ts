@@ -28,7 +28,6 @@ describe("A job's link card", () => {
     expect(meta["og:image"]).toBe("https://pinkslip.work/og/jobs/abc.png");
     expect(meta["twitter:image"]).toBe("https://pinkslip.work/og/jobs/abc.png");
     expect(meta["og:description"]).toBe("Ramp · $150k–$180k · New York");
-    // Search keeps the posting's own summary.
     expect(meta.description).toBe("Our mission is…");
   });
 });

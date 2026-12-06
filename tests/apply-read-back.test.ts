@@ -12,7 +12,6 @@ describe("reading an answer back", () => {
     expect(shows("text", "Ali Arslan", "ali  arslan")).toBe(true);
     expect(shows("text", "I'm moving to New York", "I’m moving to New York.")).toBe(true);
     expect(shows("text", "Ali", "Alex")).toBe(false);
-    // A box that cut the answer short.
     expect(shows("textarea", "I build payment systems and love it", "I build payment systems")).toBe(false);
   });
 
@@ -21,7 +20,6 @@ describe("reading an answer back", () => {
     expect(shows("date", "04/2027", "2027-04")).toBe(true);
     expect(shows("date", "April 2027", "04/2027")).toBe(true);
     expect(shows("date", "2027-05-12", "05/12/2027")).toBe(true);
-    // A day the site added to a month and year.
     expect(shows("date", "05/2027", "05/01/2027")).toBe(true);
     expect(shows("date", "2027-05-12", "05/13/2027")).toBe(false);
   });
@@ -46,7 +44,6 @@ describe("reading an answer back", () => {
     expect(shows("select", "Bachelor's", "Bachelor's Degree", degrees)).toBe(true);
     expect(shows("select", "Bachelor's", "Master's Degree", degrees)).toBe(false);
     expect(shows("radio", "Yes", "No", ["Yes", "No"])).toBe(false);
-    // No options read: anything that could be the pick passes.
     expect(shows("buttons", "Yes", "Yes, I am", [])).toBe(true);
   });
 
@@ -73,17 +70,13 @@ describe("reading an answer back", () => {
       expect(shows(kind, "NYC", "Nychalakh, Sakha, Russia", [], { pick: true, place: true })).toBe(false);
       expect(shows(kind, "NYC", "New York, New York, United States", [], { pick: true, place: true })).toBe(true);
     }
-    // The state or country after the city has to agree with the one given.
     expect(shows("text", "Austin, TX", "Austin, Minnesota, United States", [], { pick: true, place: true })).toBe(false);
     expect(shows("text", "San Francisco, CA", "San Francisco, California, United States", [], { pick: true, place: true })).toBe(true);
     expect(shows("text", "Toronto, Canada", "Toronto, Ontario, Canada", [], { pick: true, place: true })).toBe(true);
-    // A province the tables don't know isn't a contradiction.
     expect(shows("text", "Toronto, ON", "Toronto, Ontario, Canada", [], { pick: true, place: true })).toBe(true);
     expect(shows("text", "Vancouver, BC", "Vancouver, British Columbia, Canada", [], { pick: true, place: true })).toBe(true);
-    // A location saved without a comma still names a region.
     expect(shows("text", "Austin TX", "Austin, Texas, United States", [], { pick: true, place: true })).toBe(true);
     expect(shows("text", "New York NY", "New York, New York, United States", [], { pick: true, place: true })).toBe(true);
-    // A pick that isn't a place keeps the looser rule, so schools still pass.
     expect(shows("combobox", "Stanford", "Stanford University", [], { pick: true })).toBe(true);
   });
 

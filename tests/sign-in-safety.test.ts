@@ -86,7 +86,6 @@ describe("a new password signs out everywhere else", () => {
   const signedIn = async (s: ReturnType<typeof setup>, token: string) => (await worker.fetch(new Request(`${ORIGIN}/api/v2/me`, {
     headers: { authorization: `Bearer ${token}`, "x-pinkslip-client": "ios" },
   }), s.env, s.ctx)).status;
-  /** A second code for the same email, past the one-a-minute limit. */
   const later = (s: ReturnType<typeof setup>) => s.sqlite.run("UPDATE email_login_tokens SET created_at = ?", [new Date(Date.now() - 2 * 60 * 1000).toISOString()]);
 
   it("set after signing in with a code", async () => {
