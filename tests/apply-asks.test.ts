@@ -272,6 +272,19 @@ describe("Apply for me", () => {
     ]);
   });
 
+  it("sends at most ten a day on its own, then asks, even for someone with unlimited sends", async () => {
+    const { env, sqlite } = setup();
+    sqlite.run("INSERT INTO user_plans (user_id, plan, source, started_at, updated_at) VALUES ('owner', 'pro', 'admin', ?, ?)", [NOW.toISOString(), NOW.toISOString()]);
+    await saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW);
+    for (let index = 0; index < 10; index += 1) {
+      sqlite.run("INSERT INTO apply_asks (id, user_id, job_id, status, send_id, created_at, decided_at) VALUES (?, 'owner', ?, 'sent', ?, ?, ?)",
+        [`earlier-${index}`, `earlier-${index}`, `send-earlier-${index}`, NOW.toISOString(), NOW.toISOString()]);
+    }
+    const queued: string[] = [];
+    expect(await askForStrongMatches(env, jobs, NOW, fakeQueue(queued))).toBe(1);
+    expect(queued).toEqual(["owner:j1:check"]);
+  });
+
   it("is Pro", async () => {
     const { env } = setup();
     await expect(saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW)).rejects.toMatchObject({ code: "pro_only" });

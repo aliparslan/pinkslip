@@ -39,6 +39,8 @@ const SENDABLE = SENDABLE_ATS;
 const JOBS_PER_PASS = 90;
 /** Asks a person gets in their day; past it, strong matches get the normal alert. */
 export const ASKS_PER_DAY = 5;
+/** Apply for me's sends a day, as Pro's daily sends (owner, 2026-12-06). */
+const AUTOMATIC_PER_DAY = 10;
 /** Checks started in a day, counting ones whose form didn't check out. */
 const CHECKS_PER_DAY = 10;
 
@@ -249,7 +251,8 @@ async function notYetHandled(db: D1Database, userId: string, jobs: JobFacts[]): 
 async function actOnStrongMatch(env: Env, person: Person, job: JobFacts, now: Date, deps: AskDeps): Promise<boolean> {
   const db = env.DB;
   const automatic = person.mode === "auto" && job.ats_type === "greenhouse"
-    && (await currentPlan(env, person.user_id, now)).plan === "pro";
+    && (await currentPlan(env, person.user_id, now)).plan === "pro"
+    && await roomToSend(db, person.user_id, now, validTimeZone(person.time_zone));
   if (automatic) {
     let send: ApplySend;
     try {
@@ -284,6 +287,16 @@ async function actOnStrongMatch(env: Env, person: Person, job: JobFacts, now: Da
     throw error;
   }
   return true;
+}
+
+/** Under the day's sends without an ask. Admins' and testers' unlimited
+ * sends don't lift it: it's what Apply for me does unwatched. */
+async function roomToSend(db: D1Database, userId: string, now: Date, zone: string): Promise<boolean> {
+  const [from, to] = dayAround(now, zone);
+  const sent = await db.prepare(
+    "SELECT COUNT(*) AS count FROM apply_asks WHERE user_id = ? AND status = 'sent' AND created_at >= ? AND created_at < ?"
+  ).bind(userId, from.toISOString(), to.toISOString()).first<{ count: number }>();
+  return (sent?.count ?? 0) < AUTOMATIC_PER_DAY;
 }
 
 /** Under the day's asks (ASKS_PER_DAY, in the day the push would go out)
