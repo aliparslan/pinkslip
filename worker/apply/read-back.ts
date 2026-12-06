@@ -171,6 +171,13 @@ function sameDate(wanted: string, shown: string): boolean {
   });
 }
 
+/** Greenhouse's phone country picker shows only "+1" once "United States +1"
+ * is picked. */
+function showsDialCodeOf(shown: string, option: string): boolean {
+  const code = norm(shown);
+  return /^\+\d{1,4}$/.test(code) && norm(option).endsWith(` ${code}`);
+}
+
 /** The same number with a country code added or dropped. */
 function samePhone(wanted: string, shown: string): boolean {
   const want = wanted.replace(/\D/g, "");
@@ -207,7 +214,7 @@ export function showsWanted(step: FillStep, shown: string | string[], options: s
       return wanted.every((value) => {
         const expected = options.length > 0 && !step.pick ? bestOption(options, value) : undefined;
         return showing.some((entry) => (expected
-          ? norm(entry) === norm(expected)
+          ? norm(entry) === norm(expected) || showsDialCodeOf(entry, expected)
           : step.place && step.pick ? placeMatch(value, entry) : couldBe(value, entry)));
       });
     case "date":

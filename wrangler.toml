@@ -149,11 +149,12 @@ AUTO_APPLY_SEND = "admin"
 # Reading every filled answer back before Submit (worker/apply/read-back.ts).
 # Empty: a send records what the form showed in place of its answer, and goes
 # on as before. "hold" fills those once more and stops the send if the form
-# still shows something else. Off: the records show it would hold good sends.
-# Greenhouse's phone country picker reads "+1" (2026-11-29;
-# docs/readback-mismatches-2026-11-29.md). A value here reaches production on
-# the next deploy, since --keep-vars only keeps vars this file leaves out.
-AUTO_APPLY_READBACK = ""
+# still shows something else. On since 2026-12-06: the only mismatch recorded
+# from 2026-11-27 on was Greenhouse's phone country reading "+1", which now
+# reads as the country picked (docs/readback-mismatches-2026-11-29.md). A value
+# here reaches production on the next deploy, since --keep-vars only keeps
+# vars this file leaves out.
+AUTO_APPLY_READBACK = "hold"
 # Support Pinkslip (tips; docs/support-pinkslip-2026-10-22.md): on for
 # everyone since 2026-10-24 (owner: "turn tips on"); the iPhone app shows the
 # row on US devices only. The Stripe Payment Links are public, named

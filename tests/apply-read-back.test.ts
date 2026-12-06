@@ -47,6 +47,13 @@ describe("reading an answer back", () => {
     expect(shows("buttons", "Yes", "Yes, I am", [])).toBe(true);
   });
 
+  it("takes a phone country picker that shows only the dial code as the country picked", () => {
+    const countries = ["Canada +1", "United States +1", "United Kingdom +44"];
+    expect(shows("combobox", "United States +1", "+1", countries)).toBe(true);
+    expect(shows("combobox", "United States +1", "+44", countries)).toBe(false);
+    expect(shows("combobox", "United States +1", "Canada +1", countries)).toBe(false);
+  });
+
   it("reads a phone, a link or a date in a plain text box as what it is", () => {
     expect(shows("text", "+1 (555) 123-4567", "5551234567")).toBe(true);
     expect(shows("text", "5551234567", "5551230000")).toBe(false);
