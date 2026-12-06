@@ -1,8 +1,4 @@
 /**
- * Tries recruiter sourcing on one company and prints what it finds. Nothing
- * is saved; the admin app's Recruiters review is where results are kept and
- * labelled. See docs/recruiter-contacts-sourcing.md.
- *
  *   bun scripts/contacts/try-company.ts Stripe stripe.com
  *
  * Reads SERPER_API_KEY from the environment or the repository's .dev.vars.
@@ -35,9 +31,7 @@ function serperKey(): string {
     const line = vars.split("\n").find((entry) => entry.startsWith("SERPER_API_KEY="));
     const value = line?.slice("SERPER_API_KEY=".length).trim().replace(/^["']|["']$/g, "");
     if (value) return value;
-  } catch {
-    // No .dev.vars; fall through.
-  }
+  } catch {}
   return fail("Set SERPER_API_KEY in the environment or in .dev.vars.");
 }
 
@@ -57,9 +51,7 @@ function cached(search: Search): Search {
         cachedSearches++;
         return (JSON.parse(readFileSync(file, "utf8")) as { organic?: [] }).organic ?? [];
       }
-    } catch {
-      // Not cached yet.
-    }
+    } catch {}
     const organic = await search(query, page);
     creditsUsed++;
     mkdirSync(CACHE_DIR, { recursive: true });

@@ -1,7 +1,4 @@
 /**
- * Scores the visa-sponsorship fact against hand labels, offline. Nothing is
- * written to a database.
- *
  *   bun scripts/benchmarks/job_facts.ts <private dataset directory> [--wider] [--misses]
  *
  * Without --wider it scores what classifyJob stores today; with it, the wider
@@ -53,7 +50,6 @@ const rows = postings.map((posting) => {
 });
 
 type Row = (typeof rows)[number];
-/** One row per distinct wording, so a sentence a company pastes into thirty postings counts once. */
 const distinct = (list: Row[]) => [...new Map(list.map((row) => [`${row.label.group}:${row.now}`, row])).values()];
 
 function score(list: Row[], fact: "no" | "yes") {

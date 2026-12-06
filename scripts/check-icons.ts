@@ -22,7 +22,6 @@ const phosphorDefs = join(webRoot, "node_modules/@phosphor-icons/react/dist/defs
 const table = new Set<string>(Object.values(ICONS));
 /** Types the Phosphor packages export next to the icons. */
 const NOT_ICONS = new Set(["Icon", "IconProps", "IconWeight", "IconContext"]);
-/** Drawn for Pinkslip on Phosphor's grid (shared/icons.ts). */
 const DRAWN = new Set(["bot"]);
 
 function files(dir: string): string[] {
@@ -78,7 +77,6 @@ for (const path of sources) {
   });
 }
 
-// Every menu image is the regular (or, for Saved, filled) drawing of an icon in the table.
 const glyphPaths = new Map<string, string>();
 for (const name of table) {
   const def = join(phosphorDefs, `${name}.es.js`);

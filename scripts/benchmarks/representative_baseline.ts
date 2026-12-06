@@ -1,4 +1,3 @@
-/** Offline projection of the current production parser, with no DB writes. */
 import fs from "node:fs";
 import { classifyJob, classifyReviewReasons } from "../../worker/job-features";
 import { classifyTitleScope } from "../../worker/job-scope";

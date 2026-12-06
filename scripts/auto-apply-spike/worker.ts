@@ -13,9 +13,7 @@ interface Env {
   BROWSER: BrowserWorker;
 }
 
-/** A page that's a wall rather than a form. */
 const BLOCKED_TITLES = /just a moment|attention required|access denied|forbidden|are you a robot|verify you are human/i;
-/** Captcha and bot-check widgets, by the frames and scripts they load. */
 const CHECKS: Array<[string, RegExp]> = [
   ["recaptcha", /recaptcha|google\.com\/recaptcha/i],
   ["hcaptcha", /hcaptcha\.com/i],
@@ -80,15 +78,12 @@ export default {
         error = `fill: ${String(cause)}`;
       }
       const fillMs = Date.now() - started;
-      // Let validation and uploads settle before the picture.
       await new Promise((resolve) => setTimeout(resolve, 1500));
       const screenshot = await page.screenshot({ type: "jpeg", quality: 50, fullPage: true, encoding: "base64" }).catch(() => null);
       await browser.close();
       return Response.json({ report, fillMs, error, screenshot });
     }
 
-    // The form's markup with long attributes and text trimmed, to see why a
-    // question was read the way it was.
     if (path === "/dom") {
       const browser = await puppeteer.launch(env.BROWSER, { keep_alive: 60_000 });
       try {
@@ -115,9 +110,6 @@ export default {
       }
     }
 
-    // Phase 1's engine (worker/apply/send-engine.ts) as a dry run: /prepare
-    // declines cookies, uploads the resume first and waits for the site's
-    // own autofill; the runner plans; /finish fills, rechecks and pictures it.
     if (path === "/prepare") {
       const started = Date.now();
       const page = await openFormPage(env.BROWSER as unknown as Fetcher, String(body.url));
@@ -131,8 +123,6 @@ export default {
       }
     }
 
-    // The planner runs on the Mac, so options a search box reveals go back to
-    // the runner, which plans them and calls /finish again with those picks.
     if (path === "/finish") {
       const started = Date.now();
       const page = await reconnectFormPage(env.BROWSER as unknown as Fetcher, String(body.sessionId), String(body.url));

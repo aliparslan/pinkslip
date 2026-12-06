@@ -37,9 +37,7 @@ function query<T>(sql: string): T[] {
   return out[0]?.results ?? [];
 }
 
-/** The admin account to send as: the one whose resume (or sign-in) uses
- * PINKSLIP_EMAIL, preferring an account with a resume and the latest
- * session. The owner's phone signs in with Apple (a relay address), so its
+/** The owner's phone signs in with Apple (a relay address), so its
  * resume's email is what matches. */
 let chosen: { id: string; email: string; provider: string } | null = null;
 function account() {
@@ -90,7 +88,6 @@ function show(sendId?: string) {
 
 async function start(job: string, dryRun: boolean) {
   const id = crypto.randomUUID();
-  // The Workflow finds the account by a sign-in email, so pass that account's own.
   wrangler("workflows", "trigger", WORKFLOW, JSON.stringify({ email: account().email, job, dry_run: dryRun }), "--id", id);
   console.log(`${dryRun ? "Dry run" : "Send"} ${id} started.`);
   let last = "";
@@ -99,7 +96,6 @@ async function start(job: string, dryRun: boolean) {
     const status = query<{ status: string }>(`SELECT status FROM apply_sends WHERE id = ${quote(id)}`)[0]?.status;
     if (!status) {
       if (second < 60) continue;
-      // The queue step turned it down (not admin, posting gone, already sent…).
       return console.log(wrangler("workflows", "instances", "describe", WORKFLOW, id));
     }
     if (status !== last) console.log(status === "code_needed" ? "Greenhouse emailed a code. Forwarding hands it over; or run: code <code>" : `… ${status}`);
