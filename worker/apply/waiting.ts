@@ -4,6 +4,7 @@ import { notificationLinks } from "../notification-kinds";
 import { scheduleNotification } from "../notifications";
 import type { Env } from "../types";
 import { normalizeQuestion, resumeKeyForLabel } from "./answers";
+import { askTime } from "./ask-checks";
 
 /**
  * Sends that stopped on questions (owner, 2026-11-04, Paper "Stopped sends ·
@@ -20,6 +21,10 @@ export const WAIT_MS = 24 * 60 * 60_000;
 /** The reminder goes at 8 where the person is, at least this long after the stop. */
 const REMIND_HOUR = 8;
 const REMIND_AFTER_MS = 6 * 60 * 60_000;
+/** Apply for me's stops come one at a time as jobs post, so they wait for
+ * each other: one push in this long at most, and none at night (owner,
+ * 2026-12-06). */
+const HOLD_MS = 3 * 60 * 60_000;
 const TEXT_KINDS = new Set(["text", "textarea", "email", "tel", "url", "number", "combobox"]);
 /** A fact that one form asks as text and another as a choice; the typed
  * answer picks the choice when the send runs again (answers.ts). */
@@ -33,6 +38,8 @@ export interface WaitingRow {
   told_at: string | null;
   reminded_at: string | null;
   finished_at: string;
+  /** Sent by Apply for me, with no ask. */
+  automatic: number;
   company: string;
   domain: string | null;
   title: string;
@@ -81,6 +88,7 @@ function parseAnswers(json: string | null): Record<string, Answer> {
 export async function waitingRows(db: D1Database, userId: string, now = new Date()): Promise<WaitingRow[]> {
   const rows = await db.prepare(
     `SELECT s.id, s.job_id, s.needs_json, s.answered_json, s.told_at, s.reminded_at, s.finished_at,
+            EXISTS (SELECT 1 FROM apply_asks a WHERE a.send_id = s.id AND a.status = 'sent') AS automatic,
             c.name AS company, c.website AS domain, j.title
      FROM apply_sends s
      JOIN jobs j ON j.id = s.job_id
@@ -196,10 +204,27 @@ export function waitingPush(view: WaitingSends, reminder: boolean): { title: str
   };
 }
 
+/** When the person was last pushed about stopped sends. */
+async function lastWaitingPush(db: D1Database, userId: string): Promise<number | null> {
+  const row = await db.prepare(
+    "SELECT MAX(scheduled_for) AS at FROM notification_log WHERE user_id = ? AND kind = 'apply_needs_you'"
+  ).bind(userId).first<{ at: string | null }>();
+  return row?.at ? Date.parse(row.at) : null;
+}
+
+/** Whether Apply for me's stops have to wait: within HOLD_MS of the last push, or at night. */
+async function holding(db: D1Database, userId: string, now: Date): Promise<boolean> {
+  const last = await lastWaitingPush(db, userId);
+  if (last !== null && now.getTime() < last + HOLD_MS) return true;
+  const user = await db.prepare("SELECT time_zone FROM users WHERE id = ?").bind(userId).first<{ time_zone: string | null }>();
+  return askTime(now, validTimeZone(user?.time_zone ?? null, DEFAULT_TIME_ZONE)).getTime() > now.getTime();
+}
+
 /**
  * W1: once none of the person's sends is still going, one push for the stops
  * that came in, the rest of what's waiting with them. A stop alone keeps its
- * own push, which opens its job.
+ * own push, which opens its job. Stops that all came from Apply for me wait
+ * for each other (HOLD_MS); tellHeldWaiting tells them on the minute tick.
  */
 export async function tellWaiting(env: Env, userId: string, now = new Date()): Promise<boolean> {
   const active = await env.DB.prepare(
@@ -210,6 +235,7 @@ export async function tellWaiting(env: Env, userId: string, now = new Date()): P
   const rows = await waitingRows(env.DB, userId, now);
   const untold = rows.filter((row) => !row.told_at);
   if (untold.length === 0) return false;
+  if (untold.every((row) => row.automatic) && await holding(env.DB, userId, now)) return false;
   const marked = await env.DB.prepare(
     `UPDATE apply_sends SET told_at = ? WHERE told_at IS NULL AND id IN (${untold.map(() => "?").join(", ")})`
   ).bind(now.toISOString(), ...untold.map((row) => row.id)).run();
@@ -226,10 +252,25 @@ export async function tellWaiting(env: Env, userId: string, now = new Date()): P
   }, now);
 }
 
+/** On the minute tick: Apply for me's stops that waited out their hold. */
+export async function tellHeldWaiting(env: Env, now = new Date()): Promise<number> {
+  const people = await env.DB.prepare(
+    `SELECT DISTINCT user_id FROM apply_sends
+     WHERE status = 'needs_you' AND dry_run = 0 AND for_ask = 0 AND told_at IS NULL AND dropped_at IS NULL AND finished_at > ?
+     LIMIT 200`
+  ).bind(new Date(now.getTime() - WAIT_MS).toISOString()).all<{ user_id: string }>();
+  let told = 0;
+  for (const person of people.results ?? []) {
+    if (await tellWaiting(env, person.user_id, now)) told += 1;
+  }
+  return told;
+}
+
 /**
  * W2, on the minute tick: at 8 where the person is, at least six hours after
  * a stop and before its day is up, one reminder for everything still
- * waiting. Nothing after it.
+ * waiting. Nothing after it, and nothing right after a push that already
+ * named them.
  */
 export async function remindWaiting(env: Env, now = new Date()): Promise<number> {
   const people = await env.DB.prepare(
@@ -243,6 +284,8 @@ export async function remindWaiting(env: Env, now = new Date()): Promise<number>
   let reminded = 0;
   for (const person of people.results ?? []) {
     if (localParts(now, validTimeZone(person.time_zone, DEFAULT_TIME_ZONE)).hour !== REMIND_HOUR) continue;
+    const last = await lastWaitingPush(env.DB, person.user_id);
+    if (last !== null && now.getTime() < last + HOLD_MS) continue;
     const rows = await waitingRows(env.DB, person.user_id, now);
     const due = rows.filter((row) => row.told_at && !row.reminded_at && Date.parse(row.finished_at) <= now.getTime() - REMIND_AFTER_MS);
     if (due.length === 0) continue;

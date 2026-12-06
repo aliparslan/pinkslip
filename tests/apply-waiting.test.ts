@@ -5,7 +5,7 @@ import { buildToday } from "@worker/activity";
 import { applyResumeKey } from "@worker/apply/send-files";
 import { sendWaiting, SendError } from "@worker/apply/sends";
 import {
-  dropWaiting, groupQuestions, keepWaitingAnswers, remindWaiting, tellWaiting, waitingPush, waitingRows, waitingView,
+  dropWaiting, groupQuestions, keepWaitingAnswers, remindWaiting, tellHeldWaiting, tellWaiting, waitingPush, waitingRows, waitingView,
 } from "@worker/apply/waiting";
 import type { Env } from "@worker/types";
 import type { SendNeed } from "../shared/auto-apply";
@@ -167,6 +167,44 @@ describe("sends that stopped on questions", () => {
     expect(await remindWaiting(env, new Date("2026-11-05T13:01:00.000Z"))).toBe(0);
     expect(pushes().at(-1)).toMatchObject({ title: "Glean and Intercom", body: "Still 3 questions to finish all 2" });
     expect(sqlite.query("SELECT COUNT(*) AS count FROM apply_sends WHERE reminded_at IS NOT NULL").get()).toEqual({ count: 2 });
+  });
+
+  it("from Apply for me wait for each other: one push in three hours, none at night", async () => {
+    const { sqlite, env, stop, pushes } = setup();
+    const automatic = (id: string, at: string) => {
+      stop(id, NEEDS[id]!, { created_at: at, finished_at: at });
+      sqlite.query("INSERT INTO apply_asks (id, user_id, job_id, status, send_id, created_at, decided_at) VALUES (?, 'u1', ?, 'sent', ?, ?, ?)")
+        .run(`${id}-ask`, id, `${id}-send`, at, at);
+    };
+    // 6:14pm in New York: nothing told yet, so the first stop goes at once.
+    automatic("glean", STOPPED);
+    expect(await tellWaiting(env, "u1", new Date(STOPPED))).toBe(true);
+
+    // Half an hour later the next waits, and the tick tells it three hours after the first push.
+    automatic("databricks", "2026-11-04T23:44:00.000Z");
+    expect(await tellWaiting(env, "u1", new Date("2026-11-04T23:44:00.000Z"))).toBe(false);
+    expect(await tellHeldWaiting(env, new Date("2026-11-05T02:13:00.000Z"))).toBe(0);
+    expect(await tellHeldWaiting(env, new Date("2026-11-05T02:14:00.000Z"))).toBe(1);
+    expect(pushes().at(-1)).toMatchObject({ title: "Databricks and Glean" });
+
+    // At 11:30pm it waits for 8am, and that push stands in for the morning reminder.
+    automatic("intercom", "2026-11-05T04:30:00.000Z");
+    expect(await tellWaiting(env, "u1", new Date("2026-11-05T04:30:00.000Z"))).toBe(false);
+    expect(await tellHeldWaiting(env, new Date("2026-11-05T12:59:00.000Z"))).toBe(0);
+    expect(await tellHeldWaiting(env, new Date("2026-11-05T13:00:00.000Z"))).toBe(1);
+    expect(await remindWaiting(env, new Date("2026-11-05T13:00:00.000Z"))).toBe(0);
+    expect(pushes()).toHaveLength(3);
+  });
+
+  it("from a run the person started are told at once, with any held ones", async () => {
+    const { sqlite, env, stop, pushes } = setup();
+    stop("glean", NEEDS.glean!);
+    await tellWaiting(env, "u1", new Date(STOPPED));
+    stop("databricks", NEEDS.databricks!, { created_at: "2026-11-04T23:30:00.000Z", finished_at: "2026-11-04T23:30:00.000Z" });
+    sqlite.run("INSERT INTO apply_asks (id, user_id, job_id, status, send_id, created_at) VALUES ('a', 'u1', 'databricks', 'sent', 'databricks-send', '2026-11-04T23:30:00.000Z')");
+    stop("intercom", NEEDS.intercom!, { created_at: "2026-11-04T23:40:00.000Z", finished_at: "2026-11-04T23:40:00.000Z" });
+    expect(await tellWaiting(env, "u1", new Date("2026-11-04T23:40:00.000Z"))).toBe(true);
+    expect(pushes()).toHaveLength(2);
   });
 
   it("lapse after a day, or when dropped", async () => {

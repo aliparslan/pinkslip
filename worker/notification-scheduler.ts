@@ -11,7 +11,7 @@ import {
 import { remindDueFollowUps } from "./outreach/reminders";
 import { queueDueEventReminders } from "./events";
 import { queueDueReminders } from "./reminders";
-import { remindWaiting } from "./apply/waiting";
+import { remindWaiting, tellHeldWaiting } from "./apply/waiting";
 import { runRequestedTestEmails } from "./email/test-emails";
 import { CLOSE_AFTER_MISSES } from "./poller";
 import type { Env } from "./types";
@@ -29,6 +29,10 @@ export async function runNotificationScheduler(env: Env, now = new Date()): Prom
   await runRequestedTestEmails(env, now);
   const followUps = await remindDueFollowUps(env, now);
   const reminders = await queueDueReminders(env, now) + await queueDueEventReminders(env, now)
+    + await tellHeldWaiting(env, now).catch((error: unknown) => {
+      console.error("Telling held sends failed:", error instanceof Error ? error.message : String(error));
+      return 0;
+    })
     + await remindWaiting(env, now).catch((error: unknown) => {
       console.error("Waiting sends' reminder failed:", error instanceof Error ? error.message : String(error));
       return 0;
