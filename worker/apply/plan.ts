@@ -30,7 +30,7 @@ import {
   storedAnswer,
   workStatusOption,
 } from "./answers";
-import { acceptedJevAnswer, answerWithJev, type JevQuestion } from "./jev-answers";
+import { acceptedJevAnswer, answerWithJev, JEV_REQUIRED_MIN_PROBABILITY, jevMayAnswerRequired, type JevQuestion } from "./jev-answers";
 import { commonAnswerFacts } from "./answer-bank";
 import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../jev";
@@ -438,7 +438,9 @@ export async function planApplication(
       && control.options.length >= 2
       && control.options.length <= MAX_JEV_OPTIONS
       && field?.section !== "voluntary";
-    if (askable && (!control.required || input.guessRequired)) {
+    // On a send, a required choice goes to Jev only with AUTO_APPLY_JEV_REQUIRED on.
+    const jevRequired = env.AUTO_APPLY_JEV_REQUIRED?.trim().toLowerCase() === "on" && jevMayAnswerRequired(control.label);
+    if (askable && (!control.required || input.guessRequired || jevRequired)) {
       jevQuestions[control.ref] = { label: control.label, options: control.options };
       continue;
     }
@@ -468,7 +470,7 @@ export async function planApplication(
     }
     for (const ref of asked) {
       const control = byRef.get(ref)!;
-      const choice = acceptedJevAnswer(answers[ref]);
+      const choice = acceptedJevAnswer(answers[ref], control.required && !input.guessRequired ? JEV_REQUIRED_MIN_PROBABILITY : undefined);
       if (control.kind === "checkbox") {
         if (choice === "Yes") {
           steps.push({ ref, kind: "checkbox", value: "checked" });

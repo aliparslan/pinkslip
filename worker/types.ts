@@ -101,6 +101,8 @@ export interface Env {
   /** "hold" stops a send whose form shows something other than what Pinkslip
    * put in it, after one more fill. Anything else only records it. */
   AUTO_APPLY_READBACK?: string;
+  /** "on": Jev may answer a send's required choice questions (worker/apply/jev-answers.ts). */
+  AUTO_APPLY_JEV_REQUIRED?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */
   BROWSER?: Fetcher;
   /** The send Workflow (worker/apply/send-workflow.ts). */

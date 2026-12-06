@@ -149,6 +149,44 @@ describe("planning a page", () => {
     expect(assisted.inferred.map((item) => item.ref).sort()).toEqual(["q1", "q2", "q3", "q4"]);
   });
 
+  it("lets Jev answer a required choice on a send, at 0.9, never one that stays the person's", async () => {
+    const { env } = await planDb();
+    const asked: string[] = [];
+    const jev: JevRunner = {
+      async run(_model, inputs) {
+        const { questions } = inputs as { questions: Record<string, { instructions: string }> };
+        const answers = Object.fromEntries(Object.entries(questions).map(([ref, question]) => {
+          asked.push(question.instructions);
+          const choice = /office|onsite|located/i.test(question.instructions) ? "Yes" : "No";
+          const p = /onsite/i.test(question.instructions) ? 0.85 : 0.95;
+          return [ref, { choice, probabilities: { [choice]: p } }];
+        }));
+        return { state: "Completed", result: { answers, usage: { input_tokens: 1000 } } };
+      },
+    };
+    const controls = [
+      control("r1", "select", "Are you able to come into the office four days per week?", { options: ["Yes", "No"] }),
+      control("r2", "select", "Are you comfortable working onsite five days a week?", { options: ["Yes", "No"] }),
+      control("r3", "select", "Do you have 3+ years of experience with Kubernetes?", { options: ["Yes", "No"] }),
+      control("r4", "select", "Are you subject to a non-compete agreement?", { options: ["Yes", "No"] }),
+      control("r5", "select", "Have you interviewed with Roblox before?", { options: ["Yes", "No"] }),
+      control("r6", "select", "Do you hold a security clearance?", { options: ["Yes", "No"] }),
+    ];
+
+    const off = await planApplication(env, "user-1", { jobId: "job-1", controls }, jev);
+    expect(off.needs.map((need) => need.ref)).toEqual(["r1", "r2", "r3", "r4", "r5", "r6"]);
+    expect(asked).toEqual([]);
+
+    const on = await planApplication({ ...env, AUTO_APPLY_JEV_REQUIRED: "on" } as Env, "user-1", { jobId: "job-1", controls }, jev);
+    expect(on.steps).toEqual([{ ref: "r1", kind: "select", value: "Yes" }]);
+    expect(on.inferred).toEqual([{ ref: "r1", label: controls[0]!.label, answer: "Yes", confidence: 0.95 }]);
+    expect(on.needs.map((need) => need.ref)).toEqual(["r3", "r4", "r5", "r6", "r2"]);
+    expect(asked.map((text) => text.split("?")[0])).toEqual([
+      "Are you able to come into the office four days per week",
+      "Are you comfortable working onsite five days a week",
+    ]);
+  });
+
   it("declines a voluntary question that asks for your sex, as it does gender", async () => {
     const { env } = await planDb();
     const options = ["Female", "Male", "Other", "I don't wish to answer"];

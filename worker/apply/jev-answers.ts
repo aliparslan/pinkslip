@@ -5,6 +5,18 @@ import type { JevRunner } from "../jev";
 const USD_PER_MILLION_INPUT_TOKENS = 0.042;
 /** Jev must be at least this sure, and not say "Not stated", to answer for the user. */
 export const JEV_MIN_PROBABILITY = 0.75;
+/** A required question on a send needs Jev this sure: replaying stopped sends
+ * through Jev, nothing it answered at 0.9 was wrong (2026-12-06,
+ * scripts/benchmarks/jev_required_replay.ts). */
+export const JEV_REQUIRED_MIN_PROBABILITY = 0.9;
+
+/** Required questions Jev never answers on a send: legal and status ones stay
+ * the person's (owner, 2026-10-29); experience it can't measure, where both of
+ * the replay's mistakes were; and statements it could only answer from
+ * silence, like a non-compete. */
+const PERSON_ONLY = /sponsor|authori[sz]|citizen|export control|\bvisa\b|immigration|clearance|felon|convict|criminal|background check|experience|\d+\+? years|how many years|non-?compet|agreement|military|served in|currently (employed|a .* employee)|employment history|worked (for|at)|interviewed/i;
+
+export const jevMayAnswerRequired = (label: string) => !PERSON_ONLY.test(label);
 export const NOT_STATED = "Not stated";
 
 export interface JevQuestion {
@@ -57,7 +69,7 @@ export async function answerWithJev(
   };
 }
 
-export function acceptedJevAnswer(answer: JevAnswer | undefined): string | null {
-  if (!answer || answer.choice === NOT_STATED || answer.probability < JEV_MIN_PROBABILITY) return null;
+export function acceptedJevAnswer(answer: JevAnswer | undefined, minimum = JEV_MIN_PROBABILITY): string | null {
+  if (!answer || answer.choice === NOT_STATED || answer.probability < minimum) return null;
   return answer.choice;
 }

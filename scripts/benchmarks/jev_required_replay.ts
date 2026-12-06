@@ -14,15 +14,16 @@ import { normalizeResumeProfile } from "../../shared/resume-profile";
 import { DEFAULT_SEARCH_PROFILE, normalizeSearchProfile } from "../../shared/search-profile";
 import { commonAnswerFacts } from "../../worker/apply/answer-bank";
 import { normalizeQuestion } from "../../worker/apply/answers";
-import { acceptedJevAnswer, answerWithJev, type JevQuestion } from "../../worker/apply/jev-answers";
+import { acceptedJevAnswer, answerWithJev, jevMayAnswerRequired, type JevQuestion } from "../../worker/apply/jev-answers";
 import { applicantFacts } from "../../worker/apply/plan";
 import { bestOption } from "../../worker/apply/read-back";
 import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../../worker/jev";
 
 const CHOICE = new Set(["select", "combobox", "radio", "buttons", "checkboxes"]);
-/** Legal, status and voluntary questions stay the person's (owner, 2026-10-29). */
-const KEPT_BACK = /sponsor|authori[sz]|citizen|export control|\bvisa\b|immigration|clearance|gender|\brace\b|ethnic|hispanic|veteran|disab|pronoun|sexual orientation|transgender/i;
+/** Voluntary disclosures never go to Jev; the rest is the rule sends use (jevMayAnswerRequired). */
+const VOLUNTARY = /gender|\brace\b|ethnic|hispanic|veteran|disab|pronoun|sexual orientation|transgender/i;
+const keptBack = (label: string) => VOLUNTARY.test(label) || !jevMayAnswerRequired(label);
 
 const outDir = process.argv[2];
 if (!outDir) throw new Error("Give an output directory outside Git.");
@@ -81,7 +82,7 @@ const forms: Array<{ stop: Stop; questions: Record<string, JevQuestion>; truth: 
 /** Every required question each stopped form asked: its case id, or null when Jev isn't asked it. */
 const formNeeds: Array<Array<string | null>> = [];
 for (const stop of stops) {
-  const eligible = (need: Need) => CHOICE.has(need.kind) && (need.options?.length ?? 0) >= 2 && (need.options?.length ?? 0) <= 40 && !KEPT_BACK.test(need.label);
+  const eligible = (need: Need) => CHOICE.has(need.kind) && (need.options?.length ?? 0) >= 2 && (need.options?.length ?? 0) <= 40 && !keptBack(need.label);
   const required = (JSON.parse(stop.needs_json) as Need[]).filter((need) => need.required && need.ref);
   formNeeds.push(required.map((need) => (eligible(need) ? `${stop.user_id}|${keyOf(need.label)}` : null)));
   const needs = required.filter(eligible);
