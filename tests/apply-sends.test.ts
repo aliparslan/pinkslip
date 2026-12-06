@@ -891,6 +891,20 @@ describe("running a send", () => {
     expect(context.row(send.id).proof_shot_key).toBe(`apply/u1/sends/${send.id}/confirmation.jpg`);
   });
 
+  it("keeps what the site answered on Submit, to read why nothing confirmed it", async () => {
+    const context = setup();
+    const send = await queued(context);
+    const page = fakePage({ controls: form(), submits: ["unknown"] });
+    page.network = [{ at: 1, method: "POST", url: "https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiSubmitSingleApplicationFormAction", status: 200, body: "{\"errors\":[{\"message\":\"spam\"}]}" }];
+    await runSend(context.env, send.id, deps(page, steps));
+    const kept = context.bucket.objects.get(`apply/u1/sends/${send.id}/submit.json`);
+    expect(kept).toBeDefined();
+    const log = JSON.parse(new TextDecoder().decode(kept!.bytes)) as { status: string; pageText: string; network: Array<{ body?: string }> };
+    expect(log.status).toBe("unknown");
+    expect(log.pageText).toBe("Thank you for applying to Acme!");
+    expect(log.network[0]!.body).toContain("spam");
+  });
+
   it("never submits twice after dying while submitting", async () => {
     const context = setup();
     const send = await queued(context);

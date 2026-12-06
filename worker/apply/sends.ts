@@ -11,7 +11,8 @@ import { learnAnswers, planApplication } from "./plan";
 import { openFormPage, reconnectFormPage, type OpenedPage } from "./browser";
 import { enterCode, fillPlan, isEmpty, keptForm, prepareForm, recheck, submit, type FillProgress, type Prepared } from "./send-engine";
 import type { Misread } from "./read-back";
-import { applyResumeKey, loadResume, shotKey } from "./send-files";
+import { applyResumeKey, loadResume, shotKey, submitLogKey } from "./send-files";
+import { PAGE_TEXT_BODY } from "./page-scripts";
 import { concludeAskCheck } from "./ask-checks";
 import { WAIT_MS, answersBySend, canAnswerInSheet, parseNeeds, tellWaiting, waitingRows } from "./waiting";
 
@@ -364,6 +365,25 @@ async function saveShot(env: Env, row: SendRow, page: OpenedPage, which: "form" 
   }
 }
 
+/**
+ * What happened on Submit, for reading afterwards: the outcome, where the page
+ * landed and what it said, the page's latest requests with the site's answers,
+ * and why a picture failed. Ashby's Submits have never confirmed (2026-12-06);
+ * this says what Ashby answered. Never stops the send.
+ */
+async function keepSubmitLog(env: Env, row: SendRow, page: OpenedPage, status: string): Promise<void> {
+  try {
+    const [pageText, shotError] = await Promise.all([
+      page.run(PAGE_TEXT_BODY).catch((error: unknown) => `(unreadable: ${String(error).slice(0, 200)})`),
+      page.screenshot().then(() => null, (error: unknown) => String(error).slice(0, 300)),
+    ]);
+    const log = { status, url: page.url(), at: new Date().toISOString(), pageText: pageText.slice(0, 2_000), shotError, network: page.network ?? [] };
+    await env.RESUME_BUCKET!.put(submitLogKey(row.user_id, row.id), new TextEncoder().encode(JSON.stringify(log)), { httpMetadata: { contentType: "application/json" } });
+  } catch (error) {
+    console.error("Keeping the Submit log failed:", error instanceof Error ? error.message : String(error));
+  }
+}
+
 /** Everything on the form, and who put it there. The resume is always
  * listed: Greenhouse swaps its file input for a chip once a file is in. */
 export function describeSent(controls: FormControl[], prepared: Extract<Prepared, { kind: "ready" }>, plan: Pick<ApplyPlan, "steps" | "inferred">, resumeName?: string, misread: Misread[] = []): SentAnswer[] {
@@ -514,6 +534,7 @@ async function recordSubmit(
   deps: SendDeps,
 ): Promise<SendStepResult> {
   const now = deps.now();
+  if (result.status !== "code_needed") await keepSubmitLog(env, row, page, result.status);
   switch (result.status) {
     case "submitted":
       return finish(env, row, "submitted", {

@@ -11,6 +11,8 @@ export class ResumeFileError extends Error {}
  * own copy, kept beside tailored resumes and deleted with the account. */
 export const applyResumeKey = (userId: string) => `apply/${userId}/resume.pdf`;
 export const shotKey = (userId: string, sendId: string, which: "form" | "confirmation") => `apply/${userId}/sends/${sendId}/${which}.jpg`;
+/** What the site answered on Submit (sends.ts, keepSubmitLog). */
+export const submitLogKey = (userId: string, sendId: string) => `apply/${userId}/sends/${sendId}/submit.json`;
 
 export async function saveApplyResume(bucket: R2Bucket, userId: string, bytes: ArrayBuffer, name: string, now = new Date()) {
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_RESUME_BYTES) {
