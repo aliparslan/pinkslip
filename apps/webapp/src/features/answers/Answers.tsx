@@ -3,7 +3,8 @@ import { ClipboardText, Trash, X } from "@phosphor-icons/react";
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
 import {
-  effectiveAuthorization, isCommonQuestionKey, PRONOUN_OPTIONS, staleAuthorizationKeys,
+  CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
+  staleAuthorizationKeys,
 } from "@pinkslip/domain/application-answers";
 import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
 import {
@@ -15,6 +16,7 @@ import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Answers.module.css";
 
 const HYBRID_DAYS = ["1", "2", "3", "4"] as const;
+const optionsOf = (options: Record<string, string>) => Object.entries(options).map(([value, label]) => ({ value, label }));
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function display(value: ApplicationAnswerValue): string {
@@ -54,6 +56,7 @@ function AnswerBank() {
   const updatePreferences = useUpdatePreferences();
   const [hybridOpen, setHybridOpen] = useState(false);
   const [pronounOther, setPronounOther] = useState(false);
+  const [countriesOpen, setCountriesOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
 
   if (answers.isPending) return <PageLoading label="Loading answers" />;
@@ -115,6 +118,26 @@ function AnswerBank() {
         <ToggleGroup label="Visa sponsorship" value={sponsorship} onValueChange={chooseSponsorship}
           options={[{ value: "authorized", label: "Not needed" }, { value: "sponsorship", label: "Needed" }, { value: "not_sure", label: "Not sure" }]} />
       </Question>
+      <ChoiceQuestion label="Citizenship" value={text("citizenship")} options={CITIZENSHIP_OPTIONS}
+        onChoose={(value) => save("citizenship", value)} onClear={() => clear("citizenship")} />
+      <Question label="Other citizenships">
+        <ToggleGroup label="Other citizenships"
+          value={text("other_citizenship") === NO_OTHER_CITIZENSHIP ? "none" : countriesOpen || text("other_citizenship") ? "other" : undefined}
+          onValueChange={(choice) => {
+            if (choice === "other") { setCountriesOpen(true); return; }
+            setCountriesOpen(false);
+            save("other_citizenship", NO_OTHER_CITIZENSHIP);
+          }}
+          onClear={() => { setCountriesOpen(false); clear("other_citizenship"); }}
+          options={[{ value: "none", label: "None" }, { value: "other", label: "Other countries" }]} />
+        {(countriesOpen || (text("other_citizenship") && text("other_citizenship") !== NO_OTHER_CITIZENSHIP)) &&
+          <CommitText label="Countries" value={text("other_citizenship") === NO_OTHER_CITIZENSHIP ? "" : text("other_citizenship")} maxLength={120}
+            placeholder="Canada" onCommit={(raw) => commitText("other_citizenship", raw)} />}
+      </Question>
+      <ChoiceQuestion label="Security clearance" value={text("security_clearance")} options={CLEARANCE_OPTIONS}
+        onChoose={(value) => save("security_clearance", value)} onClear={() => clear("security_clearance")} />
+      <ChoiceQuestion label="Government official" value={text("government_official")} options={GOVERNMENT_OPTIONS}
+        onChoose={(value) => save("government_official", value)} onClear={() => clear("government_official")} />
       <Question label="Days in an office">
         <ToggleGroup label="Days in an office" value={office}
           onValueChange={(choice) => {
@@ -185,6 +208,15 @@ const truncate = (value: string) => (value.length > 140 ? `${value.slice(0, 140)
 
 function Question({ label, children }: { label: string; children: React.ReactNode }) {
   return <SettingsRow label={label} layout="stack"><div className={styles.stack}>{children}</div></SettingsRow>;
+}
+
+/** A fact with fixed choices; tapping the chosen chip again un-answers it. */
+function ChoiceQuestion({ label, value, options, onChoose, onClear }: {
+  label: string; value: string; options: Record<string, string>; onChoose: (value: string) => void; onClear: () => void;
+}) {
+  return <Question label={label}>
+    <ToggleGroup label={label} value={value in options ? value : undefined} onValueChange={onChoose} onClear={onClear} options={optionsOf(options)} />
+  </Question>;
 }
 
 function CommitText({ label, value, placeholder, maxLength, onCommit }: {

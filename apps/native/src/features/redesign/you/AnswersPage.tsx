@@ -1,6 +1,9 @@
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
-import { effectiveAuthorization, isCommonQuestionKey, PRONOUN_OPTIONS, staleAuthorizationKeys } from "@pinkslip/domain/application-answers";
+import {
+  CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
+  staleAuthorizationKeys,
+} from "@pinkslip/domain/application-answers";
 import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
 import { useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSession, useSetAnswer, useUpdatePreferences } from "@pinkslip/data";
 import { useState, type ReactNode } from "react";
@@ -54,6 +57,13 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
   const save = (key: string, value: ApplicationAnswerValue) => void actions.save(key, value).catch(failed);
   const clear = (key: string) => void actions.clear(key).catch(failed);
 
+  /** A fact with fixed choices: pick one, or leave it to each form. */
+  const choiceRow = (key: string, label: string, options: Record<string, string>) => ({
+    key, answered: Boolean(text(key)),
+    node: <MenuRow label={label} value={options[text(key)] ?? ""}
+      items={[...Object.entries(options).map(([id, title]) => ({ id, title, checked: text(key) === id, onSelect: () => save(key, id) })),
+        { id: "ask", title: "Ask me each time", onSelect: () => clear(key) }]} />,
+  });
   const graduation = monthInputValue(text("graduation") || resumeGraduation || "");
   const pronouns = text("pronouns");
   const rows: { key: string; answered: boolean; node: ReactNode }[] = [
@@ -85,6 +95,16 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
       node: <MenuRow label="Visa sponsorship" value={sponsorship ? SPONSORSHIP[sponsorship] : ""}
         items={(Object.keys(SPONSORSHIP) as WorkAuthorization[]).map((choice) => ({ id: choice, title: SPONSORSHIP[choice], checked: sponsorship === choice, onSelect: () => void actions.setSponsorship(choice).catch(failed) }))} />,
     },
+    choiceRow("citizenship", "Citizenship", CITIZENSHIP_OPTIONS),
+    {
+      key: "other_citizenship", answered: Boolean(text("other_citizenship")),
+      node: <MenuRow label="Other citizenships" value={text("other_citizenship") === NO_OTHER_CITIZENSHIP ? "None" : text("other_citizenship")}
+        items={[{ id: "none", title: "None", checked: text("other_citizenship") === NO_OTHER_CITIZENSHIP, onSelect: () => save("other_citizenship", NO_OTHER_CITIZENSHIP) },
+          { id: "countries", title: "Countries…", onSelect: () => Alert.prompt("Other citizenships", "Countries you're also a citizen, national or permanent resident of.", (value) => { if (value?.trim()) save("other_citizenship", value.trim()); }) },
+          { id: "ask", title: "Ask me each time", onSelect: () => clear("other_citizenship") }]} />,
+    },
+    choiceRow("security_clearance", "Security clearance", CLEARANCE_OPTIONS),
+    choiceRow("government_official", "Government official", GOVERNMENT_OPTIONS),
     {
       key: "salary", answered: Boolean(text("salary")),
       node: <LinkRow label="Salary expectation" value={text("salary")} onPress={() => setSalary(true)} />,
