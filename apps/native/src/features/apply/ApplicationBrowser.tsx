@@ -208,6 +208,20 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
   const [blank, setBlank] = useState(-1);
   const [pressedAt, setPressedAt] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
+  /** Seconds left before Submit is pressed for the person, while it counts. */
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const countdownDone = useRef<((go: boolean) => void) | null>(null);
+  const endCountdown = useCallback((go: boolean) => {
+    countdownDone.current?.(go);
+    countdownDone.current = null;
+    setCountdown(null);
+  }, []);
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown === 0) { endCountdown(true); return; }
+    const timer = setTimeout(() => setCountdown((left) => (left === null ? null : left - 1)), 1_000);
+    return () => clearTimeout(timer);
+  }, [countdown, endCountdown]);
   // While iOS's keyboard is up its own form bar takes the bottom (Paper 2.3),
   // so the fill bar steps aside. Only the real keyboard counts: filling a
   // dropdown or the arrows focus fields without one.
@@ -246,11 +260,12 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
     pending.current.clear();
   }, []);
   const finish = useCallback(() => {
+    endCountdown(false);
     events.current?.onFinished();
     events.current = null;
     cancelScripts("Closed");
     setUrl(null);
-  }, [cancelScripts]);
+  }, [cancelScripts, endCountdown]);
 
   const session = useMemo<ApplicationBrowserSession>(() => ({
     open: async (target, handlers) => {
@@ -270,6 +285,10 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
       web.current.injectJavaScript(wrap(id, body));
     }),
     setStatus: async (text) => setStatus(text),
+    confirmSubmit: (seconds) => new Promise<boolean>((resolve) => {
+      countdownDone.current = resolve;
+      setCountdown(seconds);
+    }),
     setProgress: async (next) => setProgress((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next),
   }), []);
 
@@ -280,6 +299,7 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
     setProgress(null);
     setPressedAt(null);
     setAsking(false);
+    endCountdown(false);
     const options = { ...request, onSubmitted: () => { if (active) submittedCallback.current(); } };
     const run = request.sample ? runAutoApply(sampleApplyApi, session, options, async () => SAMPLE_RESUME) : autoApply(api, session, options);
     void run.then((result) => {
@@ -352,6 +372,9 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
   const line = useAnimatedStyle(() => ({ width: `${loading.value * 100}%`, opacity: loading.value > 0 && loading.value < 1 ? 1 : 0 }));
 
   const bar: ReactNode = applied || typing ? null
+    : countdown !== null ? <FillBar title={`Sending in ${countdown}`}>
+      <BarButton label="Cancel" onPress={() => endCountdown(false)} />
+    </FillBar>
     : asking ? <FillBar title="Did that go through?">
       <BarButton label="I applied" pink onPress={() => { setAsking(false); onConfirmApplied?.(); finish(); }} />
     </FillBar>

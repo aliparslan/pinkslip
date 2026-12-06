@@ -17,7 +17,7 @@ async function until(condition: () => boolean) {
   }
 }
 
-function harness(options: { autoSubmit?: boolean; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean } = {}) {
+function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean } = {}) {
   let events: Parameters<ApplicationBrowserSession["open"]>[1];
   let controls = options.controls ?? (options.delayed ? [] : [email()]);
   let step = options.step ?? null;
@@ -33,6 +33,7 @@ function harness(options: { autoSubmit?: boolean; delayed?: boolean; planning?: 
   const statuses: string[] = [];
   const progress: FillProgress[] = [];
   const learned: unknown[] = [];
+  const countdowns: number[] = [];
   const api = createApiClient({ baseUrl: "https://pinkslip.test/api/v2", fetch: (async (input, init) => {
     const path = String(input);
     if (path.endsWith("/apply/plan")) { plans += 1; return Response.json(await (options.planning?.() ?? Promise.resolve(plan))); }
@@ -43,6 +44,7 @@ function harness(options: { autoSubmit?: boolean; delayed?: boolean; planning?: 
     open: async (_url, handlers) => { events = handlers; return () => { cleaned = true; }; },
     setStatus: async (status) => { statuses.push(status); },
     setProgress: async (update) => { progress.push(update); },
+    ...(options.countdown ? { confirmSubmit: async (seconds: number) => { countdowns.push(seconds); return options.countdown!.shift() ?? true; } } : {}),
     run: async (body) => {
       if (body === READ_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step: null }); }
       if (body === READ_WORKDAY_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step }); }
@@ -60,7 +62,7 @@ function harness(options: { autoSubmit?: boolean; delayed?: boolean; planning?: 
   const result = runAutoApply(api, browser, { jobId: "job-1", url: options.url ?? "https://jobs.test/1", autoSubmit: options.autoSubmit ?? false, workdayPages: options.workdayPages,
     onSubmitted: () => { submittedCalls += 1; } }, async () => null);
   return {
-    result, statuses, learned, progress,
+    result, statuses, learned, progress, countdowns,
     load: (url = "https://jobs.test/1") => events.onLoaded(url),
     navigating: () => events.onNavigating(),
     refill: () => events.onRefill(),
@@ -276,6 +278,24 @@ describe("native application session", () => {
       } finally { flow.close(); }
       expect(await flow.result).toBe("closed");
     }
+  });
+
+  test("counts down before pressing Submit, and Cancel leaves it to the person", async () => {
+    const cancelled = harness({ autoSubmit: true, countdown: [false] });
+    try {
+      cancelled.load();
+      await until(() => cancelled.countdowns.length === 1);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(cancelled.submits).toBe(0);
+    } finally { cancelled.close(); }
+
+    const sent = harness({ autoSubmit: true, countdown: [true] });
+    try {
+      sent.load();
+      await until(() => sent.submittedCalls === 1);
+      expect(sent.countdowns).toEqual([3]);
+      expect(sent.submits).toBe(1);
+    } finally { sent.close(); }
   });
 
   test("recognizes manual completion without an enabled auto-submit gate", async () => {

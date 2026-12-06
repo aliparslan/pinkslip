@@ -3,12 +3,18 @@ import type { ApplyPlan, FillStep, FormControl } from "@pinkslip/domain/applicat
 import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "./scripts.generated";
 import { isSignInProvider, isWorkdayUrl } from "./workday";
 
+/** Seconds the person has to cancel before Submit is pressed for them. */
+const SUBMIT_COUNTDOWN_SECONDS = 3;
+
 /** The in-app browser as the loop sees it (ApplicationBrowser.tsx). */
 export interface ApplicationBrowserSession {
   open(url: string, events: { onNavigating: () => void; onLoaded: (url: string) => void; onRefill: () => void; onFinished: () => void }): Promise<() => void>;
   /** Runs `body` as an async function in the form page; it returns a string. */
   run(body: string): Promise<string>;
   setStatus(text: string): Promise<void>;
+  /** Shows "Sending in …" with Cancel before Submit is pressed for the person:
+   * true once the count runs out, false if they cancelled. */
+  confirmSubmit?(seconds: number): Promise<boolean>;
   /** The same moments as numbers, for the fill bar (Paper "2 · The in-app
    * browser and fill bar"): how far filling has got, then the form as it
    * stands, which fields Pinkslip filled and which still need you. */
@@ -237,6 +243,9 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         });
         phase = "submit";
         if (open.length > 0 || !autoSubmit) { await showOpen(open.length); return; }
+        // A moment to look before it goes (owner, 2026-12-06); Cancel leaves Submit to them.
+        if (browser.confirmSubmit && !(await browser.confirmSubmit(SUBMIT_COUNTDOWN_SECONDS))) { await showOpen(0); return; }
+        if (!isCurrent(expected)) return;
         await browser.setStatus("Submitting…");
         const report = JSON.parse(await within(browser.run(SUBMIT_FORM_BODY), 30_000)) as SubmitReport;
         if (!isCurrent(expected)) return;
