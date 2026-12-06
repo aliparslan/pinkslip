@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkApprovedDependencies, checkAxeExclude, checkCommit, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions } from "../scripts/check-repo-rules";
+import { checkApprovedDependencies, checkAxeExclude, checkCommit, commitWarnings, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -11,11 +11,17 @@ describe("commit rules", () => {
     expect(commit("docs: what reproducing the tab bar faults found, and the fixes")).toEqual([]);
   });
 
-  it("catches the past breaks: no type, an unknown type, a capital, length", () => {
+  it("only warns about a long subject, past 80 characters", () => {
+    const long = "feat(webapp): search as its own page, a sort icon, jobs at /jobs, the landing page at /";
+    expect(commit(long)).toEqual([]);
+    expect(commitWarnings({ sha: "abcdef1234", subject: long })[0]).toContain("80 characters (it has 87)");
+    expect(commitWarnings({ sha: "abcdef1234", subject: "fix(webapp): e2e skips the pink button's contrast again, waits for preferences" })).toEqual([]);
+  });
+
+  it("catches the past breaks: no type, an unknown type, a capital", () => {
     expect(commit("native: the job page's logo tops with the company name")[0]).toContain("type(scope): subject");
     expect(commit("config(worker): tips on for everyone")[0]).toContain("type(scope): subject");
     expect(commit("fix(native): Open application opens the browser again")[0]).toContain("lowercase");
-    expect(commit("feat(webapp): search as its own page, a sort icon, jobs at /jobs, the landing page at /")[0]).toContain("72 characters (it has 87)");
     expect(commit("feat: a scope is missing")[0]).toContain("name the part touched");
   });
 

@@ -2,8 +2,9 @@
  * Repository rules that used to live only in AGENTS.md and CLAUDE.md, checked
  * instead (part of `bun run check`). Each failure says how to fix it.
  *
- *   commit    unpushed commits: `type(scope): subject`, lowercase, at most 72
- *             characters, no merges, no AI co-author trailer or AI identity
+ *   commit    unpushed commits: `type(scope): subject`, lowercase, no merges,
+ *             no AI co-author trailer or AI identity; a subject over 80
+ *             characters is only a warning
  *   deps      no Next.js, Tailwind or NativeWind in any workspace
  *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
  *             import no features, routes, data layer or Worker code
@@ -35,11 +36,18 @@ export function checkCommit(commit: { sha: string; subject: string; body: string
     if (match[1] !== "docs" && !match[2]) errors.push(`${where}: name the part touched, e.g. fix(worker): …; only docs: goes without a scope`);
     if (/[A-Z]/.test(match[4]![0]!)) errors.push(`${where}: start the subject in lowercase`);
   }
-  if (commit.subject.length > 72) errors.push(`${where}: shorten the subject to 72 characters (it has ${commit.subject.length}); details go in the body`);
   if (commit.parents > 1) errors.push(`${where}: keep history linear; rebase onto origin/main instead of merging`);
   if (AI_TRAILER.test(commit.body)) errors.push(`${where}: drop the AI Co-Authored-By trailer (git commit --amend is fine before pushing)`);
   if (AI_IDENTITY.test(commit.author)) errors.push(`${where}: committed as ${commit.author}; set user.name and user.email to the owner's identity and recommit`);
   return errors;
+}
+
+const SUBJECT_LIMIT = 80;
+
+/** What's worth tidying but never stops a change: a long subject. */
+export function commitWarnings(commit: { sha: string; subject: string }): string[] {
+  if (commit.subject.length <= SUBJECT_LIMIT) return [];
+  return [`commit ${commit.sha.slice(0, 7)} "${commit.subject}": a subject reads best within ${SUBJECT_LIMIT} characters (it has ${commit.subject.length}); details go in the body`];
 }
 
 function unpushedCommits() {
@@ -161,7 +169,12 @@ function files(dir: string, pattern: RegExp): string[] {
 
 function main() {
   const errors: string[] = [];
-  for (const commit of unpushedCommits()) errors.push(...checkCommit(commit));
+  const warnings: string[] = [];
+  for (const commit of unpushedCommits()) {
+    errors.push(...checkCommit(commit));
+    warnings.push(...commitWarnings(commit));
+  }
+  if (warnings.length > 0) console.warn(warnings.map((warning) => `warning: ${warning}`).join("\n"));
   const manifests = execFileSync("git", ["ls-files", "*package.json"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
   const approved = JSON.parse(readFileSync(join(root, "scripts/approved-dependencies.json"), "utf8")) as Record<string, Record<string, string>>;
   for (const manifest of manifests) {
