@@ -9,7 +9,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import type { ApplicationAnswerValue } from "../../shared/application-answers";
+import type { ApplicationAnswerValue } from "../../shared/application-form";
 import { normalizeResumeProfile } from "../../shared/resume-profile";
 import { DEFAULT_SEARCH_PROFILE, normalizeSearchProfile } from "../../shared/search-profile";
 import { commonAnswerFacts } from "../../worker/apply/answer-bank";
