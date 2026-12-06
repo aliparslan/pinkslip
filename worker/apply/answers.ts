@@ -54,10 +54,11 @@ const SYSTEM_KEYS: Record<string, string> = {
 
 const LABEL_KEYS: Array<[RegExp, string]> = [
   [/^(legal |full )?name\b/i, "full_name"],
+  [/^(legal |preferred )?(full name|first (and|&) last name)\b/i, "full_name"],
   [/preferred (first )?name/i, "preferred_name"],
   [/full legal name|legal full name/i, "full_name"],
   [/^(legal )?first name/i, "first_name"],
-  [/^(legal )?last name|^surname|family name/i, "last_name"],
+  [/^(legal |preferred )?(last name|surname)|family name/i, "last_name"],
   [/^e-?mail/i, "email"],
   [/^(mobile |cell )?phone/i, "phone"],
   [/linkedin/i, "linkedin"],
@@ -74,10 +75,13 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/\b(open|willing|able|plan(ning)?)\b.{0,20}relocat/i, "relocation"],
   [/(at least|over) 18|18 years|18\+|18 or older/i, "over_18"],
   // Worded a dozen ways, and one saved answer serves them all.
-  [/\baddress line 1\b|^(street|home|mailing|residential) address\b/i, "address"],
   [/\b(postal|post|zip) ?code\b/i, "postal_code"],
+  // "Home Address City" and "…State" are other facts, asked on their own.
+  [/\baddress line 1\b|^(street|home|mailing|residential) address\b(?!\s*(city|state|country|line 2))/i, "address"],
   [/\bnotice period\b/i, "notice_period"],
-  [/earliest.*start|start date|available to start|when can you start|start-date/i, "start_date"],
+  [/earliest.*start|start date|available to start|when can you start|how soon (can|are|could|would) you( be)?( able to)? start|start-date/i, "start_date"],
+  // Only a box for words: the saved answer reads "160000 a year" (validCommonAnswer).
+  [/^salary\b|\bsalary\b.{0,40}(expect|requirement|desire|range|target)|\b(desired|expected|target(ing)?)\b.{0,30}\b(salary|compensation|pay)\b/i, "salary"],
   [/how did you (first )?(hear|find|learn)|where did you (first )?(hear|find|learn)|hear about|learn(ed)? about (this|the|us)|brought you to/i, "how_heard"],
   [/pronoun/i, "pronouns"],
   [/current ?(or|\/) ?(most recent |previous |last )?(company|employer)|current (company|employer)|(most recent|last) (company|employer)/i, "current_company"],
@@ -183,6 +187,7 @@ export function answerKey(
   // A yes/no key only fits a choice, and a resume key only fits free text:
   // "If you'd need to relocate, where?" is not the relocation question.
   if (YES_NO_KEYS.has(match) && !CHOICE_TYPES.has(type)) return custom;
+  if (match === "salary" && ((type !== "text" && type !== "textarea") || /€|£|\b(eur|gbp|cad|inr|aud)\b|amount only|numbers? only|digits/i.test(cleaned))) return custom;
   // A question that touches two of these can mean either, so a saved yes/no
   // could answer it backwards. The user answers it on its own.
   if (TOPIC_GUARDED_KEYS.has(match) && YES_NO_TOPICS.filter((topic) => topic.test(cleaned)).length > 1) return custom;

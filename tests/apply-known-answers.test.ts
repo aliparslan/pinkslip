@@ -127,6 +127,29 @@ const control = (ref: string, kind: FormControl["kind"], label: string, options:
   ref, kind, label, required: true, options, searchable: false, value: null,
 });
 
+describe("facts in other words (sends stopped on these, 2026-11 to 2026-12)", () => {
+  it("fill from the saved salary and start date, and the resume's name", async () => {
+    const { env } = await planDb();
+    const db = env.DB as unknown as { prepare(sql: string): { bind(...values: unknown[]): { run(): Promise<unknown> } } };
+    await db.prepare(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES
+      ('user-1', 'salary', 'Salary expectation', '"160000 a year"', '2026-11-07T00:00:00Z'),
+      ('user-1', 'start_date', 'Earliest start', '"2027-06-01"', '2026-11-09T00:00:00Z')`).bind().run();
+    const plan = await planApplication(env, "user-1", { jobId: "job-1", controls: [
+      control("s1", "text", "Desired Total Compensation?"),
+      control("s2", "text", "How soon are you able to start a new role?"),
+      control("n1", "text", "Legal Surname"),
+      control("n2", "text", "Preferred Full Name"),
+      control("c1", "text", "Home Address City"),
+    ] }, undefined);
+    const value = (ref: string) => plan.steps.find((step) => step.ref === ref)?.value;
+    expect(value("s1")).toBe("160000 a year");
+    expect(value("s2")).toBeTruthy();
+    expect(value("n1")).toBe("Lee");
+    expect(value("n2")).toBe("Jordan Lee");
+    expect(plan.needs.map((need) => need.ref)).toEqual(["c1"]);
+  });
+});
+
 describe("a send that used to stop on these", () => {
   it("fills them from the resume, the person's earlier answers and their work authorization", async () => {
     const { env } = await planDb();

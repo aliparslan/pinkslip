@@ -371,6 +371,36 @@ describe("facts Pinkslip needn't ask again", () => {
     expect(answerKey("q", "What is your current notice period?", "select")).toBe("notice_period");
   });
 
+  it("maps the wordings that stopped sends to the fact they ask (2026-11 to 2026-12)", () => {
+    const expected: Array<[string, string]> = [
+      ["Desired Total Compensation?", "salary"],
+      ["Salary Expectations?", "salary"],
+      ["What are your salary requirements?", "salary"],
+      ["What is your desired salary for this role?", "salary"],
+      ["Please share your desired salary range.", "salary"],
+      ["What are your base salary expectations for this role?", "salary"],
+      ["What is the annual salary or range you are targeting?", "salary"],
+      ["Legal Surname", "last_name"],
+      ["Preferred Last Name", "last_name"],
+      ["Preferred Full Name", "full_name"],
+      ["Legal First and Last Name", "full_name"],
+      ["Preferred First & Last Name", "full_name"],
+      ["How soon are you able to start a new role?", "start_date"],
+      ["How soon can you start full-time?", "start_date"],
+      ["Home Address Line 1", "address"],
+      ["Home Address Zip Code", "postal_code"],
+    ];
+    for (const [label, key] of expected) expect([label, answerKey("q", label, "text")]).toEqual([label, key]);
+  });
+
+  it("leaves a fact that the saved answer doesn't fit to the form", () => {
+    expect(answerKey("q", "Salary expectations in €", "text")).toStartWith("q:");
+    expect(answerKey("q", "What is your expected annual salary (please provide dollar amount only)?", "text")).toStartWith("q:");
+    expect(answerKey("q", "Salary expectations", "number")).toStartWith("q:");
+    expect(answerKey("q", "Home Address City", "text")).toStartWith("q:");
+    expect(answerKey("q", "Home Address State", "text")).toStartWith("q:");
+  });
+
   it("knows which country questions ask where someone lives", () => {
     expect(resumeKeyForLabel("Please select the country where you currently reside.")).toBe("country");
     expect(resumeKeyForLabel("Please select the country or countries you anticipate working in")).toBeNull();
