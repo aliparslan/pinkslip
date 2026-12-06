@@ -47,6 +47,11 @@ jobs:
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
 
+      # The dev server runs the Worker against a local D1, which starts empty;
+      # pages rendered on the server read it even though the browser's API is faked.
+      - name: Apply local migrations
+        run: bun run db:migrate
+
       - name: Install Chromium
         working-directory: apps/webapp
         run: bunx playwright install --with-deps chromium
