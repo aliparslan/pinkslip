@@ -557,6 +557,7 @@ describe("running a send", () => {
       applyResumeKey("u1"),
       `apply/u1/sends/${send.id}/confirmation.jpg`,
       `apply/u1/sends/${send.id}/form.jpg`,
+      `apply/u1/sends/${send.id}/submit.json`,
     ]);
     expect(context.ledger()).toEqual([{ ref_id: "j1", released_at: null }]);
     const application = context.sqlite.query("SELECT a.stage, e.source FROM applications a JOIN application_events e ON e.application_id = a.id WHERE a.job_id = 'j1'").get();
