@@ -150,6 +150,17 @@ questions are left out. Run on 2026-12-06, two people, under a cent:
 - Jev also answered attestations from silence ("Are you subject to a
   non-compete?" No), which shouldn't count as known.
 
+## After the replay (2026-12-06)
+
+- **Facts in other words** (b736f57): salary, name, start date and ZIP
+  wordings that stopped sends now reach the saved fact. The salary fills only
+  a box for words asking in dollars. Home Address City and State are asked on
+  their own.
+- **Jev on required choices** (41cee70), behind `AUTO_APPLY_JEV_REQUIRED`,
+  off: at 0.9, never legal, status, experience or "answered from silence"
+  questions. The replay under this rule: 13 checkable answers, all right; 27
+  of 184 questions answered; 3 of 216 stopped forms finished by Jev alone.
+
 ## Not covered here
 
 - Why 256 asks went unanswered: an app and push question, not a server one.
