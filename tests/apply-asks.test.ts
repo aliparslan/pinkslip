@@ -255,6 +255,23 @@ describe("Apply for me", () => {
     expect(sqlite.query("SELECT COUNT(*) AS n FROM notification_log").get()).toEqual({ n: 0 });
   });
 
+  it("sends only Greenhouse on its own, and asks about an Ashby match", async () => {
+    const { env, sqlite } = setup();
+    sqlite.run(`INSERT INTO companies (id, name, ats_type, ats_slug, website, enabled)
+      VALUES ('initech', 'Initech Test', 'ashby', 'initech-test', 'https://initech.example', 1)`);
+    sqlite.run(`INSERT INTO jobs (id, company_id, external_id, title, url, location, description, posted_at, first_seen_at, evergreen)
+      VALUES ('j4', 'initech', 'j4', 'Software Engineer, New Grad', '', 'Austin, TX', 'x', ?, ?, 0)`, [NOW.toISOString(), NOW.toISOString()]);
+    sqlite.run("INSERT INTO user_plans (user_id, plan, source, started_at, updated_at) VALUES ('owner', 'pro', 'admin', ?, ?)", [NOW.toISOString(), NOW.toISOString()]);
+    await saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW);
+    const queued: string[] = [];
+    expect(await askForStrongMatches(env, [...jobs, { jobId: "j4", listing: listing("Software Engineer, New Grad") }], NOW, fakeQueue(queued))).toBe(2);
+    expect(queued.sort()).toEqual(["owner:j1", "owner:j4:check"]);
+    expect(sqlite.query("SELECT job_id, status FROM apply_asks ORDER BY job_id").all()).toEqual([
+      { job_id: "j1", status: "sent" },
+      { job_id: "j4", status: "checking" },
+    ]);
+  });
+
   it("is Pro", async () => {
     const { env } = setup();
     await expect(saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW)).rejects.toMatchObject({ code: "pro_only" });

@@ -240,10 +240,16 @@ async function notYetHandled(db: D1Database, userId: string, jobs: JobFacts[]): 
   return jobs.filter((job) => !done.has(job.id) && !hiddenCompanies.has(job.company_id));
 }
 
-/** Sends it (Apply for me, on Pro) or asks (Ask me). False when it left the job to the normal alert. */
+/**
+ * Sends it (Apply for me, on Pro) or asks (Ask me). False when it left the job
+ * to the normal alert. Only Greenhouse sends on its own: no Ashby send has yet
+ * shown a confirmation (docs/background-apply-2026-12-06.md), so an Ashby match
+ * is asked about instead.
+ */
 async function actOnStrongMatch(env: Env, person: Person, job: JobFacts, now: Date, deps: AskDeps): Promise<boolean> {
   const db = env.DB;
-  const automatic = person.mode === "auto" && (await currentPlan(env, person.user_id, now)).plan === "pro";
+  const automatic = person.mode === "auto" && job.ats_type === "greenhouse"
+    && (await currentPlan(env, person.user_id, now)).plan === "pro";
   if (automatic) {
     let send: ApplySend;
     try {
