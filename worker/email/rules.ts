@@ -14,11 +14,9 @@ export interface Sender {
 export interface EmailContent {
   from: Sender;
   subject: string;
-  /** The sender's date, when known. */
   date: string | null;
   /** Plain text, with HTML converted when there was no text part. */
   text: string;
-  /** Every link target in the email. */
   links: string[];
   /** Calendar invites (.ics) it carried, for an interview's time. */
   calendar?: string[];
@@ -42,7 +40,6 @@ function hostMatches(host: string, domain: string): boolean {
 /** Applicant tracking, scheduling and assessment services. Mail from these is
  * always about a job. */
 export const HIRING_SERVICE_DOMAINS = [
-  // Applicant tracking
   "greenhouse.io", "greenhouse-mail.io", "lever.co", "ashbyhq.com", "myworkday.com",
   "myworkdayjobs.com", "workday.com", "smartrecruiters.com", "smartrecruiters-mail.com",
   "icims.com", "jobvite.com", "taleo.net", "successfactors.com", "successfactors.eu",
@@ -50,9 +47,7 @@ export const HIRING_SERVICE_DOMAINS = [
   "avature.net", "phenompeople.com", "comeet.co", "teamtailor.com", "teamtailor-mail.com",
   "pinpointhq.com", "dover.com", "ycombinator.com", "workatastartup.com", "wellfound.com",
   "jazzhr.com", "breezy.hr", "paylocity.com", "ultipro.com", "oraclecloud.com",
-  // Scheduling
   "goodtime.io", "calendly.com", "modernloop.io", "prelude.co", "paradox.ai", "yello.co",
-  // Assessments and video interviews
   "hackerrank.com", "hackerrankforwork.com", "codesignal.com", "karat.io", "karat.com",
   "coderpad.io", "codility.com", "testgorilla.com", "hirevue.com", "pymetrics.ai",
   "harver.com", "criteriacorp.com", "mettl.com", "imocha.io",

@@ -88,7 +88,6 @@ function dayFromNow(now: Date, days: number, zone: string) {
   return { year: local.year, month: local.month, day: local.day };
 }
 
-/** Removes everything a test run made for this person. */
 export async function clearTestEmails(env: Env, userId: string): Promise<number> {
   const emails = await env.DB.prepare(
     "SELECT id, application_id FROM inbound_emails WHERE user_id = ? AND sender_address = ?"
@@ -170,7 +169,6 @@ export async function sendTestEmails(env: Env, userId: string, now = new Date())
       `Hi,\n\nThank you for applying for the ${job.title} role at ${company.name}. We've received your application and our team will review it.\n\n${job.url}\n\n${company.name} Recruiting`);
   }
 
-  // Job A: an assessment with a deadline 4 days out, then an interview in 2 days.
   const deadline = dayFromNow(now, 4, zone);
   const deadlineText = label
     ? `${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zone }).format(zonedTime(deadline.year, deadline.month, deadline.day, 12, zone))} at 11:59 PM ${label}`
@@ -186,7 +184,6 @@ export async function sendTestEmails(env: Env, userId: string, now = new Date())
   await deliver(from, `Interview confirmed: ${a.title} at ${company.name}`,
     `Hi,\n\nYour interview for the ${a.title} role has been scheduled. The calendar invite has the details.\n\n${a.url}`, ics);
 
-  // Job B: an offer.
   await deliver(from, `Your offer from ${company.name}`,
     `Hi,\n\nWe're thrilled to extend you an offer for the ${b.title} role! Your offer letter is attached.\n\n${b.url}`);
 
@@ -194,7 +191,6 @@ export async function sendTestEmails(env: Env, userId: string, now = new Date())
   await deliver(from, `An update on your application to ${company.name}`,
     "Hi,\n\nThank you for your time and interest. Unfortunately, we will not be moving forward with your application.\n\nBest of luck in your search.");
 
-  // A recruiter's reply to a test outreach thread.
   const stamp = now.toISOString();
   const contactId = crypto.randomUUID();
   const threadId = crypto.randomUUID();

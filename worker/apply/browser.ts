@@ -11,7 +11,6 @@ export interface OpenedPage extends FormPage {
   status: number | null;
   blocked: boolean;
   sessionId: string;
-  /** Ends the browser. */
   close(): Promise<void>;
   /** Lets go but keeps the browser, to come back with the session id. */
   detach(): void;

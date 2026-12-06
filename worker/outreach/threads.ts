@@ -402,7 +402,6 @@ export async function closeThread(
   return (await loadThread(db, userId, threadId))!;
 }
 
-/** Throws away a thread that never sent anything. */
 export async function discardDraftThread(db: D1Database, userId: string, threadId: string): Promise<void> {
   const thread = await loadThread(db, userId, threadId);
   if (!thread) throw new OutreachError("Thread not found", 404, "not_found");

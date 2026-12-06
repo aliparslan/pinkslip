@@ -99,8 +99,6 @@ async function eventForAdmin(db: D1Database, id: string) {
   return row ? { ...serializeEvent(row), reminders: row.reminders } : null;
 }
 
-// ─── Admin ───────────────────────────────────────────────────────────────────
-
 /** Upcoming events and the last two weeks', with how many asked to be reminded. */
 events.get("/", requireAdmin, async (c) => {
   const rows = await c.env.DB.prepare(
@@ -163,8 +161,6 @@ events.delete("/:id", requireAdmin, async (c) => {
   await c.env.DB.prepare("DELETE FROM company_events WHERE id = ?").bind(c.req.param("id")).run();
   return c.body(null, 204);
 });
-
-// ─── Everyone ────────────────────────────────────────────────────────────────
 
 events.get("/:id", async (c) => {
   const event = await getEvent(c.env.DB, c.req.param("id"), c.get("userId"));

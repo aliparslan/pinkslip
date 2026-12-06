@@ -487,7 +487,6 @@ jobs.get("/", async (c) => {
     );
     bindings.push(userId, userId);
   }
-  // dismissed=all → no filter
 
   // `posted=undated` isolates postings from boards that publish no date. Those
   // are overwhelmingly startup roles, which stay listed only while genuinely
@@ -685,7 +684,6 @@ async function backfillJobContent(
   }
   vals.push(job.id);
   await db.prepare(`UPDATE jobs SET ${sets.join(", ")} WHERE id = ?`).bind(...vals).run();
-  // Re-evaluate binary eligibility after content changes.
   await rematchJobForMatchedUsers(db, job.id, viewerUserId);
 }
 

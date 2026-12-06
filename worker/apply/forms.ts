@@ -33,8 +33,6 @@ function field(
   return { id, label: text, type, required, options, section: sectionFor(key, voluntary), key };
 }
 
-// ─── Greenhouse ──────────────────────────────────────────────────────────────
-
 interface GreenhouseQuestion {
   label: string;
   required: boolean;
@@ -99,8 +97,6 @@ export function normalizeGreenhouseForm(payload: GreenhouseJobPayload): Applicat
   }
   return { ats: "greenhouse", fields };
 }
-
-// ─── Ashby ───────────────────────────────────────────────────────────────────
 
 interface AshbyFieldEntry {
   isRequired: boolean;
@@ -171,8 +167,6 @@ const ASHBY_QUERY = `query ApiJobPosting($organizationHostedJobsPageName: String
     surveyForms { sections { fieldEntries { field isRequired descriptionHtml } } }
   }
 }`;
-
-// ─── Fetching ────────────────────────────────────────────────────────────────
 
 export interface FormSource {
   ats: string;

@@ -235,7 +235,6 @@ export async function reserveTailorProviderAttempt(args: {
     : { ok: false, resets_at: nextUtcDay() };
 }
 
-/** Record provider work that did not produce a usable result. */
 export async function failAppTailorUsage(args: {
   db: D1Database;
   usageId: string;

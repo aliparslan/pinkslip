@@ -54,7 +54,6 @@ interface SendRow {
   confirmation_url: string | null;
   browser_session: string | null;
   ledger_id: string | null;
-  /** How far the fill has got (migration 0105). */
   fill_done: number | null;
   fill_total: number | null;
   /** The send whose open browser this one carries on in (migration 0106). */
@@ -67,8 +66,6 @@ interface SendRow {
   created_at: string;
   finished_at: string | null;
 }
-
-// ─── Queueing ────────────────────────────────────────────────────────────────
 
 interface JobForSend extends Pick<CompanyRow, "ats_type" | "source_type" | "ats_slug"> {
   id: string;
@@ -245,8 +242,6 @@ export function carrySources(sent: SentAnswer[], before: SentAnswer[]): SentAnsw
   const labels = new Set(carried.map((answer) => answer.label));
   return [...carried, ...before.filter((answer) => !labels.has(answer.label) && /\.pdf$/i.test(answer.value))];
 }
-
-// ─── Running ─────────────────────────────────────────────────────────────────
 
 export type SendStepResult = { outcome: ApplySendStatus; session_id?: string };
 
@@ -434,14 +429,11 @@ export async function runSend(env: Env, sendId: string, deps: SendDeps = default
   const resume = await loadResume(env.RESUME_BUCKET!, row.user_id, person?.resume_name || person?.name || "");
   if (!resume) return finish(env, row, "needs_you", { detail: "Upload the resume for sends first." }, deps.now());
 
-  // Carry on in the form the send before left open (Check first, a stop on
-  // questions), or start over when it's gone.
   const before = row.continued_from ? await loadRow(env.DB, row.continued_from) : null;
   const kept = row.continued_from && row.browser_session
     ? await deps.reconnect(env.BROWSER!, row.browser_session, row.url).catch(() => null) : null;
   const page = kept ?? await deps.open(env.BROWSER!, row.url);
   let keepBrowser = false;
-  /** Leaves the filled form open for the next send of the job. */
   const keepOpen = () => {
     keepBrowser = true;
     page.detach();
@@ -605,9 +597,6 @@ export async function failSend(env: Env, sendId: string, message: string, now = 
   return finish(env, row, "failed", { detail: "Something went wrong before anything was sent." }, now);
 }
 
-// ─── Stopping ────────────────────────────────────────────────────────────────
-
-/** Still filling or waiting on the person: a send that can be stopped. */
 const STOPPABLE: ReadonlySet<ApplySendStatus> = new Set(["queued", "running", "code_needed", "needs_you", "blocked", "ready"]);
 const UNDER_WAY: ReadonlySet<ApplySendStatus> = new Set(["queued", "running", "code_needed"]);
 
@@ -646,8 +635,6 @@ export async function stopSend(env: Env, userId: string, sendId: string, deps: S
   await skipCodePush(env.DB, row);
   return describeSend(env.DB, after);
 }
-
-// ─── Codes ───────────────────────────────────────────────────────────────────
 
 /** The longest a queue of applications to one company could be held. */
 const IN_LINE_FOR_MS = 20 * 60_000;
@@ -756,8 +743,6 @@ export function greenhouseCode(text: string, subject = ""): string | null {
   return null;
 }
 
-// ─── Answering what a send stopped on ────────────────────────────────────────
-
 /**
  * The person answers the questions a send stopped on. The answers go into
  * their answers bank (where every later form finds them), and the send starts
@@ -828,8 +813,6 @@ export async function sendWaiting(
   }
   return { started, failed };
 }
-
-// ─── Reading ─────────────────────────────────────────────────────────────────
 
 function parseList<T>(json: string | null): T[] {
   if (!json) return [];

@@ -48,8 +48,6 @@ export class AskError extends Error {
   }
 }
 
-// ─── Settings and Pause ──────────────────────────────────────────────────────
-
 export async function loadAutoApplySettings(env: Env, userId: string, now = new Date()): Promise<AutoApplySettings> {
   const [row, { plan }] = await Promise.all([
     env.DB.prepare("SELECT mode, paused_until FROM auto_apply_settings WHERE user_id = ?")
@@ -106,8 +104,6 @@ async function stopQueuedAutomaticSends(env: Env, userId: string, now: Date) {
     if ((stopped.meta?.changes ?? 0) > 0 && send.ledger_id) await releaseAllowance(env.DB, send.ledger_id, now);
   }
 }
-
-// ─── Strong matches ──────────────────────────────────────────────────────────
 
 /**
  * A strong match clears the new-job alert's bar and more: the role matched
@@ -314,8 +310,6 @@ async function recordAsk(
   ).bind(crypto.randomUUID(), userId, jobId, status, fields.sendId ?? null, fields.notifyAt?.toISOString() ?? null, at, status === "sent" ? at : null).run();
   return (result.meta?.changes ?? 0) > 0;
 }
-
-// ─── The push's buttons ──────────────────────────────────────────────────────
 
 /**
  * Apply starts the send, as Apply on the job's page does (its refusals, such

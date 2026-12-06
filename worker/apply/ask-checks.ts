@@ -98,7 +98,6 @@ export async function concludeAskCheck(
     time_zone: string | null; title: string; closed_at: string | null; company: string;
     mode: string | null; paused_until: string | null; applied: number;
   }>();
-  // Still wanted: open, not applied meanwhile, auto-apply on and not paused.
   const stillWanted = facts !== null && !facts.closed_at && !facts.applied && facts.mode !== "off"
     && !(facts.paused_until && facts.paused_until > at);
   if (!facts || !stillWanted || !checkPassed(status, needs)) {
