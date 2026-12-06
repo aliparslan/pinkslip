@@ -64,3 +64,20 @@ describe("what the page says after Submit", () => {
     expect(await submitForm()).toMatchObject({ status: "invalid", errors: ["We couldn't submit your application."] });
   });
 });
+
+describe("which button Submit presses", () => {
+  test("presses the button that says it sends, not Ashby's earlier Upload file (2026-12-06)", async () => {
+    const clicked: string[] = [];
+    const button = (label: string) => ({ type: "submit", offsetParent: {}, textContent: label, value: "", click() { clicked.push(label); } });
+    const buttons = [button("Upload file"), button("Upload File"), button("Submit Application")];
+    const globals = globalThis as unknown as Record<string, unknown>;
+    globals.location = { href: "https://jobs.ashbyhq.com/acme/1/application" };
+    globals.document = {
+      body: { get innerText() { return ""; }, querySelectorAll: () => buttons },
+      querySelector: (selector: string) => (selector === SUCCESS && clicked.length > 0 ? { textContent: "" } : null),
+      querySelectorAll: () => [],
+    };
+    expect((await submitForm()).status).toBe("submitted");
+    expect(clicked).toEqual(["Submit Application"]);
+  });
+});

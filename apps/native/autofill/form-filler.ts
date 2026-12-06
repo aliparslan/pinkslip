@@ -401,11 +401,13 @@ export async function submitForm(): Promise<SubmitReport> {
   const text = (element: Element | null | undefined) => (element?.textContent ?? "").replace(/\s+/g, " ").trim();
 
   const scope = document.querySelector("form") ?? document.body;
-  const button = [...scope.querySelectorAll<HTMLElement>("button, input[type=submit]")]
-    .filter(shown)
-    .find((candidate) =>
-      (candidate as HTMLButtonElement).type === "submit"
-      || /^(submit|submit application|apply|apply now|send application)$/i.test(text(candidate) || (candidate as HTMLInputElement).value || ""));
+  const candidates = [...scope.querySelectorAll<HTMLElement>("button, input[type=submit]")].filter(shown);
+  const label = (candidate: HTMLElement) => text(candidate) || (candidate as HTMLInputElement).value || "";
+  // The button that says it sends, first: Ashby has no <form>, and its first
+  // submit-type button is the resume's "Upload file", which is what every
+  // Ashby Submit pressed until 2026-12-06.
+  const button = candidates.find((candidate) => /^(submit|submit application|apply|apply now|send application)$/i.test(label(candidate)))
+    ?? candidates.find((candidate) => (candidate as HTMLButtonElement).type === "submit" && !/upload|attach|browse|replace|remove/i.test(label(candidate)));
   if (!button) return { status: "no_button", errors: [], url: location.href };
 
   const startUrl = location.href;
