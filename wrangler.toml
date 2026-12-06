@@ -157,8 +157,8 @@ AUTO_APPLY_SEND = "admin"
 AUTO_APPLY_READBACK = "hold"
 # Jev answering a send's required choice questions from the person's own
 # facts, at 0.9, never legal, status, experience or non-compete ones
-# (docs/background-apply-2026-12-06.md). Off until the owner turns it on.
-AUTO_APPLY_JEV_REQUIRED = ""
+# (docs/background-apply-2026-12-06.md). On since 2026-12-06 (owner).
+AUTO_APPLY_JEV_REQUIRED = "on"
 # Support Pinkslip (tips; docs/support-pinkslip-2026-10-22.md): on for
 # everyone since 2026-10-24 (owner: "turn tips on"); the iPhone app shows the
 # row on US devices only. The Stripe Payment Links are public, named
