@@ -6,7 +6,7 @@ import {
   DEGREE_OPTIONS, formatDegree, formatResumeDate, hasResumeContent,
 } from "@pinkslip/core/resume-fields";
 import { createEmptyResumeProfile, normalizeResumeProfile, type DegreeType } from "@pinkslip/domain/resume-profile";
-import { useApi, useResumeProfile, useSaveResume } from "@pinkslip/data";
+import { useApi, useResumeProfile, useSaveResume, useSyncSendResume } from "@pinkslip/data";
 import {
   Alert, AlertDialog, Button as KitButton, Dialog, Field, SaveStatus, Select, Stack, Text,
   toast, UNDO_TOAST_DURATION,
@@ -282,6 +282,7 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
   const [dragging, setDragging] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const save = useSaveResume();
+  const sendResume = useSyncSendResume();
   // The PDF kept on this device for applications, if one was imported.
   useEffect(() => { void loadResumeFile().then((file) => setFileName(file?.name ?? null)); }, [pending]);
   const { contact } = profile;
@@ -400,7 +401,9 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
           <KitButton variant="primary" onClick={() => {
             onImported(applyImport(profile, pending.result.profile, normalizeResumeProfile));
             // Kept on this device so applications can attach it.
-            void saveResumeFile(pending.file).catch(() => undefined);
+            void saveResumeFile(pending.file)
+              .then(async () => sendResume.replace(await pending.file.arrayBuffer(), pending.file.name || "resume.pdf"))
+              .catch(() => toast.error("Couldn't keep the PDF for applications."));
             setPending(null);
             toast.success("Resume imported");
           }}>Use this resume</KitButton>
@@ -415,6 +418,7 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
         onSuccess: (saved) => {
           onCleared(normalizeResumeProfile(saved.data));
           void clearResumeFile();
+          void sendResume.clear().catch(() => toast.error("Couldn't remove the PDF from applications. Try again."));
           setClearing(false);
           toast.success("Resume cleared");
         },

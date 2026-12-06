@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, CaretLeft, Check, UploadSimple } from "@phosphor-icons/react";
 import { normalizeSearchProfile, ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { normalizeResumeProfile } from "@pinkslip/domain/resume-profile";
-import { useApi, usePreferences, useSaveResume, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
+import { useApi, usePreferences, useSaveResume, useSyncSendResume, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
 import { Alert, Button, IconButton, Progress, Stack, Text, toast } from "../../kit";
 import { enablePush, readPushStatus, type PushStatus } from "../alerts/push";
 import { MetroField, RoleField, StageField, WorkFields } from "../preferences/ProfileFields";
@@ -37,6 +37,7 @@ function Steps({ initial }: { initial: Profile }) {
   const [push, setPush] = useState<PushStatus | "error" | null>(null);
   const [enabling, setEnabling] = useState(false);
   const saveResume = useSaveResume();
+  const sendResume = useSyncSendResume();
   const fileInput = useRef<HTMLInputElement>(null);
   const [resume, setResume] = useState<{ state: "idle" | "importing" } | { state: "done"; summary: string } | { state: "error"; message: string }>({ state: "idle" });
   const heading = useRef<HTMLHeadingElement>(null);
@@ -96,7 +97,7 @@ function Steps({ initial }: { initial: Profile }) {
       const imported = await importResume(api, file);
       const current = normalizeResumeProfile((await api.profile.get()).data);
       await saveResume.mutateAsync(applyImport(current, imported.profile, normalizeResumeProfile));
-      void saveResumeFile(file).catch(() => undefined);
+      void saveResumeFile(file).then(async () => sendResume.replace(await file.arrayBuffer(), file.name || "resume.pdf")).catch(() => undefined);
       setResume({ state: "done", summary: importSummary(imported.profile) || "Contact details" });
     } catch (error) {
       setResume({ state: "error", message: error instanceof ResumeImportFailure ? error.message : "Couldn’t import that resume. Try again." });

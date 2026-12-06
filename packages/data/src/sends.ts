@@ -160,17 +160,49 @@ export function useSendCode() {
   });
 }
 
+function fetchSendResume(api: ReturnType<typeof useApi>) {
+  return api.apply.sendResume().catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  });
+}
+
 /** The resume sends upload; null until there is one. */
 export function useSendResume(enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: queryKeys.personal.sendResume(),
-    queryFn: () => api.apply.sendResume().catch((error: unknown) => {
-      if (error instanceof ApiError && error.status === 404) return null;
-      throw error;
-    }),
+    queryFn: () => fetchSendResume(api),
     enabled,
   });
+}
+
+/**
+ * Keeps the server's copy of the resume in step with the person's own PDF.
+ * A send uploads the PDF only when the server has none, so without this a
+ * newer import would never reach sends. `replace` uploads a newly imported
+ * PDF when the server holds an older one (with none, the next send uploads
+ * it); `clear` removes the server's copy with the resume. Both do nothing
+ * for an account without sends, and throw when the server can't be reached.
+ */
+export function useSyncSendResume() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const enabled = Boolean(useSession().data?.me?.features?.auto_apply_send_enabled);
+  const key = queryKeys.personal.sendResume();
+  return {
+    replace: async (pdf: Blob | ArrayBuffer, name: string): Promise<void> => {
+      if (!enabled) return;
+      const current = await queryClient.fetchQuery({ queryKey: key, queryFn: () => fetchSendResume(api) });
+      if (!current) return;
+      queryClient.setQueryData(key, await api.apply.uploadSendResume(pdf, name));
+    },
+    clear: async (): Promise<void> => {
+      if (!enabled) return;
+      await api.apply.deleteSendResume();
+      queryClient.setQueryData(key, null);
+    },
+  };
 }
 
 export function useUploadSendResume() {

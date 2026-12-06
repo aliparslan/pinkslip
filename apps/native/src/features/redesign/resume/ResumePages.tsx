@@ -1,7 +1,9 @@
 import type { DegreeType, ResumeProfile } from "@pinkslip/core/api";
 import { formatResumeDate, hasResumeContent, monthInputValue } from "@pinkslip/core/resume-fields";
+import { useSyncSendResume } from "@pinkslip/data";
 import { createEmptyResumeProfile, normalizeResumeProfile, type OptionalSectionKind } from "@pinkslip/domain/resume-profile";
 import * as Crypto from "expo-crypto";
+import { File } from "expo-file-system";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Pressable, TextInput, View } from "react-native";
@@ -62,6 +64,7 @@ export function ResumePage() {
 function ResumeOverview({ profile }: { profile: ResumeProfile }) {
   const draft = useResumeDraft();
   const file = useLocalResumeFile();
+  const sendResume = useSyncSendResume();
   const importResume = useImportResume();
   const { signedIn } = useSessionAccess();
   const [step, setStep] = useState<ImportStep | null>(null);
@@ -104,7 +107,11 @@ function ResumeOverview({ profile }: { profile: ResumeProfile }) {
   };
   const clear = () => Alert.alert("Clear your resume?", "This removes every section. Applications you've sent keep theirs.", [
     { text: "Cancel", style: "cancel" },
-    { text: "Clear resume", style: "destructive", onPress: () => { draft.replace(createEmptyResumeProfile()); clearResumeFile(); } },
+    { text: "Clear resume", style: "destructive", onPress: () => {
+      draft.replace(createEmptyResumeProfile());
+      clearResumeFile();
+      void sendResume.clear().catch(() => toast.error("Couldn't remove the PDF from applications. Try again."));
+    } },
   ]);
 
   // With nothing in it yet, importing is the fast way in, so it comes first.
@@ -134,7 +141,9 @@ function ResumeOverview({ profile }: { profile: ResumeProfile }) {
     {empty ? null : <DangerRow label="Clear resume" onPress={clear} />}
     <ImportSheet step={step} found={found} finished={finished} onClosed={() => { cancel.current?.abort(); setStep(null); setFound(null); }} onUse={(accepted) => {
       draft.replace(withImport(profile, accepted.profile));
-      void keepResumeFile(accepted.sourceFile).then(() => undefined, () => toast.error("Couldn't keep the PDF for applications."));
+      void keepResumeFile(accepted.sourceFile)
+        .then(async (kept) => sendResume.replace(await new File(kept.uri).arrayBuffer(), kept.name))
+        .catch(() => toast.error("Couldn't keep the PDF for applications."));
     }} />
   </YouPage>;
 }
