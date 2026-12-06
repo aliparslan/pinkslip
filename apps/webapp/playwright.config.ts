@@ -11,6 +11,9 @@ export default defineConfig({
   // The screenshot baselines are drawn on macOS and can't match Linux's
   // font rendering; CI runs those tests for their behaviour only.
   ignoreSnapshots: Boolean(process.env.CI),
+  // The dev server serves ~500 module files one by one; a 2-core CI runner
+  // takes about 5s before a page's first API call, so waits get more room.
+  ...(process.env.CI ? { timeout: 60_000, expect: { timeout: 15_000 } } : {}),
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "retain-on-failure",
