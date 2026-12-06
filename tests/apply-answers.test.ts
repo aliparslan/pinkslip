@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { createEmptyResumeProfile, type ResumeProfile } from "../shared/resume-profile";
 import type { FormControl } from "../shared/application-form";
 import {
+  answersByTopic,
+  answerTopic,
   describeCommonAnswer,
   effectiveAuthorization,
   staleAuthorizationKeys,
@@ -235,6 +237,36 @@ describe("up-front answer rules", () => {
     expect(validCommonAnswer("start_date", "2027-06-01")).toBe("2027-06-01");
     expect(validCommonAnswer("start_date", "Immediately")).toBe("Immediately");
     expect(validCommonAnswer("pronouns", "  ")).toBeNull();
+  });
+
+  it("groups answers from forms by what they ask, as saved on real forms", () => {
+    const topic = (label: string, value = "Yes") => answerTopic({ label, value });
+    expect(topic("Are you a US Citizen or Lawful Permanent Resident?*")).toBe("Work status");
+    expect(topic("US Export Control laws 2026: Do you hold an ADDITIONAL citizenship, nationality, or permanent residence?")).toBe("Work status");
+    expect(topic("Have you held H-1B status, or had an H-1B petition approved on your behalf?")).toBe("Work status");
+    expect(topic("If offered employment by Amazon, would you be legally eligible to begin employment immediately?")).toBe("Work status");
+    expect(topic("What are your salary requirements?")).toBe("Start and pay");
+    expect(topic("Are you able to work from our San Francisco office three days per week?")).toBe("Office and location");
+    expect(topic("Where do you plan on working from (for payroll tax purposes)?")).toBe("Office and location");
+    expect(topic("Do you possess 3 years experience with API design and data modeling?")).toBe("Experience");
+    expect(topic("Have you previously been employed by Amazon or any Amazon subsidiary?")).toBe("Experience");
+    expect(topic("Are you subject to a non-competition agreement?")).toBe("Experience");
+    expect(topic("GPA (Undergraduate)")).toBe("Education");
+    expect(topic("What is your military status?")).toBe("About you");
+    expect(topic("Why do you want to work at Discord?", "x".repeat(300))).toBe("Written answers");
+    expect(topic("Are you comfortable completing a live coding interview without AI assistance?")).toBe("Experience");
+    expect(topic("Anything else?")).toBe("Other questions");
+  });
+
+  it("lists topics in page order, newest answer first in each", () => {
+    const answer = (label: string, updated_at: string) => ({ label, value: "Yes", updated_at });
+    const grouped = answersByTopic([
+      answer("GPA", "2026-11-01"), answer("Do you need sponsorship?", "2026-11-02"), answer("Are you a US citizen?", "2026-11-05"),
+    ]);
+    expect(grouped.map((group) => [group.topic, group.answers.map((item) => item.label)])).toEqual([
+      ["Work status", ["Are you a US citizen?", "Do you need sponsorship?"]],
+      ["Education", ["GPA"]],
+    ]);
   });
 
   it("keeps work status to its choices, and says each as a plain fact", () => {

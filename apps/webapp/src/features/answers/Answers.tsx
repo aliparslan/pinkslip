@@ -3,7 +3,7 @@ import { ClipboardText, Trash, X } from "@phosphor-icons/react";
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
 import {
-  CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
+  answersByTopic, CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
   staleAuthorizationKeys,
 } from "@pinkslip/domain/application-answers";
 import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
@@ -16,6 +16,8 @@ import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Answers.module.css";
 
 const HYBRID_DAYS = ["1", "2", "3", "4"] as const;
+/** A topic longer than this shows this many, then Show all. */
+const TOPIC_PREVIEW = 5;
 const optionsOf = (options: Record<string, string>) => Object.entries(options).map(([value, label]) => ({ value, label }));
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -57,6 +59,7 @@ function AnswerBank() {
   const [hybridOpen, setHybridOpen] = useState(false);
   const [pronounOther, setPronounOther] = useState(false);
   const [countriesOpen, setCountriesOpen] = useState(false);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [editing, setEditing] = useState<string | null>(null);
 
   if (answers.isPending) return <PageLoading label="Loading answers" />;
@@ -189,9 +192,14 @@ function AnswerBank() {
       </Question>
     </SettingsGroup>
 
-    <SettingsGroup title="Remembered" list={remembered.length > 0}>
-      {remembered.length === 0 && <SettingsRow label="Answers from your applications show up here." />}
-      {remembered.map((answer) => <SettingsRow key={answer.key} as="li" label={answer.label || "Untitled question"}
+    {remembered.length === 0 && <SettingsGroup title="Remembered">
+      <SettingsRow label="Answers from your applications show up here." />
+    </SettingsGroup>}
+    {answersByTopic(remembered).map(({ topic, answers: asked }) => {
+      const all = expanded.has(topic) || asked.length <= TOPIC_PREVIEW + 1;
+      return <SettingsGroup key={topic} title={topic} list
+        action={all ? undefined : <Button size="small" onClick={() => setExpanded((now) => new Set(now).add(topic))}>{`Show all ${asked.length}`}</Button>}>
+      {(all ? asked : asked.slice(0, TOPIC_PREVIEW)).map((answer) => <SettingsRow key={answer.key} as="li" label={answer.label || "Untitled question"}
         detail={editing === answer.key ? undefined : truncate(display(answer.value))}
         below={editing === answer.key
           ? <AnswerEditor answer={answer} onSave={(value) => save(answer.key, value)} onDone={() => setEditing(null)} />
@@ -200,7 +208,8 @@ function AnswerBank() {
           onClick={() => setEditing(editing === answer.key ? null : answer.key)}>{editing === answer.key ? "Done" : "Edit"}</Button>
         <IconButton look="quiet" icon={Trash} label={`Delete answer to ${answer.label || "this question"}`} onClick={() => remove(answer)} />
       </SettingsRow>)}
-    </SettingsGroup>
+      </SettingsGroup>;
+    })}
   </SettingsPage>;
 }
 

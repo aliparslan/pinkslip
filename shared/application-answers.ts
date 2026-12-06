@@ -162,3 +162,42 @@ export function effectiveAuthorization(
   if (saved === "no") return "authorized";
   return preference;
 }
+
+/** The Answers page's groups for answers given on forms, in page order. */
+export const ANSWER_TOPICS = [
+  "Work status", "Start and pay", "Office and location", "Experience", "Education", "Why this company", "About you", "Consents",
+  "Written answers", "Other questions",
+] as const;
+export type AnswerTopic = (typeof ANSWER_TOPICS)[number];
+
+/** A written answer this long reads as an essay, whatever the question. */
+const WRITTEN_LENGTH = 120;
+/** Checked in this order: "Are you authorized to work where you live?" is work status, not location. */
+const TOPIC_RULES: Array<[AnswerTopic, RegExp]> = [
+  ["Work status", /citizen|permanent resident|sponsor|authori[sz]|\bvisa\b|h-?1b|immigration|export control|nationality|clearance|government|public official|legally eligible|eligible to (work|begin)|work permit/i],
+  ["Consents", /opt[- ]?in|talent community|newsletter|share my resume|receive (whatsapp |text |sms )?messages|marketing/i],
+  ["Why this company", /^why\b|why (are you|do you want)|interested in (working|joining)|excites you|great fit|impression of/i],
+  ["Experience", /start date (month|year)|end date (month|year)/i],
+  ["Start and pay", /\bstart\b|notice period|available to|salary|compensation|\bpay\b/i],
+  ["Office and location", /office|onsite|on-site|in-person|in person|hybrid|remote|relocat|located|location|reside|live in|based in|payroll|commut|work (out )?of|intend to work|working in|^country$|postal|zip|address/i],
+  ["Experience", /experience|employ|worked (for|at|with|embedded)|company|\btitle\b|non-?compet|agreement|restriction|interview|applied (to|for)|years of|products?\b|on-call/i],
+  ["Education", /school|university|college|degree|\bgpa\b|graduat|major|enrolled|student|\b(sat|act|gre) score|coursework|education|discipline/i],
+  ["About you", /name|pronoun|e-?mail|phone|linkedin|github|website|portfolio|hear about|heard about|referr|military|veteran|service member|language|accommodation|discover|learn(ed)? about|know anyone/i],
+];
+
+/** Where an answer given on a form sits on the Answers page. Display only:
+ * nothing is filled from it. */
+export function answerTopic(answer: { label: string; value: ApplicationAnswerValue }): AnswerTopic {
+  if (typeof answer.value === "string" && answer.value.length > WRITTEN_LENGTH) return "Written answers";
+  return TOPIC_RULES.find(([, pattern]) => pattern.test(answer.label))?.[0] ?? "Other questions";
+}
+
+/** Answers given on forms, grouped by topic in page order, newest first in each. */
+export function answersByTopic<T extends Pick<SavedApplicationAnswer, "label" | "value" | "updated_at">>(answers: readonly T[]): Array<{ topic: AnswerTopic; answers: T[] }> {
+  const groups = new Map<AnswerTopic, T[]>();
+  for (const answer of [...answers].sort((a, b) => b.updated_at.localeCompare(a.updated_at))) {
+    const topic = answerTopic(answer);
+    groups.set(topic, [...(groups.get(topic) ?? []), answer]);
+  }
+  return ANSWER_TOPICS.flatMap((topic) => (groups.has(topic) ? [{ topic, answers: groups.get(topic)! }] : []));
+}

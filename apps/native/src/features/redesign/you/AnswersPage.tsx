@@ -1,7 +1,7 @@
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
 import {
-  CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
+  answersByTopic, CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
   staleAuthorizationKeys,
 } from "@pinkslip/domain/application-answers";
 import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
@@ -38,6 +38,8 @@ export interface AnswersViewProps {
 
 const OFFICE: Record<string, string> = { "0": "Remote only", "1": "Up to 1 day", "2": "Up to 2 days", "3": "Up to 3 days", "4": "Up to 4 days", "5": "Any" };
 const STARTS = ["Immediately", "In two weeks", "In a month", "After graduation"];
+/** A topic longer than this shows this many, then Show all. */
+const TOPIC_PREVIEW = 5;
 const SPONSORSHIP: Record<WorkAuthorization, string> = { authorized: "Not needed", sponsorship: "Needed", not_sure: "Not sure" };
 
 function shown(value: ApplicationAnswerValue): string {
@@ -48,10 +50,14 @@ function shown(value: ApplicationAnswerValue): string {
   return value;
 }
 
+/** An answer short enough to sit at the end of its row. */
+const brief = (value: ApplicationAnswerValue) => { const text = shown(value); return text.length <= 16 ? text : undefined; };
+
 export function AnswersView({ answers, sponsorship, resumeGraduation, actions }: AnswersViewProps) {
   const [graduationOpen, setGraduationOpen] = useState(false);
   const [salary, setSalary] = useState(false);
   const [written, setWritten] = useState<SavedApplicationAnswer | null>(null);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const text = (key: string) => { const value = answers.find((answer) => answer.key === key)?.value; return typeof value === "string" ? value : ""; };
   const failed = () => toast.error("Couldn't save that answer. Try again.");
   const save = (key: string, value: ApplicationAnswerValue) => void actions.save(key, value).catch(failed);
@@ -124,9 +130,16 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
   return <YouPage title="Answers">
     {open.length > 0 ? <Group label="Asked often, not answered" count={open.length}>{open.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
     {done.length > 0 ? <Group label="Answered" count={done.length}>{done.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
-    {fromForms.length > 0 ? <Group label="From your applications" count={fromForms.length}>
-      {fromForms.map((answer) => <LinkRow key={answer.key} label={answer.label || "A question"} onPress={() => setWritten(answer)} />)}
-    </Group> : null}
+    {answersByTopic(fromForms).map(({ topic, answers: asked }) => {
+      const all = expanded.has(topic) || asked.length <= TOPIC_PREVIEW + 1;
+      return <Group key={topic} label={topic} count={asked.length}>
+        {[
+          ...(all ? asked : asked.slice(0, TOPIC_PREVIEW)).map((answer) =>
+            <LinkRow key={answer.key} label={answer.label || "A question"} value={brief(answer.value)} onPress={() => setWritten(answer)} />),
+          ...(all ? [] : [<LinkRow key="all" label={`Show all ${asked.length}`} onPress={() => setExpanded((now) => new Set(now).add(topic))} />]),
+        ]}
+      </Group>;
+    })}
     <SalarySheet open={salary} value={text("salary")} onClosed={() => setSalary(false)}
       onSave={(value) => save("salary", value)} onLeave={() => clear("salary")} />
     <WrittenSheet answer={written} onClosed={() => setWritten(null)}
