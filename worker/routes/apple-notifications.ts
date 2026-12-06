@@ -25,6 +25,10 @@ notifications.post("/", async (c) => {
   if (payload.data?.bundleId && payload.data.bundleId !== config.bundleId) return c.json({ ok: true });
   const transaction = payload.data?.signedTransactionInfo ? decodeJwsPayload<AppleTransaction>(payload.data.signedTransactionInfo) : null;
   if (!transaction?.originalTransactionId) return c.json({ ok: true });
+  // Only a subscription Pinkslip already holds, or one bought by an account
+  // that exists, is worth asking Apple about: anyone can post here, and each
+  // post would otherwise cost two App Store calls.
+  if (!await known(c.env.DB, transaction)) return c.json({ ok: true });
   try {
     const result = await syncAppleSubscription(c.env.DB, config, {
       transactionId: transaction.originalTransactionId, prefer: payload.data?.environment,
@@ -37,5 +41,13 @@ notifications.post("/", async (c) => {
     return c.json({ error: "Couldn't reach the App Store." }, 500);
   }
 });
+
+async function known(db: D1Database, transaction: AppleTransaction): Promise<boolean> {
+  const held = await db.prepare("SELECT 1 FROM user_plans WHERE external_id = ?")
+    .bind(transaction.originalTransactionId).first();
+  if (held) return true;
+  const token = transaction.appAccountToken;
+  return Boolean(token && await db.prepare("SELECT 1 FROM users WHERE id = ?").bind(token).first());
+}
 
 export default notifications;

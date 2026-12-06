@@ -195,6 +195,15 @@ describe("the purchase routes", () => {
     });
     expect((await planState(env, userId)).plan).toBe("free");
 
+    // A subscription no account holds or bought costs no App Store call.
+    let asked = 0;
+    globalThis.fetch = (async () => { asked += 1; return new Response("down", { status: 500 }); }) as unknown as typeof fetch;
+    const stranger = transaction({ originalTransactionId: "9999999999", appAccountToken: "no-such-user" });
+    expect((await call(null, "/api/v2/apple/notifications", {
+      signedPayload: jws({ notificationType: "DID_RENEW", data: { signedTransactionInfo: jws(stranger) } }),
+    })).status).toBe(200);
+    expect(asked).toBe(0);
+
     expect((await call(null, "/api/v2/apple/notifications", { signedPayload: jws({ notificationType: "TEST" }) })).status).toBe(200);
     expect((await call(null, "/api/v2/apple/notifications", { signedPayload: "nonsense" })).status).toBe(400);
     globalThis.fetch = (async () => new Response("down", { status: 500 })) as unknown as typeof fetch;
