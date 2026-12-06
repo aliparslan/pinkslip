@@ -11,8 +11,6 @@ async function resumeForUpload(): Promise<ResumeUpload | null> {
   try { return { name: kept.name, base64: await new File(kept.uri).base64() }; } catch { return null; }
 }
 
-/** File access stays in the native adapter; the page/session loop is tested
- * independently of Expo and the Keychain-backed account. */
 export function autoApply(api: ApiClient, browser: ApplicationBrowserSession, options: AutoApplyOptions) {
   return runAutoApply(api, browser, options, resumeForUpload);
 }

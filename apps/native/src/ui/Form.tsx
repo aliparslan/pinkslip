@@ -26,7 +26,6 @@ export function FieldGroup({ label, children }: { label?: string; children: Reac
     {label ? <View style={styles.groupLabel}><Text role="footnote" weight="medium" tone="ink-2">{label}</Text></View> : null}
     <View style={styles.card}>
       {rows.map((row, index) => <Fragment key={index}>
-        {/* A row that folds away takes its line with it. */}
         {index > 0 && isValidElement(row) && row.type === Fold
           ? cloneElement(row as ReactElement<{ lead?: ReactNode }>, { lead: <View style={styles.rule} /> })
           : <>{index > 0 ? <View style={styles.rule} /> : null}{row}</>}
@@ -150,7 +149,6 @@ export function MonthRow({ label, value, onChange, open, onToggle }: {
   const pick = useCallback((nextYear: number, nextMonth: number) => latest.current(`${nextYear}-${String(nextMonth).padStart(2, "0")}`), []);
   const set = pick;
   const toggle = () => {
-    // Opening an empty date starts it at this month.
     if (!open && !match) set(year, month);
     onToggle();
   };

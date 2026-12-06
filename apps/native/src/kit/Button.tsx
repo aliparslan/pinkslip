@@ -44,7 +44,6 @@ export function Button({ variant = "secondary", size = "default", icon: Glyph, i
 
 const styles = StyleSheet.create((theme) => ({
   root: {
-    // Fills the touch target when a row stretches it.
     flexGrow: 1,
     flexDirection: "row",
     alignItems: "center",

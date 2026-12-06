@@ -66,7 +66,6 @@ export function JobRow({ title, company, facts, age, ageStrong, stage, unread: n
   const news = headline === "news";
   const unread = newToYou && !tracker && !news;
   const dot = needsYou;
-  // Jobs' row: the title first, then the company with the facts.
   const titleFirst = !tracker && !news;
   const label = (titleFirst
     ? [unread ? "Unread" : null, needsYou ? "Needs you" : null, title, company, stage ? stageLabels[stage] : null, facts, age]
@@ -75,7 +74,6 @@ export function JobRow({ title, company, facts, age, ageStrong, stage, unread: n
   const weight = unread ? "medium" : "regular";
   // Never flattened: a link's native preview trigger needs exactly one child view.
   const swiping = useContext(SwipingContext);
-  // In a pill swipe row the row's card is the background.
   const inCard = useContext(SwipeCardContext);
   const last = useContext(LastInSection);
   // The highlight waits 150ms, as iOS lists do, and a row being swiped

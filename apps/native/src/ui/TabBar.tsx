@@ -153,7 +153,6 @@ function followersChanged() {
 export function TabBarFollowsTransition() {
   const route = useRoute();
   const navigation = useNavigation();
-  // The tab this page is in, and the page under it, read once.
   const segments = useSegments() as readonly string[];
   const stackTab = useContext(TabName);
   const [tab] = useState(() => stackTab ?? segments[1] ?? "(jobs)");
@@ -465,7 +464,6 @@ export function TabBar({ state, navigation, badges, above, aboveHeight = 0 }: Bo
     placed.current = true;
   }, [selected, launching, x, current]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Search's X goes back to the tab you were on before it.
   const previous = useRef("(jobs)");
   const here = tabs[selected]?.name;
   useEffect(() => {

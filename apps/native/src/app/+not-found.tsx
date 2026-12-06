@@ -6,7 +6,6 @@ import { EmptyState, StampedSlip } from "../ui";
  * opened the app with nothing behind. */
 const toJobs = () => router.dismissTo("/");
 
-/** Back, or Jobs when there's nothing to go back to. */
 const leave = () => (router.canGoBack() ? router.back() : toJobs());
 
 /**

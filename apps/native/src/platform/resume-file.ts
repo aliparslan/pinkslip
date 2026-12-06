@@ -43,7 +43,6 @@ export async function pickPdf(): Promise<{ uri: string; name: string; size: numb
   return asset ? { uri: asset.uri, name: asset.name, size: asset.size ?? new File(asset.uri).size } : null;
 }
 
-/** Copies a picked PDF into the app's documents as the kept resume file. */
 export async function keepResumeFile(source: { uri: string; name: string }): Promise<LocalResumeFile> {
   const target = new File(Paths.document, "resume.pdf");
   if (target.exists) target.delete();
@@ -59,7 +58,6 @@ export function parseResumeFile(api: ApiClient, uri: string): Promise<ResumeImpo
   return api.resumeImport.parse(new File(uri));
 }
 
-/** Removes the kept file (Clear, sign-out, account deletion). */
 export function clearResumeFile() {
   const current = read();
   if (current) {

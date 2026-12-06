@@ -6,7 +6,6 @@ import { TabBarFollowsTransition } from "../../../../ui";
 
 export default function ApplicationScreen() {
   const { applicationId } = useLocalSearchParams<{ applicationId: string }>();
-  // The redesign kit's samples open here too, so they sit exactly where the real page does.
   const sample = redesignKitAvailable ? sampleState(applicationId) : null;
   return <>
     <TabBarFollowsTransition />

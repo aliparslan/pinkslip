@@ -7,6 +7,5 @@ import { redesignKitAvailable } from "../../../../features/redesign/flag";
 export default function AutoApplySampleScreen() {
   const { paused, pro } = useLocalSearchParams<{ paused?: string; pro?: string }>();
   if (!redesignKitAvailable) return <Redirect href="/you" />;
-  // Keyed, so opening another sample over this one starts it fresh.
   return <SampleAutoApplyPage key={`${paused ?? ""}-${pro ?? ""}`} paused={Boolean(paused)} pro={Boolean(pro)} />;
 }

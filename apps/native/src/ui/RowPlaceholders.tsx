@@ -86,7 +86,6 @@ export function RowPlaceholders({ rows = ROWS.length, lines = 3, logo = true, ch
     {ROWS.slice(0, rows).map((bars, index) => <View key={index} style={[styles.row, lines < 3 && styles.short, lines === 1 && styles.single, !logo && styles.bare]}>
       {logo ? <View style={styles.logoSlot}><View style={styles.logo} /></View> : null}
       <View style={[styles.bars, lines === 1 && styles.barsSingle]}>
-        {/* One line is a name (the short bar); two are a title and its facts. */}
         {(lines === 1 ? bars.slice(0, 1) : bars.slice(3 - lines)).map((width, bar) => <View key={bar} style={[styles.bar, { width }]} />)}
       </View>
     </View>)}
@@ -145,7 +144,6 @@ const styles = StyleSheet.create((theme) => ({
   card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   setting: { height: 50, justifyContent: "center" },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
-  // The description's long-text lines, a bar centred in each.
   prose: { gap: theme.ui.space["3"] },
   paragraph: {},
   line: { height: theme.ui.type.longText.line, justifyContent: "center" },

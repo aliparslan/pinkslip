@@ -61,7 +61,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: theme.ui.size.gutter,
   },
   actions: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["2"] },
-  // Clear of a button on either side, centred on the screen.
   title: {
     position: "absolute", left: theme.ui.size.gutter + theme.ui.size.iconButton + theme.ui.space["2"],
     right: theme.ui.size.gutter + theme.ui.size.iconButton + theme.ui.space["2"],

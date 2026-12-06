@@ -80,7 +80,6 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
   // Lists reuse rows, and an Image keeps its last picture until the new one
   // loads: keyed by address, a row never shows the previous company's logo.
   styles.useVariants({ size });
-  // A logo that fails to load falls back to the letter.
   const [failed, setFailed] = useState<string | null>(null);
   const fills = useFills(uri);
   if (uri && failed !== uri && fills) {

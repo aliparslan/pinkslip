@@ -479,7 +479,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingRight: theme.ui.space["5"],
   },
   withAction: { paddingRight: theme.ui.space["2"] },
-  // Hugs its words, and shrinks to an ellipsis only past the screen's width.
   message: { flexShrink: 1 },
   action: {
     width: RING,

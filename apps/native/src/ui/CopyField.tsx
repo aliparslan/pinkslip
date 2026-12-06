@@ -116,7 +116,6 @@ const styles = StyleSheet.create((theme) => ({
     borderCurve: "continuous",
     backgroundColor: theme.ui.color["sheet-group"],
   },
-  // The button sits 10 in from the field's edges, centred on a one-line value.
   line: { alignItems: "center", minHeight: 56, paddingLeft: theme.ui.space["4"], paddingRight: 10, paddingVertical: 10 },
   block: { alignItems: "flex-start", padding: theme.ui.space["4"], paddingTop: 10, paddingRight: 10 },
   // An address or a code is set in Founders like a ticket's facts; both sit
