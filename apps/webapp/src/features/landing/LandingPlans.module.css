@@ -34,8 +34,8 @@
 .items li {
   display: grid;
   align-content: start;
-  padding-block-start: var(--ui-space-4);
-  border-block-start: 0.5px solid var(--ui-separator);
+  /* No rule above each (owner, 2026-12-05): the icon and the space
+     between them are enough. */
   gap: var(--ui-desk-space-2);
 }
 
@@ -132,9 +132,9 @@
 
 .features {
   display: grid;
-  margin: var(--ui-space-4) 0 0;
-  padding: var(--ui-space-4) 0 0;
-  border-block-start: 0.5px solid var(--ui-separator);
+  /* Space, not a rule, between the price and what's in the plan. */
+  margin: var(--ui-space-6) 0 0;
+  padding: 0;
   color: var(--ui-ink-2);
   gap: var(--ui-space-2);
   list-style: none;

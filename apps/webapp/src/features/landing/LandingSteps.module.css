@@ -151,7 +151,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--ui-space-4);
-  border-block-end: 0.5px solid var(--ui-separator);
   font-size: var(--ui-desk-type-title-size);
   font-weight: 500;
   line-height: var(--ui-desk-type-title-line);
@@ -229,13 +228,8 @@
   overflow: hidden;
   height: var(--ui-desk-size-list-row);
   padding: 0 var(--ui-space-4);
-  border-block-end: 0.5px solid var(--ui-separator);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.table tr:last-child td {
-  border: 0;
 }
 
 .table th:nth-child(1) {
@@ -265,7 +259,6 @@
 /* Apply: the sent record. */
 .sentSide {
   padding-block-start: var(--ui-space-3);
-  border-block-end: 0.5px solid var(--ui-separator);
 }
 
 .blockLabel {
