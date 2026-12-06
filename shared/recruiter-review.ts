@@ -1,7 +1,3 @@
-/* The admin review of recruiter sourcing: people found through search
- * results, and the owner's labels on them. See
- * docs/recruiter-contacts-sourcing.md. */
-
 export const WORKS_THERE_ANSWERS = ["yes", "no", "unsure"] as const;
 export type WorksThere = (typeof WORKS_THERE_ANSWERS)[number];
 

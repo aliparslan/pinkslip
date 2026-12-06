@@ -1,11 +1,8 @@
 import type { ApplicationStage } from "./application-stages";
 
-/* Email tracking by forwarding: see docs/email-tracking.md. */
-
 export const INBOX_LOCAL_PART = "inbox";
 export const INBOX_DOMAIN = "pinkslip.work";
 
-/** The user's forwarding address. */
 export function inboxAddress(tag: string): string {
   return `${INBOX_LOCAL_PART}+${tag}@${INBOX_DOMAIN}`;
 }
@@ -46,7 +43,6 @@ export interface InboundEmail {
   detected_stage: DetectedStage;
   status: InboundEmailStatus;
   company_name: string | null;
-  /** The company's site, for its logo. */
   company_domain?: string | null;
   application_id: string | null;
   /** Filled while status is needs_choice. */

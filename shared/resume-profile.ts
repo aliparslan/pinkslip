@@ -23,7 +23,6 @@ export type DegreeType =
 export interface EducationCredential {
   id: string;
   degreeType?: DegreeType;
-  /** One credential can contain a double major without repeating the school. */
   fieldsOfStudy: string[];
 }
 

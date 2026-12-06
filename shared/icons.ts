@@ -14,7 +14,6 @@
  * iOS, or a menu image that isn't its Phosphor glyph fails the check.
  */
 export const ICONS = {
-  // The tab bar and the navigation bar
   today: "CalendarBlank",
   jobs: "Briefcase",
   search: "MagnifyingGlass",
@@ -31,7 +30,6 @@ export const ICONS = {
   library: "BookmarksSimple",
   /** Moving an application to another stage (iOS's menu image). */
   move: "Path",
-  /** The website's page-not-found. */
   notFound: "Compass",
   edit: "PencilSimple",
   delete: "Trash",
@@ -45,7 +43,6 @@ export const ICONS = {
   website: "ArrowUpRight",
   stats: "ChartBar",
 
-  // A job and what you do with it
   save: "BookmarkSimple",
   saved: "BookmarkSimple",
   ghosted: "Ghost",
@@ -67,7 +64,6 @@ export const ICONS = {
   warning: "WarningCircle",
   offline: "CloudSlash",
 
-  // Email and people
   email: "EnvelopeSimple",
   /** Swipe a job to mark it read, or unread again (the closed envelope). */
   read: "EnvelopeSimpleOpen",
@@ -78,7 +74,6 @@ export const ICONS = {
   companies: "Buildings",
   interview: "UsersThree",
 
-  // Facts and settings
   location: "MapPin",
   pay: "CurrencyCircleDollar",
   visa: "GlobeHemisphereWest",
@@ -115,21 +110,15 @@ export const ICONS = {
    * fill bar's next and previous blank. */
   down: "CaretDown",
   up: "CaretUp",
-  /** A secure page's address (the in-app browser's header). */
   secure: "Lock",
   /** Sent, waiting for the company to confirm it (the Apply button). */
   waiting: "Clock",
-  /** A send found the posting closed (its toast). */
   postingClosed: "XCircle",
-  /** The website's rail: the App Store page for the iPhone app. */
   iphoneApp: "AppleLogo",
-  /** The website's command palette: Keyboard shortcuts, and Theme's three
-   * choices. */
   shortcuts: "Keyboard",
   themeLight: "Sun",
   themeDark: "Moon",
   themeSystem: "Desktop",
-  /** The website's Jobs toolbar: the sort menu. */
   sort: "SortDescending",
 } as const;
 

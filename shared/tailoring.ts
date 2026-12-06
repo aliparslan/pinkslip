@@ -223,7 +223,6 @@ export interface TailoringPlanIntegrityIssue {
   message: string;
 }
 
-/** Verify that the review plan is grounded in its frozen inputs before saving it. */
 export function validateTailoringPlan(
   description: string,
   evidence: CandidateEvidence[],

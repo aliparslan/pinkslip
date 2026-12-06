@@ -14,7 +14,6 @@ export interface CompanyEvent {
   /** "Online", or where it's held. */
   location: string;
   online: boolean;
-  /** Their page; Sign up opens it. */
   url: string;
   signup_closes_at: string | null;
   /** Who it's for ("New grads", "Everyone"). */

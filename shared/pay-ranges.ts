@@ -15,7 +15,6 @@ export interface PayRange {
   period: "year" | "hour";
 }
 
-// The words around a range's name that aren't the name.
 const FILLER = /\b(?:annual(?:ized)?|base|salary|pay|range|compensation|ote|hourly|wage|rate|target)\b|:/gi;
 // A bracketed note about the pay itself, not where it applies: "(excluding
 // equity and bonus)", "(USD)", "(base)". Coinbase's titles carry the first.
@@ -64,7 +63,6 @@ export function formatPayRange(range: Pick<PayRange, "min" | "max" | "currency" 
   return `${range.currency} ${both ?? `${low}–${high}`}${range.period === "hour" ? "/hr" : ""}`;
 }
 
-/** A place's city, for matching: "New York City, NY" and "New York, NY" are both "new york". */
 function cityKey(place: string): string {
   return place.split(",")[0]!.toLowerCase().replace(/\bcity\b/g, "").replace(/\s+/g, " ").trim();
 }
@@ -77,7 +75,6 @@ export function rangeForPlace(place: string, ranges: readonly PayRange[]): PayRa
     cityKey(covered) === key || (!covered.includes(",") && lower.includes(covered.toLowerCase())))) ?? null;
 }
 
-/** Whether any range names its places, so places can be grouped under their pay. */
 export const rangesNamePlaces = (ranges: readonly PayRange[]) => ranges.some((range) => range.places.length > 0);
 
 /** The whole spread, "$108k–$176k", when the ranges share a currency and period. */

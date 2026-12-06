@@ -31,7 +31,6 @@ export interface CompanyPerson {
   name: string;
   title: string;
   linkedin_url: string | null;
-  /** Your thread with them; first_sent_at puts the paper plane on the row. */
   thread: { id: string; status: OutreachThreadStatus; first_sent_at: string | null } | null;
 }
 

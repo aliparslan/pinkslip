@@ -10,7 +10,6 @@ import type { OutreachThread } from "./outreach";
  * and sends the records each row is about; the apps word and lay out rows.
  */
 export type TodayEntry =
-  // Needs you
   | { kind: "offer_reply"; key: string; at: string; application: Application }
   | { kind: "interview_date"; key: string; at: string; application: Application }
   | { kind: "which_application"; key: string; at: string; email: InboundEmail; company_domain: string | null }
@@ -20,7 +19,6 @@ export type TodayEntry =
   // What changed (`new`: since Today was last opened, on any device)
   | { kind: "email_step"; key: string; at: string; application: Application; stage: DetectedStage; new: boolean }
   | { kind: "saved_job_closed"; key: string; at: string; application: Application; new: boolean }
-  // Coming up
   | { kind: "upcoming_step"; key: string; at: string; application: Application }
   | { kind: "upcoming_follow_up"; key: string; at: string; thread: OutreachThread }
   // An event at a company you've saved or applied to, or one you asked to be reminded of.

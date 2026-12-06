@@ -6,7 +6,6 @@
 export const AUTO_APPLY_MODES = ["ask", "auto", "off"] as const;
 export type AutoApplyMode = (typeof AUTO_APPLY_MODES)[number];
 
-/** How long Pause lasts. */
 export const AUTO_APPLY_PAUSES = ["day", "week", "until_resumed"] as const;
 export type AutoApplyPause = (typeof AUTO_APPLY_PAUSES)[number];
 

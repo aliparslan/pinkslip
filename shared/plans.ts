@@ -29,7 +29,6 @@ export const PLAN_ALLOWANCES: Record<PlanName, Record<AllowanceKind, AllowanceRu
   },
 };
 
-/** What each allowance is for, under its count on the Plan page. */
 export const ALLOWANCE_LABELS: Record<AllowanceKind, string> = {
   auto_apply_send: "applied for you",
   tailoring: "tailored resumes",

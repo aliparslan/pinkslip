@@ -30,8 +30,6 @@ export const APPLICATION_STAGE_LABELS: Record<ApplicationStage, string> = {
   ghosted: "Ghosted",
 };
 
-/** Who recorded a step: the user, or an email they forwarded. Automation
- * reports here later. */
 export type ApplicationEventSource = "user" | "email" | "auto_apply";
 
 export const APPLICATION_NOTES_MAX_LENGTH = 10_000;

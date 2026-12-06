@@ -66,8 +66,6 @@ export function isAnswered(value: ApplicationAnswerValue | null | undefined): bo
   return typeof value === "string" && value.trim() !== "";
 }
 
-// ─── Reading and filling any form ────────────────────────────────────────────
-
 export type FormControlKind =
   | "text"
   | "textarea"
