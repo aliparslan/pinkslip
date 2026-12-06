@@ -288,11 +288,8 @@ export async function notifyActivity(db: D1Database, activity: ActivityRow, now 
   }
 }
 
-// ─── Today ───────────────────────────────────────────────────────────────────
-
 /** What changed looks back this far: a weekend away still sees Friday's news. */
 const CHANGED_DAYS = 3;
-/** Coming up looks ahead two weeks. */
 const AHEAD_DAYS = 14;
 const DAY_MS = 86_400_000;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -358,7 +355,6 @@ export async function buildToday(db: D1Database, userId: string, now = new Date(
     }
   }
   for (const email of emails) {
-    // The logo of the company it's from, through the applications it matched.
     const match = email.candidates.map((candidate) => byId.get(candidate.id)).find(Boolean);
     needsYou.push({
       kind: "which_application",

@@ -43,7 +43,6 @@ export interface ReminderApplication {
 export interface PlannedReminder {
   type: ReminderType;
   kind: NotificationKind;
-  /** When it goes out. */
   at: Date;
   /** After this it's no use (the interview started, the day ended). */
   until: Date;

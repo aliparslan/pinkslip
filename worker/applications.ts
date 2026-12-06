@@ -246,7 +246,6 @@ export async function setStageDateFromEmail(
   return true;
 }
 
-/** Starts tracking a catalog job because an email reported a step for it. */
 export async function createApplicationFromEmail(
   db: D1Database,
   userId: string,

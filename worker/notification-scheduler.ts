@@ -24,10 +24,6 @@ export interface SchedulerRun {
   delivered: DeliveryStats;
 }
 
-/**
- * Follow-ups that came due are queued, once-a-day new-job alerts whose time
- * has come go out, then everything due in the log is delivered.
- */
 export async function runNotificationScheduler(env: Env, now = new Date()): Promise<SchedulerRun> {
   // An admin's requested test-email run goes first, so its pushes go out this tick.
   await runRequestedTestEmails(env, now);

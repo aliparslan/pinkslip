@@ -38,12 +38,11 @@ export async function currentPlan(env: Env, userId: string, now = new Date()): P
  * time zone: local midnight for a day, Monday's for a week. */
 export function allowanceWindow(per: AllowanceRule["per"], timeZone: string, now = new Date()): { since: string; resetsAt: string } {
   const { year, month, day } = localParts(now, timeZone);
-  // Days since Monday, from the local date's weekday.
-  const back = per === "day" ? 0 : (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
+  const daysSinceMonday = per === "day" ? 0 : (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
   const length = per === "day" ? 1 : 7;
   return {
-    since: zonedTime(year, month, day - back, 0, timeZone).toISOString(),
-    resetsAt: zonedTime(year, month, day - back + length, 0, timeZone).toISOString(),
+    since: zonedTime(year, month, day - daysSinceMonday, 0, timeZone).toISOString(),
+    resetsAt: zonedTime(year, month, day - daysSinceMonday + length, 0, timeZone).toISOString(),
   };
 }
 
@@ -66,7 +65,6 @@ async function usedSince(db: D1Database, userId: string, kind: AllowanceKind, si
   return row?.used ?? 0;
 }
 
-/** One allowance for someone on their plan: its rule, window and use. */
 export async function allowanceFor(env: Env, userId: string, kind: AllowanceKind, now = new Date()): Promise<Allowance & { since: string }> {
   const [{ plan }, timeZone] = await Promise.all([currentPlan(env, userId, now), timeZoneOf(env.DB, userId)]);
   const rule = PLAN_ALLOWANCES[plan][kind];

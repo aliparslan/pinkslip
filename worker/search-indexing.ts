@@ -122,7 +122,6 @@ async function accessToken(key: ServiceAccountKey, deps: IndexingDeps): Promise<
 
 export interface IndexingRun {
   sent: number;
-  /** Notices still waiting after this run. */
   waiting: number;
   /** Why sending stopped for the rest of the day, if it did. */
   stopped: string | null;
@@ -181,7 +180,6 @@ export async function runSearchIndexing(env: Env, deps: IndexingDeps = defaultDe
       if (response.status === 429) stopped = "quota";
       else if (response.status === 403) stopped = await stopFor("forbidden", `the service account isn't an Owner of the Search Console property: ${body}`);
       else await recordError(db, { source: "cron", route: "search-indexing", name: "IndexingApiError", message: `${response.status} for a ${notice.type} notice: ${body}` });
-      // Anything else waits for the next run.
       break;
     }
   }

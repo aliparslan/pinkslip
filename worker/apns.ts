@@ -123,10 +123,6 @@ export function buildApnsBody(payload: NotificationPayload): string {
   });
 }
 
-/**
- * Returns the same PushResult shape as sendPushNotification so callers can
- * treat web and native results uniformly (including 410-style cleanup).
- */
 type ApnsPushType = "alert" | "background";
 
 async function postToApns(

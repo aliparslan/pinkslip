@@ -1032,7 +1032,6 @@ export async function pollCompany(
           .bind(CLOSE_AFTER_MISSES, now, company.id, extId)
       );
     }
-    // Suspect (partial) response → leave absent jobs untouched this cycle.
   }
   if (updateStmts.length > 0) {
     await db.batch(updateStmts);

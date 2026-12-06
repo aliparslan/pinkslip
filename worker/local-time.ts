@@ -5,7 +5,6 @@
 
 export const DEFAULT_TIME_ZONE = "America/New_York";
 
-/** The zone if Intl knows it, else the default. */
 export function validTimeZone(value: unknown, fallback = DEFAULT_TIME_ZONE): string {
   if (typeof value !== "string" || !value.trim()) return fallback;
   try {
@@ -16,7 +15,6 @@ export function validTimeZone(value: unknown, fallback = DEFAULT_TIME_ZONE): str
   }
 }
 
-/** True only for a zone name Intl accepts (no fallback). */
 export function isTimeZone(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= 64
     && validTimeZone(value, "") === value;
@@ -53,7 +51,6 @@ export function localParts(instant: Date, timeZone: string): LocalParts {
   };
 }
 
-/** "2026-10-16" in the zone. */
 export function localDate(instant: Date, timeZone: string): string {
   const { year, month, day } = localParts(instant, timeZone);
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -65,7 +62,6 @@ function offsetMs(instant: Date, timeZone: string): number {
   return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
 }
 
-/** The instant a local wall-clock time happens in the zone. */
 export function zonedTime(year: number, month: number, day: number, hour: number, timeZone: string, minute = 0): Date {
   const guess = Date.UTC(year, month - 1, day, hour, minute);
   const first = guess - offsetMs(new Date(guess), timeZone);

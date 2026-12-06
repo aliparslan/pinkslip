@@ -42,7 +42,6 @@ function paeth(a: number, b: number, c: number): number {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 }
 
-/** The alpha of every pixel, row by row, or null for a PNG it can't read. */
 export async function pngAlpha(bytes: Uint8Array): Promise<{ width: number; height: number; alpha: Uint8Array } | null> {
   if (bytes.length < 33 || PNG_SIGNATURE.some((value, index) => bytes[index] !== value)) return null;
   let header: Header | null = null;
@@ -101,7 +100,6 @@ export async function pngAlpha(bytes: Uint8Array): Promise<{ width: number; heig
   return { width, height, alpha };
 }
 
-/** True when the logo is a full square that fills its tile. */
 export async function logoFills(bytes: Uint8Array): Promise<boolean> {
   // A JPEG has no transparency: it's always a full square (Linear's).
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return true;

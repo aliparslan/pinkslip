@@ -33,8 +33,6 @@ import type { NotificationPayload } from "./push";
 import type { Env, PushSubscriptionRow } from "./types";
 import { MATCHER_VERSION } from "./user-job-matches";
 
-// ─── Settings ────────────────────────────────────────────────────────────────
-
 export type NewJobsMode = "post" | "daily";
 
 export interface KindSetting {
@@ -94,7 +92,6 @@ export async function loadNotificationSettings(db: D1Database, userId: string): 
   return { time_zone: user?.time_zone ?? null, kinds, passive_per_day: PASSIVE_PER_DAY };
 }
 
-/** Whether a person gets this kind right now. */
 export async function kindEnabled(db: D1Database, userId: string, kind: NotificationKind): Promise<boolean> {
   // A kind that no longer sends (N8) doesn't, even when it's still queued.
   if (!NOTIFICATION_KINDS[kind].live) return false;
@@ -230,8 +227,6 @@ export async function saveNotificationSettings(
   return loadNotificationSettings(db, userId);
 }
 
-// ─── The log and the scheduler ───────────────────────────────────────────────
-
 export interface ScheduleInput {
   userId: string;
   kind: NotificationKind;
@@ -318,7 +313,6 @@ export async function recordSentNotification(
 /** Kinds that neither wait for the cap nor count toward it, as SQL. */
 const UNCAPPED_SQL = UNCAPPED_KINDS.map((kind) => `'${kind}'`).join(", ");
 
-/** Passive notifications sent in the last 24 hours at or above which a person waits. */
 export function passiveWindowStart(now: Date): string {
   return new Date(now.getTime() - PASSIVE_WINDOW_MS).toISOString();
 }
@@ -539,8 +533,6 @@ export async function deliverDueNotifications(
   return stats;
 }
 
-// ─── New jobs once a day ─────────────────────────────────────────────────────
-
 export interface DueDigest {
   userId: string;
   /** "new_jobs_daily:<local date>": one a day, whatever happens. */
@@ -576,8 +568,6 @@ export async function dailyDigestsDue(db: D1Database, now = new Date()): Promise
   }
   return due;
 }
-
-// ─── Opens ───────────────────────────────────────────────────────────────────
 
 /**
  * Marks a tapped notification opened. Newer apps send its id; older ones send
@@ -615,8 +605,6 @@ export async function markNotificationOpened(
   }
   return changes;
 }
-
-// ─── Product health ──────────────────────────────────────────────────────────
 
 export interface KindMetrics {
   kind: string;

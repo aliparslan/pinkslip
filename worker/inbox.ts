@@ -1,7 +1,5 @@
 import { inboxAddress, type Inbox } from "../shared/email-tracking";
 
-/* Each signed-in user's forwarding address: inbox+<tag>@pinkslip.work. */
-
 interface InboxRow {
   user_id: string;
   tag: string;
@@ -33,7 +31,6 @@ function serialize(row: InboxRow): Inbox {
   };
 }
 
-/** The user's inbox, created on first use. */
 export async function getOrCreateInbox(db: D1Database, userId: string): Promise<Inbox> {
   await db.prepare(
     "INSERT OR IGNORE INTO email_inboxes (user_id, tag, created_at) VALUES (?, ?, ?)"

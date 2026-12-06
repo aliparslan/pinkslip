@@ -490,7 +490,6 @@ function healthCheckDeps(env: Env, ctx: Parameters<typeof app.fetch>[2]): Health
 app.get("/api/v2/runs/health", requireAdmin, async (c) =>
   c.json({ health: await loadHealthState(c.env.DB) })
 );
-/** Runs the 15-minute checks now, alerts included, and returns what they found. */
 app.post("/api/v2/runs/health", requireAdmin, async (c) =>
   c.json({ health: await runHealthChecks(c.env, healthCheckDeps(c.env, c.executionCtx)) })
 );

@@ -7,8 +7,6 @@ import {
 import { isUsJobLocation } from "./us-jobs";
 import { isFreshPostedAt, namesUpcomingCohort } from "../shared/job-policy";
 
-// ─── Scope model ─────────────────────────────────────────────────────────────
-//
 // This gate used to be an allowlist of ~40 title phrases, which admitted 25.5%
 // of an 8,771-posting corpus and failed structurally rather than randomly:
 // "New Graduate Engineer, Software" was rejected because the discipline follows

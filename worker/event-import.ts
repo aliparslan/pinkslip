@@ -23,7 +23,6 @@ export interface EventDraft {
   about: string;
   /** The organizer's name, to match a company. */
   organizer: string;
-  /** Where the fields came from. */
   source: "structured_data" | "ai" | "page_title";
 }
 
@@ -96,7 +95,6 @@ function locationOf(event: JsonObject): { location: string; online: boolean } {
   return { location: online ? "Online" : "", online };
 }
 
-/** The first schema.org Event on the page, as a draft. */
 export function readStructuredEvent(html: string, url: string): EventDraft | null {
   for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed: JsonValue;
@@ -134,7 +132,6 @@ function meta(html: string, name: string): string {
   return decodeEntities(pattern.exec(html)?.[1] ?? reversed.exec(html)?.[1] ?? "").trim();
 }
 
-/** The page's own title and description, when there's nothing better. */
 export function readPageBasics(html: string, url: string): EventDraft {
   const title = meta(html, "og:title") || plain(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "", 160);
   return {
@@ -167,7 +164,6 @@ const AI_SCHEMA = {
   required: ["title", "organizer", "starts_at", "ends_at", "location", "online", "signup_closes_at", "about"],
 };
 
-/** Workers AI reads the page's text into the draft's fields. */
 export async function readEventWithAi(env: Env, html: string, url: string): Promise<EventDraft | null> {
   if (!env.AI) return null;
   const page = plain(html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " "), MAX_AI_TEXT);

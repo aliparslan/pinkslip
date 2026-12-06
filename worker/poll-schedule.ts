@@ -43,15 +43,12 @@ export const YC_READ_SPACING_MS = 15 * 1000;
 export const YC_REFUSALS_BEFORE_PAUSE = 5;
 export const YC_RATE_LIMIT_PAUSE_MS = 10 * 60 * 1000;
 
-/** How far back the pause looks for YC's latest answers. */
 const YC_PAUSE_LOOKBACK_MS = 3 * YC_RATE_LIMIT_PAUSE_MS;
 
-/** How often a source is due: its tier's cadence, or YC's own. */
 export function sourcePollIntervalMs(tier: PollTier, sourceType: string): number {
   return sourceType === YC_SOURCE_TYPE ? YC_POLL_INTERVAL_MS : SOURCE_POLL_INTERVAL_MS[tier];
 }
 
-/** Whether a poll's error is YC turning the page away rather than a fault. */
 export function isYcRefusal(sourceType: string, error: string | null): boolean {
   return sourceType === YC_SOURCE_TYPE && error === YC_RATE_LIMITED_ERROR;
 }

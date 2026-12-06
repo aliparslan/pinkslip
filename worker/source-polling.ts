@@ -16,8 +16,6 @@ import {
 } from "./poll-schedule";
 import type { CompanyRow, Env } from "./types";
 
-// ─── Queue-based source polling ──────────────────────────────────────────────
-//
 // A once-a-minute cron claims sources whose tier cadence has elapsed and sends
 // each to a queue. Every source then polls in its own consumer invocation with
 // a fresh CPU, memory, and subrequest budget, instead of all of them sharing

@@ -11,7 +11,6 @@ export type ErrorSource = "api" | "cron" | "queue" | "email" | "ios" | "web";
 
 export interface ErrorReport {
   source: ErrorSource;
-  /** The error's class name: TypeError, D1Error, … */
   name?: string | null;
   message: string;
   /** A Hono route pattern ("GET /api/v2/jobs/:id"), a cycle or queue, or an app screen. */
@@ -146,7 +145,6 @@ export async function recordError(
   }
 }
 
-/** The fields of a thrown value, whatever was thrown. */
 export function describeThrown(error: unknown): { name: string; message: string; stack: string | null } {
   if (error instanceof Error) {
     return { name: error.name || "Error", message: error.message, stack: error.stack ?? null };

@@ -79,7 +79,6 @@ async function userZone(db: D1Database, userId: string): Promise<string> {
   return validTimeZone(row?.time_zone, DEFAULT_TIME_ZONE);
 }
 
-/** A company's events still on its page, soonest first. */
 export async function listCompanyEvents(db: D1Database, companyId: string, userId: string, now = new Date()): Promise<CompanyEvent[]> {
   const zone = await userZone(db, userId);
   // Two days back covers every time zone's "today"; the exact cut is per person.

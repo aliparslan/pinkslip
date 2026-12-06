@@ -120,7 +120,6 @@ export function buildPollingAlertPayload(health: PollingHealth): NotificationPay
   };
 }
 
-/** Decides whether to page, given the last alert that was sent. */
 export function shouldAlert(
   signature: string,
   previous: WatchdogState | null,

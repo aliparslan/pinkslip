@@ -28,7 +28,6 @@ export function googleConfig(env: Env): GoogleConfig | null {
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
-/** Production's hostnames, and localhost for development. */
 export function allowedGoogleOrigin(origin: string): boolean {
   if (ORIGINS.has(origin)) return true;
   try {
@@ -182,7 +181,6 @@ export async function verifyGoogleIdToken(
   };
 }
 
-/** Swaps Google's code for its ID token and checks it. */
 export async function exchangeGoogleCode(
   config: GoogleConfig,
   flow: Pick<OAuthFlowRow, "code_verifier" | "origin" | "nonce">,
