@@ -142,6 +142,10 @@ OUTREACH_TEST_RECIPIENT = ""
 # every signed-in user (owner, 2026-10-22). Submission stays manual unless
 # AUTO_APPLY_SUBMIT is explicitly enabled separately.
 AUTO_APPLY = "on"
+# The in-app browser presses Submit for the person once every required field is
+# filled, after a three-second countdown they can cancel (owner, 2026-12-06).
+# Admins only for now.
+AUTO_APPLY_SUBMIT = "admin"
 # Server sends (step 10): Pinkslip's own browser fills and submits Greenhouse
 # and Ashby applications (worker/apply/sends.ts). Admins only until the
 # owner's own test applications have gone through (Decisions: Auto-apply #6).
