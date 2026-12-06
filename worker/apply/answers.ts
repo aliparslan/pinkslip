@@ -549,6 +549,8 @@ export function placeOption(options: string[], location: string, country: string
 /** Specific statuses an option may claim; being authorized doesn't say which. */
 const SPECIFIC_STATUS = /citizen|permanent resident|green card|\bvisa\b|\bh-?1b\b|\bopt\b|\bstem\b|\bf-?1\b|\btn\b|\bead\b|asylee|refugee/i;
 const UNSURE = /unknown|not sure|unsure|prefer not|don.?t know/i;
+/** Authorized, but only for one employer or with conditions: more than a plain yes says. */
+const LIMITED = /\b(present|current) employer only\b|\bonly for\b|\bwith (restrictions|conditions)\b|\brestricted\b/i;
 const NEEDS_SPONSOR = /\b(require|requires|need|needs|needing|requiring)\b.{0,50}\b(sponsor\w*|renewal)\b/i;
 const NEGATED = /\b(do not|don.?t|does not|doesn.?t|will not|won.?t|never|no longer|without|not)\b/i;
 const AUTHORIZED = /\b(am|are|is)\b.{0,20}\b(legally )?(authori[sz]ed|eligible|permitted|allowed)\b.{0,10}\bto work\b/i;
@@ -569,7 +571,7 @@ export function workStatusOption(label: string, options: string[], authorizedWit
   const fits = options.filter((option) => {
     // "(citizen, permanent resident etc)" gives examples; it claims nothing.
     const plain = option.replace(/\([^)]*\)/g, " ").trim();
-    if (UNSURE.test(plain) || SPECIFIC_STATUS.test(plain)) return false;
+    if (UNSURE.test(plain) || SPECIFIC_STATUS.test(plain) || LIMITED.test(plain)) return false;
     const sponsorship = NEEDS_SPONSOR.test(plain);
     if (sponsorship && !NEGATED.test(plain)) return false;
     const authorized = AUTHORIZED.test(plain) && !/\bnot\b.{0,20}\b(authori[sz]ed|eligible|permitted|allowed)\b/i.test(plain);

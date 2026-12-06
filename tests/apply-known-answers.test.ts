@@ -69,6 +69,18 @@ describe("work authorization said in sentences", () => {
     ], true, true)).toBe("No, I will not require sponsorship");
   });
 
+  it("picks authorized for any employer over a status limited to one employer", () => {
+    // A Greenhouse send stopped on these three times (2026-12-01).
+    const options = [
+      "I am authorized to work in the United States for any employer",
+      "I am authorized to work in the United States for my present employer only",
+      "I require sponsorship to work in the United States",
+      "I am not authorized to work in the United States",
+      "My status to work in the United States is unknown",
+    ];
+    expect(workStatusOption("Are you legally authorized to work in the United States?", options, true, true)).toBe(options[0]);
+  });
+
   it("answers nothing for a role abroad, an unknown status, plain yes/no, or a choice that claims a status", () => {
     expect(workStatusOption("Are you authorised to work in this country?", AUTHORISED, true, false)).toBeNull();
     expect(workStatusOption("Are you authorised to work in this country?", AUTHORISED, false, true)).toBeNull();
