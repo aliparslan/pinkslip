@@ -31,8 +31,7 @@ function ListInput({ label, value, placeholder, onCommit }: { label: string; val
   </Field>;
 }
 
-/** The search-profile fields shared by Job preferences and onboarding, as
- * on the web (`SearchProfileFields.svelte`). */
+/** The search-profile fields shared by Job preferences and onboarding. */
 export function RoleField({ profile, onChange }: ProfileFieldProps) {
   return <ChipField label="Roles">
     <MultiToggleGroup label="Roles" min={1} value={roleChips(profile)}

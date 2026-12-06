@@ -100,7 +100,6 @@ function WithJob({ application, jobId, actions }: { application: ApplicationDeta
   const { job, full, failed, pendingDescription } = useDetailJob(jobId);
   const blocks = useMemo(() => job ? parseJobDescription(job.description, { title: job.title, companyName: job.company_name }) : [],
     [job]);
-  // Grey lines while the posting loads, as on the job page.
   const about = !full && !failed || pendingDescription ? <TextPlaceholders />
     : blocks.length > 0 ? <Animated.View entering={DESCRIPTION_IN}><Description blocks={blocks} /></Animated.View>
     : <Text role="subhead" tone="ink-2">The full posting didn't come through. The original may still have it.</Text>;
@@ -133,7 +132,6 @@ export function ApplicationView({ application, job, about, actions, sent, onWhat
   actions: ApplicationActions;
   /** When Pinkslip sent it: the proof that it arrived. */
   sent?: SentProof;
-  /** Opens What Pinkslip sent. */
   onWhatItSent?: () => void;
 }) {
   const { theme } = useUnistyles();
@@ -141,7 +139,6 @@ export function ApplicationView({ application, job, about, actions, sent, onWhat
   usePinnedBarToastLift();
   const tab = (useSegments() as readonly string[])[1] ?? "(library)";
   const [sheet, setSheet] = useState<SheetStart | null>(null);
-  // The stamp whose date is being fixed.
   const [fixing, setFixing] = useState<Stamp & { eventId: string } | null>(null);
   const calendarAfterSheet = useRef<string | null>(null);
   const forCalendar: ForCalendar = { id: application.id, company: job?.company_name ?? application.company_name, role: job?.title ?? application.title };
@@ -449,7 +446,6 @@ function DateStep({ stage, existing, onSave, onSaveToCalendar, onRemove, onSkip 
     if (withTime && existing && /^\d{4}-\d{2}-\d{2}$/.test(existing)) value.setHours(10, 0, 0, 0);
     return value;
   });
-  // The calendar and the clock each change their part of one date.
   const setDay = (day: Date) => setDate((current) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), current.getHours(), current.getMinutes()));
   const setTime = (time: Date) => setDate((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate(), time.getHours(), time.getMinutes()));
   const accent = theme.ui.color["accent-fill"];

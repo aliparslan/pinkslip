@@ -11,13 +11,13 @@ function Runs({ runs, loaded }: { runs: DescriptionRun[]; loaded: boolean }) {
     onPress={run.href ? () => void WebBrowser.openBrowserAsync(run.href!) : undefined}>{run.text}</RNText>);
 }
 
+/** The app's cap for reading text, so a long word still fits the line. */
+const TEXT_CAP = 2;
+
 /** A paragraph you can select part of, highlighted in pink (owner,
  * 2026-10-24). iOS selects in a text view: `selectable` text only offers to
  * copy all of it. A text view can't tell which run a tap landed on, so a
  * paragraph with a link stays text, and its links open. */
-/** The app's cap for reading text, so a long word still fits the line. */
-const TEXT_CAP = 2;
-
 function Paragraph({ runs, loaded, style }: { runs: DescriptionRun[]; loaded: boolean; style: StyleProp<TextStyle> }) {
   const { theme } = useUnistyles();
   const children: ReactNode = <Runs runs={runs} loaded={loaded} />;

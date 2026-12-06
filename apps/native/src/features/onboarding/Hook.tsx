@@ -85,7 +85,6 @@ export function Hook({ onLeave, onAccount }: HookProps) {
   const pileY = useSharedValue(0);
   const [ready, setReady] = useState(false);
   const button = useRef<View>(null);
-  // Where the headline starts, once the words have laid out.
   const [headlineTop, setHeadlineTop] = useState<number | null>(null);
 
   // The cards, placed as drawn on a 390pt screen: across in proportion,
@@ -223,7 +222,6 @@ function MessCard({ x, y, turn, delay, reduced, from, spin, thrown, rank, vx, vy
   </Animated.View>;
 }
 
-/** The page darkens under the words, so the mess fades out behind them. */
 /** The words' room above the headline, where the fade lifts the pile away. */
 const WORDS_TOP = 48;
 /** Room kept between the lowest card, turned, and the headline. */
@@ -242,6 +240,7 @@ function pileSqueeze(cards: { y: number; height: number }[], top: number, headli
   return Math.max(0.6, squeeze);
 }
 
+/** The page darkens under the words, so the mess fades out behind them. */
 function Fade() {
   return <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1">
     <Defs>
@@ -397,7 +396,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   headline: { paddingHorizontal: theme.ui.space["2"] },
   answers: { gap: theme.ui.space["2"] },
-  // The mess.
   panel: {
     borderRadius: theme.ui.radius.md, backgroundColor: MESS.card, overflow: "hidden",
     boxShadow: "inset 0px 0px 0px 0.5px rgba(255, 255, 255, 0.08), 0px 18px 36px -10px rgba(0, 0, 0, 0.7)",

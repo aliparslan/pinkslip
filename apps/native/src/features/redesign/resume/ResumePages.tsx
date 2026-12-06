@@ -51,8 +51,6 @@ function Loaded({ title, children }: { title: string; children: (profile: Resume
   return <>{children(draft.profile)}</>;
 }
 
-// Resume (A) ------------------------------------------------------------------
-
 const optionalNames: Record<OptionalSectionKind, string> = {
   certifications: "Certifications", awards: "Awards and honors", leadership: "Leadership", publications: "Publications", volunteer: "Volunteering",
 };
@@ -148,9 +146,9 @@ function ResumeOverview({ profile }: { profile: ResumeProfile }) {
   </YouPage>;
 }
 
-/** The lines on the card's little first page: a heading, then text. */
 /** The bar's last stretch (ProgressBar's finish), before what it found. */
 const IMPORT_FINISH_MS = 200;
+/** The lines on the card's little first page: a heading, then text. */
 const PAGE_LINES = [18, 26, 22, 26, 14, 24];
 
 /**
@@ -251,8 +249,6 @@ function UseThisResumeStep({ found, onUse }: { found: ImportedResume; onUse: (fo
   </SheetStep>;
 }
 
-// Contact (R4) ----------------------------------------------------------------
-
 export function ContactPage() {
   return <Loaded title="Contact">{(profile) => <ContactForm contact={profile.contact} />}</Loaded>;
 }
@@ -274,8 +270,6 @@ function ContactForm({ contact }: { contact: ResumeProfile["contact"] }) {
     </FieldGroup>
   </YouPage>;
 }
-
-// Lists (R1a) -----------------------------------------------------------------
 
 /** An entry in Experience, Education or Projects: the logo's letter, the
  * name, where, and when. */
@@ -349,8 +343,6 @@ export function ProjectListPage() {
     </YouPage>;
   }}</Loaded>;
 }
-
-// A record's page -------------------------------------------------------------
 
 type Collection = "experience" | "education" | "projects";
 
@@ -491,16 +483,14 @@ function PickRow({ label, value, options }: { label: string; value: string; opti
   </View>;
 }
 
-// Skills (R6) and Certifications and awards -----------------------------------
-
 const splitItems = (items: string) => items.split(",").map((item) => item.trim()).filter(Boolean);
 
-/** Tags: filled, since they aren't filters (owner, 2026-10-15, Q9). Tapping
- * one offers to remove it. */
 /** A chip's height on one line, and the Add chip's dashed line. */
 const TAG_HEIGHT = 32;
 const TAG_LINE = 1.5;
 
+/** Tags: filled, since they aren't filters (owner, 2026-10-15, Q9). Tapping
+ * one offers to remove it. */
 function Tag({ label, onRemove }: { label: string; onRemove: () => void }) {
   return <Pressable accessibilityRole="button" accessibilityHint="Removes it" onPress={() => Alert.alert(label, undefined, [
     { text: "Cancel", style: "cancel" },

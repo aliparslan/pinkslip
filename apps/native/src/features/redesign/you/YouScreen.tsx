@@ -59,7 +59,6 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
   const insets = useSafeAreaInsets();
   const edge = useTopEdge();
   const tabBarScroll = useTabBarScroll(undefined, edge);
-  // The tab bar floats over the list's end.
   const tabSpace = useTabBarSpace();
   return <>
   <ScrollView {...tabBarScroll} style={styles.fill} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabSpace }]}>

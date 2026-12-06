@@ -19,7 +19,6 @@ export function Centered({ children }: { children: ReactNode }) {
   return <View style={styles.center}>{children}</View>;
 }
 
-/** A section title with an optional count on the right. */
 export function SectionHead({ title, count }: { title: string; count?: string }) {
   return <Inline justify="between">
     <Text size="xs" weight="semibold" tone="ink-4">{title}</Text>
@@ -27,12 +26,10 @@ export function SectionHead({ title, count }: { title: string; count?: string })
   </Inline>;
 }
 
-/** One inbox-style entry: content above a row of actions. */
 export function Entry({ children }: { children: ReactNode }) {
   return <View style={styles.entry}><Stack gap="2">{children}</Stack></View>;
 }
 
-/** Entries stacked in one grouped surface, with an empty message. */
 export function Entries({ empty, children }: { empty: string; children: ReactNode[] }) {
   if (children.length === 0) return <View style={styles.group}><Text size="sm" tone="ink-3">{empty}</Text></View>;
   return <View style={styles.list}>

@@ -21,7 +21,7 @@ function stepState(message: OutreachMessage): string {
   return "";
 }
 
-/** The recruiter email (`OutreachSheet.svelte`): the draft and two
+/** The recruiter email: the draft and two
  * follow-ups. You send from Mail, then confirm "I sent it", which schedules
  * the next one. A reminder opens this from the job with `?outreach=`. */
 export function OutreachSheet({ jobId, companyName, threadId, open, onOpenChange }: {

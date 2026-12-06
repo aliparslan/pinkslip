@@ -47,7 +47,6 @@ function wrap(id: string, body: string): string {
 })(); true;`;
 }
 
-/** The element a fill step stamped with this ref. */
 const byRef = (ref: string) => `[...document.querySelectorAll("[data-pinkslip-ref]")].find((el) => el.getAttribute("data-pinkslip-ref") === ${JSON.stringify(ref)})`;
 
 /**
@@ -291,7 +290,6 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
     return () => { active = false; finish(); };
   }, [api, session, request, finish]);
 
-  // The page shows what Pinkslip filled and what needs you.
   const form = progress?.phase === "form" ? progress : null;
   const open = form?.open ?? [];
   const openKey = open.join(",");
@@ -450,7 +448,6 @@ function AnswersStrip({ suggestion, bottom, onUse, onLayout }: {
   </GlassView>;
 }
 
-/** The fill bar: a glass capsule, what's happening on the left, its buttons on the right. */
 function FillBar({ title, detail, detailTone = "ink-3", children }: {
   title: string;
   detail?: string;

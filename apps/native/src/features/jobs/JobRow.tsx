@@ -17,7 +17,7 @@ export interface JobRowProps {
 }
 
 /**
- * The job row (`JobRow.svelte`): logo, company and timing, title, location
+ * The job row: logo, company and timing, title, location
  * and salary. Read rows step down the ink ramp; a fresh unread job gets the
  * pink dot. iOS adds one full swipe per side (right: save, unsave or
  * applied; left: hide, remove or didn't apply) and a long-press menu with

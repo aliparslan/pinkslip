@@ -23,7 +23,6 @@ function flip<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-/** A career stage chip, on or off. */
 export function pickStage(draft: Profile, id: CareerStage): Partial<Profile> {
   return { target_levels: flip(draft.target_levels, id) };
 }
@@ -43,7 +42,6 @@ export function pickPlace(draft: Profile, id: LocationId | "anywhere"): Partial<
   return { location_ids: flip(draft.location_ids, id), relocation_willing: false };
 }
 
-/** Remote, on or off, alongside the places. */
 export function flipRemote(draft: Profile): Partial<Profile> {
   return withRemote(draft, !wantsRemote(draft));
 }

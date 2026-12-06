@@ -129,7 +129,6 @@ function SignInSteps({ request }: { request: SignInRequest }) {
     }
   };
 
-  /** True when the email is one to send to; says what's wrong under the field otherwise. */
   const checkEmail = () => {
     const value = email.trim();
     if (looksLikeEmail(value)) return true;

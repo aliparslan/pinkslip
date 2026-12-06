@@ -218,7 +218,6 @@ function ClosedJob({ job }: { job: DetailJob }) {
 }
 
 /** W4's slip: a blank posting with the link at its foot. */
-/** The broken link's slip: two grey lines, the rule, and where the link pointed. */
 export function BrokenLink({ path }: { path: string }) {
   return <>
     <View style={styles.slipLines}>

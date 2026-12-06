@@ -416,8 +416,6 @@ const stageRank = (id: string) => { const rank = (STAGES_IN_ORDER as readonly st
 const stageLabel = (id: string) => CAREER_STAGE_OPTIONS.find((option) => option.id === id)?.label.replace(/ \(.*\)$/, "") ?? id;
 const roleTitle = (id: RoleId) => ROLE_OPTIONS.find((option) => option.id === id)?.label ?? id;
 
-/** One tap each: Remote, $100K+, and a chip per stage when the search covers
- * more than one. Everything else is in Edit search. */
 /** The feed's request here: `feedParams` plus asking the count to stop at its cap. */
 function listParams(...args: Parameters<typeof feedParams>) {
   return { ...feedParams(...args), count_cap: "1" as const };

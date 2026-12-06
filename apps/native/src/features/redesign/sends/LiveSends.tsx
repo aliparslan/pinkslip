@@ -118,7 +118,6 @@ export function useLiveSends(): ReactNode | null {
   return null;
 }
 
-/** Whether VoiceOver is on, kept current. */
 function useScreenReader(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {

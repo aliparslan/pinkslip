@@ -10,7 +10,6 @@ import { rememberSearch } from "./recent-searches";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-/** Waits for typing to pause before searching. */
 export function useDebounced(value: string, ms = SEARCH_DEBOUNCE_MS) {
   const [settled, setSettled] = useState(value);
   useEffect(() => {

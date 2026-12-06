@@ -144,7 +144,6 @@ export function EventPage({ eventId }: { eventId: string }) {
     onShare={() => void shareEvent({ url: event.url, title: event.title, company_name: event.company_name })} />;
 }
 
-/** The kit's event list and page. */
 export function SampleEventsPage() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();

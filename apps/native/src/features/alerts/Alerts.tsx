@@ -22,7 +22,7 @@ export function useDevicePush() {
   return { status, setStatus, refresh };
 }
 
-/** `NotifySection.svelte` for iOS: the account-wide switch, this iPhone's
+/** The account-wide switch, this iPhone's
  * permission and registration (separate things), and a test once it works. */
 export function Alerts() {
   const api = useApi();

@@ -8,7 +8,6 @@ import { PAGE_BAR } from "../../ui/PageBar";
 
 type SlotProps = Omit<ComponentProps<typeof Slot>, "id">;
 
-/** What a row's link carries so its page grows out of the row. */
 /**
  * Where a page meets its row in a zoom, under the page's bar: its logo and
  * title land on the row's, instead of the page's top landing there and the
@@ -17,6 +16,7 @@ type SlotProps = Omit<ComponentProps<typeof Slot>, "id">;
  */
 const UNDER_BAR = 16;
 
+/** What a row's link carries so its page grows out of the row. */
 export function zoomParams(id: string) {
   return { [ZOOM_SOURCE]: id };
 }

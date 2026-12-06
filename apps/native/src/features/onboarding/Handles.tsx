@@ -64,7 +64,6 @@ export function Handles({ onLeaving, onReady, onGone }: HandlesProps) {
 
   useEffect(() => {
     if (reduced) return;
-    // A soft tick as each row arrives.
     const timers = SHOWN.map((_, index) => setTimeout(haptics.tick, ROWS.delay + (index + 1) * ROWS.stagger));
     return () => timers.forEach(clearTimeout);
     // Plays once, on arrival.

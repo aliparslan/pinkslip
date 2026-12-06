@@ -51,7 +51,6 @@ function openResume() {
   router.push("/you/resume");
 }
 
-/** Starts a send, the resume going up first when the server has none. */
 /** Starts a real send or a Check first, uploading the resume first if the
  * server has none; a refusal says why in a toast. */
 export function useBeginSend(enabled: boolean) {
