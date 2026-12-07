@@ -142,6 +142,41 @@ describe("public job projection", () => {
     expect(Object.keys(body.jobs[0]!).sort()).toEqual(["id", "lastmod"]);
   });
 
+  it("serves a company's page by its name, across all its sources, with only its public jobs", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("INSERT INTO companies VALUES ('acme-2', 'ACME', 'acme.example', 1), ('other', 'Acme Rockets', 'rockets.example', 1)");
+    sqlite.run(`INSERT INTO jobs SELECT 'second', external_id, 'acme-2', 'Data Engineer', url, location, department,
+      salary, posted_at, first_seen_at, evergreen, NULL, description FROM jobs WHERE id = 'open'`);
+    sqlite.run(`INSERT INTO jobs SELECT 'rocket', external_id, 'other', title, url, location, department,
+      salary, posted_at, first_seen_at, evergreen, NULL, description FROM jobs WHERE id = 'open'`);
+    sqlite.run(`INSERT INTO jobs SELECT 'gone', external_id, 'company', title, url, location, department,
+      salary, posted_at, first_seen_at, evergreen, datetime('now'), description FROM jobs WHERE id = 'open'`);
+
+    const response = await request("/public/companies/acme");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    const body = await response.json() as { company: { slug: string; name: string; website: string | null }; jobs: { id: string; company_name: string }[] };
+    expect(body.company).toEqual({ slug: "acme", name: "Acme", website: "example.com" });
+    expect(body.jobs.map((job) => job.id).sort()).toEqual(["open", "second"]);
+    expect(Object.keys(body.jobs[0]!)).not.toContain("description");
+  });
+
+  it("answers a company with no open jobs, and 404s one it doesn't know or has turned off", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("UPDATE jobs SET closed_at = datetime('now')");
+    const quiet = await (await request("/public/companies/acme")).json() as { jobs: unknown[] };
+    expect(quiet.jobs).toEqual([]);
+    expect((await request("/public/companies/nobody")).status).toBe(404);
+    expect((await request("/public/companies/hidden")).status).toBe(404);
+  });
+
+  it("lists in the sitemap only the companies with a public job", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("INSERT INTO companies VALUES ('quiet', 'Quiet Co', 'quiet.example', 1)");
+    const body = await (await request("/public/sitemap")).json() as { companies: { slug: string; lastmod: string | null }[] };
+    expect(body.companies.map((company) => company.slug)).toEqual(["acme"]);
+  });
+
   it("bounds the public preview and does not accept private feed filters", async () => {
     const { request, sqlite } = fixture();
     for (let i = 0; i < 35; i++) sqlite.run(`INSERT INTO jobs SELECT ?, external_id, company_id, title,

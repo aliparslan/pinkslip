@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { Env } from "../types";
-import type { PublicJob, PublicJobSummary } from "../../shared/public-jobs";
+import { companySlug, type PublicCompany, type PublicJob, type PublicJobSummary } from "../../shared/public-jobs";
 import { MAX_POSTED_AGE_DAYS } from "../../shared/job-policy";
 import { resolveJobId } from "../job-identity";
 import { rowToListing, storedJobFeaturesFromRow, type FeatureJobRow, type StoredJobFeatureColumns } from "../job-features";
@@ -99,22 +99,69 @@ publicJobs.get("/jobs/:id", async (c) => {
   return c.json({ ...summary(row), description: row.description } satisfies PublicJob);
 });
 
-/** Every public job page, newest first, with the same eligibility as the
- * pages themselves: the sitemap and the Indexing API never name a URL that
- * would 404. */
-export async function listPublicJobs(db: D1Database): Promise<Array<{ id: string; lastmod: string | null }>> {
+async function sitemapRows(db: D1Database): Promise<SummaryRow[]> {
   const { results } = await db.prepare(`
     SELECT ${fields} ${fromPublished}
     ORDER BY datetime(COALESCE(j.posted_at, j.first_seen_at)) DESC, j.id DESC
     LIMIT ${SITEMAP_SCAN_LIMIT}
   `).all<SummaryRow>();
-  return results.filter(eligible).map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+  return results.filter(eligible);
 }
+
+/** Every public job page, newest first, with the same eligibility as the
+ * pages themselves: the sitemap and the Indexing API never name a URL that
+ * would 404. */
+export async function listPublicJobs(db: D1Database): Promise<Array<{ id: string; lastmod: string | null }>> {
+  return (await sitemapRows(db)).map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+}
+
+/** Company pages worth a search engine's time: those with a public job now,
+ * dated by their newest. A company with none is still a page people can
+ * open, but it says only "No open jobs". */
+function publicCompanies(rows: SummaryRow[]): Array<{ slug: string; lastmod: string | null }> {
+  const newest = new Map<string, string | null>();
+  for (const row of rows) {
+    const slug = companySlug(row.company_name);
+    if (slug && !newest.has(slug)) newest.set(slug, row.posted_at ?? row.first_seen_at);
+  }
+  return [...newest].map(([slug, lastmod]) => ({ slug, lastmod }));
+}
+
+/** A company's page: every enabled source under its name, and their public
+ * jobs, newest first. Names are matched in code, so the address can't drift
+ * from `companySlug`; the first word narrows the scan. */
+publicJobs.get("/companies/:slug", async (c) => {
+  const slug = c.req.param("slug").toLowerCase();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return c.json({ error: "Company not found" }, 404);
+  const { results: candidates } = await c.env.DB.prepare(
+    "SELECT id, name, website FROM companies WHERE enabled = 1 AND lower(name) LIKE ? ORDER BY rowid"
+  ).bind(`%${slug.split("-")[0]}%`).all<{ id: string; name: string; website: string | null }>();
+  const sources = candidates.filter((row) => companySlug(row.name) === slug);
+  const first = sources[0];
+  if (!first) return c.json({ error: "Company not found" }, 404);
+  const ids = sources.map((row) => row.id);
+  const { results } = await c.env.DB.prepare(`
+    SELECT ${fields}, j.company_id ${fromPublished} AND j.company_id IN (${ids.map(() => "?").join(", ")})
+    ORDER BY datetime(COALESCE(j.posted_at, j.first_seen_at)) DESC, j.id DESC
+    LIMIT 500
+  `).bind(...ids).all<SummaryRow & { company_id: string }>();
+  const jobs = results.filter(eligible);
+  // The page takes its name from the source with the most open jobs, the
+  // oldest on a tie, so a later "ACME" board doesn't rename "Acme".
+  const count = (id: string) => jobs.filter((job) => job.company_id === id).length;
+  const lead = sources.reduce((best, row) => (count(row.id) > count(best.id) ? row : best), first);
+  const website = lead.website ?? sources.find((row) => row.website)?.website ?? null;
+  return c.json({
+    company: { slug, name: lead.name, website },
+    jobs: jobs.map(summary),
+  } satisfies PublicCompany, 200, { "cache-control": "public, max-age=300" });
+});
 
 /** The web Worker's sitemap. */
 publicJobs.get("/sitemap", async (c) => {
-  const jobs = await listPublicJobs(c.env.DB);
-  return c.json({ jobs }, 200, { "cache-control": "public, max-age=3600" });
+  const rows = await sitemapRows(c.env.DB);
+  const jobs = rows.map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+  return c.json({ jobs, companies: publicCompanies(rows) }, 200, { "cache-control": "public, max-age=3600" });
 });
 
 // Unknown paths and writes stop here, before the session-creating middleware.
