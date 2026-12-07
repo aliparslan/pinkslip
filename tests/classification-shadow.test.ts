@@ -187,6 +187,21 @@ describe("classification shadow", () => {
     });
   });
 
+  it("doesn't try a sample while the queue is full, so the next poll isn't the same doomed insert", async () => {
+    const { db, sqlite } = await fixture();
+    const insert = sqlite.query("INSERT INTO job_classification_shadow(cache_key, company_id, external_id, reason, queued_at) VALUES (?, 'company', ?, 'test', 'now')");
+    for (let i = 0; i < 500; i++) insert.run(String(i), String(i));
+    const tried: string[] = [];
+    const watched = { ...db, prepare: (sql: string) => { tried.push(sql); return db.prepare(sql); }, batch: db.batch } as D1Database;
+    await recordSourceDecisions(watched, "company", [job, { ...job, externalId: "london", location: "London, UK" }], [], true);
+    expect(tried.filter((sql) => sql.includes("INSERT OR IGNORE INTO job_classification_shadow"))).toHaveLength(0);
+    expect(sqlite.query("SELECT COUNT(*) AS count FROM source_job_decisions").get()).toEqual({ count: 2 });
+
+    sqlite.run("DELETE FROM job_classification_shadow WHERE cache_key = '0'");
+    await recordSourceDecisions(db, "company", [{ ...job, externalId: "next" }, { ...job, externalId: "after", location: "London, UK" }], [], true);
+    expect(sqlite.query("SELECT COUNT(*) AS count FROM job_classification_shadow").get()).toEqual({ count: 500 });
+  });
+
   it("enforces the queue cap in the database", async () => {
     const { sqlite } = await fixture();
     const insert = sqlite.query("INSERT INTO job_classification_shadow(cache_key, company_id, external_id, reason, queued_at) VALUES (?, 'company', ?, 'test', 'now')");

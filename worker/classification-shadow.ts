@@ -16,6 +16,8 @@ export const MAX_AUDIT_LISTINGS_PER_CHECKPOINT = 25;
 /** A queued question whose answer can admit a job, so it goes ahead of the samples. */
 export const LOCATION_RULING = "location_ruling";
 const MIN_RULING_CONFIDENCE = 0.8;
+/** Matches the classification_shadow_capacity trigger (migration 0122). */
+const SHADOW_QUEUE_CAP = 500;
 
 /** First catalog rejection, not a final personalized match decision. */
 export function catalogDecisionReason(job: JobListing, customTitles: readonly string[] = []): string {
@@ -74,6 +76,18 @@ export async function recordSourceDecisions(
   const knownShadow = new Set((cached.results ?? []).map((row) => row.cache_key));
   const sampled = new Map<string, number>();
   let samples = 0;
+  // The trigger drops a sample when the queue is full, and a dropped sample
+  // isn't in knownShadow, so every poll used to retry the same inserts (282k a
+  // day on Dec 7). Read the queue once, only when there is something to add.
+  let room: { samples: number; rulings: number } | null = null;
+  const queueRoom = async () => {
+    if (room) return room;
+    const row = await db.prepare(`SELECT COUNT(*) AS queued, COALESCE(SUM(reason = ?), 0) AS rulings
+      FROM job_classification_shadow WHERE status IN ('pending','running')`).bind(LOCATION_RULING)
+      .first<{ queued: number; rulings: number }>();
+    room = { samples: SHADOW_QUEUE_CAP - (row?.queued ?? 0), rulings: SHADOW_QUEUE_CAP - (row?.rulings ?? 0) };
+    return room;
+  };
   const now = new Date().toISOString();
   const gateVersion = customTitles.length
     ? `${CLASSIFICATION_GATE_VERSION}/${await digest(JSON.stringify([...customTitles].sort()))}`
@@ -113,6 +127,10 @@ export async function recordSourceDecisions(
         }
         continue;
       }
+      const space = await queueRoom();
+      if (ruling ? space.rulings <= 0 : space.samples <= 0) continue;
+      if (ruling) space.rulings--;
+      space.samples--;
       // Stratify across rejection reasons; deliberately include non-US and
       // out-of-scope rows. This is a diagnostic sample, not an accuracy estimate.
       const input = {
