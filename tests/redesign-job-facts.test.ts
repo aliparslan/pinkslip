@@ -71,6 +71,20 @@ describe("the ticket", () => {
     expect(ticketStub(job({ source_type: "custom" }))).toMatch(/^Posted Oct \d+$/);
   });
 
+  test("a date-only posting reads as its own day in every time zone", () => {
+    // Sources that give only a day are stored as midnight UTC; in New York
+    // that instant is the evening before (Amazon "Dec 4" read "Dec 3").
+    expect(ticketStub(job({ posted_at: "2026-12-04T00:00:00.000Z", source_type: "custom" }), "America/New_York")).toBe("Posted Dec 4");
+    expect(ticketStub(job({ posted_at: "2026-12-04T00:00:00.000Z", source_type: "custom" }), "Asia/Tokyo")).toBe("Posted Dec 4");
+  });
+
+  test("a real time reads in the zone asked for, so the server and the first browser render agree", () => {
+    const evening = job({ posted_at: "2026-12-07T02:30:00.000Z", source_type: "custom" });
+    expect(ticketStub(evening, "UTC")).toBe("Posted Dec 7");
+    expect(ticketStub(evening, "America/New_York")).toBe("Posted Dec 6");
+    expect(appliedLabel(job({ applied_at: "2026-12-07T02:30:00.000Z" }), "UTC")).toBe("Applied Dec 7");
+  });
+
   test("the applied label carries the date when known", () => {
     expect(appliedLabel(job({ applied_at: "2026-10-10T15:00:00Z" }))).toMatch(/^Applied Oct \d+$/);
     expect(appliedLabel(job())).toBe("Applied");

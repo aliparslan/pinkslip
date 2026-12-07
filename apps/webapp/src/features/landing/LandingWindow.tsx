@@ -10,6 +10,7 @@ import type { PublicJobSummary } from "@pinkslip/domain/public-jobs";
 import { CompanyLogo, JobRow, Text, Ticket } from "../../ui";
 import { extractPlainTextFromHtml } from "../jobs/job-content";
 import { SPLIT_QUERY, useMediaQuery } from "../split/media";
+import { useRenderTimeZone } from "../../platform/hydration";
 import styles from "./LandingWindow.module.css";
 
 const SHOWN = 8;
@@ -48,9 +49,9 @@ function sourceLabel(host: string): string {
 
 /** The app's stub ("Posted Oct 9 · via Greenhouse"), or the company's own
  * site when the posting lives there. */
-function stub(job: PublicJobSummary, host: string | null): string {
+function stub(job: PublicJobSummary, host: string | null, timeZone: string | undefined): string {
   const system = host ? SYSTEMS[host] : undefined;
-  const line = ticketStub({ ...job, source_type: system?.type });
+  const line = ticketStub({ ...job, source_type: system?.type }, timeZone);
   return host && !system ? `${line} · on ${host}` : line;
 }
 
@@ -164,6 +165,7 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
     const per = wide && all.length > 4 ? 3 : 2;
     return Array.from({ length: Math.ceil(all.length / per) }, (_, index) => all.slice(index * per, index * per + per));
   }, [job, host, wide]);
+  const zone = useRenderTimeZone();
   const text = detail.data?.description ? openingText(detail.data.description) : "";
   const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "")}…` : text;
   return <div className={styles.preview}>
@@ -174,7 +176,7 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
         <Text as="h3" role="title2">{plainText(job.title)}</Text>
       </div>
     </div>
-    <Ticket rows={rows} stub={stub(job, host)} />
+    <Ticket rows={rows} stub={stub(job, host, zone)} />
     {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
     <div className={styles.previewActions}>
       <Link to="/jobs/$jobId" params={{ jobId: job.id }} className={styles.openLink}>Open the job <CaretRight size={12} weight="bold" aria-hidden /></Link>

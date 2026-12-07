@@ -9,6 +9,7 @@ import type { Job } from "@pinkslip/core/api";
 import { parseJobDescription } from "@pinkslip/core/job-description";
 import { shortDate } from "@pinkslip/core/tracker-facts";
 import { applyButtonState, fitsYourSearch, plainText, ticketRows, ticketStub } from "@pinkslip/core/job-facts";
+import { useRenderTimeZone } from "../../platform/hydration";
 import {
   useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePreferences, usePublicJob, useSaveJob, useSession,
   useUnmarkApplied, useUnsaveJob,
@@ -149,6 +150,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   const { previous, next } = useNeighbours(job.id);
   const track = useTrack();
   const session = useSession();
+  const zone = useRenderTimeZone();
   const features = session.data?.me?.features;
   const applyPending = access.state === undefined || session.isPending;
   const autoApply = access.personal && Boolean(features?.auto_apply_enabled);
@@ -292,7 +294,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     wasChecked.current = checked;
   }, [flow.state?.kind, readySend]);
   const pressFlow = readySend && flow.state?.kind === "checked" ? () => setReviewOpen(true) : flow.onPress;
-  const status = applyButtonState(asJob, applied, closed);
+  const status = applyButtonState(asJob, applied, closed, zone);
   // Beside the list the stub stays and is stamped (owner, 2026-12-06); alone
   // on a phone-sized page it tears off as in the app. Admins only while it's
   // proven.
@@ -372,7 +374,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       {wide && statusLine}
 
       <div className={styles.ticket} data-waiting={factsReady ? undefined : ""}>
-        <Ticket rows={rows} stub={ticketStub(asJob)} torn={gone && !stamped} stamp={gone && stamped ? { date: stampDate } : undefined} />
+        <Ticket rows={rows} stub={ticketStub(asJob, zone)} torn={gone && !stamped} stamp={gone && stamped ? { date: stampDate } : undefined} />
       </div>
 
       {fits.length > 0 && <p className={styles.fits}>

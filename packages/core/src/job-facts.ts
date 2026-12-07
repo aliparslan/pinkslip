@@ -190,19 +190,30 @@ function otherPlaces(places: string[]): string {
   return `${places.slice(0, 2).join(", ")} and ${places.length - 2} more`;
 }
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+/**
+ * "Oct 9". A source that gives only a day is stored as midnight UTC, which is
+ * the evening before in the Americas, so that reads in UTC. A real time reads
+ * in `timeZone`, or the device's own when none is given: the website passes
+ * "UTC" until it has hydrated, so the server's text and the browser's first
+ * render match (React #418 on job pages, Dec 2026).
+ */
+function shortDate(iso: string, timeZone?: string): string {
+  const date = new Date(iso);
+  const dayOnly = date.getUTCHours() === 0 && date.getUTCMinutes() === 0 && date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: dayOnly ? "UTC" : timeZone });
+}
 
 /** The stub under the perforation: "Posted Oct 9 · via Greenhouse". */
-export function ticketStub(job: FactsJob): string {
-  const date = job.posted_at ? `Posted ${shortDate(job.posted_at)}` : `Found ${shortDate(job.first_seen_at)}`;
+export function ticketStub(job: FactsJob, timeZone?: string): string {
+  const date = job.posted_at ? `Posted ${shortDate(job.posted_at, timeZone)}` : `Found ${shortDate(job.first_seen_at, timeZone)}`;
   const source = job.source_type && job.source_type !== "custom" && isCompanySourceType(job.source_type)
     ? `via ${companySourceLabel(job.source_type)}` : null;
   return [date, source].filter(Boolean).join(" · ");
 }
 
 /** "Applied Oct 10", or just "Applied" when the date isn't known. */
-export function appliedLabel(job: FactsJob): string {
-  return job.applied_at ? `Applied ${shortDate(job.applied_at)}` : "Applied";
+export function appliedLabel(job: FactsJob, timeZone?: string): string {
+  return job.applied_at ? `Applied ${shortDate(job.applied_at, timeZone)}` : "Applied";
 }
 
 const LATER_STAGES: Partial<Record<ApplicationStage, string>> = {
@@ -212,7 +223,7 @@ const LATER_STAGES: Partial<Record<ApplicationStage, string>> = {
 /** The Apply button's state from what's known today (Paper "1 · The Apply
  * button, every state"): Apply, Applied, or on later visits the stage it
  * reached. */
-export function applyButtonState(job: FactsJob & { application_stage?: ApplicationStage | null }, applied: boolean, closed: boolean):
+export function applyButtonState(job: FactsJob & { application_stage?: ApplicationStage | null }, applied: boolean, closed: boolean, timeZone?: string):
   | { kind: "apply"; closed: boolean }
   | { kind: "applied"; date: string | null }
   | { kind: "stage"; stage: ApplicationStage; label: string } {
@@ -220,7 +231,7 @@ export function applyButtonState(job: FactsJob & { application_stage?: Applicati
   const stage = job.application_stage;
   const later = stage ? LATER_STAGES[stage] : undefined;
   if (stage && later) return { kind: "stage", stage, label: later };
-  return { kind: "applied", date: job.applied_at ? shortDate(job.applied_at) : null };
+  return { kind: "applied", date: job.applied_at ? shortDate(job.applied_at, timeZone) : null };
 }
 
 const stageWords: Record<Stage, string> = {
