@@ -8,7 +8,7 @@ import {
   queryKeys, useAnswerSend, useApplySends, useResumeProfile, useSendCode, useSendResume, useStartSend, useStopSend, useUploadSendResume,
 } from "@pinkslip/data";
 import { SENDABLE_ATS } from "@pinkslip/domain/auto-apply";
-import { toast } from "../../kit";
+import { toast } from "../../ui";
 import { loadResumeBytes } from "../resume/resume-file";
 import { useGettingCode } from "./code-wait";
 

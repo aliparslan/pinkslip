@@ -6,8 +6,9 @@ import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, 
 import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
-import { Spinner, toast, VisuallyHidden } from "../../kit";
-import { Button as UiButton, ButtonLink, EmptyNote, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Text as UiText, Tooltip as UiTooltip } from "../../ui";
+import {
+  Button as UiButton, ButtonLink, EmptyNote, IconButton as UiIconButton, Menu as UiMenu, MenuChoice, MenuItem as UiMenuItem, Spinner, Text as UiText, toast, Tooltip as UiTooltip, VisuallyHidden,
+} from "../../ui";
 import { JobList, type ListSection } from "../jobs/JobList";
 import { LiveSendsLine } from "../jobs/LiveSendsLine";
 import type { JobRowJob } from "../jobs/JobRow";

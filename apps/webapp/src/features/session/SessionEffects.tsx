@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { queryKeys, useOwnerChangeCleanup } from "@pinkslip/data";
-import { toast } from "../../kit";
+import { toast } from "../../ui";
 import { useSessionAccess } from "../jobs/useJobActions";
 
 /** Read before first paint by public/theme.js: an account is signed in on

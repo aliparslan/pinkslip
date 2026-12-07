@@ -1,6 +1,6 @@
 import { Plus, X } from "@phosphor-icons/react";
 import { joinUsLocation, monthInputValue, splitUsLocation, US_STATES } from "@pinkslip/core/resume-fields";
-import { Button, Field, IconButton, Input, Select, Stack, Switch, Text, Textarea } from "../../kit";
+import { Button, Field, IconButton, Input, SelectInput, Stack, Switch, Text, Textarea } from "../../ui";
 import styles from "./Resume.module.css";
 
 export function TextField({ label, value, onChange, optional, type = "text", autoComplete, placeholder, inputMode }: {
@@ -25,10 +25,10 @@ export function CityState({ value, onChange }: { value: string; onChange: (value
   return <div className={styles.pair}>
     <TextField label="City" optional value={city} autoComplete="address-level2" onChange={(next) => onChange(joinUsLocation(next, state))} />
     <Field label="State" optional>
-      <Select value={state} autoComplete="address-level1" onChange={(event) => onChange(joinUsLocation(city, event.target.value))}>
+      <SelectInput value={state} autoComplete="address-level1" onChange={(event) => onChange(joinUsLocation(city, event.target.value))}>
         <option value="">None</option>
         {US_STATES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </Select>
+      </SelectInput>
     </Field>
   </div>;
 }
@@ -53,7 +53,7 @@ export function DateRange({ start, end, onChange, currentLabel }: {
       {!current && <MonthField label="End" value={end} onChange={(next) => onChange(start, next)} />}
     </div>
     {currentLabel && <div className={styles.switchRow}>
-      <Text>{currentLabel}</Text>
+      <Text as="p" role="desk">{currentLabel}</Text>
       <Switch label={currentLabel} checked={current} onCheckedChange={(on) => onChange(start, on ? "Present" : "")} />
     </div>}
   </Stack>;
@@ -61,11 +61,11 @@ export function DateRange({ start, end, onChange, currentLabel }: {
 
 export function Bullets({ label, items, placeholder, onChange }: { label: string; items: string[]; placeholder: string; onChange: (items: string[]) => void }) {
   return <Stack gap="2">
-    <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
+    <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
     {items.map((item, index) => <div key={index} className={styles.removable}>
       <Textarea aria-label={`${label} ${index + 1}`} value={item} placeholder={placeholder} rows={2}
         onChange={(event) => onChange(items.map((current, at) => (at === index ? event.target.value : current)))} />
-      {items.length > 1 && <IconButton icon={X} label={`Remove ${label.toLowerCase()} ${index + 1}`} size="sm" iconSize={16}
+      {items.length > 1 && <IconButton look="quiet" icon={X} label={`Remove ${label.toLowerCase()} ${index + 1}`} size="small"
         onClick={() => onChange(items.filter((_, at) => at !== index))} />}
     </div>)}
     <div><Button variant="secondary" size="compact" icon={Plus} onClick={() => onChange([...items, ""])}>Add another</Button></div>
@@ -86,7 +86,7 @@ export function PairList({ titleLabel, detailLabel, detailPlaceholder, items, on
     {items.map((item, index) => <div key={index} className={styles.group}>
       <div className={styles.removable}>
         <TextField label={titleLabel} value={item.category} onChange={(category) => update(index, { category })} />
-        <IconButton icon={X} label={`Remove ${item.category || `item ${index + 1}`}`} size="sm" iconSize={16}
+        <IconButton look="quiet" icon={X} label={`Remove ${item.category || `item ${index + 1}`}`} size="small"
           onClick={() => onChange(items.filter((_, at) => at !== index))} />
       </div>
       <Field label={detailLabel}>

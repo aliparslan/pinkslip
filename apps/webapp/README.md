@@ -60,7 +60,7 @@ The app loads exactly four global stylesheets in layer order: generated
 CSS Modules; `lint:css` enforces the ported rules (token-only colors and type,
 no `!important`, nesting depth, weights 400/500/600), generated
 `*.module.css.d.ts` files make class typos type errors, and
-`scripts/check-webapp-governance.ts` rejects Base UI imports outside `src/kit/`,
+`scripts/check-webapp-governance.ts` rejects Base UI imports outside `src/ui/`,
 string-literal `className`, non-custom-property inline styles and Tailwind.
 shadcn and Linear are aesthetic references, with no required component API.
 

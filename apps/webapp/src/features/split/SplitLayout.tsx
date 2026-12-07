@@ -9,7 +9,7 @@ import { SearchPage } from "../search/SearchPage";
 import { TodayList } from "../today/TodayList";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
-import { VisuallyHidden } from "../../kit";
+import { VisuallyHidden } from "../../ui";
 import { useWideLayout } from "./media";
 import { FirstJobContext, ListLengthContext, NeighboursContext, type Neighbours } from "./neighbours";
 import { SelectionContext, useSelectionState } from "./selection";

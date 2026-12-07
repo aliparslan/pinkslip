@@ -12,9 +12,8 @@ import { takesStageDate } from "@pinkslip/domain/application-stages";
 import {
   useApplication, useApplySends, useRemoveApplication, useSession, useSetStepDate, useUndoInboundEmail, useUpdateApplication,
 } from "@pinkslip/data";
-import { AlertDialog, Spinner, toast } from "../../kit";
 import {
-  Button, CompanyLogo, DateField, DateTile, EmptyNote, IconButton, Menu, MenuChoice, MenuItem, MenuSeparator, Text, TextField, Tooltip,
+  AlertDialog, Button, CompanyLogo, DateField, DateTile, EmptyNote, IconButton, Menu, MenuChoice, MenuItem, MenuSeparator, Spinner, Text, TextField, toast, Tooltip,
 } from "../../ui";
 import { SentSection } from "../apply/SentSection";
 import { useSplit } from "../jobs/split";

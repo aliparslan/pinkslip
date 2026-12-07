@@ -6,9 +6,8 @@ import { timeAgo } from "@pinkslip/core/utils";
 import {
   useFeedbackInbox, useJobReviews, useModerateFeedback, useModerateReport, useModerateReview, useRefreshInbox, useReports,
 } from "@pinkslip/data";
-import { toast, UNDO_TOAST_DURATION } from "../../kit";
 import {
-  Button, DataTable, DataTableOpen, DetailPane, EmptyNote, Kbd, Menu, MenuChoice, TableScreen, TextField, ToolbarButton,
+  Button, DataTable, DataTableOpen, DetailPane, EmptyNote, Kbd, Menu, MenuChoice, TableScreen, TextField, toast, ToolbarButton, UNDO_TOAST_DURATION,
 } from "../../ui";
 import { holdsKeys } from "../keys/global-keys";
 import { InlineFailure, PageLoading } from "../states/LoadStates";

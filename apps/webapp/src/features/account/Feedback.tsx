@@ -2,8 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PaperPlaneTilt } from "@phosphor-icons/react";
 import { useSubmitFeedback } from "@pinkslip/data";
-import { toast } from "../../kit";
-import { Button, Select, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
+import { Button, Select, SettingsGroup, SettingsPage, SettingsRow, TextField, toast } from "../../ui";
 import styles from "./Feedback.module.css";
 
 type FeedbackType = "feature_request" | "general_feedback";

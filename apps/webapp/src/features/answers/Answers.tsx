@@ -10,8 +10,9 @@ import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
 import {
   useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSession, useSetAnswer, useUpdatePreferences,
 } from "@pinkslip/data";
-import { toast, ToggleGroup, UNDO_TOAST_DURATION } from "../../kit";
-import { Button, DateField, EmptyNote, IconButton, SettingsGroup, SettingsPage, SettingsRow, TextField } from "../../ui";
+import {
+  Button, DateField, EmptyNote, IconButton, SettingsGroup, SettingsPage, SettingsRow, TextField, toast, ToggleGroup, UNDO_TOAST_DURATION,
+} from "../../ui";
 import { InlineFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Answers.module.css";
 

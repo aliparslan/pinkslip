@@ -4,9 +4,8 @@ import type { Company } from "@pinkslip/core/api";
 import { companyCareersUrl } from "@pinkslip/domain/company-sources";
 import { useCompanies, useReportCompany, useRequestCompany, useSetCompanyHidden } from "@pinkslip/data";
 import {
-  Button as KitButton, Dialog, Field, Input, Stack, Textarea, toast, UNDO_TOAST_DURATION,
-} from "../../kit";
-import { Button, CompanyLogo, EmptyNote, IconButton, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
+  Button, CompanyLogo, Dialog, EmptyNote, Field, IconButton, Input, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow, Stack, Textarea, toast, UNDO_TOAST_DURATION,
+} from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import styles from "./Companies.module.css";
 
@@ -116,10 +115,10 @@ function ReportCompanyDialog({ company, onClose }: { company: Company | null; on
       <Field label="What's wrong?" optional>
         <Textarea value={notes} maxLength={1000} placeholder="Jobs are missing or out of date" onChange={(event) => setNotes(event.target.value)} />
       </Field>
-      <KitButton variant="primary" fullWidth pending={report.isPending} onClick={() => company && report.mutate({ companyId: company.id, notes: notes.trim() }, {
+      <Button size="small" variant="primary" fullWidth pending={report.isPending} onClick={() => company && report.mutate({ companyId: company.id, notes: notes.trim() }, {
         onSuccess: () => { toast.success(`Report sent for ${company.name}`); setNotes(""); onClose(); },
         onError: () => toast.error("Couldn't send that report. Try again."),
-      })}>Send report</KitButton>
+      })}>Send report</Button>
     </Stack>
   </Dialog>;
 }
@@ -156,6 +155,6 @@ function RequestCompanyForm({ initialName, onClose }: { initialName: string; onC
     <Field label="Notes" optional>
       <Textarea value={details} maxLength={1000} onChange={(event) => setDetails(event.target.value)} />
     </Field>
-    <KitButton variant="primary" fullWidth pending={request.isPending} onClick={submit}>Send request</KitButton>
+    <Button size="small" variant="primary" fullWidth pending={request.isPending} onClick={submit}>Send request</Button>
   </Stack>;
 }

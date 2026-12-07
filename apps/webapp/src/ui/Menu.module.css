@@ -31,6 +31,10 @@
     transform var(--ui-desk-motion-menu-in) var(--ui-desk-motion-enter);
 }
 
+.popup[data-fit] {
+  min-width: var(--anchor-width);
+}
+
 .popup[data-starting-style],
 .popup[data-ending-style] {
   opacity: 0;

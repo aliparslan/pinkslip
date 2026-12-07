@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ApiError } from "@pinkslip/core/api";
 import { useUnlockAccess } from "@pinkslip/data";
-import { Button, Field, Form, Heading, Input, Stack, Surface, Text } from "../../kit";
+import { Button, Field, Form, Heading, Input, Stack, Surface, Text } from "../../ui";
 import styles from "./Session.module.css";
 
 /** The shared access code (the invite gate). Shown in place of personal
@@ -36,7 +36,7 @@ export function AccessGate() {
       <Stack gap="5">
         <Stack gap="2">
           <Heading level={1} variant="display-lg">Enter the shared code</Heading>
-          <Text tone="ink-3">Pinkslip is invite-only for now. Enter the access code you were given to open your jobs and settings.</Text>
+          <Text as="p" role="desk" tone="ink-3">Pinkslip is invite-only for now. Enter the access code you were given to open your jobs and settings.</Text>
         </Stack>
         <Form aria-label="Unlock Pinkslip" onSubmit={submit}>
           <Field label="Access code" error={error}>
@@ -44,7 +44,7 @@ export function AccessGate() {
               autoCapitalize="off" spellCheck={false} autoFocus value={code}
               onChange={(event) => { setCode(event.target.value); setError(null); }} />
           </Field>
-          <Button type="submit" variant="primary" fullWidth pending={unlock.isPending}>
+          <Button size="small" type="submit" variant="primary" fullWidth pending={unlock.isPending}>
             {unlock.isPending ? "Checking…" : "Unlock"}
           </Button>
         </Form>

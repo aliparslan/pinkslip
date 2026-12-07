@@ -4,8 +4,8 @@ import type { ApplicationAnswerValue, PreparedApplication } from "@pinkslip/core
 import { isAnswered, type PreparedApplicationField } from "@pinkslip/domain/application-form";
 import { useAnswerPreparedField, usePreparedApplication } from "@pinkslip/data";
 import {
-  Alert, Button, Disclosure, Field, Input, MultiToggleGroup, Select, Sheet, Spinner, Stack, Text, Textarea, toast, ToggleGroup,
-} from "../../kit";
+  Alert, Button, Disclosure, Field, Input, MultiToggleGroup, SelectInput, Sheet, Spinner, Stack, Text, Textarea, toast, ToggleGroup,
+} from "../../ui";
 import styles from "./Apply.module.css";
 
 const inputType = (field: PreparedApplicationField) =>
@@ -50,15 +50,15 @@ export function ApplicationPrepSheet({ jobId, companyName, open, onOpenChange, o
 
   const missing = data?.missing_required ?? 0;
   return <Sheet open={open} onOpenChange={onOpenChange} title={`Apply to ${companyName}`}
-    footer={data?.supported && <Button variant="primary" fullWidth icon={ArrowSquareOut}
+    footer={data?.supported && <Button size="small" variant="primary" fullWidth icon={ArrowSquareOut}
       onClick={() => { onOpenChange(false); onOpenApplication(data.apply_url); }}>
       {missing > 0 ? `Open application · ${missing} to answer` : "Open application"}
     </Button>}>
     {prepared.isPending ? <div className={styles.loading}><Spinner size={20} label="Loading application" /></div>
       : prepared.isError ? <Stack gap="3">
         <Alert tone="error">Couldn't read this application.</Alert>
-        <Button fullWidth pending={prepared.isFetching} onClick={() => void prepared.refetch()}>Try again</Button>
-        <Button fullWidth onClick={() => { onOpenChange(false); onOpenApplication(null); }}>Open the application anyway</Button>
+        <Button size="small" variant="primary" fullWidth pending={prepared.isFetching} onClick={() => void prepared.refetch()}>Try again</Button>
+        <Button size="small" variant="primary" fullWidth onClick={() => { onOpenChange(false); onOpenApplication(null); }}>Open the application anyway</Button>
       </Stack>
       : data?.supported && needsIds ? <PrepFields jobId={jobId} prepared={data} needsIds={needsIds} />
       : null}
@@ -79,11 +79,11 @@ function PrepFields({ jobId, prepared, needsIds }: { jobId: string; prepared: Pr
 
   return <Stack gap="6">
     {needs.length > 0 && <Stack as="section" gap="4" aria-label="Needs you">
-      <Text size="xs" weight="semibold" tone="ink-4">Needs you</Text>
+      <Text as="p" role="deskMeta" weight="medium" tone="ink-3">Needs you</Text>
       {needs.map(control)}
     </Stack>}
     {questions.length > 0 && <Stack as="section" gap="4" aria-label="Questions">
-      <Text size="xs" weight="semibold" tone="ink-4">Questions</Text>
+      <Text as="p" role="deskMeta" weight="medium" tone="ink-3">Questions</Text>
       {questions.map(control)}
     </Stack>}
     {about.length > 0 && <Disclosure summary={`About you · ${summary(about)}`}><Stack gap="4">{about.map(control)}</Stack></Disclosure>}
@@ -97,28 +97,28 @@ function PrepField({ field, disabled, onSave }: { field: PreparedApplicationFiel
   const label = field.label;
 
   if (field.type === "file") {
-    return <Stack gap="1"><Text size="sm" weight="medium" tone="ink-2">{label}</Text><Text size="sm" tone="ink-3">{field.answer ?? "Add in the form"}</Text></Stack>;
+    return <Stack gap="1"><Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text><Text as="p" role="deskMenu" tone="ink-3">{field.answer ?? "Add in the form"}</Text></Stack>;
   }
   if (field.type === "select" || field.type === "boolean" || field.type === "multiselect") {
     const options = field.options.map((option) => ({ value: option.label, label: option.label }));
     if (field.type === "multiselect") {
       return <Stack gap="2">
-        <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
+        <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
         <MultiToggleGroup label={label} options={options} value={Array.isArray(field.answer) ? field.answer : []} min={0}
           onValueChange={(next) => onSave(next.length > 0 ? next : null)} />
       </Stack>;
     }
     if (usesChips(field)) {
       return <Stack gap="2">
-        <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
+        <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
         <ToggleGroup label={label} options={options} value={current || undefined} onValueChange={(next) => onSave(next)} onClear={() => onSave(null)} />
       </Stack>;
     }
     return <Field label={label}>
-      <Select value={current} disabled={disabled} onChange={(event) => onSave(event.target.value || null)}>
+      <SelectInput value={current} disabled={disabled} onChange={(event) => onSave(event.target.value || null)}>
         <option value="">Choose</option>
         {field.options.map((option) => <option key={option.value} value={option.label}>{option.label}</option>)}
-      </Select>
+      </SelectInput>
     </Field>;
   }
   return <Field label={label}>

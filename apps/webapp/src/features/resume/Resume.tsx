@@ -8,10 +8,8 @@ import {
 import { createEmptyResumeProfile, normalizeResumeProfile, type DegreeType } from "@pinkslip/domain/resume-profile";
 import { useApi, useResumeProfile, useSaveResume, useSyncSendResume } from "@pinkslip/data";
 import {
-  Alert, AlertDialog, Button as KitButton, Dialog, Field, SaveStatus, Select, Stack, Text,
-  toast, UNDO_TOAST_DURATION,
-} from "../../kit";
-import { Button, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
+  Alert, AlertDialog, Button, Dialog, Field, SaveStatus, SelectInput, SettingsGroup, SettingsPage, SettingsRow, Stack, Text, toast, UNDO_TOAST_DURATION,
+} from "../../ui";
 import { useAutosave } from "../settings/useAutosave";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { Bullets, CityState, DateRange, MonthField, PairList, TextField } from "./fields";
@@ -208,19 +206,19 @@ function EducationEditor({ profile, id, update }: { profile: ResumeProfile; id: 
     {entry.credentials.map((credential, index) => <div key={credential.id} className={styles.group}>
       <div className={styles.pair}>
         <Field label={entry.credentials.length > 1 ? `Degree ${index + 1}` : "Degree"}>
-          <Select value={credential.degreeType ?? ""} onChange={(event) => setCredential(index, { degreeType: event.target.value as DegreeType | "" })}>
+          <SelectInput value={credential.degreeType ?? ""} onChange={(event) => setCredential(index, { degreeType: event.target.value as DegreeType | "" })}>
             <option value="">Choose</option>
             {DEGREE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </Select>
+          </SelectInput>
         </Field>
         <TextField label="Field of study" optional value={credential.fieldsOfStudy.join(", ")} placeholder="Computer Science"
           onChange={(value) => setCredential(index, { fieldsOfStudy: value.split(",").map((part) => part.trimStart()) })} />
       </div>
-      {entry.credentials.length > 1 && <div><KitButton variant="secondary" size="compact" icon={Trash}
-        onClick={() => patch({ credentials: entry.credentials.filter((_, at) => at !== index) })}>Remove degree</KitButton></div>}
+      {entry.credentials.length > 1 && <div><Button variant="secondary" size="compact" icon={Trash}
+        onClick={() => patch({ credentials: entry.credentials.filter((_, at) => at !== index) })}>Remove degree</Button></div>}
     </div>)}
-    <div><KitButton variant="secondary" size="compact" icon={Plus}
-      onClick={() => patch({ credentials: [...entry.credentials, { id: newId(), fieldsOfStudy: [""] }] })}>Add another degree</KitButton></div>
+    <div><Button variant="secondary" size="compact" icon={Plus}
+      onClick={() => patch({ credentials: [...entry.credentials, { id: newId(), fieldsOfStudy: [""] }] })}>Add another degree</Button></div>
     <TextField label="Minors" optional value={entry.minors.join(", ")} placeholder="Mathematics, Design"
       onChange={(value) => patch({ minors: value ? value.split(",").map((part) => part.trimStart()) : [] })} />
     <CityState value={entry.location} onChange={(location) => patch({ location })} />
@@ -381,7 +379,7 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
     <Dialog open={pending !== null} onOpenChange={(next) => { if (!next) setPending(null); }} title="Use this resume?"
       subtitle={pending ? importSummary(pending.result.profile) || "Contact details" : undefined}>
       {pending && <Stack gap="4">
-        <Text size="sm" tone="ink-2">Imported sections replace yours. Contact details fill in where the PDF has them.</Text>
+        <Text as="p" role="deskMenu" tone="ink-2">Imported sections replace yours. Contact details fill in where the PDF has them.</Text>
         {(pending.result.warnings.length > 0 || (pending.result.assessment?.reviewPaths.length ?? 0) > 0) && <Alert tone="warning" title="Worth a look after importing">
           <ul className={styles.review}>
             {pending.result.warnings.map((warning) => <li key={warning}>{warning}</li>)}
@@ -390,15 +388,15 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
           </ul>
         </Alert>}
         <div className={styles.viewActions}>
-          <KitButton variant="secondary" onClick={() => setPending(null)}>Cancel</KitButton>
-          <KitButton variant="primary" onClick={() => {
+          <Button size="small" variant="secondary" onClick={() => setPending(null)}>Cancel</Button>
+          <Button size="small" variant="primary" onClick={() => {
             onImported(applyImport(profile, pending.result.profile, normalizeResumeProfile));
             void saveResumeFile(pending.file)
               .then(async () => sendResume.replace(await pending.file.arrayBuffer(), pending.file.name || "resume.pdf"))
               .catch(() => toast.error("Couldn't keep the PDF for applications."));
             setPending(null);
             toast.success("Resume imported");
-          }}>Use this resume</KitButton>
+          }}>Use this resume</Button>
         </div>
       </Stack>}
     </Dialog>

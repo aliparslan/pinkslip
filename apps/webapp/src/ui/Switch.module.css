@@ -1,4 +1,5 @@
-/* 40 by 24 with a 20 thumb: iOS's proportions at a computer's size. */
+/* 40 by 24 with a 20 thumb: iOS's proportions at a computer's size. The
+   ::after keeps the hit area at the tap minimum without growing the track. */
 .root {
   position: relative;
   display: inline-flex;
@@ -12,6 +13,12 @@
   background: var(--ui-ink-4);
   cursor: pointer;
   transition: background-color var(--ui-desk-motion-hover) ease-out;
+}
+
+.root::after {
+  position: absolute;
+  inset: calc(-1 * var(--ui-space-2)) 0;
+  content: "";
 }
 
 .root[data-checked] {

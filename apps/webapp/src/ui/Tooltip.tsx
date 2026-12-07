@@ -1,5 +1,5 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styles from "./Tooltip.module.css";
 
 /** Matter draws these two as plain text; every other key gets a cap. */
@@ -33,4 +33,11 @@ export function Tooltip({ content, shortcut, side = "bottom", children }: Toolti
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   </BaseTooltip.Root>;
+}
+
+/** Mount once at the root so neighbouring tooltips open at once after the
+ * first: moving to the next within 600ms skips the delay, as Matter's rail
+ * and toolbars do (`.tip.instant`). */
+export function TooltipProvider({ children }: { children: ReactNode }) {
+  return <BaseTooltip.Provider delay={500} closeDelay={0} timeout={600}>{children}</BaseTooltip.Provider>;
 }

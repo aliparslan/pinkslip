@@ -1,8 +1,7 @@
 import { Fragment, useState } from "react";
 import { normalizeSearchProfile } from "@pinkslip/domain/search-profile";
 import { useApi, usePreferences, useUpdatePreferences } from "@pinkslip/data";
-import { SaveStatus } from "../../kit";
-import { SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
+import { SaveStatus, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
 import { useAutosave } from "../settings/useAutosave";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import {

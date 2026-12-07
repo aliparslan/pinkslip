@@ -1,0 +1,16 @@
+/* Wears the new kit's look: a small pill at 12 Medium on the quiet fill. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: calc(var(--ui-space-5) + var(--ui-space-1) / 2);
+  padding: 0 var(--ui-desk-space-6);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+  color: var(--ui-ink-2);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-tip-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-tip-line);
+  white-space: nowrap;
+}

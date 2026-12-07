@@ -6,7 +6,7 @@
  *             no AI co-author trailer or AI identity; a subject over 80
  *             characters is only a warning
  *   deps      no Next.js, Tailwind or NativeWind in any workspace
- *   kit       the kits (webapp src/kit and src/ui, native src/ui and src/kit)
+ *   kit       the kits (webapp and native src/ui)
  *             import no features, routes, data layer or Worker code
  *   api       Hono is the only API: no TanStack Start server functions
  *   deps      every workspace dependency is in scripts/approved-dependencies.json,
@@ -182,7 +182,7 @@ function main() {
     errors.push(...checkManifest(manifest, contents), ...checkApprovedDependencies(manifest, contents, approved));
   }
   const source = /\.(ts|tsx)$/;
-  const kits = ["apps/webapp/src/kit", "apps/webapp/src/ui", "apps/native/src/ui", "apps/native/src/kit"];
+  const kits = ["apps/webapp/src/ui", "apps/native/src/ui"];
   for (const file of kits.flatMap((dir) => files(join(root, dir), source))) {
     if (/\.test\.|\/demo/.test(file)) continue;
     errors.push(...checkKitFile(rel(file), readFileSync(file, "utf8")));

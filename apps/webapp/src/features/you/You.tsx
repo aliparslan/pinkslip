@@ -6,7 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { normalizeSearchProfile } from "@pinkslip/domain/search-profile";
 import { usePreferences, usePushSettings, useResumeProfile, useSession } from "@pinkslip/data";
-import { Heading, Icon, Select, Separator, Stack, Surface, Text } from "../../kit";
+import { Heading, Icon, SelectInput, Separator, Stack, Surface, Text } from "../../ui";
 import { usePushStatus, type PushStatus } from "../alerts/push";
 import { profileSummary } from "../preferences/profile";
 import { InlineFailure } from "../states/LoadStates";
@@ -33,7 +33,7 @@ function alertSummary(enabled: boolean | undefined, device: PushStatus | null): 
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return <Stack as="section" gap="2">
-    <Text size="xs" weight="semibold" tone="ink-4">{label}</Text>
+    <Text as="p" role="deskMeta" weight="medium" tone="ink-3">{label}</Text>
     <Surface variant="list" bleedOnPhone as="ul">{children}</Surface>
   </Stack>;
 }
@@ -47,8 +47,8 @@ function Rows({ rows }: { rows: Row[] }) {
         aria-describedby={row.detail ? `${id}-${index}-detail` : undefined}>
         <Icon icon={row.icon} size={20} />
         <span className={styles.copy}>
-          <Text as="span" weight="medium" id={`${id}-${index}-label`}>{row.label}</Text>
-          {row.detail && <Text as="span" size="sm" tone="ink-3" truncate id={`${id}-${index}-detail`}>{row.detail}</Text>}
+          <Text role="desk" as="span" weight="medium" id={`${id}-${index}-label`}>{row.label}</Text>
+          {row.detail && <Text role="deskMenu" as="span" tone="ink-3" lines={1} id={`${id}-${index}-detail`}>{row.detail}</Text>}
         </span>
         <span className={styles.chevron}><Icon icon={CaretRight} size={16} weight="bold" /></span>
       </Link>
@@ -96,13 +96,13 @@ export function You() {
       <Group label="App">
         <li className={styles.row} data-static>
           <Icon icon={CircleHalf} size={20} />
-          <span className={styles.copy}><Text as="span" weight="medium">Appearance</Text></span>
+          <span className={styles.copy}><Text role="desk" as="span" weight="medium">Appearance</Text></span>
           <span className={styles.select}>
-            <Select aria-label="Appearance" value={theme} onChange={(event) => setThemePreference(event.target.value as ThemePreference)}>
+            <SelectInput aria-label="Appearance" value={theme} onChange={(event) => setThemePreference(event.target.value as ThemePreference)}>
               <option value="system">System</option>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
-            </Select>
+            </SelectInput>
           </span>
         </li>
         <li aria-hidden><Separator /></li>

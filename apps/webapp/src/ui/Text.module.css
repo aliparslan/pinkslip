@@ -63,6 +63,26 @@
   line-height: var(--ui-type-footnote-line);
 }
 
+/* The desktop scale (docs/web-matter-audit-2026-11-30.md), for forms and
+   dialogs drawn at a computer's size. */
+.root[data-role="desk"] {
+  font-size: var(--ui-desk-type-base-size);
+  letter-spacing: normal;
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.root[data-role="deskMenu"] {
+  font-size: var(--ui-desk-type-menu-size);
+  letter-spacing: normal;
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.root[data-role="deskMeta"] {
+  font-size: var(--ui-desk-type-meta-size);
+  letter-spacing: normal;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
 .root[data-tone="ink-2"] {
   color: var(--ui-ink-2);
 }

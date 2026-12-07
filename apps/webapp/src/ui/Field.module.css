@@ -1,0 +1,229 @@
+/* Wears the new kit's look (src/ui/TextField's compact look, Matter's 32-high
+   control at the page's 14): a quiet fill with no border, radius 8, labels at
+   13 Medium in ink-2, errors in --ui-bad. Focus is the kit's 2px accent
+   ring; an invalid control keeps a 1px red edge. */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin-block-end: var(--ui-desk-space-6);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* Required is the default and unmarked; only optional fields say so. */
+.optional {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 400;
+}
+
+/* Inline under the control; the control's red edge already flags it. */
+.error {
+  margin-block-start: var(--ui-desk-space-6);
+  color: var(--ui-bad);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.control {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-desk-size-nav-row);
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-fill);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+  transition: box-shadow var(--ui-desk-motion-hover) ease-out;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.control::placeholder {
+  color: var(--ui-ink-3);
+}
+
+.control[data-disabled] {
+  color: var(--ui-ink-3);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.control[data-invalid] {
+  box-shadow: inset 0 0 0 1px var(--ui-bad);
+}
+
+.textarea {
+  display: block;
+  /* three rows of the 32-high control */
+  min-height: calc(var(--ui-desk-size-nav-row) * 3);
+  padding: var(--ui-desk-space-6) var(--ui-space-3);
+  resize: vertical;
+}
+
+.selectWrap {
+  position: relative;
+  width: 100%;
+}
+
+.select {
+  padding-inline-end: var(--ui-space-8);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--ui-space-3);
+  display: inline-flex;
+  color: var(--ui-ink-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* A leading glass inside the input's padding. */
+.searchWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--ui-space-3);
+  display: inline-flex;
+  color: var(--ui-ink-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search {
+  padding-inline-start: var(--ui-space-8);
+}
+
+.search::-webkit-search-decoration {
+  appearance: none;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--ui-space-1);
+  padding: 0;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}
+
+/* On a touch screen a field under 16px makes iPhone Safari zoom in when
+   tapped (and stay zoomed); there, fields take the app's Body size. */
+@media (pointer: coarse) {
+  .control {
+    font-size: var(--ui-type-body-size);
+  }
+}
+
+/* A field that opens a menu (`MenuField`): the text field's fill and size,
+   its value cut short, and a chevron that turns while the menu is open. */
+.menuField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: var(--ui-desk-size-nav-row);
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-fill);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--ui-desk-motion-hover) ease-out;
+}
+
+.menuField:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.menuField[data-popup-open] {
+  background: var(--ui-desk-selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menuField:hover {
+    background: color-mix(in oklch, var(--ui-fill) 70%, var(--ui-ink-4));
+  }
+}
+
+.menuFieldValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuFieldValue[data-placeholder] {
+  color: var(--ui-ink-3);
+}
+
+.menuFieldChevron {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--ui-ink-3);
+  transition: transform var(--ui-desk-motion-menu-in) var(--ui-desk-motion-enter);
+}
+
+.menuField[data-popup-open] .menuFieldChevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuField,
+  .menuFieldChevron {
+    transition: none;
+  }
+}

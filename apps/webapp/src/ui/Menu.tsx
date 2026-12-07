@@ -12,6 +12,8 @@ export interface MenuProps {
   label?: string;
   /** A tooltip on the trigger, for an icon-only one. */
   tip?: { content: string; shortcut?: string };
+  /** At least as wide as the trigger, for one that looks like a field (`MenuField`). */
+  fitTrigger?: boolean;
   children: ReactNode;
 }
 
@@ -22,13 +24,13 @@ export interface MenuProps {
  * compact 32 rows at 13.5 (docs/web-matter-audit-2026-11-30.md), each with its icon first and any key at the end,
  * in groups split by a hairline, the pointed-at row on a rounded fill.
  */
-export function Menu({ trigger, align = "start", label, tip, children }: MenuProps) {
+export function Menu({ trigger, align = "start", label, tip, fitTrigger, children }: MenuProps) {
   const opener = <BaseMenu.Trigger render={trigger} />;
   return <BaseMenu.Root>
     {tip ? <Tooltip content={tip.content} shortcut={tip.shortcut}>{opener}</Tooltip> : opener}
     <BaseMenu.Portal>
       <BaseMenu.Positioner className={styles.positioner} side="bottom" align={align} sideOffset={6} collisionPadding={12} positionMethod="fixed">
-        <BaseMenu.Popup className={styles.popup} aria-label={label}>{children}</BaseMenu.Popup>
+        <BaseMenu.Popup className={styles.popup} data-fit={fitTrigger || undefined} aria-label={label}>{children}</BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   </BaseMenu.Root>;

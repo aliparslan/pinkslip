@@ -3,8 +3,7 @@ import {
   CAREER_STAGE_OPTIONS, EDUCATION_OPTIONS, LOCATION_OPTIONS, MAX_YEARS_EXPERIENCE,
   type EducationPreference, type LocationId, type WorkAuthorization, type WorkMode,
 } from "@pinkslip/domain/search-profile";
-import { MultiToggleGroup } from "../../kit";
-import { MultiSelect, Select, SettingsRow, Switch, TextField } from "../../ui";
+import { MultiSelect, MultiToggleGroup, Select, SettingsRow, Switch, TextField } from "../../ui";
 import {
   hasNoLocationPreference, NO_ROLE_PREFERENCE, parseList, roleChips, rolesFromChips, visibleRoles,
   type Profile, type ProfilePatch,

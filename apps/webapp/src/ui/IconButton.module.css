@@ -16,7 +16,7 @@
 /* A toolbar's button, Matter's (docs/web-matter-audit-2026-11-30.md): 30 by
    30, radius 7, ink-2, the soft hover fill and ink under the pointer, a press
    scale of 0.96, and the fill kept while its menu is open. */
-.root[data-look="quiet"] {
+.root:where([data-look="quiet"], [data-look="soft"]) {
   width: var(--ui-desk-size-control);
   height: var(--ui-desk-size-control);
   border-radius: var(--ui-desk-radius-control);
@@ -28,7 +28,24 @@
     transform var(--ui-desk-motion-press) ease-out;
 }
 
-.root[data-look="quiet"]:active:not(:disabled) {
+/* Soft keeps the gray fill at rest, so it reads as a button beside filled ones. */
+.root[data-look="soft"] {
+  background: var(--ui-fill);
+}
+
+/* A link is a way back: full ink at rest. */
+.root[data-link] {
+  color: var(--ui-ink);
+}
+
+/* Small is 26 square, for a tight row. */
+.root[data-size="small"] {
+  width: calc(var(--ui-desk-size-control) - var(--ui-space-1));
+  height: calc(var(--ui-desk-size-control) - var(--ui-space-1));
+  border-radius: var(--ui-desk-radius-item);
+}
+
+.root:where([data-look="quiet"], [data-look="soft"]):active:not(:disabled) {
   transform: scale(var(--ui-desk-motion-press-scale));
 }
 
@@ -44,8 +61,8 @@
     color: var(--ui-ink);
   }
 
-  .root[data-look="quiet"]:hover:not(:disabled),
-  .root[data-look="quiet"][data-popup-open] {
+  .root:where([data-look="quiet"], [data-look="soft"]):hover:not(:disabled),
+  .root:where([data-look="quiet"], [data-look="soft"])[data-popup-open] {
     background: var(--ui-desk-hover);
     color: var(--ui-ink);
   }
@@ -57,7 +74,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root[data-look="quiet"] {
+  .root:where([data-look="quiet"], [data-look="soft"]) {
     transition: none;
   }
 }

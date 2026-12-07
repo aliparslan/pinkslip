@@ -1,17 +1,17 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowSquareOut, BookmarksSimple, Bell, BookmarkSimple, Buildings, CaretRight, CheckCircle, DotsThree, DotsThreeVertical, EyeSlash,
   MagnifyingGlass, PaperPlaneTilt, Trash, WifiSlash, X,
 } from "@phosphor-icons/react";
 import {
-  Alert, AlertDialog, Badge, Button, Checkbox, Dialog, Disclosure, EmptyState, Field, Fieldset, Form, Heading, Icon, IconButton,
-  Inline, Input, Menu, MultiToggleGroup, SearchInput, MenuCheckboxItem, MenuItem, MenuSeparator, Progress, SaveStatus, Select,
-  SelectCheck, Separator, Sheet, Skeleton, Spinner, Stack, Surface, Switch, TabPanel, Tabs, Text, Textarea, toast,
-  ToggleGroup, Tooltip, InfoTip, Popover, UNDO_TOAST_DURATION, VisuallyHidden, type ButtonVariant, type IconSize, type SavePhase, type TextTone,
-} from "../kit";
+  Alert, AlertDialog, Badge, Button, ButtonLink, type ButtonVariant, Checkbox, Dialog, Disclosure, EmptyNote, Field, Fieldset, Form,
+  Heading, Icon, IconButton, type IconSize, InfoTip, Inline, Input, Menu, MenuChoice, MenuField, MenuItem, MenuSeparator,
+  MultiToggleGroup, Popover, Progress, type SavePhase, SaveStatus, SearchInput, SelectCheck, SelectInput, Separator, Sheet, Skeleton,
+  Spinner, Stack, Surface, Switch, TabPanel, Tabs, Text, Textarea, type TextRole, type TextTone, toast, ToggleGroup, Tooltip,
+  UNDO_TOAST_DURATION, VisuallyHidden,
+} from "../ui";
 import styles from "../styles/Kit.module.css";
-import { LinkButton } from "../features/navigation/LinkButton";
 import { InlineFailure, PageFailure, PageLoading } from "../features/states/LoadStates";
 import { JobList } from "../features/jobs/JobList";
 import { demoJobs } from "../features/jobs/demo-jobs";
@@ -39,7 +39,7 @@ function Kit() {
   return <Stack gap="10">
     <Stack gap="2">
       <Heading level={1} variant="root">Kit</Heading>
-      <Text tone="ink-3">Every kit component in each state. Development only.</Text>
+      <Text as="p" role="desk" tone="ink-3">Every kit component in each state. Development only.</Text>
       <Inline gap="4" wrap>
         <label className={styles.control}>
           Mode
@@ -65,21 +65,19 @@ function Kit() {
     </Section>
 
     <Section title="Text">
-      {(["lg", "md", "sm", "xs", "2xs"] as const).map((size) =>
-        <Text key={size} size={size}>Size {size}: early-career roles from company career pages</Text>)}
+      {(["desk", "deskMenu", "deskMeta"] satisfies TextRole[]).map((role) =>
+        <Text as="p" role={role} key={role}>Role {role}: early-career roles from company career pages</Text>)}
       <Separator />
-      {(["ink", "ink-2", "ink-3", "ink-4", "accent", "good", "warn", "bad"] satisfies TextTone[]).map((tone) =>
-        <Text key={tone} tone={tone}>Tone {tone}</Text>)}
+      {(["ink", "ink-2", "ink-3", "accent", "good", "bad"] satisfies TextTone[]).map((tone) =>
+        <Text as="p" role="desk" key={tone} tone={tone}>Tone {tone}</Text>)}
       <Separator />
-      <Text weight="regular">Regular 400</Text>
-      <Text weight="medium">Medium 500</Text>
-      <Text weight="semibold">Semibold 600</Text>
-      <Text size="xs" weight="semibold" tone="ink-4">Section label role</Text>
-      <Text size="sm" weight="medium" tone="ink-2">Field label role</Text>
+      <Text as="p" role="desk" weight="regular">Regular 400</Text>
+      <Text as="p" role="desk" weight="medium">Medium 500</Text>
+      <Text as="p" role="deskMeta" weight="medium" tone="ink-3">Section label role</Text>
+      <Text as="p" role="deskMenu" weight="medium" tone="ink-2">Field label role</Text>
       <div className={styles.narrow}>
-        <Text truncate>Truncated: Senior Staff Software Engineer, Distributed Systems Infrastructure</Text>
+        <Text as="p" role="desk" lines={1}>Truncated: Senior Staff Software Engineer, Distributed Systems Infrastructure</Text>
       </div>
-      <Text tabular>Tabular digits: 1,234 jobs · 98 saved</Text>
     </Section>
 
     <Section title="Icons">
@@ -91,13 +89,13 @@ function Kit() {
         <Icon icon={BookmarkSimple} size={20} weight="regular" />
         <Icon icon={BookmarkSimple} size={20} weight="bold" />
         <Icon icon={BookmarkSimple} size={20} weight="fill" label="Saved" />
-        <Text as="span" tone="accent"><Icon icon={MagnifyingGlass} size={18} weight="bold" /></Text>
+        <Text role="desk" as="span" tone="accent"><Icon icon={MagnifyingGlass} size={18} weight="bold" /></Text>
       </Inline>
     </Section>
 
     <Section title="Layout">
       <Inline justify="between">
-        <Text>Split row (justify between)</Text>
+        <Text as="p" role="desk">Split row (justify between)</Text>
         <Icon icon={CaretRight} size={16} weight="bold" />
       </Inline>
       <Inline gap="2" wrap>
@@ -105,8 +103,8 @@ function Kit() {
           <Badge key={label}>{label}</Badge>)}
       </Inline>
       <Stack gap="2">
-        <Text size="sm" tone="ink-3">Stack gap 2</Text>
-        <Text size="sm" tone="ink-3">Stack gap 2</Text>
+        <Text as="p" role="deskMenu" tone="ink-3">Stack gap 2</Text>
+        <Text as="p" role="deskMenu" tone="ink-3">Stack gap 2</Text>
       </Stack>
     </Section>
 
@@ -119,18 +117,18 @@ function Kit() {
               <Inline gap="3">
                 <Icon icon={Buildings} size={20} weight="bold" />
                 <Stack gap="1">
-                  <Text weight="medium">{title}</Text>
-                  <Text size="sm" tone="ink-3">{detail}</Text>
+                  <Text as="p" role="desk" weight="medium">{title}</Text>
+                  <Text as="p" role="deskMenu" tone="ink-3">{detail}</Text>
                 </Stack>
               </Inline>
-              <Text as="span" tone="ink-4"><Icon icon={CaretRight} size={16} weight="bold" /></Text>
+              <Text role="desk" as="span" tone="ink-3"><Icon icon={CaretRight} size={16} weight="bold" /></Text>
             </Inline>
           </li>)}
       </Surface>
       <Surface variant="card">
         <Stack gap="2">
           <Heading level={3} variant="section">Card</Heading>
-          <Text tone="ink-2">Padded content card for forms and summaries.</Text>
+          <Text as="p" role="desk" tone="ink-2">Padded content card for forms and summaries.</Text>
         </Stack>
       </Surface>
     </Section>
@@ -140,7 +138,7 @@ function Kit() {
         <Spinner size={14} />
         <Spinner size={16} />
         <Spinner size={20} />
-        <Text as="span" tone="ink-3"><Spinner size={28} label="Loading jobs" /></Text>
+        <Text role="desk" as="span" tone="ink-3"><Spinner size={28} label="Loading jobs" /></Text>
       </Inline>
       <Stack gap="2">
         <Skeleton width="40%" height="var(--fs-sm)" />
@@ -165,27 +163,28 @@ function Kit() {
           onHide: () => toast.success("Job hidden (demo)"),
         }} />
       </div>
-      <Text size="sm" tone="ink-3">300 virtualized rows: /_kit-list.</Text>
+      <Text as="p" role="deskMenu" tone="ink-3">300 virtualized rows: /_kit-list.</Text>
     </Section>
 
     <Section title="Empty and failure states">
       <Surface variant="card">
-        <EmptyState icon={BookmarksSimple} title="No saved jobs yet" message="Save jobs from the feed to keep them here."
-          actions={<LinkButton to="/jobs" variant="primary">Browse jobs</LinkButton>} />
+        <EmptyNote icon={BookmarksSimple} title="No saved jobs yet" message="Save jobs from the feed to keep them here.">
+          <ButtonLink variant="primary" size="small" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+        </EmptyNote>
       </Surface>
       <Surface variant="list">
-        <EmptyState compact title="No matches" message="Try fewer filters." />
+        <EmptyNote title="No matches" message="Try fewer filters." />
       </Surface>
       <InlineFailure onRetry={() => toast.success("Retrying (demo)")} />
       <Surface variant="card">
         <PageFailure onRetry={() => toast.success("Retrying (demo)")} />
       </Surface>
       <Surface variant="card"><PageLoading /></Surface>
-      <Text size="sm" tone="ink-3">Page-level states: open /does-not-exist (404) or /_kit-error (route error with retry).</Text>
+      <Text as="p" role="deskMenu" tone="ink-3">Page-level states: open /does-not-exist (404) or /_kit-error (route error with retry).</Text>
     </Section>
 
     <Section title="Assistive text">
-      <Text>Visible text<VisuallyHidden> with a hidden suffix for screen readers</VisuallyHidden>.</Text>
+      <Text as="p" role="desk">Visible text<VisuallyHidden> with a hidden suffix for screen readers</VisuallyHidden>.</Text>
     </Section>
   </Stack>;
 }
@@ -197,28 +196,27 @@ function Actions() {
   const [saved, setSaved] = useState(false);
   return <Section title="Actions">
     <Inline gap="2" wrap>
-      {buttonVariants.map((variant) => <Button key={variant} variant={variant}>{variant}</Button>)}
+      {buttonVariants.map((variant) => <Button size="small" key={variant} variant={variant}>{variant}</Button>)}
     </Inline>
     <Inline gap="2" wrap>
       {buttonVariants.map((variant) => <Button key={variant} variant={variant} size="compact">{variant}</Button>)}
     </Inline>
     <Inline gap="2" wrap>
-      <Button variant="primary" icon={PaperPlaneTilt}>Send email</Button>
-      <Button variant="secondary" disabled>Disabled</Button>
-      <Button variant="primary" pending={pending} onClick={() => {
+      <Button size="small" variant="primary" icon={PaperPlaneTilt}>Send email</Button>
+      <Button size="small" variant="secondary" disabled>Disabled</Button>
+      <Button size="small" variant="primary" pending={pending} onClick={() => {
         setPending(true);
         window.setTimeout(() => setPending(false), 1500);
       }}>{pending ? "Saving…" : "Save (pending 1.5s)"}</Button>
-      <LinkButton to="/jobs" icon={ArrowSquareOut}>Link button</LinkButton>
+      <ButtonLink size="small" icon={ArrowSquareOut} render={(props) => <Link to="/jobs" {...props} />}>Link button</ButtonLink>
     </Inline>
     <Button variant="secondary" size="compact" fullWidth>Full-width compact (.btn-action)</Button>
     <Inline gap="2">
-      <IconButton icon={DotsThree} label="More" />
-      <IconButton icon={BookmarkSimple} label="Save job" pressed={saved} onClick={() => setSaved(!saved)} />
-      <IconButton icon={X} label="Close" surface />
-      <IconButton icon={DotsThree} label="More (small)" size="sm" />
-      <IconButton icon={X} label="Remove (extra small)" size="xs" />
-      <IconButton icon={Bell} label="Disabled" disabled />
+      <IconButton look="quiet" icon={DotsThree} label="More" />
+      <IconButton look="quiet" icon={BookmarkSimple} label="Save job" on={saved} onClick={() => setSaved(!saved)} />
+      <IconButton icon={X} label="Close" look="soft" />
+      <IconButton look="quiet" icon={DotsThree} label="More (small)" size="small" />
+      <IconButton look="quiet" icon={Bell} label="Disabled" disabled />
     </Inline>
   </Section>;
 }
@@ -240,12 +238,12 @@ function Inputs() {
         <Input type="number" min={0} max={40} step={1} defaultValue={0} />
       </Field>
       <Field label="Highest completed education">
-        <Select value={education} onChange={(event) => setEducation(event.target.value)}>
+        <SelectInput value={education} onChange={(event) => setEducation(event.target.value)}>
           <option value="high_school">High school</option>
           <option value="bachelors">Bachelor's</option>
           <option value="masters">Master's</option>
           <option value="doctorate">Doctorate</option>
-        </Select>
+        </SelectInput>
       </Field>
       <Field label="Cover note" optional>
         <Textarea placeholder="A few lines about why this role" />
@@ -254,7 +252,7 @@ function Inputs() {
         <Input defaultValue="Can't edit this" />
       </Field>
       <Inline gap="2">
-        <Button type="submit" variant="primary">Submit (empty email shows the error)</Button>
+        <Button size="small" type="submit" variant="primary">Submit (empty email shows the error)</Button>
       </Inline>
     </Form>
     <Fieldset legend="Fieldset legend">
@@ -292,18 +290,18 @@ function Choices() {
     <Inline gap="4" wrap>
       <Checkbox checked={current} onCheckedChange={setCurrent}>Current role</Checkbox>
       <Checkbox checked={false} onCheckedChange={() => {}} disabled>Disabled</Checkbox>
-      <Inline gap="2"><SelectCheck checked /><SelectCheck checked={false} /><Text as="span" size="sm" tone="ink-3">Menu check boxes</Text></Inline>
+      <Inline gap="2"><SelectCheck checked /><SelectCheck checked={false} /><Text role="deskMenu" as="span" tone="ink-3">Menu check boxes</Text></Inline>
     </Inline>
     <Inline justify="between">
-      <Text>Open to anywhere</Text>
+      <Text as="p" role="desk">Open to anywhere</Text>
       <Switch label="Open to anywhere" checked={anywhere} onCheckedChange={setAnywhere} />
     </Inline>
     <Inline justify="between">
-      <Text>Job alerts</Text>
+      <Text as="p" role="desk">Job alerts</Text>
       <Switch label="Job alerts" checked={alerts} onCheckedChange={setAlerts} />
     </Inline>
     <Inline justify="between">
-      <Text tone="ink-3">Disabled</Text>
+      <Text as="p" role="desk" tone="ink-3">Disabled</Text>
       <Switch label="Disabled switch" checked disabled onCheckedChange={() => {}} />
     </Inline>
     <Inline gap="4" wrap>
@@ -333,51 +331,52 @@ function Overlays() {
   };
   return <Section title="Overlays">
     <Inline gap="2" wrap>
-      <Button variant="secondary" onClick={() => setDialog(true)}>Open dialog</Button>
-      <Button variant="secondary" onClick={() => setSheet(true)}>Open filter sheet</Button>
-      <Button variant="secondary" onClick={() => setConfirm("logout")}>Log out…</Button>
-      <Button variant="danger" onClick={() => setConfirm("delete")}>Delete account…</Button>
+      <Button size="small" variant="secondary" onClick={() => setDialog(true)}>Open dialog</Button>
+      <Button size="small" variant="secondary" onClick={() => setSheet(true)}>Open filter sheet</Button>
+      <Button size="small" variant="secondary" onClick={() => setConfirm("logout")}>Log out…</Button>
+      <Button size="small" variant="danger" onClick={() => setConfirm("delete")}>Delete account…</Button>
     </Inline>
     <Inline justify="between">
-      <Text>Job row actions</Text>
+      <Text as="p" role="desk">Job row actions</Text>
       <Inline gap="1">
-        <Menu trigger={{ icon: DotsThreeVertical, label: "Actions for Frontend Engineer at Stripe", size: "sm" }}>
+        <Menu label="Actions for Frontend Engineer at Stripe" trigger={<IconButton look="quiet" size="small" icon={DotsThreeVertical} label="Actions for Frontend Engineer at Stripe" />}>
           <MenuItem icon={BookmarkSimple} onSelect={() => toast.success("Saved")}>Save</MenuItem>
           <MenuItem icon={EyeSlash} onSelect={() => toast.show({ message: "Job hidden", action: { label: "Undo", run: () => { toast.show("Restored"); } }, duration: UNDO_TOAST_DURATION })}>Hide</MenuItem>
           <MenuSeparator />
           <MenuItem icon={Trash} tone="danger" onSelect={() => toast.error("Couldn't delete. Try again.")}>Delete</MenuItem>
           <MenuItem icon={CheckCircle} disabled onSelect={() => {}}>Disabled</MenuItem>
         </Menu>
-        <Menu trigger={{ icon: DotsThree, label: "More job actions" }}>
+        <Menu label="More job actions" trigger={<IconButton look="quiet" icon={DotsThree} label="More job actions" />}>
           <MenuItem onSelect={() => {}}>Report a problem</MenuItem>
         </Menu>
       </Inline>
     </Inline>
-    <Text id="kit-work-mode" size="sm" weight="medium" tone="ink-2">Work mode</Text>
-    <Menu align="start" label="Work modes" trigger={{ value: modes.join(", "), placeholder: "Choose work modes", labelledBy: "kit-work-mode" }}>
-      {workModes.map((mode) =>
-        <MenuCheckboxItem key={mode} checked={modes.includes(mode)}
-          onCheckedChange={(on) => setModes(on ? [...modes, mode] : modes.filter((item) => item !== mode))}>
+    <Text as="p" role="deskMenu" id="kit-work-mode" weight="medium" tone="ink-2">Work mode</Text>
+    <Menu label="Work modes" fitTrigger trigger={<MenuField value={modes.join(", ")} placeholder="Choose work modes" labelledBy="kit-work-mode" />}>
+      {workModes.map((mode) => {
+        const on = modes.includes(mode);
+        return <MenuChoice key={mode} on={on} keepOpen onSelect={() => setModes(on ? modes.filter((item) => item !== mode) : [...modes, mode])}>
           {mode}
-        </MenuCheckboxItem>)}
+        </MenuChoice>;
+      })}
     </Menu>
 
     <Dialog open={dialog} onOpenChange={setDialog} title="Request a company" subtitle="We'll add its career page to the feed.">
       <Form aria-label="Request a company" onSubmit={() => setDialog(false)}>
         <Field label="Company name"><Input placeholder="Stripe" /></Field>
         <Field label="Careers page" optional><Input type="url" placeholder="https://" /></Field>
-        <Button type="submit" variant="primary" fullWidth>Send request</Button>
+        <Button size="small" type="submit" variant="primary" fullWidth>Send request</Button>
       </Form>
     </Dialog>
     <Sheet open={sheet} onOpenChange={setSheet} title="Filters" closeLabel="Close filters" footer={<>
-      <Button variant="secondary" onClick={() => setFilter("All")}>Reset</Button>
-      <Button variant="primary" onClick={() => setSheet(false)}>Show 128 jobs</Button>
+      <Button size="small" variant="secondary" onClick={() => setFilter("All")}>Reset</Button>
+      <Button size="small" variant="primary" onClick={() => setSheet(false)}>Show 128 jobs</Button>
     </>}>
-      <Text size="xs" weight="semibold" tone="ink-4">Listing</Text>
+      <Text as="p" role="deskMeta" weight="medium" tone="ink-3">Listing</Text>
       <ToggleGroup label="Listing" value={filter} onValueChange={setFilter}
         options={["All", "Internship", "New grad", "Early career"].map((value) => ({ value, label: value }))} />
       {Array.from({ length: 8 }, (_, index) =>
-        <Inline key={index} justify="between"><Text>Filter row {index + 1}</Text><Switch label={`Filter ${index + 1}`} checked={index % 2 === 0} onCheckedChange={() => {}} /></Inline>)}
+        <Inline key={index} justify="between"><Text as="p" role="desk">Filter row {index + 1}</Text><Switch label={`Filter ${index + 1}`} checked={index % 2 === 0} onCheckedChange={() => {}} /></Inline>)}
     </Sheet>
     <AlertDialog
       open={confirm === "logout"}
@@ -404,15 +403,15 @@ function Overlays() {
 function Hints() {
   const [saved, setSaved] = useState(false);
   return <Section title="Tooltips and popovers">
-    <Text size="sm" tone="ink-3">Tooltips show on hover or keyboard focus with a mouse; touch skips them.</Text>
+    <Text as="p" role="deskMenu" tone="ink-3">Tooltips show on hover or keyboard focus with a mouse; touch skips them.</Text>
     <Inline gap="2">
-      <IconButton icon={BookmarkSimple} label={saved ? "Unsave job" : "Save job"} tooltip pressed={saved} onClick={() => setSaved(!saved)} />
-      <IconButton icon={EyeSlash} label="Hide job" tooltip />
-      <IconButton icon={ArrowSquareOut} label="Open the posting" tooltip surface />
+      <Tooltip content={saved ? "Unsave job" : "Save job"}><IconButton look="quiet" icon={BookmarkSimple} label={saved ? "Unsave job" : "Save job"} on={saved} onClick={() => setSaved(!saved)} /></Tooltip>
+      <Tooltip content="Hide job"><IconButton look="quiet" icon={EyeSlash} label="Hide job" /></Tooltip>
+      <Tooltip content="Open the posting"><IconButton icon={ArrowSquareOut} label="Open the posting" look="soft" /></Tooltip>
       <Tooltip content="Sends from your connected inbox"><Button variant="secondary" size="compact" icon={PaperPlaneTilt}>Send</Button></Tooltip>
     </Inline>
     <Inline gap="1">
-      <Text as="span">Match score 86</Text>
+      <Text role="desk" as="span">Match score 86</Text>
       <InfoTip label="About match scores" title="Match score">
         How closely the role fits your search preferences and resume. It doesn't affect which jobs you see.
       </InfoTip>
@@ -421,9 +420,9 @@ function Hints() {
       <Popover title="Why this job?" trigger={<Button variant="secondary" size="compact">Why this job?</Button>}>
         New grad software role in Chicago, posted 2 days ago on the company's career page.
       </Popover>
-      <Popover align="start" trigger={<IconButton icon={DotsThree} label="Popover from an icon button" tooltip />}>
+      <Popover align="start" trigger={<Tooltip content="Popover from an icon button"><IconButton look="quiet" icon={DotsThree} label="Popover from an icon button" /></Tooltip>}>
         <Stack gap="2">
-          <Text size="sm">Popovers can hold controls.</Text>
+          <Text as="p" role="deskMenu">Popovers can hold controls.</Text>
           <Button variant="primary" size="compact">Do it</Button>
         </Stack>
       </Popover>
@@ -442,7 +441,7 @@ function Feedback() {
       <Button variant="secondary" size="compact" onClick={() => toast.show({ message: "Saving…", dedupeKey: "kit-save" })}>Deduped</Button>
     </Inline>
     <Stack gap="2">
-      <Text size="sm" tone="ink-3">Onboarding steps</Text>
+      <Text as="p" role="deskMenu" tone="ink-3">Onboarding steps</Text>
       <Progress label="Setup progress" variant="steps" value={step} max={4} valueText={`Step ${step} of 4`} />
       <Inline gap="2">
         <Button size="compact" variant="secondary" onClick={() => setStep(Math.max(1, step - 1))}>Back</Button>
@@ -450,7 +449,7 @@ function Feedback() {
       </Inline>
     </Stack>
     <Stack gap="2">
-      <Text size="sm" tone="ink-3">Usage meter</Text>
+      <Text as="p" role="deskMenu" tone="ink-3">Usage meter</Text>
       <Progress label="Tailoring credits used" value={7} max={20} valueText="7 of 20 used" />
     </Stack>
   </Section>;
@@ -463,8 +462,8 @@ function Disclosures() {
       { value: "saved", label: "Saved", icon: BookmarkSimple, count: 12 },
       { value: "applied", label: "Applied", icon: PaperPlaneTilt, count: 3 },
     ]}>
-      <TabPanel value="saved"><Text tone="ink-3">Saved jobs panel</Text></TabPanel>
-      <TabPanel value="applied"><Text tone="ink-3">Applied jobs panel</Text></TabPanel>
+      <TabPanel value="saved"><Text as="p" role="desk" tone="ink-3">Saved jobs panel</Text></TabPanel>
+      <TabPanel value="applied"><Text as="p" role="desk" tone="ink-3">Applied jobs panel</Text></TabPanel>
     </Tabs>
     <Disclosure summary="More options">
       <Field label="Minimum salary" optional><Input inputMode="numeric" placeholder="120" /></Field>
@@ -475,7 +474,7 @@ function Disclosures() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return <Stack as="section" gap="4">
-    <Text size="xs" weight="semibold" tone="ink-4">{title}</Text>
+    <Text as="p" role="deskMeta" weight="medium" tone="ink-3">{title}</Text>
     <Stack gap="3">{children}</Stack>
   </Stack>;
 }

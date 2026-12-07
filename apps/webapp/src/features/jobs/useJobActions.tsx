@@ -5,7 +5,7 @@ import {
   queryKeys, useBlockJob, useHideJob, useMarkApplied, useMarkViewed, useSaveJob, useSession, useSetViewed,
   useUnmarkApplied, useUnsaveJob,
 } from "@pinkslip/data";
-import { AlertDialog, toast, UNDO_TOAST_DURATION } from "../../kit";
+import { AlertDialog, toast, UNDO_TOAST_DURATION } from "../../ui";
 import type { JobRowActions, JobRowJob } from "./JobRow";
 import { REQUEST_HINTS_KEY, type RequestHints } from "../../platform/request-hints";
 

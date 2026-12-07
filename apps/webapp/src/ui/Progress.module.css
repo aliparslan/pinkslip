@@ -1,0 +1,45 @@
+/* Wears the new kit's look: a 4px track on --ui-fill with an accent fill.
+   `variant="bar"` is the usage meter; `variant="steps"` is the onboarding
+   step track (one segment per step). */
+.root[data-variant="bar"] .track {
+  /* intentional: the meter track is a fixed 4px line */
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+}
+
+.indicator {
+  height: 100%;
+  min-width: 2px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-accent-fill);
+  transition: width 200ms var(--ui-desk-motion-enter);
+}
+
+.root[data-variant="steps"] {
+  display: flex;
+  gap: var(--ui-space-2);
+  width: min(100%, 400px);
+  margin-inline: auto;
+}
+
+.step {
+  flex: 1;
+  /* intentional: the step track matches the 4px meter track */
+  height: 4px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+  transition: background-color var(--ui-desk-motion-hover) ease-out;
+}
+
+.step[data-active] {
+  background: var(--ui-accent-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator,
+  .step {
+    transition: none;
+  }
+}

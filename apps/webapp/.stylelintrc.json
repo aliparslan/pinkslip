@@ -83,7 +83,6 @@
     {
       "files": [
         "src/ui/**/*.css",
-        "src/kit/**/*.css",
         "src/features/jobs/FeedRow.module.css",
         "src/features/job-detail/JobDetail.module.css"
       ],

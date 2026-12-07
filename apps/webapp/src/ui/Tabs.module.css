@@ -1,0 +1,98 @@
+/* Wears the new kit's look (src/ui/Segmented, Matter's segmented switch): a
+   track of the quiet fill with 2 inside it, radius 8, options 26 high at 13
+   Medium in ink-2, the chosen one on the raised colour with a 0.5px edge.
+   Base UI's indicator is that chosen pill, sliding on the enter curve. */
+.list {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(var(--ui-space-1) / 2);
+  height: calc(var(--ui-size-chip) - var(--ui-space-1) / 2);
+  padding: calc(var(--ui-space-1) / 2);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
+}
+
+.indicator {
+  position: absolute;
+  inset-block: calc(var(--ui-space-1) / 2);
+  inset-inline-start: 0;
+  z-index: 0;
+  width: var(--active-tab-width);
+  /* intentional: the track's 8 less its 2 inset, so the corners nest */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: calc(var(--ui-radius-sm) - var(--ui-space-1) / 2);
+  background: var(--ui-sheet);
+  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 1px 2px color-mix(in oklch, var(--ui-ink) 8%, transparent);
+  translate: var(--active-tab-left);
+  transition:
+    translate 200ms var(--ui-desk-motion-enter),
+    width 200ms var(--ui-desk-motion-enter);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: 0 calc(var(--ui-space-2) + var(--ui-space-1) / 2);
+  border: 0;
+  /* intentional: as the indicator, so the corners match the pill */
+  /* stylelint-disable-next-line declaration-property-value-allowed-list */
+  border-radius: calc(var(--ui-radius-sm) - var(--ui-space-1) / 2);
+  background: transparent;
+  color: var(--ui-ink-2);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--ui-desk-motion-hover) ease-out;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.tab[data-active] {
+  color: var(--ui-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--ui-ink);
+  }
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ui-space-5);
+  height: var(--ui-space-5);
+  padding: 0 var(--ui-space-1);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-tip-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-tip-line);
+}
+
+.panel {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator,
+  .tab {
+    transition: none;
+  }
+}

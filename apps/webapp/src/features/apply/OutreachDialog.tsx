@@ -3,7 +3,7 @@ import { CheckCircle, Copy, EnvelopeSimple } from "@phosphor-icons/react";
 import { ApiError } from "@pinkslip/core/api";
 import { nextOutreachMessage, outreachMailtoUrl, type OutreachMessage, type OutreachThread } from "@pinkslip/domain/outreach";
 import { useOutreachAction, useOutreachThread } from "@pinkslip/data";
-import { Alert, Button, Dialog, IconButton, Input, Spinner, Stack, Text, Textarea, toast } from "../../kit";
+import { Alert, Button, Dialog, IconButton, Input, Spinner, Stack, Text, Textarea, toast } from "../../ui";
 import styles from "./Apply.module.css";
 
 const STEP_LABELS = ["First email", "Follow-up", "Last follow-up"] as const;
@@ -36,7 +36,7 @@ export function OutreachDialog({ jobId, companyName, threadId, open, onOpenChang
     {thread.isPending ? <div className={styles.loading}><Spinner size={20} label="Loading email" /></div>
       : thread.isError ? <Stack gap="3">
         <Alert tone="error">{noContact ? `No recruiter found for ${companyName} yet.` : "Couldn't load this email."}</Alert>
-        {!noContact && <Button fullWidth pending={thread.isFetching} onClick={() => void thread.refetch()}>Try again</Button>}
+        {!noContact && <Button size="small" variant="primary" fullWidth pending={thread.isFetching} onClick={() => void thread.refetch()}>Try again</Button>}
       </Stack>
       : <Composer jobId={jobId} threadId={threadId} thread={thread.data} onClose={() => onOpenChange(false)} />}
   </Dialog>;
@@ -96,19 +96,19 @@ function Composer({ jobId, threadId, thread, onClose }: { jobId: string; threadI
     <ol className={styles.steps} aria-label="Emails">
       {thread.messages.map((message) => <li key={message.id} className={styles.step} data-current={message.id === next?.id || undefined}>
         {message.status === "sent" ? <CheckCircle size={16} weight="fill" aria-hidden className={styles.done} /> : <span className={styles.dot} aria-hidden />}
-        <Text as="span" size="sm" weight={message.id === next?.id ? "medium" : "regular"}>{STEP_LABELS[message.step]}</Text>
-        <Text as="span" size="sm" tone="ink-3">{stepState(message)}</Text>
+        <Text role="deskMenu" as="span" weight={message.id === next?.id ? "medium" : "regular"}>{STEP_LABELS[message.step]}</Text>
+        <Text role="deskMenu" as="span" tone="ink-3">{stepState(message)}</Text>
       </li>)}
     </ol>
     {next ? <>
       <Input aria-label="Subject" value={subject} disabled={busy} onChange={(event) => setSubject(event.target.value)} onBlur={() => void saveEdits()} />
       <Textarea aria-label="Message" rows={10} value={body} disabled={busy} onChange={(event) => setBody(event.target.value)} onBlur={() => void saveEdits()} />
       <div className={styles.composerActions}>
-        <IconButton icon={Copy} label="Copy email" surface disabled={busy} onClick={() => void copy()} />
-        {opened && <Button disabled={busy} onClick={() => void openInMail()}>Open again</Button>}
+        <IconButton icon={Copy} label="Copy email" look="soft" disabled={busy} onClick={() => void copy()} />
+        {opened && <Button size="small" variant="primary" disabled={busy} onClick={() => void openInMail()}>Open again</Button>}
         {opened
-          ? <Button variant="primary" icon={CheckCircle} pending={busy} onClick={() => void markSent()}>I sent it</Button>
-          : <Button variant="primary" icon={EnvelopeSimple} pending={busy} onClick={() => void openInMail()}>{notDueYet ? "Send early in Mail" : "Open in Mail"}</Button>}
+          ? <Button size="small" variant="primary" icon={CheckCircle} pending={busy} onClick={() => void markSent()}>I sent it</Button>
+          : <Button size="small" variant="primary" icon={EnvelopeSimple} pending={busy} onClick={() => void openInMail()}>{notDueYet ? "Send early in Mail" : "Open in Mail"}</Button>}
       </div>
       <div className={styles.secondary}>
         {thread.status === "draft"
@@ -121,6 +121,6 @@ function Composer({ jobId, threadId, thread, onClose }: { jobId: string; threadI
               onClick={() => action.mutate({ kind: "stop", threadId: thread.id }, { onSuccess: () => toast.success("Follow-ups stopped"), onError: failed })}>Stop follow-ups</button>
           </>}
       </div>
-    </> : <Text tone="ink-2">{CLOSED[thread.status] ?? ""}</Text>}
+    </> : <Text as="p" role="desk" tone="ink-2">{CLOSED[thread.status] ?? ""}</Text>}
   </Stack>;
 }

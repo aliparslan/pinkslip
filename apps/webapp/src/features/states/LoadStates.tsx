@@ -1,7 +1,6 @@
 import { ArrowClockwise, WarningCircle, CloudSlash } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { Alert, Spinner } from "../../kit";
-import { Button, EmptyNote } from "../../ui";
+import { Alert, Button, EmptyNote, Spinner } from "../../ui";
 import styles from "./States.module.css";
 
 /** A page or section that is still loading (the current `.page-loading`):

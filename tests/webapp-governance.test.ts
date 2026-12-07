@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { checkWebappDependencies, checkWebappSource } from "../scripts/check-webapp-governance";
 
 const sourceRoot = resolve(import.meta.dir, "../apps/webapp/src");
-const kitFile = join(sourceRoot, "kit/button/Button.tsx");
+const kitFile = join(sourceRoot, "ui/Button.tsx");
 const routeFile = join(sourceRoot, "routes/index.tsx");
 
 describe("webapp governance", () => {
@@ -34,7 +34,6 @@ describe("webapp governance", () => {
     expect(checkWebappSource(routeFile, `<button type="button">Save</button>`)).toHaveLength(1);
     expect(checkWebappSource(routeFile, `<form><input /><select></select><textarea /></form>`)).toHaveLength(3);
     expect(checkWebappSource(kitFile, `<button type="button" />`)).toEqual([]);
-    expect(checkWebappSource(join(sourceRoot, "ui/Chip.tsx"), `<button type="button" />`)).toEqual([]);
     expect(checkWebappSource(join(sourceRoot, "ui/Sheet.tsx"), `import { Dialog } from "@base-ui/react/dialog";`)).toEqual([]);
     expect(checkWebappSource(routeFile, `<Button variant="primary">Save</Button>`)).toEqual([]);
     // A screen that wrote its own before the rule keeps it until it moves.

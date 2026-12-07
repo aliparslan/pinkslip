@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, CaretRight, Check, Copy, Trash } from "@phosphor-icons/react";
 import type { Application } from "@pinkslip/core/api";
 import { useApplications, useRemoveApplication, useUpdateApplication } from "@pinkslip/data";
-import { AlertDialog, toast, VisuallyHidden } from "../../kit";
-import { ButtonLink, CellButton, CompanyLogo, ContextMenu, DataTable, Menu, MenuChoice, MenuItem, MenuSeparator, MenuSubmenu, PickBox, SortButton, StageMark, Text, ToolbarButton, type MenuGlyph } from "../../ui";
+import {
+  AlertDialog, ButtonLink, CellButton, CompanyLogo, ContextMenu, DataTable, Menu, MenuChoice, type MenuGlyph, MenuItem, MenuSeparator, MenuSubmenu, PickBox, SortButton, StageMark, Text, toast, ToolbarButton, VisuallyHidden,
+} from "../../ui";
 import { useProvideCommands } from "../commands/registry";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";

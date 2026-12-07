@@ -4,7 +4,7 @@ import { Bell, CaretLeft, Check, UploadSimple } from "@phosphor-icons/react";
 import { normalizeSearchProfile, ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
 import { normalizeResumeProfile } from "@pinkslip/domain/resume-profile";
 import { useApi, usePreferences, useSaveResume, useSyncSendResume, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
-import { Alert, Button, IconButton, Progress, Stack, Text, toast } from "../../kit";
+import { Alert, Button, IconButton, Progress, Stack, Text, toast } from "../../ui";
 import { enablePush, readPushStatus, type PushStatus } from "../alerts/push";
 import { MetroField, RoleField, StageField, WorkFields } from "../preferences/ProfileFields";
 import type { Profile } from "../preferences/profile";
@@ -120,7 +120,7 @@ function Steps({ initial }: { initial: Profile }) {
     <header className={styles.header}>
       <div className={styles.headerRow}>
         <span className={styles.back}>
-          {step > 1 && <IconButton icon={CaretLeft} label="Back" iconSize={22} onClick={() => setStep(step - 1)} />}
+          {step > 1 && <IconButton look="quiet" icon={CaretLeft} label="Back" onClick={() => setStep(step - 1)} />}
         </span>
         <BrandMark size={28} />
         <span className={styles.back} />
@@ -142,36 +142,36 @@ function Steps({ initial }: { initial: Profile }) {
         </Stack>}
         {step === 3 && <Stack gap="6">
           <h1 ref={heading} tabIndex={-1} id="onboarding-title" className={styles.title}>Add your resume</h1>
-          <Text tone="ink-2">It fills in applications for you. You can skip this and add it later.</Text>
+          <Text as="p" role="desk" tone="ink-2">It fills in applications for you. You can skip this and add it later.</Text>
           <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden
             onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importFile(file); }} />
           {resume.state === "done"
             ? <p className={styles.done}><Check size={18} weight="bold" aria-hidden /> Imported {resume.summary}</p>
-            : <Button variant="secondary" fullWidth icon={UploadSimple} pending={resume.state === "importing"} onClick={() => fileInput.current?.click()}>
+            : <Button size="small" variant="secondary" fullWidth icon={UploadSimple} pending={resume.state === "importing"} onClick={() => fileInput.current?.click()}>
               {resume.state === "importing" ? "Reading your resume…" : "Import from PDF"}
             </Button>}
           {resume.state === "error" && <Alert tone="error">{resume.message}</Alert>}
         </Stack>}
         {step === 4 && <Stack gap="6">
           <h1 ref={heading} tabIndex={-1} id="onboarding-title" className={styles.title}>Hear about new jobs first</h1>
-          <Text tone="ink-2">We’ll send an alert when a new posting fits your search.</Text>
+          <Text as="p" role="desk" tone="ink-2">We’ll send an alert when a new posting fits your search.</Text>
           {push === "enabled"
             ? <p className={styles.done}><Check size={18} weight="bold" aria-hidden /> Alerts are on for this device</p>
             : push === "requires-install"
               ? <Alert tone="warning">On iPhone, add Pinkslip to your Home Screen first (Share, then Add to Home Screen). You can turn alerts on later in You.</Alert>
               : push === "denied" || push === "unsupported"
                 ? <Alert tone="warning">Alerts aren’t available in this browser right now. You can turn them on later in You.</Alert>
-                : <Button variant="secondary" fullWidth icon={Bell} pending={enabling} onClick={() => void turnOnAlerts()}>Turn on alerts</Button>}
+                : <Button size="small" variant="secondary" fullWidth icon={Bell} pending={enabling} onClick={() => void turnOnAlerts()}>Turn on alerts</Button>}
           {push === "error" && <Alert tone="error">Couldn’t turn on alerts. Try again, or later in You.</Alert>}
         </Stack>}
       </section>
     </main>
 
     <footer className={styles.footer}>
-      <Button variant="primary" fullWidth pending={save.isPending} disabled={enabling || resume.state === "importing"} onClick={() => void next()}>
+      <Button size="small" variant="primary" fullWidth pending={save.isPending} disabled={enabling || resume.state === "importing"} onClick={() => void next()}>
         {step === STEPS ? "Show my jobs" : step === 3 && resume.state !== "done" ? "Skip for now" : "Continue"}
       </Button>
-      {step === 1 && <Button variant="secondary" fullWidth onClick={() => void navigate({ to: "/jobs" })}>Not now</Button>}
+      {step === 1 && <Button size="small" variant="secondary" fullWidth onClick={() => void navigate({ to: "/jobs" })}>Not now</Button>}
     </footer>
   </div>;
 }

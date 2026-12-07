@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Heading, Stack, Text, toast, ToggleGroup, UNDO_TOAST_DURATION } from "../kit";
+import { Heading, Stack, Text, toast, ToggleGroup, UNDO_TOAST_DURATION } from "../ui";
 import type { JobRowDensity } from "../ui";
 import { listSections } from "../features/feed/sections";
 import { JobList } from "../features/jobs/JobList";
@@ -39,7 +39,7 @@ function KitList() {
   return <Stack gap="6">
     <Stack gap="2">
       <Heading level={1} variant="root">Job list</Heading>
-      <Text tone="ink-3">{jobs.length} fixture jobs, virtualized.</Text>
+      <Text as="p" role="desk" tone="ink-3">{jobs.length} fixture jobs, virtualized.</Text>
       <ToggleGroup label="Row" variant="segmented" value={look} onValueChange={setLook} options={[
         { value: "port", label: "Old" },
         { value: "app", label: "As the app" },

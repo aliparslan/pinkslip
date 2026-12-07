@@ -1,0 +1,20 @@
+/* Wears the new kit's look: a pulsing block on the quiet fill. */
+.root {
+  display: block;
+  width: var(--_w);
+  height: var(--_h);
+  border-radius: var(--ui-desk-radius-key);
+  background: var(--ui-fill);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+}

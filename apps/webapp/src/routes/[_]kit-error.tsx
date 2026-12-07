@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { EmptyState } from "../kit";
+import { EmptyNote } from "../ui";
 
 let failNextLoad = true;
 
@@ -16,5 +16,5 @@ export const Route = createFileRoute("/_kit-error")({
     return null;
   },
   head: () => ({ meta: [{ title: "Error demo · Pinkslip" }] }),
-  component: () => <EmptyState level={1} title="Recovered" message="The retry reloaded this route's data." />,
+  component: () => <EmptyNote level={1} title="Recovered" message="The retry reloaded this route's data." />,
 });

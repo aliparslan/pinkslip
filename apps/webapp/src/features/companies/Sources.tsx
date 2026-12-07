@@ -12,9 +12,8 @@ import {
 import {
   useCompanies, useCreateCompany, useDeleteCompany, usePollCompany, useToggleCompany, useUpdateCompany, useVerifySource,
 } from "@pinkslip/data";
-import { AlertDialog, toast, VisuallyHidden } from "../../kit";
 import {
-  Button, CompanyLogo, DataTable, DataTableOpen, DetailPane, EmptyNote, Menu, MenuChoice, PickBox, SearchField, Select, SortButton, Switch, TableScreen, TextField, ToolbarButton,
+  AlertDialog, Button, CompanyLogo, DataTable, DataTableOpen, DetailPane, EmptyNote, Menu, MenuChoice, PickBox, SearchField, Select, SortButton, Switch, TableScreen, TextField, toast, ToolbarButton, VisuallyHidden,
 } from "../../ui";
 import { holdsKeys } from "../keys/global-keys";
 import { PageFailure, PageLoading } from "../states/LoadStates";

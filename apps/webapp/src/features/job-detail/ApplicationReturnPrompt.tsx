@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Job } from "@pinkslip/core/api";
 import { useMarkApplied } from "@pinkslip/data";
-import { AlertDialog, toast } from "../../kit";
+import { AlertDialog, toast } from "../../ui";
 import { cachedJob } from "../jobs/cached-job";
 import { usePromoteVisitor } from "../jobs/useJobActions";
 import { dismissApplicationIntent, restoreApplicationIntent, useApplicationIntent } from "./application-return";

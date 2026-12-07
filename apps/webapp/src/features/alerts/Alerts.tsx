@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Bell } from "@phosphor-icons/react";
 import { useApi, usePreferences, usePushSettings, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
-import { toast } from "../../kit";
-import { Button, SettingsGroup, SettingsPage, SettingsRow, Switch } from "../../ui";
+import { Button, SettingsGroup, SettingsPage, SettingsRow, Switch, toast } from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { enablePush, usePushStatus, type PushStatus } from "./push";
 

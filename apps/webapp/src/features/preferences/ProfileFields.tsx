@@ -3,9 +3,7 @@ import {
   CAREER_STAGE_OPTIONS, EDUCATION_OPTIONS, LOCATION_OPTIONS, MAX_YEARS_EXPERIENCE,
   type EducationPreference, type LocationId, type WorkAuthorization, type WorkMode,
 } from "@pinkslip/domain/search-profile";
-import {
-  Disclosure, Field, Input, Menu, MenuCheckboxItem, MultiToggleGroup, Select, Stack, Switch, Text,
-} from "../../kit";
+import { Disclosure, Field, Input, Menu, MenuChoice, MenuField, MultiToggleGroup, SelectInput, Stack, Switch, Text } from "../../ui";
 import {
   hasNoLocationPreference, NO_ROLE_PREFERENCE, parseList, roleChips, rolesFromChips, visibleRoles,
   type Profile, type ProfilePatch,
@@ -32,7 +30,7 @@ const authorizations: { id: WorkAuthorization; label: string }[] = [
 /** A labelled group of chips; the label names the group for assistive tech. */
 function ChipField({ label, children }: { label: string; children: React.ReactNode }) {
   return <Stack gap="2">
-    <Text size="sm" weight="medium" tone="ink-2">{label}</Text>
+    <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
     {children}
   </Stack>;
 }
@@ -40,7 +38,7 @@ function ChipField({ label, children }: { label: string; children: React.ReactNo
 /** A switch with its label on the left, the settings-row way. */
 function SwitchRow({ label, checked, onCheckedChange }: { label: string; checked: boolean; onCheckedChange: (value: boolean) => void }) {
   return <div className={styles.switchRow}>
-    <Text>{label}</Text>
+    <Text as="p" role="desk">{label}</Text>
     <Switch label={label} checked={checked} onCheckedChange={onCheckedChange} />
   </div>;
 }
@@ -99,20 +97,20 @@ export function ExperienceFields({ profile, onChange }: ProfileFieldProps) {
   return <Stack gap="4">
     <YearsInput value={profile.years_experience} onCommit={(years_experience) => onChange({ years_experience })} />
     <Field label="Show jobs requiring">
-      <Select value={profile.max_required_years === null ? "mine" : String(profile.max_required_years)}
+      <SelectInput value={profile.max_required_years === null ? "mine" : String(profile.max_required_years)}
         onChange={(event) => onChange({ max_required_years: event.target.value === "mine" ? null : Number(event.target.value) })}>
         <option value="mine">Up to my experience</option>
         {Array.from({ length: MAX_YEARS_EXPERIENCE + 1 }, (_, years) => <option key={years} value={String(years)}>
           {years === 0 ? "No experience" : `Up to ${years} ${years === 1 ? "year" : "years"}`}
         </option>)}
-      </Select>
+      </SelectInput>
     </Field>
     <SwitchRow label="Include jobs that don’t state experience" checked={profile.include_unspecified_experience}
       onCheckedChange={(include_unspecified_experience) => onChange({ include_unspecified_experience })} />
     <Field label="Highest completed education">
-      <Select value={profile.highest_education} onChange={(event) => onChange({ highest_education: event.target.value as EducationPreference })}>
+      <SelectInput value={profile.highest_education} onChange={(event) => onChange({ highest_education: event.target.value as EducationPreference })}>
         {EDUCATION_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-      </Select>
+      </SelectInput>
     </Field>
     <SwitchRow label="Currently pursuing a PhD" checked={profile.doctoral_student}
       onCheckedChange={(doctoral_student) => onChange({ doctoral_student })} />
@@ -125,19 +123,21 @@ export function WorkFields({ profile, onChange }: ProfileFieldProps) {
     : workModes.filter((mode) => profile.work_modes.includes(mode.id)).map((mode) => mode.label).join(", ");
   return <Stack gap="4">
     <Field label="US work authorization">
-      <Select value={profile.work_authorization} onChange={(event) => onChange({ work_authorization: event.target.value as WorkAuthorization })}>
+      <SelectInput value={profile.work_authorization} onChange={(event) => onChange({ work_authorization: event.target.value as WorkAuthorization })}>
         {authorizations.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-      </Select>
+      </SelectInput>
     </Field>
     <Stack gap="2">
-      <Text id={workModeLabel} size="sm" weight="medium" tone="ink-2">Work mode</Text>
-      <Menu label="Work modes" align="start" trigger={{ placeholder: "Choose work modes", value: summary, labelledBy: workModeLabel }}>
-        {workModes.map((mode) => <MenuCheckboxItem key={mode.id} checked={profile.work_modes.includes(mode.id)}
-          onCheckedChange={(checked) => {
+      <Text as="p" role="deskMenu" id={workModeLabel} weight="medium" tone="ink-2">Work mode</Text>
+      <Menu label="Work modes" fitTrigger trigger={<MenuField placeholder="Choose work modes" value={summary} labelledBy={workModeLabel} />}>
+        {workModes.map((mode) => {
+          const on = profile.work_modes.includes(mode.id);
+          return <MenuChoice key={mode.id} on={on} keepOpen onSelect={() => {
             const next = workModes.map((option) => option.id)
-              .filter((id) => (id === mode.id ? checked : profile.work_modes.includes(id)));
+              .filter((id) => (id === mode.id ? !on : profile.work_modes.includes(id)));
             if (next.length > 0) onChange({ work_modes: next });
-          }}>{mode.label}</MenuCheckboxItem>)}
+          }}>{mode.label}</MenuChoice>;
+        })}
       </Menu>
     </Stack>
   </Stack>;

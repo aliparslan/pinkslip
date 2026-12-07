@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { onlineManager } from "@tanstack/react-query";
 import { CloudSlash } from "@phosphor-icons/react";
-import { Alert } from "../../kit";
+import { Alert } from "../../ui";
 import styles from "./States.module.css";
 
 const subscribe = (onChange: () => void) => onlineManager.subscribe(onChange);

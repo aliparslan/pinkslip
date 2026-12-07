@@ -1,0 +1,134 @@
+/* Matter's toast (docs/web-matter-audit-2026-11-30.md, "Menus, palette,
+   tooltips, toasts"): the tooltip's dark chip, centred 24 from the bottom
+   (on phones above the tab bar). Up to two messages stack; Base UI positions
+   each one and `--toast-offset-y` stacks them. */
+.viewport {
+  position: fixed;
+  inset-inline: var(--ui-size-gutter);
+  /* Clears the phone tab bar (58) and 12 more: 4 x 14 is 56, plus 12. */
+  inset-block-end: calc(var(--ui-desk-space-14) * 4 + var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
+  z-index: 75;
+  width: min(calc(100% - 2 * var(--ui-size-gutter)), 560px);
+  margin-inline: auto;
+}
+
+.toast {
+  --_gap: var(--ui-space-2);
+  --_offset-y: calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--_gap) + var(--toast-swipe-movement-y));
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: calc(100 - var(--toast-index));
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  /* Padding 9 10 9 16, gap 14: the chip is tighter at the end, where its
+     action sits. 9 is 8 and half of 2. */
+  padding: calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-desk-space-10) calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-space-4);
+  margin-inline: auto;
+  border-radius: var(--ui-desk-radius-card);
+  /* The page's own colours, as a menu: light in light mode (owner,
+     2026-12-05: "Signed in" came up as a black box on a white page). */
+  background: var(--ui-desk-raised);
+  box-shadow: var(--ui-desk-menu-shadow);
+  color: var(--ui-ink);
+  font-size: var(--ui-desk-type-base-size);
+  font-weight: 500;
+  gap: var(--ui-desk-space-14);
+  line-height: var(--ui-desk-type-base-line);
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
+  /* In 220ms; the leaving state below is quicker. */
+  transition:
+    transform var(--ui-desk-motion-toast-in) var(--ui-desk-motion-enter),
+    opacity var(--ui-desk-motion-toast-in) var(--ui-desk-motion-enter);
+}
+
+.toast[data-starting-style] {
+  opacity: 0;
+  transform: translateY(calc(var(--_offset-y) + var(--ui-desk-space-6)));
+}
+
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--_offset-y) + var(--ui-desk-space-6)));
+  transition-duration: var(--ui-desk-motion-toast-out);
+}
+
+.toast[data-ending-style][data-swipe-direction="left"] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) - 120%)) translateY(var(--_offset-y));
+}
+
+.toast[data-ending-style][data-swipe-direction="right"] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) + 120%)) translateY(var(--_offset-y));
+}
+
+.toast[data-swiping] {
+  transition-duration: 0ms;
+}
+
+.toast[data-limited] {
+  opacity: 0;
+}
+
+/* The icon and live region carry the status; the chip stays neutral. */
+.icon {
+  display: grid;
+  flex: none;
+  color: var(--ui-ink-3);
+}
+
+.toast[data-type="success"] .icon { color: var(--ui-good); }
+.toast[data-type="warning"] .icon { color: var(--ui-stage-assessment); }
+.toast[data-type="error"] .icon { color: var(--ui-bad); }
+
+.message {
+  min-width: 0;
+  flex: 1;
+}
+
+/* The action: 80% until it's pointed at; padding 2 8 and radius 6. */
+.action,
+.close {
+  padding: var(--ui-desk-space-2) var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-desk-radius-item);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  opacity: 0.8;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--ui-desk-motion-hover) ease-out;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover,
+  .close:hover {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 900px) {
+  .viewport {
+    inset-block-end: var(--ui-space-6);
+  }
+}
+
+/* Reduced motion: toasts fade in and out where they stand; only a swipe the
+   person makes themselves still moves one. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: opacity var(--ui-desk-motion-toast-in) ease-out;
+  }
+
+  .toast:is([data-starting-style], [data-ending-style]):not([data-swipe-direction]) {
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
+  }
+}

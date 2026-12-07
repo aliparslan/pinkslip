@@ -12,8 +12,9 @@ import {
   useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePreferences, usePublicJob, useSaveJob, useSession,
   useUnmarkApplied, useUnsaveJob,
 } from "@pinkslip/data";
-import { AlertDialog, toast, UNDO_TOAST_DURATION, VisuallyHidden } from "../../kit";
-import { ApplyButton, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, Tooltip, type ApplyState } from "../../ui";
+import {
+  AlertDialog, ApplyButton, type ApplyState, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, toast, Tooltip, UNDO_TOAST_DURATION, VisuallyHidden,
+} from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
 import { OutreachDialog } from "../apply/OutreachDialog";
 import { SendQuestions } from "../apply/SendQuestions";

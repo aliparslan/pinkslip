@@ -12,7 +12,7 @@ import { PushEffects } from "../features/alerts/PushEffects";
 import { Commands } from "../features/commands/Commands";
 import { ErrorEffects } from "../features/errors/ErrorEffects";
 import { chromeColor, ThemeEffects } from "../features/theme/theme";
-import { ToastProvider, TooltipProvider } from "../kit";
+import { ToastProvider, TooltipProvider } from "../ui";
 import { LogoShapesContext, type LogoShapes } from "../ui/CompanyLogo";
 import { LOGO_SHAPES_KEY } from "../platform/logo-shapes";
 import { useQueryClient } from "@tanstack/react-query";

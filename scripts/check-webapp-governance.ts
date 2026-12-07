@@ -1,25 +1,26 @@
 /**
  * Governance for the React webapp. Five rules from the port plan's styling
  * contract are mechanical enough to enforce:
- *   1. `@base-ui/react` is imported only under `src/kit/` and `src/ui/`.
+ *   1. `@base-ui/react` is imported only under `src/ui/`.
  *   2. `className` is never a string literal.
  *   3. Inline `style` carries dynamic custom properties only.
  *   4. No Tailwind/NativeWind dependency or import.
  *   5. Form controls (`<button>`, `<input>`, `<select>`, `<textarea>`) are
- *      written only under `src/kit/` and `src/ui/`; screens use the kit's
- *      (owner, 2026-11-11: guards that keep the website on the kit).
+ *      written only under `src/ui/`; screens use the kit's (owner,
+ *      2026-11-11: guards that keep the website on the kit).
  *
- * `src/ui/` is the app's kit for the web (owner, 2026-11-13); `src/kit/` is
- * the port's, retiring screen by screen. `apps/webapp/.stylelintrc.json`
- * holds the styling half: parts under `src/ui/` read only `--ui-*` tokens.
+ * `src/ui/` is the app's kit for the web (owner, 2026-11-13). The port's
+ * `src/kit/` was merged into it and may not come back.
+ * `apps/webapp/.stylelintrc.json` holds the styling half: parts under
+ * `src/ui/` read only `--ui-*` tokens.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dir, "..");
 const sourceRoot = resolve(repoRoot, "apps/webapp/src");
-const kitRoots = [resolve(sourceRoot, "kit"), resolve(sourceRoot, "ui")];
-const inKit = (path: string) => kitRoots.some((root) => path.startsWith(`${root}/`));
+const kitRoot = resolve(sourceRoot, "ui");
+const inKit = (path: string) => path.startsWith(`${kitRoot}/`);
 
 /** Screens that wrote their own controls before rule 5 (2026-11-13). The
  * list only shrinks: move a control into the kit and take its file out. */
@@ -162,7 +163,7 @@ export function checkWebappSource(path: string, source: string): string[] {
 
   if (!inKit(path)) {
     for (const match of source.matchAll(/from\s+["'](@base-ui\/react[^"']*)["']|import\(\s*["'](@base-ui\/react[^"']*)["']|import\s+["'](@base-ui\/react[^"']*)["']/g)) {
-      violations.push(`${label}: imports ${match[1] ?? match[2] ?? match[3]} outside src/kit/ and src/ui/`);
+      violations.push(`${label}: imports ${match[1] ?? match[2] ?? match[3]} outside src/ui/`);
     }
   }
 
@@ -215,6 +216,7 @@ function findSources(dir: string): string[] {
 
 if (import.meta.main) {
   const failures: string[] = [];
+  if (existsSync(resolve(sourceRoot, "kit"))) failures.push("apps/webapp/src/kit is retired: put the part in src/ui and import it from there");
   for (const path of findSources(sourceRoot)) failures.push(...checkWebappSource(path, readFileSync(path, "utf8")));
   for (const manifest of [join(repoRoot, "package.json"), join(repoRoot, "apps/webapp/package.json")]) {
     failures.push(...checkWebappDependencies(manifest, readFileSync(manifest, "utf8")));

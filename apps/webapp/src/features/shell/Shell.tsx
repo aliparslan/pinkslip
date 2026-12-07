@@ -2,8 +2,7 @@ import { Link, useCanGoBack, useMatches, useRouter, useRouterState } from "@tans
 import { useEffect, type ReactNode } from "react";
 import { AppleLogo, BookmarkSimple, Briefcase, Buildings, CalendarBlank, CaretLeft, ChatCircleDots, GearSix, MagnifyingGlass, UserCircle, Wrench, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { useSession } from "@pinkslip/data";
-import { IconButtonAnchor } from "../../kit";
-import { Tooltip } from "../../ui";
+import { IconLink, Tooltip } from "../../ui";
 import { installKeyboardMode } from "../keys/keyboard-mode";
 import { adminPages, pages, type SectionPath } from "../navigation/pages";
 import { backTarget, jobRoot } from "../navigation/back-target";
@@ -145,7 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
           and looked like the content being pushed down. */}
       <div className={styles.content}>
       {page && page.depth > 0 && !page.ownBack && <header className={styles.screenNav}>
-        <IconButtonAnchor icon={CaretLeft} label="Back" iconSize={22} tone="strong"
+        <IconLink icon={CaretLeft} label="Back"
           href={backTarget(page, location.pathname, location.search)}
           onClick={(event) => {
             if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

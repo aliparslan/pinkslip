@@ -34,11 +34,25 @@
     transform var(--ui-desk-motion-press) ease-out;
 }
 
-.root[data-size="small"]:active:not(:disabled) {
+/* Compact is 26, four less than small, so it still clears a row of 30-high
+   controls. */
+.root[data-size="compact"] {
+  min-height: calc(var(--ui-desk-size-control) - var(--ui-space-1));
+  padding: 0 var(--ui-desk-space-10);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  transition:
+    background-color var(--ui-desk-motion-hover) ease-out,
+    transform var(--ui-desk-motion-press) ease-out;
+}
+
+.root:where([data-size="small"], [data-size="compact"]):active:not(:disabled, [data-pending]) {
   transform: scale(var(--ui-desk-motion-press-scale));
 }
 
-.root[data-size="small"]:disabled:not([data-variant="text"]) {
+.root:where([data-size="small"], [data-size="compact"]):disabled:not([data-variant="text"]),
+.root[data-pending] {
   background: var(--ui-fill);
   color: var(--ui-ink);
   opacity: 0.45;
@@ -47,6 +61,10 @@
 .root[data-variant="primary"] {
   background: var(--ui-accent-fill);
   color: var(--ui-accent-ink);
+}
+
+.root[data-variant="danger"] {
+  color: var(--ui-bad);
 }
 
 .root[data-variant="plain"] {
@@ -82,16 +100,16 @@
 }
 
 /* Pressed: the app's press scale. */
-.root:active:not(:disabled) {
+.root:active:not(:disabled, [data-pending]) {
   transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .root:hover:not(:disabled) {
+  .root:hover:not(:disabled, [data-pending]) {
     background: color-mix(in oklch, var(--ui-fill) 70%, var(--ui-ink-4));
   }
 
-  .root[data-variant="primary"]:hover:not(:disabled) {
+  .root[data-variant="primary"]:hover:not(:disabled, [data-pending]) {
     background: color-mix(in oklch, var(--ui-accent-fill) 90%, var(--ui-ink));
   }
 
@@ -111,7 +129,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .root,
-  .root[data-size="small"] {
+  .root[data-size="small"],
+  .root[data-size="compact"] {
     transition: none;
   }
 }

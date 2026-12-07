@@ -1,0 +1,43 @@
+/* Wears the new kit's look (src/ui/Text's display roles at Matter's desktop
+   scale, docs/web-matter-audit-2026-11-30.md): the page title is 24/32
+   Medium, a section 15. Every variant is Medium in the display face, so
+   headings lead by size, not weight. */
+.root {
+  margin: 0;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-display);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.root[data-variant="root"] {
+  font-size: var(--ui-desk-type-heading-size);
+  line-height: var(--ui-desk-type-heading-line);
+}
+
+.root[data-variant="screen"] {
+  font-size: var(--ui-desk-type-page-size);
+  line-height: var(--ui-desk-type-page-line);
+  overflow-wrap: anywhere;
+}
+
+.root[data-variant="display-lg"] {
+  font-size: var(--ui-desk-type-page-size);
+  line-height: var(--ui-desk-type-page-line);
+}
+
+.root[data-variant="display-md"] {
+  font-size: var(--ui-type-section-size);
+  line-height: var(--ui-type-section-line);
+}
+
+.root[data-variant="display-sm"] {
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+}
+
+.root[data-variant="section"] {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-title-size);
+  line-height: var(--ui-desk-type-title-line);
+}
