@@ -151,6 +151,8 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   // Apply for me is the preparation sheet, not a send the API would refuse.
   const canSend = autoApply && Boolean(features?.auto_apply_send_enabled);
   const outreach = access.personal && Boolean(features?.outreach_enabled);
+  // Only where a recruiter is listed; servers before 2026-12-07 don't say.
+  const canEmail = outreach && (job.recruiters ?? 1) > 0;
   const [preparing, setPreparing] = useState(false);
   const requestedThread = outreach ? outreachThread ?? null : null;
   const [emailing, setEmailing] = useState(requestedThread !== null);
@@ -300,8 +302,8 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       {!applied && <MenuItem icon={ThumbsDown} shortcut="H" onSelect={() => notInterested()}>Not interested</MenuItem>}
       <MenuSeparator />
     </>}
-    {(outreach || (tailoringShown && access.personal)) && <>
-      {outreach && <MenuItem icon={EnvelopeSimple} onSelect={() => setEmailing(true)}>Email recruiter</MenuItem>}
+    {(canEmail || (tailoringShown && access.personal)) && <>
+      {canEmail && <MenuItem icon={EnvelopeSimple} onSelect={() => setEmailing(true)}>Email recruiter</MenuItem>}
       {tailoringShown && access.personal && <MenuItem icon={Sparkle} onSelect={() => void navigate({ to: "/tailor/$jobId", params: { jobId: job.id }, search: from ? { from } : {} })}>Tailor resume</MenuItem>}
       <MenuSeparator />
     </>}

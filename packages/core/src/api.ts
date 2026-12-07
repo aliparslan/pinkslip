@@ -329,6 +329,8 @@ export interface Job {
   application_stage?: ApplicationStage | null;
   content_pending?: boolean;
   content_refresh_after_ms?: number | null;
+  /** The job page's: recruiters listed at the company. Missing from servers before 2026-12-07. */
+  recruiters?: number;
 }
 
 export interface Company {

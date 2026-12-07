@@ -739,8 +739,13 @@ jobs.get("/:id", async (c) => {
     );
   }
 
+  // Email recruiter shows only where someone is listed (owner, 2026-12-07).
+  const recruiters = await db.prepare("SELECT COUNT(*) AS n FROM company_contacts WHERE company_id = ? AND status = 'listed'")
+    .bind(result.company_id).first<{ n: number }>();
+
   return c.json({
     ...serializeJob(result),
+    recruiters: recruiters?.n ?? 0,
     content_pending: contentPending,
     content_refresh_after_ms: contentPending ? 1500 : null,
   });

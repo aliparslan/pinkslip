@@ -85,6 +85,8 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const workdayPages = useWorkdayPages();
   const autoSubmit = Boolean(features?.auto_submit_enabled);
   const outreach = Boolean(features?.outreach_enabled);
+  // Only where a recruiter is listed; servers before 2026-12-07 don't say.
+  const canEmail = outreach && (job.recruiters ?? 1) > 0;
   const save = useSaveJob();
   const unsave = useUnsaveJob();
   const markApplied = useMarkApplied();
@@ -218,7 +220,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
       applied
         ? { id: "unapply", title: "I didn't apply", glyph: "undo", onSelect: () => setApplied(false) }
         : { id: "apply", title: "I applied", glyph: "applied", onSelect: () => setApplied(true) },
-      outreach && { id: "email", title: "Email recruiter", glyph: "email", onSelect: emailRecruiter },
+      canEmail && { id: "email", title: "Email recruiter", glyph: "email", onSelect: emailRecruiter },
       tailoringShown && { id: "tailor", title: "Tailor resume", glyph: "tailor", onSelect:() => router.push({ pathname: `/(tabs)/${group}/tailor/[jobId]`, params: { jobId: job.id } }) },
       job.company_id && { id: "company", title: `Hide ${job.company_name}`, glyph: "company", onSelect: hideTheCompany },
       { id: "report", title: "Report listing", glyph: "report", onSelect: () => setReporting(true) },
