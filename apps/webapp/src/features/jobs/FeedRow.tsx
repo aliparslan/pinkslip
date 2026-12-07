@@ -6,7 +6,7 @@ import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { IconButton, JobRow as Row, type JobRowDensity } from "../../ui";
 import { extractSalaryFromHtml } from "@pinkslip/domain/salary-text";
-import type { JobOrigin, JobRowActions, JobRowJob } from "./JobRow";
+import { originSearch, type JobOrigin, type JobRowActions, type JobRowJob } from "./JobRow";
 import { hasRowMenu, RowMenu } from "./RowMenu";
 import { useSelection } from "../split/selection";
 import { useSplit } from "./split";
@@ -27,6 +27,8 @@ export interface FeedRowProps {
   last?: boolean;
   /** Search rows return to the search from the job's Back. */
   from?: JobOrigin;
+  /** The company page's slug, when `from` is "company". */
+  company?: string;
 }
 
 const exitMs = 160;
@@ -40,7 +42,7 @@ const SENDS_LABEL = "Pinkslip can apply for you";
  * ("New York", "$160k–$190k"). Unread is Medium, as in the app, and only for
  * an account, which is the only thing that knows what has been opened.
  */
-export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last, from }: FeedRowProps) {
+export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark, density, last, from, company }: FeedRowProps) {
   const [leaving, setLeaving] = useState(false);
   const split = useSplit();
   const selection = useSelection();
@@ -75,7 +77,7 @@ export function FeedRow({ job, viewed, selected, onOpen, actions = {}, sendMark,
       sends={sends ? SENDS_LABEL : undefined}
       last={last}
       density={density}
-      render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} search={from ? { from } : {}} resetScroll={!split}
+      render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} search={originSearch(from, company)} resetScroll={!split}
         data-job-id={job.id} suppressHydrationWarning {...row}
         // With a job open beside the list a modified click picks rows
         // instead of opening one (Shift reaches, ⌘ or Ctrl adds or drops).

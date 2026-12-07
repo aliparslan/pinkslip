@@ -8,6 +8,7 @@ export const queryKeys = {
   public: {
     jobs: () => ["public", "jobs"] as const,
     job: (id: string) => ["public", "job", id] as const,
+    company: (slug: string) => ["public", "company", slug] as const,
   },
   personal: {
     root: ["personal"] as const,

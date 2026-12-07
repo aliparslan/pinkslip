@@ -159,6 +159,18 @@ describe("public job projection", () => {
     expect(body.company).toEqual({ slug: "acme", name: "Acme", website: "example.com" });
     expect(body.jobs.map((job) => job.id).sort()).toEqual(["open", "second"]);
     expect(Object.keys(body.jobs[0]!)).not.toContain("description");
+    expect(Object.keys(body.jobs[0]!)).not.toContain("company_id");
+  });
+
+  it("names a company after its source with the most open jobs, and gives its site as a host", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("INSERT INTO companies VALUES ('acme-2', 'ACME', 'https://www.ACME.example/careers', 1)");
+    for (const id of ["second", "third"]) {
+      sqlite.run(`INSERT INTO jobs SELECT '${id}', external_id, 'acme-2', title, url, location, department,
+        salary, posted_at, first_seen_at, evergreen, NULL, description FROM jobs WHERE id = 'open'`);
+    }
+    const body = await (await request("/public/companies/acme")).json() as { company: { name: string; website: string | null } };
+    expect(body.company).toMatchObject({ name: "ACME", website: "acme.example" });
   });
 
   it("answers a company with no open jobs, and 404s one it doesn't know or has turned off", async () => {

@@ -150,7 +150,10 @@ publicJobs.get("/companies/:slug", async (c) => {
   // oldest on a tie, so a later "ACME" board doesn't rename "Acme".
   const count = (id: string) => jobs.filter((job) => job.company_id === id).length;
   const lead = sources.reduce((best, row) => (count(row.id) > count(best.id) ? row : best), first);
-  const website = lead.website ?? sources.find((row) => row.website)?.website ?? null;
+  // Sources keep the site as typed ("https://stripe.com", "airbnb.com"); the
+  // page wants the host, as a job's company_domain is.
+  const site = lead.website ?? sources.find((row) => row.website)?.website ?? null;
+  const website = site?.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[/?#].*$/, "").toLowerCase() || null;
   return c.json({
     company: { slug, name: lead.name, website },
     jobs: jobs.map(summary),

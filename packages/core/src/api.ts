@@ -39,7 +39,7 @@ export type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings }
 export { APPLY_ASK_CATEGORY } from "@pinkslip/domain/apply-asks";
 export type { ApplyResumeInfo, ApplySend, ApplySendStatus, SendNeed, SentAnswer, WaitingQuestion, WaitingSends } from "@pinkslip/domain/auto-apply";
 export { SEND_IN_PROGRESS } from "@pinkslip/domain/auto-apply";
-import type { PublicJob, PublicJobList } from "@pinkslip/domain/public-jobs";
+import type { PublicCompany, PublicJob, PublicJobList } from "@pinkslip/domain/public-jobs";
 import type {
   ApplicationAnswerValue,
   ApplyPlan,
@@ -65,7 +65,7 @@ export type {
   RecruiterLabels, RecruiterReview, RecruiterReviewScore, RecruiterRun, RecruiterTypes, WorksThere,
 } from "@pinkslip/domain/recruiter-review";
 export { withRecruiterLabels } from "@pinkslip/domain/recruiter-review";
-export type { PublicJob, PublicJobList } from "@pinkslip/domain/public-jobs";
+export type { PublicCompany, PublicJob, PublicJobList } from "@pinkslip/domain/public-jobs";
 
 /** Web passes a File; native passes expo-file-system's `File`, which is a Blob.
  * A bare `{ uri, name, type }` reference does not upload through Expo's fetch. */
@@ -723,6 +723,7 @@ function createEndpoints(context: ClientContext) {
   public: {
     jobs: () => request<PublicJobList>("/public/jobs", { credentials: "omit" }, 12_000),
     job: (id: string) => request<PublicJob>(`/public/jobs/${encodeURIComponent(id)}`, { credentials: "omit" }),
+    company: (slug: string) => request<PublicCompany>(`/public/companies/${encodeURIComponent(slug)}`, { credentials: "omit" }),
   },
   jobs: {
     list: (params?: JobsListParams) => {

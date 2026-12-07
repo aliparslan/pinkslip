@@ -50,8 +50,8 @@ describe("React web Worker routing", () => {
   });
 
   it("lets only public pages that rendered be indexed", () => {
-    for (const path of ["/", "/about", "/privacy", "/terms", "/support", "/jobs/abc-123"]) expect(isIndexablePath(path)).toBe(true);
-    for (const path of ["/you", "/you/resume", "/library/saved", "/admin", "/jobs/abc/extra", "/welcome", "/_kit", "/tailor/abc"]) {
+    for (const path of ["/", "/about", "/privacy", "/terms", "/support", "/jobs/abc-123", "/companies/acme-rockets"]) expect(isIndexablePath(path)).toBe(true);
+    for (const path of ["/you", "/you/resume", "/library/saved", "/admin", "/jobs/abc/extra", "/welcome", "/_kit", "/tailor/abc", "/companies", "/companies/Acme", "/companies/a/b"]) {
       expect(isIndexablePath(path)).toBe(false);
     }
     expect(withPageSecurity(new Response("ok"), true).headers.get("X-Robots-Tag")).toBeNull();
@@ -65,6 +65,11 @@ describe("React web Worker routing", () => {
     expect(xml).toContain("<loc>https://pinkslip.work/about</loc>");
     expect(xml).toContain("<url><loc>https://pinkslip.work/jobs/a%26b</loc><lastmod>2026-10-09</lastmod></url>");
     expect(xml).toContain("<url><loc>https://pinkslip.work/jobs/undated</loc></url>");
+  });
+
+  it("lists each company that has open jobs, dated by its newest", () => {
+    const xml = sitemapXml([], [{ slug: "acme-rockets", lastmod: "2026-12-04T00:00:00.000Z" }]);
+    expect(xml).toContain("<url><loc>https://pinkslip.work/companies/acme-rockets</loc><lastmod>2026-12-04</lastmod></url>");
   });
 });
 

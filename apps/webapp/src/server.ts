@@ -6,8 +6,11 @@ import { isApiOwnedPath, isIndexablePath, legacyRedirect, sitemapXml, withNoInde
 async function sitemap(env: WebBindings): Promise<Response> {
   const response = await env.API.fetch(new Request("https://pinkslip.work/api/v2/public/sitemap"));
   if (!response.ok) return new Response("Sitemap unavailable", { status: 503, headers: { "Retry-After": "300" } });
-  const { jobs } = await response.json() as { jobs: { id: string; lastmod: string | null }[] };
-  return new Response(sitemapXml(jobs), {
+  const { jobs, companies } = await response.json() as {
+    jobs: { id: string; lastmod: string | null }[];
+    companies?: { slug: string; lastmod: string | null }[];
+  };
+  return new Response(sitemapXml(jobs, companies), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

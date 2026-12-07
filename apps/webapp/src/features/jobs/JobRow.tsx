@@ -15,7 +15,14 @@ export type JobRowJob = Pick<Job, "id" | "title" | "company_name" | "company_dom
   | "posted_at" | "first_seen_at" | "evergreen">
   & Partial<Pick<Job, "description" | "source_type" | "saved" | "applied" | "applied_at">>;
 
-export type JobOrigin = "today" | "search" | "library-saved" | "library-applied";
+export type JobOrigin = "today" | "search" | "library-saved" | "library-applied" | "company";
+
+/** A job link's search: where it was opened from, and for a company's page
+ * which company, so the job's Back returns there. */
+export function originSearch(from?: JobOrigin, company?: string): { from?: JobOrigin; company?: string } {
+  if (!from) return {};
+  return from === "company" && company ? { from, company } : from === "company" ? {} : { from };
+}
 
 /** Row actions. Each is optional; the menu shows only what the owner wires. */
 export interface JobRowActions {

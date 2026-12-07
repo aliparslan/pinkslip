@@ -17,8 +17,10 @@ function summary(html: string | null | undefined): string | undefined {
 export const Route = createFileRoute("/_split/jobs/$jobId")({
   ssr: true,
   staticData: { page: pages["/jobs/$jobId"] },
-  validateSearch: (search: Record<string, unknown>): { from?: JobOrigin; outreach?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { from?: JobOrigin; company?: string; outreach?: string } => ({
     ...(search.from === "today" || search.from === "search" || search.from === "library-saved" || search.from === "library-applied" ? { from: search.from } : {}),
+    ...(search.from === "company" && typeof search.company === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(search.company)
+      ? { from: "company" as const, company: search.company } : {}),
     ...(typeof search.outreach === "string" && search.outreach ? { outreach: search.outreach } : {}),
   }),
   loader: async ({ context, params }) => {

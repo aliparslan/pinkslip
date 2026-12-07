@@ -28,12 +28,32 @@ export const publicJobQueryOptions = (api: ApiClient, id: string) =>
     staleTime: 60_000,
   });
 
+/** A company's page: its name, site and open jobs, or null when no company
+ * goes by that slug. */
+export const publicCompanyQueryOptions = (api: ApiClient, slug: string) =>
+  queryOptions({
+    queryKey: queryKeys.public.company(slug),
+    queryFn: async () => {
+      try {
+        return await api.public.company(slug);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    staleTime: 60_000,
+  });
+
 export function usePublicJobs() {
   return useQuery(publicJobsQueryOptions(useApi()));
 }
 
 export function usePublicJob(id: string) {
   return useQuery(publicJobQueryOptions(useApi(), id));
+}
+
+export function usePublicCompany(slug: string) {
+  return useQuery(publicCompanyQueryOptions(useApi(), slug));
 }
 
 export const FEED_PAGE_SIZE = 25;

@@ -7,6 +7,7 @@ import { Library, type LibraryView } from "../library/Library";
 import { rememberedPageSearch, rememberPageSearch, type PageSearch } from "../search/page-search";
 import { SearchPage } from "../search/SearchPage";
 import { TodayList } from "../today/TodayList";
+import { CompanyList } from "../company/CompanyList";
 import { SplitContext } from "../jobs/split";
 import { useSessionAccess } from "../jobs/useJobActions";
 import { VisuallyHidden } from "../../ui";
@@ -17,7 +18,7 @@ import { PaneDivider } from "./PaneDivider";
 import { SelectionView } from "./SelectionView";
 import styles from "./Split.module.css";
 
-type Collection = "feed" | "search" | "today" | LibraryView;
+type Collection = "feed" | "search" | "today" | "company" | LibraryView;
 
 const none = (): Neighbours => ({});
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, index) => id === b[index]);
@@ -60,12 +61,18 @@ export function SplitLayout() {
   const detail = jobOpen || routeId === "/_split/applications/$applicationId";
   const onFeed = routeId === "/_split/jobs/";
   const onSearch = routeId === "/_split/search";
+  const onCompany = routeId === "/_split/companies/$slug";
+  // The company whose page the list is: its own route's, or the one a job
+  // opened from it names.
+  const slug = useParams({ strict: false, select: (params) => params.slug });
+  const companySlug = onCompany ? slug : "company" in search && typeof search.company === "string" ? search.company : undefined;
 
   const from = "from" in search ? search.from : undefined;
   const requested: Collection = routeId === "/_split/today" || routeId === "/_split/applications/$applicationId" || from === "today" ? "today"
     : routeId === "/_split/library/saved" || from === "library-saved" ? "saved"
     : routeId === "/_split/library/applied" || from === "library-applied" ? "applied"
-      : onSearch || from === "search" ? "search" : "feed";
+      : onSearch || from === "search" ? "search"
+        : (onCompany || from === "company") && companySlug ? "company" : "feed";
   // Library and Today need a session; a shared job link opened by a visitor lists Jobs.
   const collection: Collection = (requested === "saved" || requested === "applied" || requested === "today") && detail && !access.personal ? "feed" : requested;
 
@@ -84,7 +91,7 @@ export function SplitLayout() {
   }, [navigate, onSearch, setKeptPage]);
 
   // Jobs and its search share the two-pane look (Split.module.css).
-  const jobsLike = collection === "feed" || collection === "search" || collection === "today";
+  const jobsLike = collection === "feed" || collection === "search" || collection === "today" || collection === "company";
 
   const [order, setOrder] = useState<readonly string[]>([]);
   // Jobs' first job, for the pane before one is picked: the list's own order
@@ -151,6 +158,8 @@ export function SplitLayout() {
         ? <SearchPage search={pageSearch} onSearchChange={setPageSearch} selectedId={jobId} onOrderChange={reportOrder} />
         : collection === "today"
           ? <TodayList selectedId={jobId ?? applicationId} />
+          : collection === "company"
+            ? companySlug ? <CompanyList slug={companySlug} selectedId={jobId} onOrderChange={reportOrder} /> : null
           : <Library view={collection} selectedId={jobId} onOrderChange={reportOrder} />;
   }
 
@@ -158,7 +167,7 @@ export function SplitLayout() {
 
   return <SplitContext.Provider value={wide}>
     <SelectionContext.Provider value={selection}>
-    <div className={styles.root} data-detail={detail || undefined} data-lines={jobsLike || undefined}>
+    <div className={styles.root} data-detail={detail || (onCompany && wide) || undefined} data-lines={jobsLike || undefined}>
       {list && <div className={styles.list}>{list}</div>}
       {wide && jobsLike && <PaneDivider />}
       <div ref={detailPane} className={styles.detail}

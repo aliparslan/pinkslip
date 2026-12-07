@@ -1,0 +1,56 @@
+/* A company's page: the header block, then full-bleed rows (Feed.module.css). */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--ui-space-2);
+}
+
+/* Rows carry their own inset, so the list bleeds by one gutter. */
+.list {
+  margin-inline: calc(-1 * var(--ui-size-gutter));
+}
+
+/* Beside a job (Split.module.css): the header keeps the row's text edge, as
+   Jobs' title does. */
+.root[data-pane] {
+  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
+}
+
+.root[data-pane] > .header {
+  padding: var(--ui-space-5) var(--_edge) 0;
+}
+
+.root[data-pane] > .list {
+  margin-inline: 0;
+}
+
+.pick {
+  display: grid;
+  min-height: 100%;
+  padding: var(--ui-space-8);
+  place-content: center;
+  text-align: center;
+}

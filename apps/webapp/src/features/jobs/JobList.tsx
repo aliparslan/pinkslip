@@ -16,6 +16,8 @@ export interface JobListProps {
   viewed?: ReadonlySet<string>;
   selectedId?: string;
   from?: JobOrigin;
+  /** The company page's slug, when `from` is "company". */
+  company?: string;
   onOpen?: (job: JobRowJob) => void;
   actions?: JobRowActions;
   contextLabel?: (job: JobRowJob) => string | undefined;
@@ -34,7 +36,7 @@ const estimatedHeights: Record<JobRowDensity, number> = { app: 64, line: 44, two
  * focusing into the list mounts every row again so keyboard and screen-reader
  * users can move through all of them. Both modes render the same tree, keyed
  * by job, so switching never remounts a row (or closes its open menu). */
-export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, onOpen, actions, contextLabel, sections, sendMark, density = "line", sortMenu }: JobListProps) {
+export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, selectedId, from, company, onOpen, actions, contextLabel, sections, sendMark, density = "line", sortMenu }: JobListProps) {
   const wide = useSplit();
   const estimate = sections === undefined ? estimatedRowHeight : estimatedHeights[wide ? density : "app"];
   const [mounted, setMounted] = useState(false);
@@ -96,7 +98,7 @@ export function JobList({ jobs, total = jobs.length, label = "Jobs", viewed, sel
             menu={index === 0 && position === 0 ? sortMenu : undefined} menuLabel="Sort" />)}
           {sections
             ? <FeedRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId} onOpen={onOpen} actions={actions}
-              sendMark={sendMark} density={density} from={from}
+              sendMark={sendMark} density={density} from={from} company={company}
               last={index === jobs.length - 1 || sections.some((section) => section.start === index + 1)} />
             : <JobRow job={job} viewed={viewed?.has(job.id)} selected={job.id === selectedId}
               from={from} onOpen={onOpen} actions={actions} contextLabel={contextLabel?.(job)} />}

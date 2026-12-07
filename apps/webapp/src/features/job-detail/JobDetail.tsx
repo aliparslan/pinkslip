@@ -1,4 +1,5 @@
-import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { companySlug } from "@pinkslip/domain/public-jobs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -25,7 +26,7 @@ import { SentSection } from "../apply/SentSection";
 import { useSendFlow } from "../apply/useSendFlow";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { usePromoteVisitor, useSessionAccess } from "../jobs/useJobActions";
-import type { JobOrigin } from "../jobs/JobRow";
+import { originSearch, type JobOrigin } from "../jobs/JobRow";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { rememberedPageSearch } from "../search/page-search";
 import { jobRoot } from "../navigation/back-target";
@@ -80,6 +81,7 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
   const jobId = given ?? params.jobId ?? "";
   const search = useSearch({ strict: false });
   const from = ("from" in search ? search.from : undefined) as JobOrigin | undefined;
+  const company = "company" in search && typeof search.company === "string" ? search.company : undefined;
   const outreachThread = ("outreach" in search ? search.outreach : undefined) as string | undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -116,9 +118,10 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
       const root = jobRoot(search);
       void navigate(root === "/jobs" ? { to: "/jobs", search: rememberedFeedSearch(), replace: true }
         : root === "/search" ? { to: "/search", search: rememberedPageSearch(), replace: true }
-        : { to: root, replace: true });
+        : root.startsWith("/companies/") ? { to: "/companies/$slug", params: { slug: root.slice("/companies/".length) }, replace: true }
+        : { to: root as "/today", replace: true });
     }}
-    navigateTo={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: from ? { from } : {}, resetScroll: false })}
+    navigateTo={(id) => void navigate({ to: "/jobs/$jobId", params: { jobId: id }, search: originSearch(from, company), resetScroll: false })}
     access={access} promote={promote} outreachThread={outreachThread} />;
 }
 
@@ -366,7 +369,13 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       <header className={styles.identity}>
         <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
         <div className={styles.heading}>
-          <Text role="subhead" weight="medium" tone="ink-2">{company}{closed ? " · Closed" : ""}</Text>
+          <Text role="subhead" weight="medium" tone="ink-2">
+            {/* The company's own page, its other open jobs (owner, 2026-12-07). */}
+            {companySlug(company)
+              ? <Link to="/companies/$slug" params={{ slug: companySlug(company) }} className={styles.companyLink}>{company}</Link>
+              : company}
+            {closed ? " · Closed" : ""}
+          </Text>
           <Text as="h1" role="title2" id="job-title">{plainText(job.title)}</Text>
         </div>
       </header>

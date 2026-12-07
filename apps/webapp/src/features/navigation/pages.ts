@@ -31,6 +31,9 @@ export const pages = {
   "/jobs": { title: "Jobs", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true },
   "/search": { title: "Search", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true, rail: "search" },
   "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },
+  // A company's page (owner, 2026-12-07: the app's, for a desk), public so
+  // search engines can read it.
+  "/companies/$slug": { title: "Company", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },
   "/tailor/$jobId": { title: "Tailor resume", shell: "consumer", depth: 2, root: "jobs", access: "personal" },
   // Tracker as a table (owner, 2026-11-30): the whole window, no list beside a
   // job. `split` here only gives it the full-bleed main column.

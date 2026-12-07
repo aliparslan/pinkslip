@@ -26,7 +26,8 @@ export const CANONICAL_ORIGIN = "https://pinkslip.work";
  * public information pages. Personal and admin routes, the kit pages and
  * anything unknown stay `noindex`. */
 export function isIndexablePath(pathname: string): boolean {
-  return ["/", "/jobs", "/about", "/privacy", "/terms", "/support"].includes(pathname) || /^\/jobs\/[^/]+$/.test(pathname);
+  return ["/", "/jobs", "/about", "/privacy", "/terms", "/support"].includes(pathname) || /^\/jobs\/[^/]+$/.test(pathname)
+    || /^\/companies\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname);
 }
 
 function secure(response: Response, indexable: boolean): Response {
@@ -61,7 +62,10 @@ export function withPageSecurity(response: Response, indexable = false): Respons
 
 const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function sitemapXml(jobs: ReadonlyArray<{ id: string; lastmod: string | null }>): string {
+export function sitemapXml(
+  jobs: ReadonlyArray<{ id: string; lastmod: string | null }>,
+  companies: ReadonlyArray<{ slug: string; lastmod: string | null }> = [],
+): string {
   const day = (value: string | null) => {
     const time = value ? Date.parse(value.includes("T") ? value : `${value.replace(" ", "T")}Z`) : NaN;
     return Number.isNaN(time) ? null : new Date(time).toISOString().slice(0, 10);
@@ -73,6 +77,7 @@ export function sitemapXml(jobs: ReadonlyArray<{ id: string; lastmod: string | n
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
     ...["/", "/jobs", "/about", "/privacy", "/terms", "/support"].map((path) => url(path)),
     ...jobs.map((job) => url(`/jobs/${encodeURIComponent(job.id)}`, day(job.lastmod))),
+    ...companies.map((company) => url(`/companies/${encodeURIComponent(company.slug)}`, day(company.lastmod))),
     `</urlset>`,
     "",
   ].join("\n");

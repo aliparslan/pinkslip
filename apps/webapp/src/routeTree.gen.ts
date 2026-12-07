@@ -61,6 +61,7 @@ import { Route as YouPreferencesRouteImport } from './routes/you.preferences'
 import { Route as YouResumeRouteImport } from './routes/you.resume'
 import { Route as YouTailoringRouteImport } from './routes/you.tailoring'
 import { Route as SplitApplicationsApplicationIdRouteImport } from './routes/_split.applications.$applicationId'
+import { Route as SplitCompaniesSlugRouteImport } from './routes/_split.companies.$slug'
 import { Route as SplitJobsIndexRouteImport } from './routes/_split.jobs.index'
 import { Route as SplitJobsJobIdRouteImport } from './routes/_split.jobs.$jobId'
 import { Route as SplitLibraryAppliedRouteImport } from './routes/_split.library.applied'
@@ -326,6 +327,11 @@ const SplitApplicationsApplicationIdRoute =
     path: '/applications/$applicationId',
     getParentRoute: () => SplitRoute,
   } as any)
+const SplitCompaniesSlugRoute = SplitCompaniesSlugRouteImport.update({
+  id: '/companies/$slug',
+  path: '/companies/$slug',
+  getParentRoute: () => SplitRoute,
+} as any)
 const SplitJobsIndexRoute = SplitJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
   '/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
+  '/companies/$slug': typeof SplitCompaniesSlugRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
@@ -452,6 +459,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsIndexRoute
   '/you': typeof YouIndexRoute
   '/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
+  '/companies/$slug': typeof SplitCompaniesSlugRoute
   '/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/library/applied': typeof SplitLibraryAppliedRoute
   '/library/saved': typeof SplitLibrarySavedRoute
@@ -511,6 +519,7 @@ export interface FileRoutesById {
   '/settings/': typeof SettingsIndexRoute
   '/you/': typeof YouIndexRoute
   '/_split/applications/$applicationId': typeof SplitApplicationsApplicationIdRoute
+  '/_split/companies/$slug': typeof SplitCompaniesSlugRoute
   '/_split/jobs/$jobId': typeof SplitJobsJobIdRoute
   '/_split/library/applied': typeof SplitLibraryAppliedRoute
   '/_split/library/saved': typeof SplitLibrarySavedRoute
@@ -570,6 +579,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/you/'
     | '/applications/$applicationId'
+    | '/companies/$slug'
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/you'
     | '/applications/$applicationId'
+    | '/companies/$slug'
     | '/jobs/$jobId'
     | '/library/applied'
     | '/library/saved'
@@ -681,6 +692,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/you/'
     | '/_split/applications/$applicationId'
+    | '/_split/companies/$slug'
     | '/_split/jobs/$jobId'
     | '/_split/library/applied'
     | '/_split/library/saved'
@@ -1080,6 +1092,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplitApplicationsApplicationIdRouteImport
       parentRoute: typeof SplitRoute
     }
+    '/_split/companies/$slug': {
+      id: '/_split/companies/$slug'
+      path: '/companies/$slug'
+      fullPath: '/companies/$slug'
+      preLoaderRoute: typeof SplitCompaniesSlugRouteImport
+      parentRoute: typeof SplitRoute
+    }
     '/_split/jobs/': {
       id: '/_split/jobs/'
       path: '/jobs'
@@ -1115,6 +1134,7 @@ interface SplitRouteChildren {
   SplitSearchRoute: typeof SplitSearchRoute
   SplitTodayRoute: typeof SplitTodayRoute
   SplitApplicationsApplicationIdRoute: typeof SplitApplicationsApplicationIdRoute
+  SplitCompaniesSlugRoute: typeof SplitCompaniesSlugRoute
   SplitJobsJobIdRoute: typeof SplitJobsJobIdRoute
   SplitLibraryAppliedRoute: typeof SplitLibraryAppliedRoute
   SplitLibrarySavedRoute: typeof SplitLibrarySavedRoute
@@ -1125,6 +1145,7 @@ const SplitRouteChildren: SplitRouteChildren = {
   SplitSearchRoute: SplitSearchRoute,
   SplitTodayRoute: SplitTodayRoute,
   SplitApplicationsApplicationIdRoute: SplitApplicationsApplicationIdRoute,
+  SplitCompaniesSlugRoute: SplitCompaniesSlugRoute,
   SplitJobsJobIdRoute: SplitJobsJobIdRoute,
   SplitLibraryAppliedRoute: SplitLibraryAppliedRoute,
   SplitLibrarySavedRoute: SplitLibrarySavedRoute,
