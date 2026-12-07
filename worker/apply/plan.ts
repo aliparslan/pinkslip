@@ -1,3 +1,4 @@
+import { linkedinUrl, workdayEntryAnswer } from "./workday-entries";
 import { getUserProfile } from "../account";
 import { aiBudgetStatus } from "../ai-budget";
 import type { Env } from "../types";
@@ -346,6 +347,12 @@ export async function planApplication(
     control.kind === "checkboxes" && !Array.isArray(value) ? [value] : value;
 
   for (const control of pending) {
+    const fromEntry = workdayEntryAnswer(control, profile.data);
+    if (fromEntry !== undefined) {
+      if (fromEntry) steps.push({ ref: control.ref, kind: control.kind, value: control.kind === "checkbox" ? "checked" : asValue(control, fromEntry) });
+      else if (fromEntry === "" && control.kind !== "checkbox") need(control);
+      continue;
+    }
     if (control.kind === "checkbox") {
       // A statement the person answered for a send that stopped on it.
       const field = fieldForControl(control);
@@ -387,7 +394,10 @@ export async function planApplication(
       steps.push({
         ref: control.ref,
         kind: control.kind,
-        value: asValue(control, field.key === "phone" && phoneCodeBox && typeof field.answer === "string" ? nationalNumber(field.answer) : field.answer),
+        value: asValue(control, typeof field.answer !== "string" ? field.answer
+          : field.key === "phone" && phoneCodeBox ? nationalNumber(field.answer)
+            : field.key === "linkedin" ? linkedinUrl(field.answer)
+              : field.answer),
         ...(pick ? { pick: true } : {}),
         ...(place ? { place: true } : {}),
       });

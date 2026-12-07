@@ -141,7 +141,11 @@ export function readForm(workdayPage = false): FormControl[] {
   /** A group's question: its legend, else the nearest text before the group
    * that isn't one of its options. */
   const groupLabel = (holder: Element, options: Element[]): { text: string; starred: boolean } => {
-    const legend = holder.matches("fieldset") ? holder.querySelector("legend") : null;
+    // Workday's options sit in a grid inside a fieldset, inside another
+    // whose legend asks the question.
+    let fieldset = holder.closest("fieldset");
+    for (let depth = 0; fieldset && depth < 3 && !fieldset.querySelector(":scope > legend"); depth += 1) fieldset = fieldset.parentElement?.closest("fieldset") ?? null;
+    const legend = fieldset?.querySelector(":scope > legend") ?? null;
     if (legend && clean(readable(legend))) return question(legend);
     // A label at the top of the group that isn't one of its options (Ashby
     // puts the question in a <label> inside the fieldset).
@@ -281,7 +285,9 @@ export function readForm(workdayPage = false): FormControl[] {
     // Select2 hides a real dropdown the same way. Lever's school question is
     // one: skipped, the form read as complete and Submit failed in silence.
     const behindSearch = element instanceof HTMLSelectElement && element.classList.contains("select2-hidden-accessible");
-    if (!behindSearch && (!visible(input) || input.tabIndex < 0)) continue;
+    // Workday's year box sits out of the tab order behind the month's.
+    const dateBoxPart = workday && /-dateSection(Month|Year|Day)-input$/.test(input.id);
+    if (!behindSearch && !dateBoxPart && (!visible(input) || input.tabIndex < 0)) continue;
     // Signing a government form is the person's to do (Lever's disability form).
     if (/signature/i.test(input.getAttribute("name") ?? "")) continue;
     const label = labelFor(input);
@@ -434,6 +440,23 @@ export function readForm(workdayPage = false): FormControl[] {
     });
   }
 
+  // Workday repeats Job Title, Company and the rest for each job and
+  // school, inside panels named "Work Experience 1" and "Education 1".
+  // Their labels say which, so each gets its own job's answer, and the
+  // resume upload, labelled only "Upload a file", says it's the resume.
+  if (workday) {
+    for (const control of controls) {
+      const element = document.querySelector(`[data-pinkslip-ref='${control.ref}']`);
+      const panel = element?.closest("[aria-labelledby$='-panel']")?.getAttribute("aria-labelledby")?.match(/^([A-Za-z-]+?)-(\d+)-panel$/);
+      if (panel) {
+        const entry = `${panel[1].replace(/-/g, " ").toLowerCase().replace(/^./, (letter) => letter.toUpperCase())} ${panel[2]}`;
+        control.label = `${entry}: ${control.label.replace(/^(work experience|education|[a-z ]+?): /i, "")}`;
+      }
+      const section = element?.closest("[aria-labelledby$='-section']")?.getAttribute("aria-labelledby")?.replace(/-section$/, "").replace(/-/g, " ") ?? "";
+      if (control.kind === "file" && /resume|\bcv\b/i.test(section)) control.label = section;
+    }
+  }
+
   return controls;
 }
 
@@ -510,6 +533,8 @@ export async function readDropdowns(): Promise<void> {
         await back();
       }
     }
+    // An empty search list shows one row saying so.
+    options.splice(0, options.length, ...options.filter((option) => !/^no items\.?$/i.test(option)));
     input.setAttribute("data-pinkslip-options", JSON.stringify(options));
     // On a phone the menu fills the screen and only its own close button shuts it.
     const shut = document.querySelector("[role='dialog'] [data-automation-id='responsiveMonikerPrompt'] [data-automation-id='icon']");

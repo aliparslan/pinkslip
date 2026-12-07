@@ -292,7 +292,9 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     };
     const field = input.closest("[data-automation-id^='formField']") ?? input.parentElement;
     const chosen = () => [...(field?.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']") ?? [])].map((item) => norm(item.textContent));
-    const has = (value: string) => chosen().includes(norm(value.split(" › ").at(-1)));
+    /** What was picked for each answer: the nearest row when the exact one isn't listed. */
+    const picked = new Map<string, string>();
+    const has = (value: string) => chosen().includes(norm(picked.get(value) ?? value.split(" › ").at(-1)));
     const back = async () => {
       const button = document.querySelector("[data-automation-id='multiSelectHeader'] [data-automation-id='backButton']");
       if (!button) return false;
@@ -321,15 +323,25 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
           // A long list draws only the rows in view and its search box is
           // hidden on a phone, so scroll it through (249 phone codes).
           const list = document.querySelector("[data-automation-id='activeListContainer']") as HTMLElement | null;
-          for (let top = 0; list && !row && top < list.scrollHeight; top += Math.max(200, list.clientHeight * 0.8)) {
-            list.scrollTop = top;
-            list.dispatchEvent(new Event("scroll"));
-            await wait(80);
-            row = rows().find((candidate) => norm(name(candidate)) === norm(part))
-              ?? rows().find((candidate) => norm(name(candidate)).startsWith(norm(part)));
-          }
+          const seen = new Set<string>();
+          const scrollTo = async (found: (label: string) => boolean) => {
+            for (let top = 0; list && top < list.scrollHeight; top += Math.max(200, list.clientHeight * 0.8)) {
+              list.scrollTop = top;
+              list.dispatchEvent(new Event("scroll"));
+              await wait(80);
+              for (const candidate of rows()) seen.add(name(candidate));
+              const hit = rows().find((candidate) => found(name(candidate)));
+              if (hit) return hit;
+            }
+            return undefined;
+          };
+          row = await scrollTo((label) => norm(label) === norm(part));
+          // No "Computer Science" on Adobe's list: "Computer and Information Science" is nearest.
+          const nearest = row ? undefined : bestMatch([...seen], (label) => label, part);
+          if (nearest) row = await scrollTo((label) => label === nearest);
         }
         if (!row) break;
+        if (index === path.length - 1) picked.set(value, name(row));
         const before = shown();
         tap(row.querySelector("[data-automation-id='promptLeafNode']") ?? row);
         if (index < path.length - 1 && !(await until(() => rows().length > 0 && shown() !== before))) break;
@@ -342,11 +354,10 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
   };
 
   /** On Workday, agreeing to terms is the person's own, at sign-up and on
-   * page 4, and its date boxes aren't plain text. */
+   * page 4. */
   const leftToThePerson = (element: Element) =>
     /termsAndConditions/i.test(element.id)
-    || element.getAttribute("data-automation-id") === "createAccountCheckbox"
-    || (element.getAttribute("data-automation-id") ?? "").startsWith("dateSection");
+    || element.getAttribute("data-automation-id") === "createAccountCheckbox";
 
   const fillStep = async (step: FillStep): Promise<FillOutcome> => {
     const element = find(step.ref);
@@ -428,6 +439,17 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       }
       default: {
         const input = element as HTMLInputElement | HTMLTextAreaElement;
+        // Workday's month box forgets its value unless it has focus when set,
+        // and a month committed before its year moves into the year box
+        // ("07" became 2007), so the year's own step commits both.
+        if (/-dateSection(Month|Year|Day)-input$/.test(input.id)) {
+          input.focus();
+          const year = document.getElementById(input.id.replace(/Section(Month|Day)-input$/, "SectionYear-input")) as HTMLInputElement | null;
+          if (/Section(Month|Day)-input$/.test(input.id) && year && !year.value) {
+            setValue(input, wanted[0], false);
+            return "filled";
+          }
+        }
         if (input.value.trim() && norm(input.value) === norm(wanted.join(", "))) return "filled";
         if (step.pick && input instanceof HTMLInputElement) {
           if (await typeAndPick(input, wanted[0], Boolean(step.place))) return "filled";

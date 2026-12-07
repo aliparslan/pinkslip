@@ -3,6 +3,7 @@ import { createEmptyResumeProfile, type ResumeProfile } from "../shared/resume-p
 import type { FormControl } from "../shared/application-form";
 import { answerKey, knownAnswer, nationalNumber, placeOption, rangeOption, workStatusOption } from "../worker/apply/answers";
 import { planApplication } from "../worker/apply/plan";
+import { linkedinUrl, workdayEntryAnswer } from "../worker/apply/workday-entries";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -221,5 +222,45 @@ describe("Workday's My Information page (owner's run, 2026-12-07)", () => {
     expect(value("state")).toBe("Texas");
     expect(value("phone")).toBe("5715550100");
     expect(value("type")).toBe("Mobile");
+  });
+});
+
+describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
+  const entry = (label: string, kind: FormControl["kind"] = "text", options: string[] = []) => control("e", kind, label, options);
+  const person = (() => {
+    const profile = createEmptyResumeProfile();
+    profile.experience = [{ id: "x", company: "Northwind", title: "Software Engineer", location: "Dallas, TX", startDate: "July 2026", endDate: "Present", bullets: ["Built a thing", "Ran it"] }];
+    profile.education = [{ id: "e", institution: "Example University", minors: [], location: "", startDate: "", endDate: "May 2025", gpa: "3.9",
+      credentials: [{ id: "b", degreeType: "bachelor", fieldsOfStudy: ["Math"] }, { id: "m", degreeType: "master", fieldsOfStudy: ["Computer Science"] }] }];
+    return profile;
+  })();
+
+  it("fills each field from the matching job", () => {
+    expect(workdayEntryAnswer(entry("Work experience 1: Job Title"), person)).toBe("Software Engineer");
+    expect(workdayEntryAnswer(entry("Work experience 1: Location"), person)).toBe("Dallas, TX");
+    expect(workdayEntryAnswer(entry("Work experience 1: Role Description", "textarea"), person)).toBe("Built a thing\nRan it");
+    expect(workdayEntryAnswer(entry("Work experience 1: start date month", "date"), person)).toBe("07");
+    expect(workdayEntryAnswer(entry("Work experience 1: start date year", "date"), person)).toBe("2026");
+    expect(workdayEntryAnswer(entry("Work experience 1: I currently work here", "checkbox"), person)).toBe("checked");
+    expect(workdayEntryAnswer(entry("Work experience 1: end date month", "date"), person)).toBeNull();
+    expect(workdayEntryAnswer(entry("Work experience 2: Job Title"), person)).toBe("");
+    expect(workdayEntryAnswer(entry("Job Title"), person)).toBeUndefined();
+  });
+
+  it("fills the school with its highest degree", () => {
+    expect(workdayEntryAnswer(entry("Education 1: Degree", "select", ["GED", "Bachelors", "Masters", "Doctorate"]), person)).toBe("Masters");
+    expect(workdayEntryAnswer(entry("Education 1: Field of Study", "combobox"), person)).toBe("Computer Science");
+    expect(workdayEntryAnswer(entry("Education 1: last year attended", "date"), person)).toBe("2025");
+    expect(workdayEntryAnswer(entry("Education 1: first year attended", "date"), person)).toBe("");
+  });
+
+  it("writes LinkedIn as Workday accepts it", () => {
+    expect(linkedinUrl("https://linkedin.com/in/someone")).toBe("https://www.linkedin.com/in/someone");
+    expect(linkedinUrl("linkedin.com/in/someone/")).toBe("https://www.linkedin.com/in/someone");
+    expect(linkedinUrl("https://alip.dev")).toBe("https://alip.dev");
+  });
+
+  it("knows legal age is the over-18 question", () => {
+    expect(answerKey("q", "Are you of legal age to work in the country in which this position will be based?", "select")).toBe("over_18");
   });
 });

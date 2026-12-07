@@ -75,7 +75,7 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/^(?!.*\b(without|not|no)\b)(will|do|would|are|is) you\b.{0,60}\b(require|need)\b.{0,80}sponsor/i, "sponsorship"],
   [/^(?!.*sponsor).*(authori[sz]ed to work|eligible to work|work authori[sz]ation|right to work)/i, "work_authorization"],
   [/\b(open|willing|able|plan(ning)?)\b.{0,20}relocat/i, "relocation"],
-  [/(at least|over) 18|18 years|18\+|18 or older/i, "over_18"],
+  [/(at least|over) 18|18 years|18\+|18 or older|\b(of|minimum|the) legal (working )?age\b|legal age (to|for) work/i, "over_18"],
   // Worded a dozen ways, and one saved answer serves them all.
   [/\b(postal|post|zip) ?code\b/i, "postal_code"],
   // "Home Address City" and "…State" are other facts, asked on their own.
