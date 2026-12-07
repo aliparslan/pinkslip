@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import { curatedLogoKey, logoFills } from "./logo-shape";
+import { curatedLogoKey, LOGO_DOMAIN, logoShape, MAX_SHAPES } from "./logo-shape";
 import { cors } from "hono/cors";
 import { matchedRoutes } from "hono/route";
 import type { Env, Variables } from "./types";
@@ -327,7 +327,7 @@ app.route("/api/v2/public", publicJobRoutes);
 // personal, so, like the public catalog, they need no access code or session.
 app.get("/api/v2/logo", async (c) => {
   const domain = (c.req.query("domain") ?? "").trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9.-]{0,252}$/.test(domain) || !domain.includes(".")) {
+  if (!LOGO_DOMAIN.test(domain) || !domain.includes(".")) {
     return c.json({ error: "Invalid domain" }, 400);
   }
   const curated = await c.env.LOGO_BUCKET?.get(curatedLogoKey(domain));
@@ -360,28 +360,31 @@ app.get("/api/v2/logo", async (c) => {
 });
 // Whether a company's logo is a full square that fills its tile (owner,
 // 2026-11-08: square logos fill the tile, marks sit inset on white). The
-// app asks once per company and keeps the answer; the favicon fetch is the
-// same edge-cached one as above.
+// app asks once per company and keeps the answer.
 app.get("/api/v2/logo/shape", async (c) => {
   const domain = (c.req.query("domain") ?? "").trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9.-]{0,252}$/.test(domain) || !domain.includes(".")) {
+  if (!LOGO_DOMAIN.test(domain) || !domain.includes(".")) {
     return c.json({ error: "Invalid domain" }, 400);
   }
-  const curated = await c.env.LOGO_BUCKET?.get(curatedLogoKey(domain));
-  if (curated) {
-    const fills = await logoFills(new Uint8Array(await curated.arrayBuffer()));
-    return c.json({ fills }, 200, { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" });
-  }
-  const upstream = await fetch(
-    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
-    { cf: { cacheEverything: true, cacheTtl: 86400 } }
-  );
-  // A miss isn't an answer: the app keeps only real ones, and asks again.
-  if (!upstream.ok) {
+  const fills = await logoShape(c.env, c.executionCtx, domain);
+  if (fills === null) {
     return c.json({ error: "Logo unavailable" }, 404, { "cache-control": "public, max-age=3600" });
   }
-  const fills = await logoFills(new Uint8Array(await upstream.arrayBuffer()));
   return c.json({ fills }, 200, { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" });
+});
+// Several at once, for the website's server to draw a list's logos at their
+// shape from the first frame. Unknown and invalid domains are left out.
+app.get("/api/v2/logo/shapes", async (c) => {
+  const domains = [...new Set((c.req.query("domains") ?? "").split(",").map((domain) => domain.trim().toLowerCase()))]
+    .filter((domain) => LOGO_DOMAIN.test(domain) && domain.includes("."))
+    .slice(0, MAX_SHAPES);
+  const answers = await Promise.all(domains.map((domain) => logoShape(c.env, c.executionCtx, domain).catch(() => null)));
+  const shapes: Record<string, boolean> = {};
+  domains.forEach((domain, index) => {
+    const fills = answers[index];
+    if (typeof fills === "boolean") shapes[domain] = fills;
+  });
+  return c.json({ shapes }, 200, { "cache-control": "public, max-age=3600" });
 });
 // Apple's server notifications arrive without a session; ahead of auth.
 app.route("/api/v2/apple/notifications", appleNotificationRoutes);

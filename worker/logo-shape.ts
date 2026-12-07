@@ -113,3 +113,40 @@ export async function logoFills(bytes: Uint8Array): Promise<boolean> {
   ];
   return points.every(([x, y]) => at(x, y) >= OPAQUE);
 }
+
+export const LOGO_DOMAIN = /^[a-z0-9][a-z0-9.-]{0,252}$/;
+/** The most shapes one call answers: a page of a list, with room. */
+export const MAX_SHAPES = 60;
+const SHAPE_SECONDS = 7 * 24 * 60 * 60;
+
+/** A logo's shape: the hand-picked logo's when there is one, else the
+ * favicon's, kept at the edge for a week so a list's worth answers quickly.
+ * Null when there's no logo to read; a miss isn't kept, so it's asked again. */
+export async function logoShape(
+  env: { LOGO_BUCKET?: R2Bucket },
+  ctx: Pick<ExecutionContext, "waitUntil">,
+  domain: string
+): Promise<boolean | null> {
+  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  const key = new Request(`https://logo-shape.pinkslip.internal/v1/${domain}`);
+  const cached = await cache?.match(key);
+  if (cached) return ((await cached.json()) as { fills: boolean }).fills;
+  const curated = await env.LOGO_BUCKET?.get(curatedLogoKey(domain));
+  let fills: boolean;
+  if (curated) {
+    fills = await logoFills(new Uint8Array(await curated.arrayBuffer()));
+  } else {
+    const upstream = await fetch(
+      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
+      { cf: { cacheEverything: true, cacheTtl: 86400 } }
+    );
+    if (!upstream.ok) return null;
+    fills = await logoFills(new Uint8Array(await upstream.arrayBuffer()));
+  }
+  if (cache) {
+    ctx.waitUntil(cache.put(key, new Response(JSON.stringify({ fills }), {
+      headers: { "content-type": "application/json", "cache-control": `public, max-age=${SHAPE_SECONDS}` },
+    })));
+  }
+  return fills;
+}

@@ -78,4 +78,15 @@ describe("company logo route", () => {
     expect(shape).toEqual({ fills: false });
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("answers several shapes at once, leaving out what it can't read", async () => {
+    globalThis.fetch = mock(async () => new Response("missing", { status: 404 })) as unknown as typeof fetch;
+    const LOGO_BUCKET = bucket({ "logos/acme.com.png": new Uint8Array([0xff, 0xd8, 0xff]) });
+
+    const response = await request("/api/v2/logo/shapes?domains=acme.com,Acme.com,nowhere.com,not%20a%20domain", { LOGO_BUCKET });
+
+    expect(response.status).toBe(200);
+    const body = await response.json() as { shapes: Record<string, boolean> };
+    expect(body).toEqual({ shapes: { "acme.com": true } });
+  });
 });
