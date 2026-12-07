@@ -264,3 +264,13 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(answerKey("q", "Are you of legal age to work in the country in which this position will be based?", "select")).toBe("over_18");
   });
 });
+
+describe("Workday's voluntary page (Adobe, 2026-12-07)", () => {
+  it("declines with \"Not declared\"", async () => {
+    const { env } = await planDb();
+    const plan = await planApplication(env, "user-1", { jobId: "job-1", controls: [
+      control("g", "select", "Please select your gender.", ["Female", "Male", "Not declared"]),
+    ] }, undefined);
+    expect(plan.steps.find((step) => step.ref === "g")?.value).toBe("Not declared");
+  });
+});

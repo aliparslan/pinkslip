@@ -26,7 +26,7 @@ const YES_NO_TOPICS = [/sponsor/i, /authori[sz]|eligible to work|right to work/i
  * the same even when it names work authorization as the reason. */
 const TOPIC_GUARDED_KEYS = new Set(["work_authorization", "relocation"]);
 
-const DECLINE = /decline|don.?t wish|do not wish|prefer not|not to (say|answer|disclose)|choose not|rather not/i;
+const DECLINE = /decline|don.?t wish|do not wish|prefer not|not to (say|answer|disclose)|choose not|rather not|\bnot declared\b|\bundeclared\b/i;
 
 const SYSTEM_KEYS: Record<string, string> = {
   first_name: "first_name",
