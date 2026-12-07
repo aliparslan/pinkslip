@@ -11,11 +11,11 @@
  */
 
 /**
- * Off until the owner turns it on: the wider reading below replaces the five
- * original patterns. Turning it on changes stored facts, so bump
+ * On since 2026-12-07 (owner): the wider reading below replaces the five
+ * original patterns. Changing it changes stored facts, so bump
  * JOB_CLASSIFIER_VERSION and MATCHER_VERSION in the same commit.
  */
-export const WIDER_SPONSORSHIP_PATTERNS = false;
+export const WIDER_SPONSORSHIP_PATTERNS = true;
 
 /** The five patterns in use since the fact was added. */
 export function legacySponsorshipStatement(description: string | null): boolean | null {

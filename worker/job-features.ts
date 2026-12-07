@@ -22,7 +22,7 @@ import { legacySponsorshipStatement, sponsorshipStatement, WIDER_SPONSORSHIP_PAT
 // Bump whenever classification, hard-requirement, or review semantics change.
 // Stored rows are versioned so the poller can drain a bounded, self-healing
 // reclassification instead of mixing old and new policy.
-export const JOB_CLASSIFIER_VERSION = "deterministic-v26-doctoral-routes";
+export const JOB_CLASSIFIER_VERSION = "deterministic-v27-wider-sponsorship";
 
 export type ClassifiedSeniority = CareerStage
   | "mid_level"
