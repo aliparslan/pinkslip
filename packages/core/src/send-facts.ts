@@ -68,7 +68,7 @@ export function sendButtonState(send: ApplySend | null, company: string, now = D
     case "submitting": return { kind: "sending", company };
     case "code_needed": return gettingCode ? { kind: "sending", company } : { kind: "code" };
     case "submitted": return { kind: "applied", date: monthDay(send.finished_at ?? send.created_at) };
-    case "unconfirmed": return { kind: "sent", company };
+    case "unconfirmed": return { kind: "sent", company, date: monthDay(send.finished_at ?? send.created_at) };
     case "ready": return { kind: "checked" };
     case "needs_you": {
       // Something the app can't answer (the form's own error, a file) is

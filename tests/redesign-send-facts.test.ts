@@ -59,7 +59,7 @@ describe("the job page's send", () => {
   });
 
   test("waits for Stripe when nothing confirmed it, and says Applied when the page did", () => {
-    expect(sendButtonState(send({ status: "unconfirmed" }), "Stripe")).toEqual({ kind: "sent", company: "Stripe" });
+    expect(sendButtonState(send({ status: "unconfirmed", finished_at: "2026-12-06T18:00:00.000Z" }), "Stripe")).toEqual({ kind: "sent", company: "Stripe", date: "Dec 6" });
     expect(sendButtonState(send({ status: "submitted", finished_at: "2026-10-24T14:53:00Z" }), "Stripe")).toEqual({ kind: "applied", date: "Oct 24" });
     expect(sendButtonState(null, "Stripe")).toBeNull();
   });

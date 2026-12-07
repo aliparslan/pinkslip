@@ -32,7 +32,7 @@ export type ApplyState =
   /** It broke before Submit, so nothing went out; the send was given back. */
   | { kind: "didntSend" }
   /** Until the board or the company's email confirms it. */
-  | { kind: "sent"; company: string }
+  | { kind: "sent"; company: string; /** The day it went: "Sent Dec 6". */ date?: string }
   | { kind: "applied"; date: string | null }
   /** Later visits: where it stands, one tap to its page. */
   | { kind: "stage"; stage: ApplicationStage; label: string };

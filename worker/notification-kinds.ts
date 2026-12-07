@@ -254,6 +254,18 @@ export function applyAskNotification(job: { company: string; title: string; jobI
 }
 
 /** N13 and N14: how a send went. A dry run says nothing. */
+/** A send's one push, with AUTO_APPLY_ONE_PUSH on (apply/sent-push.ts):
+ * confirmed by the company's email, or sent with nothing to confirm it. */
+export function applySentNotification(send: { company: string; title: string; jobId: string }, confirmed: boolean) {
+  const words = confirmed ? "Applied, confirmed by email" : `Sent to ${send.company}`;
+  return {
+    kind: "apply_sent" as const,
+    title: send.company,
+    body: [words, send.title].filter(Boolean).join(" · "),
+    url: notificationLinks.applySend(send.jobId),
+  };
+}
+
 export function applySendNotification(send: { status: string; company: string; title: string; jobId: string; needs: number }) {
   const what = (text: string) => [text, send.title].filter(Boolean).join(" · ");
   const url = notificationLinks.applySend(send.jobId);

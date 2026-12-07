@@ -201,6 +201,17 @@ test("beside the list, an admin's toolbar button is a status row while it fills,
   await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
 });
 
+test("beside the list, an admin's sent but unconfirmed job says the day it went, never waiting", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  await mockSends(page, { sends: [aSend({ status: "unconfirmed", finished_at: "2026-11-29T18:05:00.000Z" })], writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Sent Nov 29", exact: true })).toBeVisible();
+  await expect(page.getByText(/waiting for/)).toHaveCount(0);
+});
+
 test("a send that needs you asks its questions in the pane; answering posts them", async ({ page }) => {
   const writes: Write[] = [];
   await withSends(page, writes);

@@ -104,6 +104,9 @@ export interface Env {
   /** "hold" stops a send whose form shows something other than what Pinkslip
    * put in it, after one more fill. Anything else only records it. */
   AUTO_APPLY_READBACK?: string;
+  /** "on": a send gets one push, ever; an unconfirmed one holds it for the
+   * confirmation email (apply/sent-push.ts). Off by default. */
+  AUTO_APPLY_ONE_PUSH?: string;
   /** "on": Jev may answer a send's required choice questions (worker/apply/jev-answers.ts). */
   AUTO_APPLY_JEV_REQUIRED?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */

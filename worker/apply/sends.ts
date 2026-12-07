@@ -2,7 +2,8 @@ import { getCompanySourceType } from "../ats";
 import { trackJob } from "../applications";
 import { releaseAllowance, reserveAllowance } from "../plans";
 import { scheduleNotification } from "../notifications";
-import { applySendNotification } from "../notification-kinds";
+import { applySendNotification, applySentNotification } from "../notification-kinds";
+import { SENT_HOLD_MS, forwardingOn, onePushOn } from "./sent-push";
 import type { CompanyRow, Env } from "../types";
 import type { ApplyPlan, FormControl } from "../../shared/application-form";
 import { SENDABLE_ATS, type ApplySend, type ApplySendStatus, type SendNeed, type SentAnswer } from "../../shared/auto-apply";
@@ -346,8 +347,14 @@ async function notifySend(env: Env, row: SendRow, status: ApplySendStatus, needs
   const job = await env.DB.prepare(
     "SELECT j.title, c.name AS company FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.id = ?"
   ).bind(row.job_id).first<{ title: string; company: string }>();
+  const company = job?.company ?? "Your application";
+  // One push, ever (sent-push.ts): held for the confirmation email while
+  // forwarding can bring it.
+  const held = status === "unconfirmed" && onePushOn(env) ? await forwardingOn(env.DB, row.user_id) : null;
   // Only what has a field to answer is a question; the form's own errors aren't.
-  const push = applySendNotification({ status, company: job?.company ?? "Your application", title: job?.title ?? "", jobId: row.job_id, needs: needs.filter((need) => need.ref).length });
+  const push = held === null
+    ? applySendNotification({ status, company, title: job?.title ?? "", jobId: row.job_id, needs: needs.filter((need) => need.ref).length })
+    : applySentNotification({ company, title: job?.title ?? "", jobId: row.job_id }, false);
   if (!push) return;
   await scheduleNotification(env.DB, {
     userId: row.user_id,
@@ -358,7 +365,7 @@ async function notifySend(env: Env, row: SendRow, status: ApplySendStatus, needs
     url: push.url,
     entityType: "apply_send",
     entityId: row.id,
-    scheduledFor: status === "code_needed" ? new Date(now.getTime() + 60_000) : now,
+    scheduledFor: status === "code_needed" ? new Date(now.getTime() + 60_000) : held ? new Date(now.getTime() + SENT_HOLD_MS) : now,
   }, now).catch((error: unknown) => console.error("Auto-apply push failed:", error instanceof Error ? error.message : String(error)));
 }
 

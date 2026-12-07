@@ -6,6 +6,7 @@ import { recordRecruiterReply } from "./replies";
 import { recordRecruiterSighting } from "./sightings";
 import { readStageWithAi } from "./stage-reader";
 import { deliverSendCode, greenhouseCode, hasSendWaitingForCode, isGreenhouseCodeEmail, sendForCodeEmail } from "../apply/sends";
+import { confirmHeldSend } from "../apply/sent-push";
 import type { Env } from "../types";
 import { hashMessage, processEmail, trackedCompanies } from "./process";
 import {
@@ -152,6 +153,10 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   const email = unwrapForward(toEmailContent(parsed, from));
   if (forwarded && email.from.address !== from.address) await recordRecruiterReply(env.DB, userId, email.from.address);
   const hash = await hashMessage(parsed.messageId ?? message.headers.get("message-id"), email);
+  // A send holding its one push for this confirmation (apply/sent-push.ts),
+  // before the email is filed, so it files under the application it makes.
+  await confirmHeldSend(env.DB, userId, email, new Date(now)).catch((error: unknown) =>
+    console.error("Confirming a held send failed:", error instanceof Error ? error.message : String(error)));
   // Rules first; Jev reads only hiring mail the rules can't place (stage-reader.ts).
   const outcome = await processEmail(env.DB, userId, email, hash, now, (content) => readStageWithAi(env, content));
   logOutcome(outcome.status === "ignored" ? outcome.reason ?? "ignored" : outcome.status, email.from.address);

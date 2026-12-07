@@ -912,6 +912,85 @@ describe("running a send", () => {
     expect(context.row(send.id).proof_shot_key).toBe(`apply/u1/sends/${send.id}/confirmation.jpg`);
   });
 
+  describe("one push, ever", () => {
+    const pushes = (context: ReturnType<typeof setup>) => context.sqlite.query(
+      "SELECT body, status, scheduled_for FROM notification_log WHERE kind = 'apply_sent' ORDER BY created_at"
+    ).all() as Array<{ body: string; status: string; scheduled_for: string }>;
+    const unconfirmed = async (context: ReturnType<typeof setup>, { on = true, forwarding = true } = {}) => {
+      if (on) (context.env as { AUTO_APPLY_ONE_PUSH?: string }).AUTO_APPLY_ONE_PUSH = "on";
+      if (forwarding) {
+        await getOrCreateInbox(context.db, "u1");
+        context.sqlite.run("UPDATE email_inboxes SET forwarding_confirmed_at = '2026-10-01T00:00:00.000Z' WHERE user_id = 'u1'");
+      }
+      const send = await queued(context);
+      expect(await runSend(context.env, send.id, deps(fakePage({ controls: form(), submits: ["unknown"] }), steps))).toEqual({ outcome: "unconfirmed" });
+      return send;
+    };
+    const confirmation = async (context: ReturnType<typeof setup>, id = "1") => {
+      const inbox = await getOrCreateInbox(context.db, "u1");
+      const raw = [
+        "From: Acme Recruiting <no-reply@us.greenhouse-mail.io>",
+        "To: ali@example.com",
+        "Subject: Thank you for applying to Acme",
+        `Message-ID: <thanks-${id}@greenhouse>`,
+        "Content-Type: text/plain; charset=utf-8",
+        "",
+        "Hi Ali, thank you for applying to the Software Engineer role at Acme. We have received your application and will be in touch.",
+      ].join("\r\n");
+      const bytes = new TextEncoder().encode(raw);
+      const headers = new Headers();
+      for (const line of raw.split("\r\n\r\n")[0]!.split("\r\n")) headers.append(line.slice(0, line.indexOf(":")), line.slice(line.indexOf(":") + 1).trim());
+      await handleInboundEmail({ from: "ali@example.com", to: inbox.address, headers, raw: new Response(bytes).body!, rawSize: bytes.length } as unknown as ForwardableEmailMessage, context.env);
+    };
+    const finished = Date.parse("2026-10-24T15:00:00Z");
+
+    it("off, it says what it always has, at once", async () => {
+      const context = setup();
+      await unconfirmed(context, { on: false });
+      expect(pushes(context)).toEqual([{ body: "Sent, but no confirmation yet. Check your email · Software Engineer", status: "scheduled", scheduled_for: "2026-10-24T15:00:00.000Z" }]);
+    });
+
+    it("without forwarding nothing can confirm it, so Sent goes at once", async () => {
+      const context = setup();
+      await unconfirmed(context, { forwarding: false });
+      expect(pushes(context)).toEqual([{ body: "Sent to Acme · Software Engineer", status: "scheduled", scheduled_for: "2026-10-24T15:00:00.000Z" }]);
+    });
+
+    it("with forwarding it holds Sent ten minutes for the confirmation email", async () => {
+      const context = setup();
+      await unconfirmed(context);
+      const [push] = pushes(context);
+      expect(push).toMatchObject({ body: "Sent to Acme · Software Engineer", status: "scheduled" });
+      expect(Date.parse(push!.scheduled_for) - finished).toBe(10 * 60_000);
+    });
+
+    it("the confirmation email turns the held push into Applied and the send into a sent one, and never a second push", async () => {
+      const context = setup();
+      const send = await unconfirmed(context);
+      await confirmation(context);
+      const [push] = pushes(context);
+      expect(pushes(context)).toHaveLength(1);
+      expect(push).toMatchObject({ body: "Applied, confirmed by email · Software Engineer", status: "scheduled" });
+      // It goes on the next tick, as the email came.
+      expect(Math.abs(Date.parse(push!.scheduled_for) - Date.now())).toBeLessThan(60_000);
+      expect(context.row(send.id).status).toBe("submitted");
+      expect(context.sqlite.query("SELECT stage FROM applications WHERE job_id = 'j1'").get()).toEqual({ stage: "applied" });
+      // Once the push has gone, a later email changes nothing it says.
+      context.sqlite.run("UPDATE notification_log SET status = 'sent' WHERE kind = 'apply_sent'");
+      await confirmation(context, "2");
+      expect(pushes(context)).toEqual([{ ...push!, status: "sent" }]);
+      expect(context.sqlite.query("SELECT COUNT(*) AS count FROM notification_log").get()).toEqual({ count: 1 });
+    });
+
+    it("a send the site confirmed is told as before", async () => {
+      const context = setup();
+      (context.env as { AUTO_APPLY_ONE_PUSH?: string }).AUTO_APPLY_ONE_PUSH = "on";
+      const send = await queued(context);
+      await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps));
+      expect(pushes(context).map((push) => push.body)).toEqual(["Sent for you · Software Engineer"]);
+    });
+  });
+
   it("keeps what the site answered on Submit, to read why nothing confirmed it", async () => {
     const context = setup();
     const send = await queued(context);

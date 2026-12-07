@@ -107,7 +107,9 @@ function movingWords(state: ApplyState): { id: string; drawn: string; spoken: st
   if (state.kind === "applying") {
     return { id: "applying", drawn: "Filling in the form", spoken: `Filling in the form, ${state.filled} of ${state.of}` };
   }
-  const plain = words(state);
+  // Sent with nothing to confirm it says when, never "waiting" (one push,
+  // ever: worker/apply/sent-push.ts).
+  const plain = state.kind === "sent" && state.date ? `Sent ${state.date}` : words(state);
   return { id: `${state.kind}:${plain}`, drawn: plain, spoken: plain };
 }
 
