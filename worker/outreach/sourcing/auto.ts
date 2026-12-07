@@ -88,6 +88,7 @@ async function vetCompanyFacts(db: D1Database, companyId: string): Promise<VetCo
     templateVotes: row.pattern_votes,
     templateTotal: row.pattern_sources,
     small: row.headcount !== null && row.headcount <= SMALL_HEADCOUNT && row.recruiters <= SMALL_RECRUITERS,
+    headcount: row.headcount,
     seenTemplates: await seenTemplates(db, companyId),
     listedNames: (listed.results ?? []).map((contact) => contact.name),
   };

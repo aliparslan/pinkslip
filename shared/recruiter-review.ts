@@ -32,7 +32,7 @@ export interface RecruiterTypes {
 }
 
 const FOUNDER = /\bco-?founder\b|\bfounder\b|\bceo\b|chief executive/;
-const ENGINEERING_LEAD = /\bcto\b|chief technology|head of (engineering|technology|ai|ml|platform|infrastructure)|(vp|vice president),? (of )?engineering|director of engineering|engineering (manager|director|lead)|\btech(nical)? lead\b/;
+const ENGINEERING_LEAD = /\bcto\b|chief technolog|chief technical officer|head of (engineering|technology|ai|ml|platform|infrastructure)|(vp|vice president),? (of )?engineering|director of engineering|engineering (manager|director|lead)|\btech(nical)? lead\b/;
 
 /** The types a title suggests, for the owner to confirm. */
 export function recruiterTypesFromTitle(title: string): RecruiterTypes {
@@ -51,7 +51,9 @@ export function recruiterTypesFromTitle(title: string): RecruiterTypes {
   if (/research|scien|\bphd\b/.test(text)) hiresFor.push("research");
   if (hiresFor.length === 0) hiresFor.push("everything");
 
-  const recruiting = /recruit|talent|sourc|staffing|hiring/.test(text);
+  // "We're hiring!" on a founder's headline doesn't make them a recruiter.
+  const team = FOUNDER.test(text) || ENGINEERING_LEAD.test(text);
+  const recruiting = /recruit|talent|sourc|staffing/.test(text) || (!team && /hiring/.test(text));
   const job: RecruiterJob = /sourc/.test(text)
     ? "sourcer"
     : /coordinat|schedul/.test(text)

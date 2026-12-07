@@ -30,6 +30,8 @@ export interface VetCompany {
   templateTotal: number;
   /** At most one recruiter found: the team does the hiring. */
   small: boolean;
+  /** How many people work there, by search snippets; null when unknown. */
+  headcount: number | null;
   /** Formats real mail showed at this company: recruiters seen in forwarded
    * mail, and listed addresses that wrote back. */
   seenTemplates: string[];
@@ -68,6 +70,11 @@ const GENERIC_TAIL = /^(?:industries|group|global|holdings|international|technol
 /** Format sites count when at least three agree and few disagree. */
 const AGREED_VOTES = 3;
 const AGREED_SHARE = 0.75;
+/** Past this size a common full name often has a namesake who got the plain
+ * address first (Sarah Garcia at JPMorgan). */
+const LARGE_HEADCOUNT = 25_000;
+/** Past this size an initial-and-surname address (Amazon) is usually taken. */
+const HUGE_HEADCOUNT = 100_000;
 
 /** Surnames common enough that an address without the first name is likely
  * someone else's at a big employer (Kim, Nguyen, Anderson). */
@@ -84,7 +91,37 @@ const COMMON_SURNAMES = new Set([
   "li", "zhang", "liu", "yang", "huang", "zhao", "wu", "zhou", "xu", "sun", "ma", "zhu", "hu", "guo", "lin", "he",
   "gao", "luo", "zheng", "liang", "xie", "tang", "han", "singh", "kumar", "shah", "wong", "chan", "cheung", "leung",
   "ho", "ng", "tran", "le", "pham", "park", "choi", "jung", "kang", "cho", "yoon", "lim", "tan",
+  "gupta", "sharma", "kaur", "kumari", "reddy", "rao", "das", "ali", "khan", "fernandez", "chang", "chung",
+  "vu", "huynh", "ha", "tu",
 ]);
+
+/** First names common enough that, with a common surname, a very large
+ * employer likely has two of them (Joseph Taylor, Sarah Garcia). */
+const COMMON_FIRST_NAMES = new Set([
+  "james", "john", "robert", "michael", "william", "david", "richard", "joseph", "thomas", "charles", "christopher",
+  "daniel", "matthew", "anthony", "mark", "steven", "paul", "andrew", "joshua", "kevin", "brian", "timothy", "jason",
+  "ryan", "jacob", "eric", "jonathan", "justin", "scott", "brandon", "benjamin", "samuel", "alexander", "patrick",
+  "tyler", "aaron", "jose", "adam", "nathan", "kyle", "sean", "juan", "carlos", "luis", "chris", "mike", "matt",
+  "alex", "dan", "jen", "mary", "patricia", "jennifer", "linda", "elizabeth", "susan", "jessica", "sarah", "karen",
+  "lisa", "nancy", "sandra", "ashley", "kimberly", "emily", "michelle", "amanda", "melissa", "stephanie", "rebecca",
+  "laura", "amy", "kathleen", "angela", "emma", "anna", "nicole", "samantha", "katherine", "christine", "rachel",
+  "maria", "catherine", "heather", "olivia", "julie", "victoria", "lauren", "kelly", "christina", "andrea", "hannah",
+  "megan", "ana", "julia", "grace", "danielle", "charlotte", "natalie", "diana", "brittany", "kayla", "alexis",
+  "katie", "kate", "sophia", "madison", "wei", "jing", "min", "priya", "amit",
+]);
+
+/** Places outside the US a profile names, for locations the US reader can't
+ * place either way. */
+const ABROAD = /\b(?:india|canada|united kingdom|england|scotland|ireland|germany|france|netherlands|poland|spain|portugal|italy|switzerland|sweden|israel|singapore|australia|japan|china|hong kong|philippines|mexico|brazil|argentina|colombia|ontario|british columbia|quebec|london|toronto|vancouver|montreal|dublin|berlin|paris|amsterdam|tel aviv|sydney|melbourne|tokyo|bengaluru|bangalore|hyderabad|pune|mumbai|delhi|gurugram|gurgaon|noida|chennai|manila)\b/i;
+
+/** Clearly abroad. Google cuts "Los Angeles, California, United States" to
+ * "Los Angeles ...", and LinkedIn writes "Greater Sacramento": a place that
+ * reads as neither counts as here. */
+export function livesAbroad(location: string): boolean {
+  const place = location.replace(/\s*(?:\.\.\.|…)\s*$/, "").trim();
+  if (!place || basedInUs({ location: place })) return false;
+  return ABROAD.test(place) || place.includes(",");
+}
 
 const held = (reason: string): Vet => ({ verdict: "held", reason });
 
@@ -121,13 +158,20 @@ export function vetCandidate(candidate: VetCandidate, company: VetCompany, check
   }
   const agreed = company.templateSource === "owner" || company.templateSource === "github" || company.seenTemplates.includes(template)
     || (company.templateSource === "pages" && company.templateVotes >= AGREED_VOTES && company.templateVotes / Math.max(company.templateTotal, 1) >= AGREED_SHARE);
-  if (!agreed) return held(company.templateSource === "pages" ? "format sites disagree on the format" : "format unknown");
+  // At a small company a wrong format bounces: there's hardly anyone else to reach.
+  if (!agreed && !(company.small && company.templateSource === "pages")) {
+    return held(company.templateSource === "pages" ? "format sites disagree on the format" : "format unknown");
+  }
   const slug = slugOf(candidate.profile_url);
   const cleaned = cleanPersonName(candidate.name);
   const name = cleaned ? completeNameFromSlug(cleaned, slug) : null;
   const last = name?.lasts[0] ?? "";
   if (template === "{first}" && !company.small) return held("first-name addresses at a large company often belong to someone else");
-  if (!template.includes("{first}") && !company.small && COMMON_SURNAMES.has(last)) return held("common last name at a large company: the address may be someone else's");
+  const common = COMMON_SURNAMES.has(last);
+  const headcount = company.headcount ?? 0;
+  if (!template.includes("{first}") && !company.small && common) return held("common last name at a large company: the address may be someone else's");
+  if (!template.includes("{first}") && headcount >= HUGE_HEADCOUNT) return held("initial addresses at a company this size often belong to someone else");
+  if (common && COMMON_FIRST_NAMES.has(name?.firsts[0] ?? "") && headcount >= LARGE_HEADCOUNT) return held("common name at a very large company: the address may be someone else's");
   const display = (name?.display ?? candidate.name).toLowerCase();
   if (company.listedNames.some((listed) => listed.toLowerCase() === display)) return held("already listed under another profile");
 
@@ -149,7 +193,7 @@ export function vetCandidate(candidate: VetCandidate, company: VetCompany, check
   if (!check) return { verdict: "check" };
   if (!check.employer) return held("profile doesn't name a current employer");
   if (!isEmployer(check.employer, company)) return held(`works at ${check.employer}`);
-  if (check.location && !basedInUs({ location: check.location })) return held(`based outside the US (${check.location})`);
+  if (check.location && livesAbroad(check.location)) return held(`based outside the US (${check.location})`);
 
   const labels: ListLabels = team
     ? { works_there: "yes", hires: ["interns", "new_grads", "experienced"], hires_for: types.job === "engineering_lead" ? ["engineering"] : ["everything"], job: types.job, agency: false }

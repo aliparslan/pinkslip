@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { afterEach, describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { recheckListed, vetCompany } from "@worker/outreach/sourcing/auto";
-import { isEmployer, readProfileCheck, schoolIn, vetCandidate, type ProfileCheck, type VetCandidate, type VetCompany } from "@worker/outreach/sourcing/vet";
+import { isEmployer, livesAbroad, readProfileCheck, schoolIn, vetCandidate, type ProfileCheck, type VetCandidate, type VetCompany } from "@worker/outreach/sourcing/vet";
 import { recordRecruiterSighting } from "@worker/email/sightings";
 import { recordRecruiterReply } from "@worker/email/replies";
 import type { SearchResult } from "@worker/outreach/sourcing/linkedin-search";
@@ -16,6 +16,7 @@ const zephyr: VetCompany = {
   templateVotes: 0,
   templateTotal: 0,
   small: false,
+  headcount: null,
   seenTemplates: [],
   listedNames: [],
 };
@@ -77,6 +78,15 @@ describe("vetting a sourced recruiter", () => {
     expect(reason(vetCandidate(person(), { ...zephyr, template: "{first}" }))).toBe("first-name addresses at a large company often belong to someone else");
     expect(reason(vetCandidate(person({ name: "Dana Lee", profile_url: "https://www.linkedin.com/in/danalee" }), { ...zephyr, template: "{f}{last}" })))
       .toBe("common last name at a large company: the address may be someone else's");
+    const garcia = person({ name: "Sarah Garcia", profile_url: "https://www.linkedin.com/in/sarahgarcia", email_guess: "sarah.garcia@zephyr.example" });
+    expect(reason(vetCandidate(garcia, { ...zephyr, headcount: 300_000 }))).toBe("common name at a very large company: the address may be someone else's");
+    expect(vetCandidate(garcia, { ...zephyr, headcount: 2_000 }).verdict).toBe("check");
+    const foster = person({ name: "Kyra Foster", profile_url: "https://www.linkedin.com/in/kyrafoster", email_guess: "kyra.foster@zephyr.example" });
+    expect(vetCandidate(foster, { ...zephyr, headcount: 300_000 }).verdict).toBe("check");
+    expect(reason(vetCandidate(person({ email_guess: "dwhitfield@zephyr.example" }), { ...zephyr, template: "{f}{last}", headcount: 1_500_000 })))
+      .toBe("initial addresses at a company this size often belong to someone else");
+    expect(reason(vetCandidate(person({ name: "Navneet Kaur", profile_url: "https://www.linkedin.com/in/navneetkaur" }), { ...zephyr, template: "{f}{last}", headcount: 4_000 })))
+      .toBe("common last name at a large company: the address may be someone else's");
     expect(reason(vetCandidate(person(), { ...zephyr, listedNames: ["Dana Whitfield"] }))).toBe("already listed under another profile");
     expect(reason(vetCandidate(person({ current_title: "Software Engineer", headline: "Building things" }), zephyr))).toBe("not in recruiting or leading the team");
     expect(reason(vetCandidate(person({ current_title: "Regional Recruiter - University Talent Acquisition", headline: "" }), zephyr))).toBe("may hire for hardware, factories or stores");
@@ -96,6 +106,17 @@ describe("vetting a sourced recruiter", () => {
       .toMatchObject({ verdict: "listed", labels: { job: "engineering_lead", hires_for: ["engineering"] } });
     expect(reason(vetCandidate(person({ current_title: "Head of Engineering", headline: "" }), zephyr))).toBe("leads the team at a company with recruiters");
     expect(vetCandidate(person({ name: "Dana Lee", profile_url: "https://www.linkedin.com/in/danalee" }), { ...zephyr, template: "{f}{last}", small: true }).verdict).toBe("check");
+    // Format sites rarely cover a startup; there a wrong format only bounces.
+    expect(vetCandidate(founder, { ...small, templateSource: "pages", templateVotes: 1, templateTotal: 2 }, check({ title: "Co-Founder & CEO" })).verdict).toBe("listed");
+  });
+
+  it("holds only a place that reads as abroad, not one Google cut short", () => {
+    for (const place of ["Los Angeles ...", "Greater Sacramento", "Columbus", "Austin, Texas, United States"]) expect(livesAbroad(place)).toBe(false);
+    for (const place of ["Toronto, Ontario, Canada", "Bengaluru", "London Area, United Kingdom"]) expect(livesAbroad(place)).toBe(true);
+    expect(vetCandidate(person({ current_title: "Cofounder & CEO at Zephyr - We're hiring!", headline: "" }), { ...zephyr, small: true }, check({ title: "Cofounder & CEO at Zephyr - We're hiring!" })))
+      .toMatchObject({ verdict: "listed", labels: { job: "founder" } });
+    expect(vetCandidate(person({ current_title: "Chief Technical Officer", headline: "" }), { ...zephyr, small: true }, check({ title: "Chief Technical Officer" })))
+      .toMatchObject({ verdict: "listed", labels: { job: "engineering_lead" } });
   });
 
   it("holds a namesake's recruiter, which the company name alone lets through", () => {
