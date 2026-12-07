@@ -3,6 +3,7 @@ declare const styles: {
   readonly "column": string;
   readonly "digit": string;
   readonly "roll": string;
+  readonly "size": string;
 };
 
 export default styles;

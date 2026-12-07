@@ -4,15 +4,27 @@
 }
 
 .digit {
+  position: relative;
   display: inline-block;
   overflow: hidden;
   height: 1lh;
 }
 
+/* The font has no fixed-width figures, so each box takes the width of the
+   digit it shows; a box as wide as a 0 leaves a gap after every 1. */
+.size {
+  visibility: hidden;
+}
+
 .column {
+  position: absolute;
   display: flex;
   flex-direction: column;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  text-align: center;
   transform: translateY(calc(var(--_d, 0) * -1lh));
+  translate: -50% 0;
   transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
