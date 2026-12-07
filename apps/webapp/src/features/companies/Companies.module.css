@@ -63,3 +63,20 @@
   margin-inline: auto;
   gap: var(--ui-space-6);
 }
+
+/* Below the split, the shell's screen bar already names the page with Back,
+   so this bar stays for screen readers only. */
+@media not all and (min-width: 1100px) {
+  .bar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    /* intentional: the standard visually-hidden clip pulls the 1px box out of flow */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list */
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

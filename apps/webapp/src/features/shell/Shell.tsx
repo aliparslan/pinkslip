@@ -11,6 +11,7 @@ import { rememberedFeedSearch } from "../feed/criteria";
 import { filtersOnly } from "../search/page-search";
 import { useNeedsYouCount } from "../today/plan";
 import { LiveSendsPill } from "../jobs/LiveSendsPill";
+import { useMediaQuery } from "../split/media";
 import { BrandMark } from "./BrandMark";
 import styles from "./Shell.module.css";
 
@@ -28,8 +29,8 @@ interface Destination {
 }
 
 const destinations: Destination[] = [
-  // Today is the rail's first place after Search (owner, 2026-11-30); the phone's tab bar gets it with the phone-size pass.
-  { label: "Today", to: "/today", place: "today", icon: CalendarBlank, only: "wide" },
+  // Today is the rail's first place after Search (owner, 2026-11-30), and the phone's first tab, as in the iPhone app.
+  { label: "Today", to: "/today", place: "today", icon: CalendarBlank },
   { label: "Jobs", to: "/jobs", root: "jobs", icon: Briefcase },
   { label: "Tracker", to: "/tracker", root: "library", icon: BookmarkSimple, rule: true },
   { label: "You", to: "/you", root: "you", icon: UserCircle, only: "phone" },
@@ -70,6 +71,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const onToday = page?.place === "today" || origin === "/today";
   const needsYou = useNeedsYouCount().count;
   const searching = page?.rail === "search" || origin === "/search";
+  // A company's page, and a job opened beside it, belong to Companies on the
+  // rail. The phone has no Companies tab, so there they stay under Jobs.
+  const rail = useMediaQuery("(min-width: 900px)");
+  const onCompany = rail && (location.pathname.startsWith("/companies/") || origin.startsWith("/companies/"));
   const admin = page?.shell === "admin";
   const isAdmin = Boolean(useSession().data?.me?.is_admin);
   useEffect(installKeyboardMode, []);
@@ -103,8 +108,8 @@ export function Shell({ children }: { children: ReactNode }) {
         {destinations.map((destination) => {
           const active = destination.place ? onToday
             : destination.root
-            ? root === destination.root && !((searching || onToday) && destination.root === "jobs")
-            : page?.rail === destination.rail;
+            ? root === destination.root && !((searching || onToday || onCompany) && destination.root === "jobs")
+            : page?.rail === destination.rail || (destination.rail === "companies" && onCompany);
           const Glyph = destination.icon;
           const badge = destination.to === "/today" && needsYou > 0 ? needsYou : 0;
           const place = destination.only === "phone" ? styles.phoneItem : destination.only === "wide" ? styles.wideItem : "";
@@ -113,13 +118,16 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 to={destination.to}
                 search={destination.to === "/jobs" ? rememberedFeedSearch() : undefined}
+                // The router counts /jobs/… as Jobs and marks it current itself;
+                // `active` above decides, so it only gets its exact page.
+                activeOptions={{ exact: true, includeSearch: false }}
                 className={styles.destination}
                 data-active={active || undefined}
                 aria-current={active ? "page" : undefined}
               >
                 <Glyph size={20} weight={active ? "fill" : "regular"} aria-hidden />
                 {badge > 0 && <span className={styles.badge} aria-hidden>{badge > 9 ? "9+" : badge}</span>}
-                <span className={styles.label}>{badge > 0 ? `${destination.label}, ${badge} need you` : destination.label}</span>
+                <span className={styles.label}>{destination.label}{badge > 0 && <span className={styles.spoken}>, {badge} need you</span>}</span>
               </Link>
             </Tooltip>
           </li>;

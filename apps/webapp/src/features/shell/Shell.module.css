@@ -123,13 +123,14 @@
 
 .destinations {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   margin: 0;
   padding: 0 var(--ui-space-3) env(safe-area-inset-bottom, 0);
   list-style: none;
 }
 
 .destination {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -154,17 +155,56 @@
   transform: scale(0.96);
 }
 
+/* What needs you, on Today's icon: the app's pink with white digits at
+   Footnote size, 16 high, "9+" past nine (owner, 2026-11-30). On a phone it
+   sits on the icon's top right corner. */
+.badge {
+  position: absolute;
+  inset-block-start: var(--ui-space-1);
+  inset-inline-start: 50%;
+  min-width: var(--ui-space-4);
+  height: var(--ui-space-4);
+  margin-inline-start: var(--ui-space-1);
+  padding: 0 var(--ui-desk-space-6);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-accent-fill);
+  color: var(--ui-accent-ink);
+  font-size: var(--ui-type-footnote-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--ui-space-4);
+  text-align: center;
+}
+
+/* Words for screen readers only, at every width. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The tab you're on is the app's: its icon in ink, filled (Shell.tsx). */
 .destination[data-active] {
   color: var(--ui-ink);
 }
 
-/* Search, Companies, Profile and the foot are rail items only: the phone's
-   tab bar keeps Jobs, Tracker and You. */
-.searchItem,
+/* Companies, Profile and the foot are rail items only. The phone's tab bar
+   is the iPhone app's: Today, Jobs, Tracker, Search, You, so Search, first
+   on the rail, moves to fourth here. */
 .wideItem,
 .foot {
   display: none;
+}
+
+.searchItem {
+  order: 1;
+}
+
+.phoneItem {
+  order: 2;
 }
 
 .mark {
@@ -238,28 +278,20 @@
     height: var(--ui-desk-size-rail-icon);
   }
 
-  /* What needs you, on Today's icon: the app's pink with white digits at
-     Footnote size, 16 high, "9+" past nine (owner, 2026-11-30). */
+  /* On the rail the count sits on the item's corner. */
   .badge {
-    position: absolute;
+    inset-inline: auto 0;
     inset-block-start: 0;
-    inset-inline-end: 0;
-    min-width: var(--ui-space-4);
-    height: var(--ui-space-4);
-    padding: 0 var(--ui-desk-space-6);
-    border-radius: var(--ui-radius-full);
-    background: var(--ui-accent-fill);
-    color: var(--ui-accent-ink);
-    font-size: var(--ui-type-footnote-size);
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-    line-height: var(--ui-space-4);
-    text-align: center;
+    margin: 0;
   }
 
   .searchItem,
   .wideItem {
     display: block;
+  }
+
+  .searchItem {
+    order: 0;
   }
 
   .phoneItem {

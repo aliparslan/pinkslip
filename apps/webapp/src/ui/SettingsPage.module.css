@@ -19,3 +19,24 @@
   font-weight: 500;
   line-height: var(--ui-desk-type-page-line);
 }
+
+/* Below the split the screen bar above already names the page, so the heading
+   stays for screen readers only, and a header with nothing else in it
+   takes no room. */
+@media not all and (min-width: 1100px) {
+  .header:not(:has(> :nth-child(2))) {
+    display: contents;
+  }
+
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    /* intentional: the standard visually-hidden clip pulls the 1px box out of flow */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list */
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

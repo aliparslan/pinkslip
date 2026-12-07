@@ -20,6 +20,7 @@ declare const styles: {
   readonly "sectionNav": string;
   readonly "sections": string;
   readonly "skip": string;
+  readonly "spoken": string;
   readonly "wideItem": string;
 };
 
