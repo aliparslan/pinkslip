@@ -15,7 +15,7 @@ import { setThemePreference, useThemePreference, type ThemePreference } from "..
 import styles from "./You.module.css";
 
 interface Row {
-  to: "/admin" | "/you/preferences" | "/you/alerts" | "/you/companies" | "/you/resume" | "/you/tailoring" | "/you/answers" | "/you/feedback" | "/you/account";
+  to: "/admin" | "/settings/preferences" | "/settings/alerts" | "/companies" | "/profile/resume" | "/profile/tailoring" | "/profile/answers" | "/you/feedback" | "/settings/account";
   label: string;
   detail?: string;
   icon: PhosphorIcon;
@@ -71,15 +71,15 @@ export function You() {
   const resumeReady = Boolean(resumeData?.contact.name || resumeData?.experience.length || resumeData?.education.length || resumeData?.projects.length);
 
   const search: Row[] = [
-    { to: "/you/preferences", label: "Job preferences", icon: SlidersHorizontal,
+    { to: "/settings/preferences", label: "Job preferences", icon: SlidersHorizontal,
       detail: preferences.data ? profileSummary(normalizeSearchProfile(preferences.data.search_profile)) : undefined },
-    { to: "/you/alerts", label: "Job alerts", icon: Bell, detail: alertSummary(push.data?.enabled, device) },
-    { to: "/you/companies", label: "Companies", icon: Buildings, detail: "Hidden companies and requests" },
+    { to: "/settings/alerts", label: "Job alerts", icon: Bell, detail: alertSummary(push.data?.enabled, device) },
+    { to: "/companies", label: "Companies", icon: Buildings, detail: "Hidden companies and requests" },
   ];
   const materials: Row[] = [
-    { to: "/you/resume", label: "Resume", icon: FileText, detail: resume.data ? (resumeReady ? "Ready" : "Add your resume") : undefined },
-    ...(tailoringShown ? [{ to: "/you/tailoring", label: "Tailoring", icon: Sparkle, detail: "Coming soon" } as const] : []),
-    ...(me?.features?.auto_apply_enabled ? [{ to: "/you/answers", label: "Application answers", icon: ClipboardText, detail: "Reused on every application" } as const] : []),
+    { to: "/profile/resume", label: "Resume", icon: FileText, detail: resume.data ? (resumeReady ? "Ready" : "Add your resume") : undefined },
+    ...(tailoringShown ? [{ to: "/profile/tailoring", label: "Tailoring", icon: Sparkle, detail: "Coming soon" } as const] : []),
+    ...(me?.features?.auto_apply_enabled ? [{ to: "/profile/answers", label: "Application answers", icon: ClipboardText, detail: "Reused on every application" } as const] : []),
   ];
   const signedIn = session.data?.state === "authenticated";
 
@@ -109,7 +109,7 @@ export function You() {
         <Rows rows={[{ to: "/you/feedback", label: "Help and feedback", detail: "Ideas and problems", icon: ChatCircleDots }]} />
       </Group>
       <Group label="Account">
-        <Rows rows={[{ to: "/you/account", label: "Account", icon: UserCircle,
+        <Rows rows={[{ to: "/settings/account", label: "Account", icon: UserCircle,
           detail: signedIn ? (me?.account?.email ?? "Signed in") : "Guest · sign in to sync" }]} />
       </Group>
     </div>

@@ -72,7 +72,7 @@ function Bar() {
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.iconLink} aria-label="Pinkslip on GitHub">
           <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden><path d={siGithub.path} fill="currentColor" /></svg>
         </a>
-        <Link to="/you/account" className={styles.link}>Sign in</Link>
+        <Link to="/settings/account" className={styles.link}>Sign in</Link>
       </nav>
     </div>
   </header>;

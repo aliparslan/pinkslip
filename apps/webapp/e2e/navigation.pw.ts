@@ -3,10 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { installApiMocks } from "./api-mocks";
 
 const routes = [
-  ["/you/preferences", "Job preferences"], ["/you/alerts", "Alerts"],
-  ["/you/companies", "Companies"], ["/you/resume", "Resume"],
-  ["/you/tailoring", "Tailoring"], ["/you/answers", "Application answers"],
-  ["/you/account", "Account"], ["/you/feedback", "Help and feedback"],
+  ["/you/feedback", "Help and feedback"],
   ["/companies", "Companies"], ["/profile/resume", "Resume"], ["/profile/answers", "Application answers"],
   ["/settings/account", "Account"], ["/settings/preferences", "Job preferences"], ["/settings/alerts", "Alerts"],
   ["/settings/appearance", "Appearance"], ["/settings/shortcuts", "Keyboard shortcuts"],
@@ -43,7 +40,11 @@ test("all compatibility redirects preserve search and anchors", async ({ request
     ["/library", "/library/saved"], ["/my-jobs/saved", "/library/saved"],
     ["/my-jobs/applied", "/library/applied"], ["/profile", "/profile/resume"],
     ["/settings", "/settings/account"], ["/shortcuts", "/settings/shortcuts"],
-    ["/resume", "/you/resume"], ["/you/operations", "/admin"],
+    ["/resume", "/profile/resume"], ["/you/operations", "/admin"],
+    ["/you/account", "/settings/account"], ["/you/preferences", "/settings/preferences"],
+    ["/you/alerts", "/settings/alerts"], ["/you/companies", "/companies"],
+    ["/you/resume", "/profile/resume"], ["/you/tailoring", "/profile/tailoring"],
+    ["/you/answers", "/profile/answers"],
   ]) {
     const response = await request.get(`${oldPath}?login=success&tag=a&tag=b`, { maxRedirects: 0 });
     expect(response.status(), oldPath).toBe(308);
@@ -54,7 +55,7 @@ test("all compatibility redirects preserve search and anchors", async ({ request
     expect(JSON.parse(destination.searchParams.get("tag")!)).toEqual(["a", "b"]);
   }
   await page.goto("/resume?login=success#main");
-  await expect(page).toHaveURL("/you/resume?login=success#main");
+  await expect(page).toHaveURL("/profile/resume?login=success#main");
 });
 
 test("legacy hash migration preserves both queries and replaces the history entry", async ({ page }) => {
@@ -68,7 +69,7 @@ test("legacy hash migration preserves both queries and replaces the history entr
   await expect(page).toHaveURL("/tracker?stage=applied");
   await page.evaluate(() => { window.location.hash = "/resume"; });
   // A hash route keeps the query it finds (here the Tracker's stage).
-  await expect(page).toHaveURL("/you/resume?stage=applied");
+  await expect(page).toHaveURL("/profile/resume?stage=applied");
 });
 
 test("ordinary anchors and unsafe hash targets are not migrated", async ({ page }) => {
@@ -90,11 +91,13 @@ for (const width of [320, 390, 1280]) {
     const preferences = page.getByRole("link", { name: "Job preferences", exact: true }).filter({ visible: true }).first();
     await preferences.focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL("/you/preferences");
+    await expect(page).toHaveURL("/settings/preferences");
     await expect(page.getByRole("main")).toBeFocused();
     // The tab bar's You, or on the computer the rail's Settings.
     await expect(page.getByRole("link", { name: width < 900 ? "You" : "Settings", exact: true })).toHaveAttribute("aria-current", "page");
-    await page.getByRole("link", { name: "Back", exact: true }).click();
+    // Settings' panes have no Back on the computer; the browser's still works.
+    if (width < 900) await page.getByRole("link", { name: "Back", exact: true }).click();
+    else await page.goBack();
     await expect(page).toHaveURL("/you");
     // Tracker is the table at every width now (the old Saved/Applied lists
     // at /library send links on to it).
@@ -109,7 +112,7 @@ for (const width of [320, 390, 1280]) {
 // A job beside its list (wide screens) has no Back; these run at phone width.
 test("direct links use safe Back destinations, including the Library origin after reload", async ({ browser }) => {
   for (const [path, target] of [
-    ["/you/resume", "/you"], ["/admin/runs", "/admin"],
+    ["/profile/resume", "/you"], ["/companies", "/you"], ["/admin/runs", "/admin"],
     ["/jobs/port-fixture-does-not-exist?from=library-applied", "/tracker?stage=applied"],
     ["/jobs/port-fixture-does-not-exist?from=https://example.com", "/jobs"],
     ["/tailor/fixture?from=library-saved", "/jobs/fixture?from=library-saved"],
@@ -174,10 +177,12 @@ test("route depth drives transitions and reduced motion disables them", async ({
   });
   await installApiMocks(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  // You is the phone's tab; its pages sit one level down.
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/you");
   await expect(page.getByRole("heading", { level: 1, name: "You" })).toBeVisible();
   await page.getByRole("link", { name: /^Job preferences/ }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL("/you/preferences");
+  await expect(page).toHaveURL("/settings/preferences");
   await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(page.getByRole("heading", { name: "You", exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as unknown as { routeTransitionTypes: string[][] }).routeTransitionTypes)).toEqual([["deeper"], ["shallower"]]);

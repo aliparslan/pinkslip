@@ -1,14 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Account } from "../features/account/Account";
-import { pages, pageHead } from "../features/navigation/pages";
+import { redirectLegacyPath } from "../features/navigation/compatibility";
 
 export const Route = createFileRoute("/you/account")({
-  validateSearch: (search: Record<string, unknown>) => {
-    const { apple, ...rest } = search;
-    return { ...rest, apple: ["success", "cancelled", "error", "unavailable"].includes(String(apple)) ? String(apple) : undefined } as { apple?: string };
-  },
-  ssr: false,
-  staticData: { page: pages["/you/account"] },
-  head: () => pageHead(pages["/you/account"]),
-  component: Account,
+  ssr: true,
+  beforeLoad: ({ location }) => redirectLegacyPath("/you/account", location),
 });

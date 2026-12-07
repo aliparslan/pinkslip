@@ -30,7 +30,7 @@ test("You summarizes each setting, and Appearance applies at once and sticks", a
 test("preferences autosave a moment after a change and can reset", async ({ page }) => {
   const writes: Write[] = [];
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
-  await page.goto("/you/preferences");
+  await page.goto("/settings/preferences");
   await page.getByRole("button", { name: "Internships" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveCount(1);
   const saved = writes.filter((write) => write.path === "/preferences").at(-1)?.body as { search_profile: { target_levels: string[] } };
@@ -56,7 +56,7 @@ test("quiet autosave still exposes a failed write and Retry preserves the change
     }
     await route.fallback();
   });
-  await page.goto("/you/preferences");
+  await page.goto("/settings/preferences");
   await page.getByRole("button", { name: "Internships" }).click();
   await expect(page.getByText("Not saved", { exact: true })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Not saved" })).toHaveCount(1);
@@ -72,7 +72,7 @@ test("quiet autosave still exposes a failed write and Retry preserves the change
 test("alerts: the account switch saves; the device row reflects the browser", async ({ page }) => {
   const writes: Write[] = [];
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
-  await page.goto("/you/alerts");
+  await page.goto("/settings/alerts");
   await page.getByRole("switch", { name: "Job alerts" }).click();
   await expect.poll(() => writes.find((write) => write.path === "/push/settings")?.body).toEqual({ enabled: true, push_enabled: true });
   await expect(page.getByText("This device")).toBeVisible();
@@ -82,7 +82,7 @@ test("a guest signs in with an emailed code, with validation first", async ({ pa
   const writes: Write[] = [];
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
   await guest(page);
-  await page.goto("/you/account");
+  await page.goto("/settings/account");
   await expect(page.getByText("Browsing as a guest")).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with Apple" })).toHaveCount(0);
   await page.getByLabel("Email").fill("not-an-email");
@@ -109,9 +109,9 @@ test("configured Apple sign-in starts through a normal same-origin POST", async 
   const starts: string[] = [];
   await page.route("**/api/v2/auth/apple/web/start", (route) => {
     starts.push(route.request().method());
-    return route.fulfill({ status: 303, headers: { location: "/you/account?apple=cancelled" } });
+    return route.fulfill({ status: 303, headers: { location: "/settings/account?apple=cancelled" } });
   });
-  await page.goto("/you/account");
+  await page.goto("/settings/account");
   await page.getByRole("button", { name: "Sign in with Apple" }).click();
   await expect(page.getByText("Browsing as a guest")).toBeVisible();
   await expect.poll(() => starts).toEqual(["POST"]);
@@ -121,7 +121,7 @@ test("configured Apple sign-in starts through a normal same-origin POST", async 
 test("Apple callback errors are announced once and retain unrelated query parameters", async ({ page }) => {
   await installApiMocks(page);
   await guest(page);
-  await page.goto("/you/account?apple=error&source=test");
+  await page.goto("/settings/account?apple=error&source=test");
   const message = page.getByLabel("Notifications").getByText("Apple sign-in didn't finish. Try again.", { exact: true });
   await expect(message).toBeVisible();
   await expect(message).toHaveCount(1);

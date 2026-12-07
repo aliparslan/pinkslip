@@ -22,7 +22,7 @@ function explainRefusal(error: unknown, company: string, navigate: ReturnType<ty
   const outcome = refusal(code, company, data);
   if (outcome.kind === "resume") {
     toast.show("Add your resume to send applications");
-    void navigate({ to: "/you/resume" });
+    void navigate({ to: "/profile/resume" });
   } else if (outcome.error) {
     toast.error(outcome.message, outcome.retry ? { action: { label: "Try again", run: retry } } : {});
   } else {
@@ -47,7 +47,7 @@ async function readyResume(ensure: () => Promise<boolean>, navigate: ReturnType<
   try {
     if (await ensure()) return true;
     toast.show("Add your resume to send applications");
-    void navigate({ to: "/you/resume" });
+    void navigate({ to: "/profile/resume" });
   } catch {
     toast.error("Couldn't add your resume for sends. Try again.");
   }

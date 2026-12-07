@@ -15,7 +15,7 @@ async function mock(page: Page, path: string | RegExp, payload: unknown, status 
 test("companies: hide with Undo, the Hidden tab, and requesting a missing company", async ({ page }) => {
   const writes: Write[] = [];
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
-  await page.goto("/you/companies");
+  await page.goto("/companies");
   await expect(page.getByRole("link", { name: "Northstar Labs" })).toBeVisible();
 
   await page.getByRole("button", { name: "Hide Acme Corporation" }).click();

@@ -69,15 +69,15 @@ auth.post("/apple/web/start", async (c) => {
   if (c.req.header("origin") !== origin || c.get("authTransport") !== "cookie") {
     return c.json({ error: "Start Apple sign-in from Account on this website." }, 403);
   }
-  if (c.get("sessionState") === "authenticated") return c.redirect("/you/account", 303);
+  if (c.get("sessionState") === "authenticated") return c.redirect("/settings/account", 303);
   const sessionId = c.get("sessionId");
-  if (!sessionId || !appleWebConfig(c.env)) return c.redirect("/you/account?apple=unavailable", 303);
+  if (!sessionId || !appleWebConfig(c.env)) return c.redirect("/settings/account?apple=unavailable", 303);
   try {
     const grant = c.env.ACCESS_CODE?.trim() ? await accessGrantValue(c.env.ACCESS_CODE.trim()) : null;
     const flow = await startAppleWebFlow(c.env, sessionId, origin, grant);
     c.header("Set-Cookie", flow.cookie, { append: true });
     return c.redirect(flow.authorization, 303);
-  } catch { return c.redirect("/you/account?apple=unavailable", 303); }
+  } catch { return c.redirect("/settings/account?apple=unavailable", 303); }
 });
 
 auth.post("/apple/web/callback", async (c) => {
@@ -92,7 +92,7 @@ auth.post("/apple/web/callback", async (c) => {
     if (flow.accessGrant !== grant) throw new Error("Access changed during sign-in");
     const original = await loadActiveSession(c.env.DB, flow.sessionId);
     if (!original || original.state !== "guest") throw new Error("Session changed during sign-in");
-    if (body.get("error") === "user_cancelled_authorize") return c.redirect("/you/account?apple=cancelled", 303);
+    if (body.get("error") === "user_cancelled_authorize") return c.redirect("/settings/account?apple=cancelled", 303);
     const code = body.get("code");
     const token = body.get("id_token");
     const config = appleWebConfig(c.env);
@@ -116,10 +116,10 @@ auth.post("/apple/web/callback", async (c) => {
     await signInWithIdentity(c, { provider: "apple", providerSubject: verified.sub,
       email: verified.email ?? null, emailVerified: verified.email_verified === true || verified.email_verified === "true", fullName,
       afterIdentity: ({ id, userId }) => storeAppleRefreshToken(c.env.DB, config, id, userId, exchange.refresh_token) });
-    return c.redirect("/you/account?apple=success", 303);
+    return c.redirect("/settings/account?apple=success", 303);
   } catch {
     // Do not expose or log Apple's identity token, code, or relay address.
-    return c.redirect("/you/account?apple=error", 303);
+    return c.redirect("/settings/account?apple=error", 303);
   }
 });
 
@@ -648,10 +648,10 @@ auth.post("/google/web/start", async (c) => {
   if (c.req.header("origin") !== origin || c.get("authTransport") !== "cookie") {
     return c.json({ error: "Start Google sign-in from Account on this website." }, 403);
   }
-  if (c.get("sessionState") === "authenticated") return c.redirect("/you/account", 303);
+  if (c.get("sessionState") === "authenticated") return c.redirect("/settings/account", 303);
   const config = googleConfig(c.env);
   const sessionId = c.get("sessionId");
-  if (!config || !sessionId || !allowedGoogleOrigin(origin)) return c.redirect("/you/account?google=unavailable", 303);
+  if (!config || !sessionId || !allowedGoogleOrigin(origin)) return c.redirect("/settings/account?google=unavailable", 303);
   const flow = await startGoogleFlow(c.env.DB, config, { client: "web", sessionId, origin });
   return c.redirect(flow.url, 303);
 });
@@ -683,7 +683,7 @@ auth.get("/google/callback", async (c) => {
   const native = flow?.client === "native";
   const done = (result: string, handoff?: string) => native
     ? c.redirect(`pinkslip://auth/google?result=${result}${result === "success" ? `&state=${encodeURIComponent(state)}` : ""}${handoff ? `&handoff=${encodeURIComponent(handoff)}` : ""}`, 302)
-    : c.redirect(`/you/account?google=${result}`, 303);
+    : c.redirect(`/settings/account?google=${result}`, 303);
   const config = googleConfig(c.env);
   if (!flow || !config) return done("error");
   if (url.searchParams.get("error")) {

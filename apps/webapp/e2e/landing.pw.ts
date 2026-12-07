@@ -48,7 +48,7 @@ test.describe("landing", () => {
     const app = main.getByRole("link", { name: "Get the iPhone app" }).first();
     await expect(app).toHaveAttribute("href", "https://apps.apple.com/us/app/pinkslip-job-search-apply/id6775630865");
     await expect(app).toHaveAttribute("target", "_blank");
-    await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/you/account");
+    await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/settings/account");
     await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
   });
 

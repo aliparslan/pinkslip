@@ -106,7 +106,7 @@ describe("website Apple sign-in", () => {
     const { cookie, state } = await flow(current);
     for (const [candidateCookie, candidateState] of [["", state], [cookie, "wrong"], [cookie.replace(/.$/, "!"), state]]) {
       const response = await current.callback(candidateCookie!, new URLSearchParams({ state: candidateState!, code: "code" }));
-      expect(response.headers.get("location")).toBe("/you/account?apple=error");
+      expect(response.headers.get("location")).toBe("/settings/account?apple=error");
     }
     await expect(readAppleWebFlow(current.env, cookie, state, "https://pinkslip.alip.dev")).rejects.toThrow();
     expect(current.sqlite.query("SELECT * FROM auth_identities").all()).toHaveLength(0);
@@ -115,9 +115,9 @@ describe("website Apple sign-in", () => {
     const current = setup();
     const { cookie, state } = await flow(current);
     const form = new URLSearchParams({ state, error: "user_cancelled_authorize" });
-    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/you/account?apple=cancelled");
+    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/settings/account?apple=cancelled");
     current.sqlite.run("UPDATE auth_sessions SET revoked_at = datetime('now') WHERE id = 'guest-session'");
-    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/you/account?apple=error");
+    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/settings/account?apple=error");
   });
   test("signs in, rotates the cookie, stores the web token's audience and revokes with that client", async () => {
     const current = setup();
@@ -126,7 +126,7 @@ describe("website Apple sign-in", () => {
     const requests = mockApple(token);
     const form = new URLSearchParams({ state, code: "one-time", id_token: token, user: JSON.stringify({ email: "attacker@example.test", name: { firstName: "Avery" } }) });
     const response = await current.callback(cookie, form);
-    expect(response.headers.get("location")).toBe("/you/account?apple=success");
+    expect(response.headers.get("location")).toBe("/settings/account?apple=success");
     expect(response.headers.getSetCookie().some((value) => value.startsWith("psid=") && value.includes("HttpOnly"))).toBe(true);
     expect(requests[0]?.get("redirect_uri")).toBe("https://pinkslip.work" + APPLE_WEB_CALLBACK);
     const identity = current.sqlite.query("SELECT user_id, email FROM auth_identities").get();
@@ -135,7 +135,7 @@ describe("website Apple sign-in", () => {
     expect(JSON.parse(await decryptAppleRefreshToken(stored.encrypted_token, stored.identity_id, current.env.APPLE_TOKEN_ENCRYPTION_KEY!))).toEqual({ refreshToken: "refresh", clientId: "dev.alip.pinkslip.web" });
     expect(await revokeAppleAuthorizationForUser(current.env, "guest")).toBe("revoked");
     expect(requests.at(-1)?.get("client_id")).toBe("dev.alip.pinkslip.web");
-    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/you/account?apple=error");
+    expect((await current.callback(cookie, form)).headers.get("location")).toBe("/settings/account?apple=error");
   });
   test("joins the existing native Apple identity and carries guest saved jobs", async () => {
     const current = setup();
@@ -149,7 +149,7 @@ describe("website Apple sign-in", () => {
     const { cookie, state, nonce } = await flow(current);
     const token = await jwt({ nonce });
     mockApple(token);
-    expect((await current.callback(cookie, new URLSearchParams({ state, code: "code", id_token: token }))).headers.get("location")).toBe("/you/account?apple=success");
+    expect((await current.callback(cookie, new URLSearchParams({ state, code: "code", id_token: token }))).headers.get("location")).toBe("/settings/account?apple=success");
     expect(current.sqlite.query("SELECT user_id, stage FROM applications WHERE job_id = 'saved-job'").all()).toEqual([{ user_id: "account", stage: "saved" }]);
     expect(current.sqlite.query("SELECT application_id FROM application_events").all()).toEqual([{ application_id: "guest-application" }]);
     expect(current.sqlite.query("SELECT role FROM users WHERE id = 'account'").get()).toEqual({ role: "admin" });
@@ -162,7 +162,7 @@ describe("website Apple sign-in", () => {
       const token = await jwt({ nonce, ...(change.sub ? {} : change) });
       mockApple(await jwt({ nonce, ...change }));
       const response = await current.callback(cookie, new URLSearchParams({ state, code: "code", id_token: token }));
-      expect(response.headers.get("location")).toBe("/you/account?apple=error");
+      expect(response.headers.get("location")).toBe("/settings/account?apple=error");
       expect(current.sqlite.query("SELECT * FROM auth_identities").all()).toHaveLength(0);
       fetchMock?.mockRestore();
     }
@@ -182,7 +182,7 @@ describe("website Apple sign-in", () => {
     const { cookie, state, nonce } = await flow(current);
     const token = await jwt({ nonce, email_verified: false });
     mockApple(token);
-    expect((await current.callback(cookie, new URLSearchParams({ state, code: "code", id_token: token }))).headers.get("location")).toBe("/you/account?apple=success");
+    expect((await current.callback(cookie, new URLSearchParams({ state, code: "code", id_token: token }))).headers.get("location")).toBe("/settings/account?apple=success");
     expect(current.sqlite.query("SELECT user_id FROM auth_identities WHERE provider = 'apple'").get()).toEqual({ user_id: "guest" });
     expect(current.sqlite.query("SELECT * FROM users WHERE id = 'email-account'").get()).toBeTruthy();
   });

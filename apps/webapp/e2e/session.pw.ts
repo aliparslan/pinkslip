@@ -54,19 +54,19 @@ test("admin pages are a 404 for everyone but admins", async ({ page }) => {
 
 test("the email sign-in result shows once and leaves the URL", async ({ page }) => {
   await mockMe(page, () => [200, signedIn]);
-  await page.goto("/you/account?auth=email-success&from=email");
+  await page.goto("/settings/account?auth=email-success&from=email");
   // Base UI also mirrors each toast into a screen-reader announcement.
   await expect(page.getByText("Signed in from your email link.").first()).toBeVisible();
-  await expect(page).toHaveURL("/you/account?from=email");
-  await page.goto("/you/account?auth=email-expired");
+  await expect(page).toHaveURL("/settings/account?from=email");
+  await page.goto("/settings/account?auth=email-expired");
   await expect(page.getByText("That sign-in link expired. Send yourself a fresh one.").first()).toBeVisible();
-  await expect(page).toHaveURL("/you/account");
+  await expect(page).toHaveURL("/settings/account");
 });
 
 test("signing out confirms, adopts the new session and says so", async ({ page }) => {
   await mockMe(page, () => [200, signedIn]);
   await page.route("**/api/v2/auth/logout", (route) => json(route, 200, guest));
-  await page.goto("/you/account");
+  await page.goto("/settings/account");
   await expect(page.getByText("avery@example.com")).toBeVisible();
   await page.getByRole("button", { name: "Log out" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Log out?" });

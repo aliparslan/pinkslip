@@ -6,9 +6,8 @@ import { installApiMocks, smokeJob } from "./api-mocks";
 // widths and dark mode, as an admin with every feature on so each control renders.
 
 const routes = [
-  "/jobs", "/search", `/jobs/${smokeJob.id}`, "/library/saved", "/library/applied", "/you", "/you/preferences", "/you/alerts",
-  "/you/companies", "/you/resume", "/you/tailoring", "/you/answers", "/you/account", "/you/feedback", "/welcome",
-  "/companies", "/profile/resume", "/profile/answers", "/settings/account", "/settings/preferences", "/settings/alerts",
+  "/jobs", "/search", `/jobs/${smokeJob.id}`, "/library/saved", "/library/applied", "/you", "/settings/preferences", "/settings/alerts",
+  "/companies", "/profile/resume", "/profile/tailoring", "/profile/answers", "/settings/account", "/you/feedback", "/welcome",
   "/settings/appearance", "/settings/shortcuts",
   "/admin", "/admin/inbox", "/admin/sources", "/admin/runs", "/admin/jev", `/tailor/${smokeJob.id}`,
   "/about", "/privacy", "/terms", "/support",

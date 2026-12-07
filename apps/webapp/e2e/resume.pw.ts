@@ -10,7 +10,7 @@ const textPdf = fileURLToPath(new URL("../../native/assets/fixtures/resume-text.
 test("adding a position edits it on its own view and autosaves", async ({ page }) => {
   const writes: Write[] = [];
   await installApiMocks(page, { onWrite: (write) => writes.push(write) });
-  await page.goto("/you/resume");
+  await page.goto("/profile/resume");
   await expect(page.getByRole("button", { name: /Avery Tester/ })).toBeVisible();
   await page.getByRole("button", { name: "Add experience" }).click();
   await expect(page).toHaveURL(/edit=experience%3A|edit=experience:/);
@@ -27,7 +27,7 @@ test("adding a position edits it on its own view and autosaves", async ({ page }
 
 test("an empty new position is dropped on the way back", async ({ page }) => {
   await installApiMocks(page);
-  await page.goto("/you/resume");
+  await page.goto("/profile/resume");
   await page.getByRole("button", { name: "Add project" }).click();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("button", { name: /Untitled project/ })).toHaveCount(0);
@@ -35,7 +35,7 @@ test("an empty new position is dropped on the way back", async ({ page }) => {
 
 test("a PDF imports in the browser, with a review step before it replaces anything", async ({ page }) => {
   await installApiMocks(page);
-  await page.goto("/you/resume");
+  await page.goto("/profile/resume");
   await page.locator('input[type="file"]').setInputFiles(textPdf);
   const review = page.getByRole("dialog", { name: "Use this resume?" });
   await expect(review).toBeVisible({ timeout: 20_000 });
@@ -46,7 +46,7 @@ test("a PDF imports in the browser, with a review step before it replaces anythi
 
 test("a file that isn't a PDF is refused with a way forward", async ({ page }) => {
   await installApiMocks(page);
-  await page.goto("/you/resume");
+  await page.goto("/profile/resume");
   await page.locator('input[type="file"]').setInputFiles({ name: "resume.txt", mimeType: "text/plain", buffer: Buffer.from("not a pdf") });
   await expect(page.getByText("Choose a PDF resume.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose another PDF" })).toBeVisible();
@@ -62,7 +62,7 @@ test("answers: chips save, tapping again un-answers, and remembered answers dele
     status: 200, contentType: "application/json",
     body: JSON.stringify({ user: { id: "u1", name: "Avery", role: "user", created_at: "2026-01-01" }, session: { state: "authenticated" }, account: null, is_admin: false, features: { access_required: false, tailoring_enabled: false, tailoring_provider: null, tailoring_model: "", auto_apply_enabled: true } }),
   }));
-  await page.goto("/you/answers");
+  await page.goto("/profile/answers");
   await page.getByRole("group", { name: "Open to relocation" }).getByRole("button", { name: "Yes" }).click();
   await expect.poll(() => writes.find((write) => write.path === "/apply/answers/relocation")?.body).toEqual({ value: "yes" });
   await page.getByRole("group", { name: "Open to relocation" }).getByRole("button", { name: "Yes" }).click();
@@ -76,8 +76,8 @@ test("answers: chips save, tapping again un-answers, and remembered answers dele
 
 test("without auto-apply, answers and tailoring say they're coming", async ({ page }) => {
   await installApiMocks(page);
-  await page.goto("/you/answers");
+  await page.goto("/profile/answers");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
-  await page.goto("/you/tailoring");
+  await page.goto("/profile/tailoring");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
 });

@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pages, pageHead } from "../features/navigation/pages";
-import { Companies } from "../features/companies/Companies";
+import { redirectLegacyPath } from "../features/navigation/compatibility";
 
 export const Route = createFileRoute("/you/companies")({
-  ssr: false,
-  staticData: { page: pages["/you/companies"] },
-  head: () => pageHead(pages["/you/companies"]),
-  component: Companies,
+  ssr: true,
+  beforeLoad: ({ location }) => redirectLegacyPath("/you/companies", location),
 });

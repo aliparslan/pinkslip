@@ -39,18 +39,11 @@ export const pages = {
   "/library/saved": { title: "Saved", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/library/applied": { title: "Applied", shell: "consumer", depth: 0, root: "library", access: "personal", split: true },
   "/you": { title: "You", shell: "consumer", depth: 0, root: "you", access: "personal" },
-  "/you/preferences": { title: "Job preferences", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
-  "/you/alerts": { title: "Alerts", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
-  "/you/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "companies" },
-  "/you/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
-  "/you/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
-  "/you/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "profile" },
-  "/you/account": { title: "Account", shell: "consumer", depth: 1, root: "you", access: "personal", rail: "settings" },
   "/you/feedback": { title: "Help and feedback", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "help" },
   // The computer's split of You (owner, 2026-11-30): Companies and Profile
   // in the rail, Settings at its foot. Every one also works on a phone, whose
   // Back goes to You.
-  "/companies": { title: "Companies", shell: "consumer", depth: 0, root: null, access: "personal", split: true, rail: "companies" },
+  "/companies": { title: "Companies", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "companies" },
   "/profile/resume": { title: "Resume", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
   "/profile/answers": { title: "Application answers", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
   "/profile/tailoring": { title: "Tailoring", shell: "consumer", depth: 1, root: "you", access: "personal", split: true, rail: "profile" },
@@ -72,18 +65,9 @@ export const pages = {
   "/support/thanks": { title: "Thank you", shell: "consumer", depth: 0, root: null, access: "public" },
 } as const satisfies Record<string, PageMetadata>;
 
-/** You's destinations, grouped as in the current design's secondary nav. The
- * You overview renders them as rows; wide screens also nest them in the
- * sidebar. */
-export const youGroups = [
-  { label: "Search", paths: ["/you/preferences", "/you/alerts", "/you/companies"] },
-  { label: "Materials", paths: ["/you/resume", "/you/tailoring", "/you/answers"] },
-  { label: "Pinkslip", paths: ["/you/feedback", "/you/account"] },
-] as const;
-export const youPages = youGroups.flatMap((group) => group.paths);
 export const libraryPages = ["/library/saved", "/library/applied"] as const;
 export const adminPages = ["/admin", "/admin/inbox", "/admin/sources", "/admin/runs", "/admin/jev"] as const;
-export type SectionPath = typeof youPages[number] | typeof libraryPages[number] | typeof adminPages[number];
+export type SectionPath = typeof libraryPages[number] | typeof adminPages[number];
 
 export function pageHead(page: PageMetadata) {
   const title = page.shell === "admin" ? `Admin · ${page.title}`

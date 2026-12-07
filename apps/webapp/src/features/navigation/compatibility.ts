@@ -5,8 +5,16 @@ export const compatibilityRedirects = {
   "/my-jobs/saved": "/library/saved",
   "/my-jobs/applied": "/library/applied",
   "/shortcuts": "/settings/shortcuts",
-  "/resume": "/you/resume",
+  "/resume": "/profile/resume",
   "/you/operations": "/admin",
+  // The phone-only You pages before Settings and Profile took them (owner, 2026-11-30).
+  "/you/account": "/settings/account",
+  "/you/preferences": "/settings/preferences",
+  "/you/alerts": "/settings/alerts",
+  "/you/companies": "/companies",
+  "/you/resume": "/profile/resume",
+  "/you/tailoring": "/profile/tailoring",
+  "/you/answers": "/profile/answers",
 } as const;
 
 export function redirectTo(target: string, location: { searchStr: string; hash: string }): never {

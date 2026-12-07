@@ -237,10 +237,10 @@ describe("Google sign-in", () => {
 
     const callback = await worker.fetch(new Request(`${ORIGIN}/api/v2/auth/google/callback?state=${state}&code=good-code`, { headers: { cookie } }), env, ctx);
     expect(callback.status).toBe(303);
-    expect(callback.headers.get("location")).toBe("/you/account?google=success");
+    expect(callback.headers.get("location")).toBe("/settings/account?google=success");
     expect(sqlite.query("SELECT user_id, email_verified FROM auth_identities WHERE provider = 'google'").get()).toEqual({ user_id: "existing", email_verified: 1 });
     const again = await worker.fetch(new Request(`${ORIGIN}/api/v2/auth/google/callback?state=${state}&code=good-code`, { headers: { cookie } }), env, ctx);
-    expect(again.headers.get("location")).toBe("/you/account?google=error");
+    expect(again.headers.get("location")).toBe("/settings/account?google=error");
   });
 
   it("signs in on the iPhone through the sign-in sheet and the app's own session", async () => {
