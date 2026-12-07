@@ -327,7 +327,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       <MenuItem icon={Prohibit} tone="danger" onSelect={() => setConfirmBlock(true)}>Block for everyone</MenuItem>
     </>}
   </Menu>;
-  const applyButton = (size: "large" | "small") => <ApplyButton size={size} state={applyState} saved={saved} pending={applyPending} onSave={access.canRead ? toggleSave : undefined}
+  const applyButton = (size: "large" | "small") => <ApplyButton size={size} animated={access.admin} state={applyState} saved={saved} pending={applyPending} onSave={access.canRead ? toggleSave : undefined}
             onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
             onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
             describedBy={closed || !job.url ? "application-status" : undefined} />;

@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowSquareOut, BookmarksSimple, Bell, BookmarkSimple, Buildings, CaretRight, CheckCircle, DotsThree, DotsThreeVertical, EyeSlash,
   MagnifyingGlass, PaperPlaneTilt, Trash, WifiSlash, X,
 } from "@phosphor-icons/react";
 import {
-  Alert, AlertDialog, Badge, Button, ButtonLink, type ButtonVariant, Checkbox, Dialog, Disclosure, EmptyNote, Field, Fieldset, Form,
+  Alert, AlertDialog, ApplyButton, type ApplyState, Badge, Button, ButtonLink, type ButtonVariant, Checkbox, Dialog, Disclosure, EmptyNote, Field, Fieldset, Form,
   Heading, Icon, IconButton, type IconSize, InfoTip, Inline, Input, Menu, MenuChoice, MenuField, MenuItem, MenuSeparator,
   MultiToggleGroup, Popover, Progress, type SavePhase, SaveStatus, SearchInput, SelectCheck, SelectInput, Separator, Sheet, Skeleton,
   Spinner, Stack, Surface, Switch, TabPanel, Tabs, Text, Textarea, type TextRole, type TextTone, toast, ToggleGroup, Tooltip,
@@ -148,6 +148,7 @@ function Kit() {
     </Section>
 
     <Actions />
+    <ApplyToolbar />
     <Inputs />
     <Choices />
     <Overlays />
@@ -217,6 +218,52 @@ function Actions() {
       <IconButton icon={X} label="Close" look="soft" />
       <IconButton look="quiet" icon={DotsThree} label="More (small)" size="small" />
       <IconButton look="quiet" icon={Bell} label="Disabled" disabled />
+    </Inline>
+  </Section>;
+}
+
+const applyStates: ApplyState[] = [
+  { kind: "apply", company: "Acme" },
+  { kind: "applyForMe" },
+  { kind: "queued", ahead: 0 },
+  { kind: "opening" },
+  { kind: "applying", filled: 5, of: 17 },
+  { kind: "sending", company: "Acme" },
+  { kind: "needsYou", questions: 1 },
+  { kind: "checked" },
+  { kind: "applied", date: "Dec 6" },
+];
+
+/** A made-up send, step by step, for the toolbar button's motion. */
+function useDemoSend() {
+  const [state, setState] = useState<ApplyState>({ kind: "applyForMe" });
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const play = () => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    const at = (ms: number, next: ApplyState) => timers.current.push(window.setTimeout(() => setState(next), ms));
+    setState({ kind: "opening" });
+    let ms = 900;
+    for (let filled = 1; filled <= 17; filled++) at(ms += filled === 6 || filled === 14 ? 1200 : 420, { kind: "applying", filled, of: 17 });
+    at(ms += 700, { kind: "sending", company: "Acme" });
+    at(ms += 1600, { kind: "applied", date: "Dec 6" });
+  };
+  return { state, play, reset: () => setState({ kind: "applyForMe" }) };
+}
+
+function ApplyToolbar() {
+  const demo = useDemoSend();
+  return <Section title="Apply button in a toolbar (moving)">
+    <Inline gap="2" wrap>
+      {applyStates.map((state) => <ApplyButton key={state.kind} size="small" animated state={state} saved={false}
+        onSave={state.kind === "apply" || state.kind === "applyForMe" ? () => undefined : undefined}
+        onPress={() => undefined} onApplyMyself={() => undefined} />)}
+    </Inline>
+    <Inline gap="2" justify="end">
+      <IconButton look="quiet" icon={DotsThree} label="More job actions" />
+      <ApplyButton size="small" animated state={demo.state} saved={false} onSave={() => undefined}
+        onPress={demo.state.kind === "applyForMe" ? demo.play : demo.state.kind === "applied" ? demo.reset : undefined}
+        onApplyMyself={() => undefined} />
     </Inline>
   </Section>;
 }

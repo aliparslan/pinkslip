@@ -187,6 +187,20 @@ test("a running send shows how much of the form is filled, and can be stopped fr
   await expect(page.getByRole("button", { name: "Apply for me", exact: true })).toBeVisible();
 });
 
+test("beside the list, an admin's toolbar button is a status row while it fills, and Save folds away", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { sends: [aSend()], writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  const button = page.getByRole("button", { name: "Filling in the form, 4 of 9", exact: true });
+  await expect(button).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save job" })).toHaveCount(0);
+  list.splice(0, list.length, aSend({ status: "submitted", finished_at: "2026-11-29T12:05:00.000Z" }));
+  await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
+});
+
 test("a send that needs you asks its questions in the pane; answering posts them", async ({ page }) => {
   const writes: Write[] = [];
   await withSends(page, writes);

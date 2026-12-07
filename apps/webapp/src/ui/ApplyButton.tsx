@@ -1,8 +1,11 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { ArrowClockwise, ArrowSquareOut, BookmarkSimple, CaretDown, Check, Clock, Eye } from "@phosphor-icons/react";
 import type { ApplyState } from "@pinkslip/core/apply-state";
-import { BotMark } from "./BotMark";
+import { BotFace, BotMark, type BotMood } from "./BotMark";
 import { Button } from "./Button";
+import { CheckDraw } from "./CheckDraw";
+import { Roll } from "./Roll";
+import { Swap } from "./Swap";
 import { Menu, MenuItem } from "./Menu";
 import styles from "./ApplyButton.module.css";
 
@@ -26,6 +29,12 @@ export interface ApplyButtonProps {
    * keeps its room unseen rather than saying "Apply" and then changing
    * (owner, 2026-12-05). */
   pending?: boolean;
+  /** The small size's insides move (owner, 2026-12-06): while Pinkslip works
+   * it's a status row at one width, the bot and the words at the start and
+   * a rolling count at the end; it grows toward the start once as Save folds
+   * away at the same rate, and draws back to its words for Applied, where
+   * the bot becomes a check. Words change by `Swap`. */
+  animated?: boolean;
 }
 
 /** Pink when the next move is yours; gray while Pinkslip is doing it or it's done. */
@@ -85,6 +94,51 @@ function icon(state: ApplyState) {
 
 const BotGlyph = ({ size }: { size?: number }) => <BotMark size={size} />;
 
+/** While Pinkslip's browser has the form: one width, the count at the end. */
+const ANCHORED: ReadonlySet<ApplyState["kind"]> = new Set(["opening", "applying", "sending"]);
+/** The capsule's glide between widths; Save folds away at the same rate. */
+const GROW_MS = 460;
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The moving button's words: an id that changes only when the words do (the
+ * count rolls inside "applying"), the words as drawn, and as read aloud. */
+function movingWords(state: ApplyState): { id: string; drawn: string; spoken: string } {
+  if (state.kind === "applying") {
+    return { id: "applying", drawn: "Filling in the form", spoken: `Filling in the form, ${state.filled} of ${state.of}` };
+  }
+  const plain = words(state);
+  return { id: `${state.kind}:${plain}`, drawn: plain, spoken: plain };
+}
+
+/** The moving button's icon, and an id that changes only when the icon does. */
+function movingIcon(state: ApplyState, drawCheck: boolean): { id: string; node: ReactNode } {
+  if (WORKING.has(state.kind)) {
+    const mood: BotMood = state.kind === "sending" ? "send" : state.kind === "applying" ? "work" : "rest";
+    const blink = state.kind === "applying" ? Math.ceil(state.filled / 2) : 0;
+    return { id: "bot", node: <BotFace size={20} mood={mood} blink={blink} /> };
+  }
+  if (state.kind === "applied") return { id: "check", node: drawCheck ? <CheckDraw size={20} /> : icon(state) };
+  return { id: state.kind, node: icon(state) };
+}
+
+/** Eases the capsule from the width it had to the width its new words need. */
+function useGlide(node: React.RefObject<HTMLDivElement | null>, key: string, on: boolean) {
+  const last = useRef<number | null>(null);
+  const growing = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const element = node.current;
+    if (!on || !element) return;
+    const running = growing.current?.playState === "running";
+    const from = running ? element.getBoundingClientRect().width : last.current;
+    growing.current?.cancel();
+    const to = element.offsetWidth;
+    last.current = to;
+    if (from === null || Math.abs(from - to) < 1 || reduced()) return;
+    growing.current = element.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: GROW_MS, easing: EASE_OUT });
+  }, [node, key, on]);
+}
+
 /**
  * The job page's one button, from the app's (apps/native/src/ui/ApplyButton.tsx):
  * it changes state instead of adding buttons. Pink only when the next move is
@@ -94,22 +148,45 @@ const BotGlyph = ({ size }: { size?: number }) => <BotMark size={size} />;
  * Check first and Apply myself. Plain Apply opens the employer's site; it
  * once said so in its words, now just "Apply" (owner, 2026-12-05).
  */
-export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy, size = "large", pending = false }: ApplyButtonProps) {
+export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCheckFirst, describedBy, size = "large", pending = false, animated = false }: ApplyButtonProps) {
+  const moving = animated && size === "small";
   const pink = isPink(state);
   const label = words(state);
   const share = filledShare(state);
   const live = state.kind === "apply" ? pink && Boolean(onPress) : Boolean(onPress);
   const caret = state.kind === "applyForMe" && onApplyMyself;
-  return <div className={styles.row} data-size={size} data-pending={pending || undefined} aria-busy={pending || undefined}>
-    {hasSave(state) && onSave && <Button size={size} icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
-      aria-label={saved ? "Saved. Remove from saved jobs" : "Save job"} onClick={onSave}>{saved ? "Saved" : "Save"}</Button>}
-    <div className={styles.capsule} data-pink={pink || undefined} data-quiet={state.kind === "apply" && !pink || undefined}
-      style={share === null ? undefined : { "--_fill": share } as CSSProperties}>
-      {share !== null && <span className={styles.fill} aria-hidden />}
-      <button type="button" className={styles.main} disabled={!live} aria-describedby={describedBy} onClick={live ? onPress : undefined}>
-        {icon(state)}
-        <span className={styles.label}>{label}</span>
+  const capsule = useRef<HTMLDivElement>(null);
+  const anchored = moving && ANCHORED.has(state.kind);
+  const said = movingWords(state);
+  useGlide(capsule, anchored ? "working" : said.id, moving);
+  // A job applied before this page opened shows a still check; one that
+  // lands while it's open draws its check.
+  const arrived = useRef(state.kind);
+  const counted = useRef({ filled: 0, of: 0 });
+  if (state.kind === "applying") counted.current = { filled: state.filled, of: state.of };
+  const save = onSave && <Button size={size} icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
+    aria-label={saved ? "Saved. Remove from saved jobs" : "Save job"} onClick={onSave}>{saved ? "Saved" : "Save"}</Button>;
+  const shown = moving ? movingIcon(state, arrived.current !== "applied") : null;
+  return <div className={styles.row} data-size={size} data-moving={moving || undefined} data-pending={pending || undefined} aria-busy={pending || undefined}>
+    {moving
+      ? save && <span className={styles.saveSlot} data-out={!hasSave(state) || undefined} inert={!hasSave(state)}><span className={styles.saveClip}>{save}</span></span>
+      : hasSave(state) && save}
+    <div ref={capsule} className={styles.capsule} data-pink={pink || undefined} data-quiet={state.kind === "apply" && !pink || undefined}
+      data-anchored={anchored || undefined} style={share === null ? undefined : { "--_fill": share } as CSSProperties}>
+      {/* Moving, the fill stays mounted on gray so it can fade out as a
+          send lands; never under pink, where it would only be in the way. */}
+      {moving ? !pink && <span className={styles.fill} data-on={share !== null || undefined} aria-hidden />
+        : share !== null && <span className={styles.fill} aria-hidden />}
+      <button type="button" className={styles.main} disabled={!live} aria-describedby={describedBy} onClick={live ? onPress : undefined}
+        aria-label={moving && said.spoken !== said.drawn ? said.spoken : undefined}>
+        {shown ? <Swap id={shown.id}>{shown.node && <span className={styles.icon}>{shown.node}</span>}</Swap> : icon(state)}
+        {moving ? <Swap id={said.id}><span className={styles.label}>{said.drawn}</span></Swap>
+          : <span className={styles.label}>{label}</span>}
       </button>
+      {moving && (state.kind === "applying" || state.kind === "sending") && counted.current.of > 0
+        && <span className={styles.count} data-out={state.kind === "sending" || undefined} aria-hidden>
+          <Roll value={counted.current.filled} /> of {counted.current.of}
+        </span>}
       {caret && <>
         <span className={styles.divider} aria-hidden />
         <Menu align="end" label="Ways to apply" trigger={<button type="button" className={styles.caret} aria-label="More ways to apply">

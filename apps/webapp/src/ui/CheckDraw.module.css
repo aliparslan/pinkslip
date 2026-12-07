@@ -1,0 +1,25 @@
+.check {
+  flex: none;
+  color: var(--ui-good);
+}
+
+.check path {
+  animation: draw 360ms cubic-bezier(0.23, 1, 0.32, 1) 80ms both;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check path {
+    animation: none;
+  }
+}

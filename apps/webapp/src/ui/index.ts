@@ -4,7 +4,10 @@
  * tokens. Add a missing part here instead of a one-off in a screen.
  */
 export { ApplyButton, type ApplyButtonProps, type ApplyState } from "./ApplyButton";
-export { BotMark } from "./BotMark";
+export { BotFace, BotMark, type BotMood } from "./BotMark";
+export { CheckDraw } from "./CheckDraw";
+export { Roll } from "./Roll";
+export { Swap } from "./Swap";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { CompanyLogo, type CompanyLogoSize } from "./CompanyLogo";
 export { DateField, type DateFieldProps } from "./DateField";

@@ -2,12 +2,17 @@
 declare const styles: {
   readonly "capsule": string;
   readonly "caret": string;
+  readonly "count": string;
+  readonly "count-in": string;
   readonly "divider": string;
   readonly "fill": string;
   readonly "good": string;
+  readonly "icon": string;
   readonly "label": string;
   readonly "main": string;
   readonly "row": string;
+  readonly "saveClip": string;
+  readonly "saveSlot": string;
 };
 
 export default styles;

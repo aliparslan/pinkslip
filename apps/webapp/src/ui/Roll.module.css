@@ -1,0 +1,27 @@
+.roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+.digit {
+  display: inline-block;
+  overflow: hidden;
+  height: 1lh;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--_d, 0) * -1lh));
+  transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.column > span {
+  height: 1lh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    transition: none;
+  }
+}

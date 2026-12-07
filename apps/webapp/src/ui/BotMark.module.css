@@ -1,0 +1,49 @@
+/* BotFace: the eyes look and blink, the antenna's tip swells as it sends. */
+.eyes,
+.tip {
+  transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.eyes[data-mood="work"] {
+  transform: translateX(14px);
+}
+
+.eyes[data-mood="send"] {
+  transform: translateY(-14px);
+}
+
+.eye,
+.tip {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.eye {
+  animation: blink 190ms ease-in-out;
+}
+
+.tip[data-mood="send"] {
+  transform: scale(1.35);
+}
+
+@keyframes blink {
+  50% {
+    transform: scaleY(0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyes,
+  .tip {
+    transition: none;
+  }
+
+  .eyes[data-mood],
+  .tip[data-mood] {
+    transform: none;
+  }
+
+  .eye {
+    animation: none;
+  }
+}
