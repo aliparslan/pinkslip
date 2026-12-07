@@ -144,8 +144,8 @@ export function isEmployer(employer: string, company: Pick<VetCompany, "name" | 
  * The rules (owner, 2026-12-07: "err on too much data, then prune"). A guess
  * that's only wrong bounces, and the first bounce takes it off for everyone,
  * so those list. A guess likely to reach a different person never bounces,
- * so those stay held: a first-name or common-surname address at a large
- * company. At a small company (at most one recruiter found) the team is who
+ * so those stay held: a common first-name or common-surname address at a
+ * large company. At a small company (at most one recruiter found) the team is who
  * to write to, so founders and engineering leads list there. The profile's
  * own result has the last word on the employer.
  */
@@ -166,9 +166,13 @@ export function vetCandidate(candidate: VetCandidate, company: VetCompany, check
   const cleaned = cleanPersonName(candidate.name);
   const name = cleaned ? completeNameFromSlug(cleaned, slug) : null;
   const last = name?.lasts[0] ?? "";
-  if (template === "{first}" && !company.small) return held("first-name addresses at a large company often belong to someone else");
+  const first = name?.firsts[0] ?? "";
   const common = COMMON_SURNAMES.has(last);
   const headcount = company.headcount ?? 0;
+  // A rare first name at a company under the large size is most likely theirs.
+  const firstTaken = COMMON_FIRST_NAMES.has(first) || headcount >= LARGE_HEADCOUNT
+    || company.listedNames.some((listed) => listed.toLowerCase().split(/\s+/)[0] === first);
+  if (template === "{first}" && !company.small && firstTaken) return held("first-name addresses at a large company often belong to someone else");
   if (!template.includes("{first}") && !company.small && common) return held("common last name at a large company: the address may be someone else's");
   if (!template.includes("{first}") && headcount >= HUGE_HEADCOUNT) return held("initial addresses at a company this size often belong to someone else");
   if (common && COMMON_FIRST_NAMES.has(name?.firsts[0] ?? "") && headcount >= LARGE_HEADCOUNT) return held("common name at a very large company: the address may be someone else's");
