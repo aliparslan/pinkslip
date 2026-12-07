@@ -281,3 +281,20 @@ describe("forwarded email", () => {
     expect(sqlite.query("SELECT id FROM inbound_emails").all()).toEqual([{ id: "new" }]);
   });
 });
+
+describe("mail from Workday", () => {
+  it("is still read for tracking when it isn't a verification email (2026-12-07: it crashed)", async () => {
+    const { inbox, db } = await setup();
+    const kept: string[] = [];
+    const env = { DB: db, RESUME_BUCKET: { put: async (key: string) => { kept.push(key); } } } as unknown as Env;
+    const raw = mime({
+      From: "Expedia <expedia@myworkday.com>",
+      To: "alex@gmail.com",
+      Subject: "Thank you for applying to Expedia",
+      "Message-ID": "<wd-1@myworkday>",
+      Date: "Mon, 7 Dec 2026 22:27:00 +0000",
+    }, "Thanks for applying. See your applications at https://expedia.wd108.myworkdayjobs.com/search");
+    await expect(handleInboundEmail(message(inbox.address, raw), env)).resolves.toBeUndefined();
+    expect(kept).toEqual([]);
+  });
+});

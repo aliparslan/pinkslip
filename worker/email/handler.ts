@@ -106,11 +106,14 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   if (!userId) return;
 
   const from = firstMailbox(message.headers.get("from"), message.from);
+  // The message can be read only once, and more than one check may look at it.
+  let reading: Promise<Email> | null = null;
+  const read = () => (reading ??= PostalMime.parse(message.raw));
   const subject = decodeWords(message.headers.get("subject") ?? "");
   const now = new Date().toISOString();
 
   if (isGmailForwardingConfirmation(from, subject)) {
-    const parsed = toEmailContent(await PostalMime.parse(message.raw), from);
+    const parsed = toEmailContent(await read(), from);
     await recordForwardingConfirmation(env.DB, userId, parseGmailForwardingConfirmation(parsed));
     return;
   }
@@ -119,7 +122,7 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   // The code Greenhouse emails when it wants to be sure a person applied:
   // handed to the send waiting for it, and nothing else read from the email.
   if (isGreenhouseCodeEmail(from.address, subject) && await hasSendWaitingForCode(env.DB, userId)) {
-    const parsed = toEmailContent(await PostalMime.parse(message.raw), from);
+    const parsed = toEmailContent(await read(), from);
     const code = greenhouseCode(parsed.text, parsed.subject);
     const sendId = code ? await sendForCodeEmail(env.DB, userId, parsed.subject) : null;
     logOutcome(code && sendId && await deliverSendCode(env, userId, code, sendId) ? "apply_code" : "apply_code_missing", from.address);
@@ -128,7 +131,7 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   // Workday's "verify your email": the link alone is kept, for the phone
   // setting up the account (apply/workday-verify.ts).
   if (isWorkdaySender(from.address) && env.RESUME_BUCKET) {
-    const parsed = toEmailContent(await PostalMime.parse(message.raw), from);
+    const parsed = toEmailContent(await read(), from);
     const link = workdayVerifyLink(parsed.from.address, parsed.subject, parsed.text, parsed.links);
     if (link) {
       await saveWorkdayVerifyLink(env.RESUME_BUCKET, userId, link);
@@ -138,7 +141,7 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   }
   // A bounce is never a step: it only tells the contact list an address is dead.
   if (isBounce(from, subject)) {
-    const parsed = toEmailContent(await PostalMime.parse(message.raw), from);
+    const parsed = toEmailContent(await read(), from);
     const marked = await recordBounce(env.DB, userId, `${parsed.subject}\n${parsed.text}`);
     logOutcome(marked.length > 0 ? "bounce_marked" : "bounce", from.address);
     return;
@@ -146,7 +149,7 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   const forwarded = isManualForward(subject);
   // An out-of-office from a recruiter the user wrote to isn't their reply.
   if (!forwarded && isAutoReply(message.headers, subject)
-    && await recordAutoReply(env.DB, userId, from.address, async () => toEmailContent(await PostalMime.parse(message.raw), from).text)) {
+    && await recordAutoReply(env.DB, userId, from.address, async () => toEmailContent(await read(), from).text)) {
     logOutcome("auto_reply", from.address);
     return;
   }
@@ -161,7 +164,7 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
     return;
   }
 
-  const parsed = await PostalMime.parse(message.raw);
+  const parsed = await read();
   const email = unwrapForward(toEmailContent(parsed, from));
   if (forwarded && email.from.address !== from.address) await recordRecruiterReply(env.DB, userId, email.from.address);
   const hash = await hashMessage(parsed.messageId ?? message.headers.get("message-id"), email);
