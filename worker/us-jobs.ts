@@ -1,3 +1,4 @@
+import { flattenHtml } from "../shared/html-text";
 
 const US_STATE_NAMES = [
   "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
@@ -127,7 +128,8 @@ const US_REGION = /\b(?:north america|americas?|n?amer)\b/;
 /** The posting's own "Available Locations:" line, if it has one. */
 export function availableLocations(description: string | null | undefined): string[] | null {
   if (!description) return null;
-  const text = description.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&");
+  // Lines kept: the place list ends at the line's end.
+  const text = description.split(/\n|<\/(?:p|li|div|h\d)>|<br\s*\/?>|&lt;\/(?:p|li|div|h\d)&gt;|&lt;br\s*\/?&gt;/i).map(flattenHtml).join("\n");
   const match = /available locations?(?:\s*\(s\))?\s*:\s*([^\n]{1,240})/i.exec(text);
   if (!match) return null;
   // The line ends where the posting moves on ("About the Role", a new sentence).
