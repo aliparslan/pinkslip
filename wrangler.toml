@@ -171,9 +171,10 @@ AUTO_APPLY_READBACK = "hold"
 AUTO_APPLY_JEV_REQUIRED = "on"
 # One push for a send, ever (worker/apply/sent-push.ts): "on" holds an
 # unconfirmed send's push up to ten minutes for the confirmation email when
-# forwarding is set up. Off until scored against the three cases in
-# docs/apply-for-me-desktop-polish-2026-12-06.md.
-AUTO_APPLY_ONE_PUSH = "off"
+# forwarding is set up. On since 2026-12-07 (owner); the three cases in
+# docs/apply-for-me-desktop-polish-2026-12-06.md are covered by tests, not
+# yet seen on a real send.
+AUTO_APPLY_ONE_PUSH = "on"
 # Support Pinkslip (tips; docs/support-pinkslip-2026-10-22.md): on for
 # everyone since 2026-10-24 (owner: "turn tips on"); the iPhone app shows the
 # row on US devices only. The Stripe Payment Links are public, named
