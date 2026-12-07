@@ -17,6 +17,19 @@
   view-transition-name: page;
 }
 
+/* A page with its own bar along the bottom (a job) ends at that bar: no room
+   kept for the tab bar, which steps aside below 900 as the iPhone app's
+   does. */
+.main[data-own-bar] {
+  padding-block-end: 0;
+}
+
+@media not all and (min-width: 900px) {
+  .frame[data-own-bar] .navigation {
+    display: none;
+  }
+}
+
 /* The current design's screen bar (`.screen-nav`): sticky and blurred like
    the tab bar, Back on the left, the title centered, a hairline below. It
    bleeds to the main column's edges. */

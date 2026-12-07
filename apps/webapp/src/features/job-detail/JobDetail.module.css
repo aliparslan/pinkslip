@@ -139,19 +139,28 @@
   }
 }
 
-/* Save and Apply pinned at the bottom, over the page's own colour. Below
-   900 the shell's tab bar is fixed along the bottom (Shell.module.css), so
-   the bar sticks just above it rather than under it (owner, 2026-12-05). */
+/* Save and Apply pinned at the bottom, over the page's own colour. The
+   shell's tab bar steps aside on a job (Shell.module.css, `ownBar`), so
+   this is the only bar along the bottom, clear of the home indicator. */
 .bar {
   position: sticky;
   z-index: 2;
-  bottom: calc(var(--ui-desk-size-tab-bar) + env(safe-area-inset-bottom, 0px));
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-4);
+  /* Out to the main column's edges, as the screen bar at the top is. */
+  margin-inline: calc(-1 * var(--ui-size-gutter));
+  padding: var(--ui-space-3) var(--ui-size-gutter) calc(var(--ui-space-4) + env(safe-area-inset-bottom, 0px));
   background: var(--ui-bg);
   border-block-start: 0.5px solid var(--ui-separator);
   gap: var(--ui-space-2);
+}
+
+@media (min-width: 900px) {
+  .bar {
+    margin-inline: calc(-1 * var(--ui-space-8));
+    padding-inline: var(--ui-space-8);
+  }
 }
 
 .barStatus {

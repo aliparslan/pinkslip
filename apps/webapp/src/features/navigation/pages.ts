@@ -20,6 +20,9 @@ export interface PageMetadata {
   /** Brings its own Back in its toolbar, so the shell's phone bar stays out
    * (the Tracker's application page). */
   ownBack?: boolean;
+  /** Pins its own action bar along the bottom on a phone, so the tab bar
+   * steps aside, as the iPhone app's does on a job (TabBar's HIDES_BAR). */
+  ownBar?: boolean;
 }
 
 export const pages = {
@@ -30,7 +33,7 @@ export const pages = {
   "/applications/$applicationId": { title: "Application", shell: "consumer", depth: 1, root: null, access: "personal", split: true, place: "today" },
   "/jobs": { title: "Jobs", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true },
   "/search": { title: "Search", shell: "consumer", depth: 0, root: "jobs", access: "public", split: true, rail: "search" },
-  "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },
+  "/jobs/$jobId": { title: "Job", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true, ownBar: true },
   // A company's page (owner, 2026-12-07: the app's, for a desk), public so
   // search engines can read it.
   "/companies/$slug": { title: "Company", shell: "consumer", depth: 1, root: "jobs", access: "public", split: true },

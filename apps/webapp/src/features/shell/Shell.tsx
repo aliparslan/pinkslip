@@ -85,7 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   if (page?.shell === "focus") return <><OfflineBanner />{children}</>;
 
-  return <div className={styles.frame}>
+  return <div className={styles.frame} data-own-bar={page?.ownBar || undefined}>
     <a href="#main" className={styles.skip}>Skip to content</a>
     <nav aria-label="Main navigation" className={styles.navigation}>
       <Tooltip content="Pinkslip" side="right">
@@ -147,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <FootLink to="/settings/account" label="Settings" icon={GearSix} shortcut="⌘," current={page?.rail === "settings"} />
       </ul>
     </nav>
-    <main id="main" tabIndex={-1} className={styles.main} data-split={page?.split || undefined}>
+    <main id="main" tabIndex={-1} className={styles.main} data-split={page?.split || undefined} data-own-bar={page?.ownBar || undefined}>
       {/* The screen bar is inside the transition group so it moves with its
           page; outside it, the group animated from below the old page's top
           and looked like the content being pushed down. */}
