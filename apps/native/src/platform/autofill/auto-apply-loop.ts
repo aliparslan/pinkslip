@@ -55,6 +55,9 @@ export interface SavedWorkdayAccount {
   password: string;
   /** Workday took it; until then it's the password being offered. */
   created: boolean;
+  /** An account they made themselves: no password is kept, and signing in
+   * is theirs, so Create Account isn't offered again. */
+  theirs?: boolean;
   savedAt: string;
 }
 export interface WorkdayAccounts {
@@ -148,6 +151,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let offered: SavedWorkdayAccount | null = null;
     let creating: SavedWorkdayAccount | null = null;
     let verifyAskedAt = 0;
+    /** Left to sign in by hand, with the email last seen in the box. */
+    let byHand: string | null = null;
     let accountSaid = "";
     const accountRun = async (request: Record<string, unknown>) =>
       JSON.parse(await within(browser.run(`return JSON.stringify(await (${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)}));`), 20_000)) as AccountPage;
@@ -175,6 +180,15 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         tell({ stage: "account", step: "created" });
         creating = null;
       }
+      const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, savedAt: new Date().toISOString() });
+      // Signed in by hand: an account of their own, remembered so the next
+      // application here goes straight to Sign In.
+      if (byHand !== null && at.page !== "signIn" && at.page !== "create") {
+        const email = byHand;
+        byHand = null;
+        const kept = await accounts.get(tenant);
+        if (email && !kept?.created && !kept?.theirs) { await theirs(email); tell({ stage: "account", step: "theirs" }); }
+      }
       if (at.page === "none") { accountSaid = ""; return false; }
       if (at.page === "verify") return verify(expected);
       const saved = await accounts.get(tenant);
@@ -191,10 +205,14 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
           tell({ stage: "account", step: "sign_in" });
           return true;
         }
-        if (toCreateTried) {
+        if (saved?.theirs || toCreateTried) {
           // An account of their own here: the email is filled, the password is theirs.
-          const email = await accounts.email();
-          if (email && !accountSteps.filled && !at.email && isCurrent(expected)) { accountSteps.filled = true; await accountRun({ do: "fill", email, password: "" }); }
+          const email = saved?.email || await accounts.email();
+          if (email && !accountSteps.filled && !at.email && isCurrent(expected)) {
+            accountSteps.filled = true;
+            at = await accountRun({ do: "fill", email, password: "" });
+          }
+          byHand = at.email || email || "";
           await say("Sign in to start filling");
           return true;
         }
@@ -203,15 +221,21 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         if (!isCurrent(expected) || at.page !== "create") return true;
       }
 
-      // Create Account.
-      if (saved?.created) {
+      // Create Account. Seen once, a later Sign In is theirs to choose.
+      toCreateTried = true;
+      if (saved?.created || saved?.theirs) {
         await accountRun({ do: "toSignIn" });
         return true;
       }
       if (at.error) {
         creating = null;
         toCreateTried = true;
-        await say(/already|exist|in use|registered/i.test(at.error) ? "You have an account here. Sign in." : "Check the page, then Create Account");
+        if (!/already|exist|in use|registered/i.test(at.error)) { await say("Check the page, then Create Account"); return true; }
+        // Workday already knows this email: theirs from now on, and on to Sign In.
+        if (offered) await theirs(offered.email);
+        tell({ stage: "account", step: "exists" });
+        await say("You have an account here. Sign in.");
+        await accountRun({ do: "toSignIn" });
         return true;
       }
       if (!accountSteps.filled) {

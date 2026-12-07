@@ -1,0 +1,137 @@
+import { describe, expect, test } from "bun:test";
+import { createApiClient } from "../packages/core/src/api";
+import type { ApplyPlan, FormControl } from "../shared/application-form";
+import { runAutoApply, type ApplicationBrowserSession, type SavedWorkdayAccount, type WorkdayAccounts } from "../apps/native/src/platform/autofill/auto-apply-loop";
+import { READ_DROPDOWNS_BODY, READ_WORKDAY_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "../apps/native/src/platform/autofill/scripts.generated";
+
+const URL_ = "https://acme.wd5.myworkdayjobs.com/site/job/place/title/apply/applyManually";
+const HOST = "acme.wd5.myworkdayjobs.com";
+const field: FormControl = { ref: "p1", kind: "text", label: "First Name", required: true, options: [], searchable: false, value: null };
+const plan: ApplyPlan = { steps: [], needs: [], inferred: [] };
+
+async function until(condition: () => boolean) {
+  const deadline = Date.now() + 8_000;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error("Account flow did not reach the expected state");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
+type Page = "create" | "signIn" | "none";
+function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean } = {}) {
+  let page: Page = start;
+  let agreed = false;
+  let email = "";
+  let error = "";
+  const requests: Array<Record<string, unknown>> = [];
+  const statuses: string[] = [];
+  let events: Parameters<ApplicationBrowserSession["open"]>[1];
+  const look = (pressed = false) => JSON.stringify({ page, agreed, email, error, pressed });
+  const browser: ApplicationBrowserSession = {
+    open: async (_url, handlers) => { events = handlers; return () => undefined; },
+    setStatus: async (status) => { statuses.push(status); },
+    run: async (body) => {
+      if (body === READ_WORKDAY_FORM_BODY) return JSON.stringify({ submitted: false, controls: page === "none" ? [field] : [], step: "current step 2 of 5" });
+      if (body === READ_DROPDOWNS_BODY) return "";
+      if (!body.includes(WORKDAY_ACCOUNT_FUNCTION)) return JSON.stringify({ outcomes: {} });
+      const request = JSON.parse(body.slice(body.lastIndexOf(")(") + 2, body.lastIndexOf("));"))) as Record<string, unknown>;
+      requests.push(request);
+      switch (request.do) {
+        case "fill": email = String(request.email); return look();
+        case "toCreate": page = "create"; error = ""; return look(true);
+        case "toSignIn": page = "signIn"; error = ""; return look(true);
+        case "create":
+          if (!agreed) return look();
+          if (options.exists) error = "An account already exists for this email address.";
+          else page = "none";
+          return look(true);
+        case "signIn": page = "none"; return look(true);
+        default: return look();
+      }
+    },
+  };
+  const accounts: WorkdayAccounts = {
+    email: async () => "avery@example.com",
+    newPassword: () => "Made-Password-1",
+    get: async (host) => store.get(host) ?? null,
+    save: async (host, account) => { store.set(host, account); },
+  };
+  const api = createApiClient({ baseUrl: "https://pinkslip.test/api/v2", fetch: (async () => Response.json(plan)) as unknown as typeof fetch });
+  const result = runAutoApply(api, browser, { jobId: "job-1", url: URL_, autoSubmit: false, workdayPages: true, workdayAccount: accounts }, async () => null);
+  return {
+    result, requests, statuses,
+    load: () => events.onLoaded(URL_),
+    close: () => events.onFinished(),
+    tick: () => { agreed = true; },
+    signInByHand: () => { page = "none"; },
+    goToSignIn: () => { page = "signIn"; },
+    get page() { return page; },
+  };
+}
+
+describe("hands-free Workday accounts", () => {
+  test("makes the account once the person agrees, the password kept first", async () => {
+    const store = new Map<string, SavedWorkdayAccount>();
+    const flow = site("signIn", store);
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
+      expect(store.get(HOST)).toMatchObject({ email: "avery@example.com", password: "Made-Password-1", created: false });
+      expect(flow.requests.some((request) => request.do === "create")).toBe(false);
+      flow.tick();
+      await until(() => store.get(HOST)?.created === true);
+      expect(flow.requests.filter((request) => request.do === "create")).toHaveLength(1);
+    } finally { flow.close(); }
+    await flow.result;
+
+    // The next application here signs in with it.
+    const again = site("signIn", store);
+    try {
+      again.load();
+      await until(() => again.requests.some((request) => request.do === "signIn"));
+      expect(again.requests).toContainEqual({ do: "fill", email: "avery@example.com", password: "Made-Password-1" });
+      expect(again.requests.some((request) => request.do === "toCreate")).toBe(false);
+    } finally { again.close(); }
+    await again.result;
+  }, 20_000);
+
+  test("an email Workday already knows is theirs from then on", async () => {
+    const store = new Map<string, SavedWorkdayAccount>();
+    const flow = site("create", store, { exists: true });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
+      flow.tick();
+      await until(() => store.get(HOST)?.theirs === true);
+      expect(store.get(HOST)?.password).toBe("");
+      await until(() => flow.page === "signIn");
+    } finally { flow.close(); }
+    await flow.result;
+
+    const again = site("signIn", store);
+    try {
+      again.load();
+      await until(() => again.statuses.includes("Sign in to start filling"));
+      await new Promise((resolve) => setTimeout(resolve, 2_300));
+      expect(again.requests.some((request) => request.do === "toCreate" || request.do === "signIn")).toBe(false);
+      expect(again.requests).toContainEqual({ do: "fill", email: "avery@example.com", password: "" });
+    } finally { again.close(); }
+    await again.result;
+  }, 20_000);
+
+  test("going to Sign In by hand is respected, and remembered as their own account", async () => {
+    const store = new Map<string, SavedWorkdayAccount>();
+    const flow = site("create", store);
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
+      flow.goToSignIn();
+      await until(() => flow.statuses.includes("Sign in to start filling"));
+      expect(flow.page).toBe("signIn");
+      flow.signInByHand();
+      await until(() => store.get(HOST)?.theirs === true);
+      expect(store.get(HOST)).toMatchObject({ email: "avery@example.com", password: "", created: false });
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
+});
