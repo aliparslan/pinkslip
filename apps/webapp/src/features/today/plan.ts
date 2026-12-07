@@ -1,7 +1,9 @@
 import { planFromToday, sinceLastLook, type TodayItem, type TodayPlan } from "@pinkslip/core/today-plan";
 import { useToday } from "@pinkslip/data";
 import type { TodayResponse } from "@pinkslip/core/api";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { REQUEST_HINTS_KEY, TODAY_LOOK_COOKIE, type RequestHints } from "../../platform/request-hints";
 import { useSessionAccess } from "../jobs/useJobActions";
 
 /** What the website can open from a row. Inbound email asks, people threads
@@ -39,8 +41,14 @@ function readLastLook(): number | null {
   }
 }
 
+const subscribeNever = () => () => {};
+
 export function useLastLook(): number | null {
-  const [lastLook, setLastLook] = useState<number | null>(null);
+  // The page the server drew used the look its cookie carried; the browser's
+  // first render does too, so the two agree. Later visits read it here.
+  const hinted = useQueryClient().getQueryData<RequestHints>(REQUEST_HINTS_KEY)?.todayLook ?? null;
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const [lastLook, setLastLook] = useState<number | null>(() => (hydrated ? readLastLook() : hinted));
   // Read once per visit: a development double-mount would otherwise read
   // what its own first cleanup wrote.
   const visit = useRef<{ look: number | null } | null>(null);
@@ -48,7 +56,9 @@ export function useLastLook(): number | null {
     visit.current ??= { look: readLastLook() };
     setLastLook(visit.current.look);
     const write = () => {
-      try { window.localStorage.setItem(LAST_LOOK, String(Date.now())); } catch {}
+      const now = String(Date.now());
+      try { window.localStorage.setItem(LAST_LOOK, now); } catch {}
+      document.cookie = `${TODAY_LOOK_COOKIE}=${now}; Path=/; Max-Age=31536000; SameSite=Lax`;
     };
     window.addEventListener("pagehide", write);
     return () => { window.removeEventListener("pagehide", write); write(); };

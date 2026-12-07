@@ -1,10 +1,15 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./CompanyLogo.module.css";
 
-/** The app's sizes: a job row's 40, a page's 48, a card's 32, a stack's 28. */
-export type CompanyLogoSize = "row" | "page" | "card" | "stack";
+/** Host → whether its logo is a full square. */
+export type LogoShapes = Readonly<Record<string, boolean>>;
 
-function hostname(domain: string | null | undefined): string | null {
+/** The shapes the server looked up for the page it drew
+ * (platform/logo-shapes.ts), so the server and the browser's first render
+ * draw each logo at its shape. */
+export const LogoShapesContext = createContext<LogoShapes>({});
+
+export function logoHost(domain: string | null | undefined): string | null {
   if (!domain) return null;
   try {
     return new URL(domain).hostname;
@@ -12,6 +17,9 @@ function hostname(domain: string | null | undefined): string | null {
     return domain.replace(/^https?:\/\//, "").split("/")[0] || null;
   }
 }
+
+/** The app's sizes: a job row's 40, a page's 48, a card's 32, a stack's 28. */
+export type CompanyLogoSize = "row" | "page" | "card" | "stack";
 
 /** What the API said about each logo: true for a full square. */
 const known = new Map<string, boolean>();
@@ -54,13 +62,19 @@ const subscribeNever = () => () => {};
  * asks (apps/native/src/ui/CompanyLogo.tsx): the API's `/logo/shape` looks,
  * the browser keeps the answer. Inset until it knows. */
 function useFills(host: string | null): boolean {
-  // While the page hydrates, inset, as the server drew it (it can't know
-  // the shape), so the two agree; after that, what this browser already
-  // knows applies from the first render, so later lists don't flash.
+  // The shapes the server looked up for the page it drew apply from the
+  // first frame on both sides. Otherwise, while the page hydrates, inset, as
+  // the server drew it, so the two agree; after that, what this browser
+  // already knows applies from the first render, so later lists don't flash.
+  const drawn = useContext(LogoShapesContext)[host ?? ""];
   const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
-  const [fills, setFills] = useState(() => (hydrated && host ? known.get(host) ?? false : false));
+  const [fills, setFills] = useState(() => (host ? drawn ?? (hydrated ? known.get(host) : undefined) ?? false : false));
   useEffect(() => {
     if (!host) return setFills(false);
+    if (drawn !== undefined) {
+      known.set(host, drawn);
+      return setFills(drawn);
+    }
     const answer = remembered(host);
     if (answer) setFills(answer.fills);
     if (answer?.fresh) return;
@@ -70,7 +84,7 @@ function useFills(host: string | null): boolean {
       if (live && fresh !== undefined) setFills(fresh);
     });
     return () => { live = false; };
-  }, [host]);
+  }, [host, drawn]);
   return fills;
 }
 
@@ -81,7 +95,7 @@ function useFills(host: string | null): boolean {
  * The corner is a quarter of the size. Decorative: the company's name is
  * always written beside it. A parent can set `--_logo` for another size. */
 export function CompanyLogo({ name, domain, size = "row" }: { name: string; domain?: string | null; size?: CompanyLogoSize }) {
-  const host = hostname(domain);
+  const host = logoHost(domain)?.toLowerCase() ?? null;
   const [failedHost, setFailedHost] = useState<string | null>(null);
   const fills = useFills(host);
   const src = host && failedHost !== host ? `/api/v2/logo?domain=${encodeURIComponent(host)}` : null;

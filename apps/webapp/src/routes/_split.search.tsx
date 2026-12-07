@@ -5,7 +5,7 @@ import { validatePageSearch } from "../features/search/page-search";
 import { SelectJob } from "../features/split/SelectJob";
 
 export const Route = createFileRoute("/_split/search")({
-  ssr: false,
+  ssr: true,
   staticData: { page: pages["/search"] },
   validateSearch: validatePageSearch,
   head: () => publicHead({

@@ -3,7 +3,7 @@ import { pages, pageHead } from "../features/navigation/pages";
 import { SelectToday } from "../features/today/SelectToday";
 
 export const Route = createFileRoute("/_split/today")({
-  ssr: false,
+  ssr: true,
   staticData: { page: pages["/today"] },
   head: () => pageHead(pages["/today"]),
   component: SelectToday,

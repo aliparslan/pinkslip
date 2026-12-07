@@ -13,6 +13,9 @@ import { Commands } from "../features/commands/Commands";
 import { ErrorEffects } from "../features/errors/ErrorEffects";
 import { chromeColor, ThemeEffects } from "../features/theme/theme";
 import { ToastProvider, TooltipProvider } from "../kit";
+import { LogoShapesContext, type LogoShapes } from "../ui/CompanyLogo";
+import { LOGO_SHAPES_KEY } from "../platform/logo-shapes";
+import { useQueryClient } from "@tanstack/react-query";
 import type { RouterContext } from "../platform/router-context";
 import themeCss from "@pinkslip/tokens/tokens.css?url";
 import fontsCss from "@pinkslip/tokens/fonts.css?url";
@@ -61,7 +64,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   errorComponent: RouteErrorPage,
 });
 
+const NO_SHAPES: LogoShapes = {};
+
 function Root() {
+  // The logo shapes the page's loaders looked up on the server, handed over
+  // with the page; later pages' logos settle in the browser.
+  const shapes = useQueryClient().getQueryData<LogoShapes>(LOGO_SHAPES_KEY) ?? NO_SHAPES;
   return <html lang="en" suppressHydrationWarning>
     <head>
       <script src="/theme.js" />
@@ -76,7 +84,7 @@ function Root() {
       <meta name="apple-itunes-app" content="app-id=6775630865" />
     </head>
     <body>
-      <TooltipProvider><ToastProvider><ErrorEffects /><NavigationEffects /><ThemeEffects /><SessionEffects /><PushEffects /><Shell><SessionGate><Outlet /></SessionGate></Shell><ApplicationReturnPrompt /><Commands /></ToastProvider></TooltipProvider>
+      <LogoShapesContext.Provider value={shapes}><TooltipProvider><ToastProvider><ErrorEffects /><NavigationEffects /><ThemeEffects /><SessionEffects /><PushEffects /><Shell><SessionGate><Outlet /></SessionGate></Shell><ApplicationReturnPrompt /><Commands /></ToastProvider></TooltipProvider></LogoShapesContext.Provider>
       <Scripts />
     </body>
   </html>;

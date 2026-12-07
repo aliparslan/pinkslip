@@ -84,9 +84,11 @@ export function useRemoveApplication() {
 
 /** Today in one request: Needs you, What changed and Coming up, with the
  * app icon's badge (GET /today). */
+export const todayQueryOptions = (api: ApiClient) =>
+  queryOptions({ queryKey: queryKeys.personal.today(), queryFn: () => api.today.get() });
+
 export function useToday(enabled = true) {
-  const api = useApi();
-  return useQuery({ queryKey: queryKeys.personal.today(), queryFn: () => api.today.get(), enabled });
+  return useQuery({ ...todayQueryOptions(useApi()), enabled });
 }
 
 /** Opening Today marks it seen on every device. */

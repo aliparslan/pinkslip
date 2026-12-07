@@ -1,3 +1,4 @@
+import { drawLogoShapes } from "../platform/logo-shapes";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { jobQueryOptions, publicJobQueryOptions, queryKeys, type Session } from "@pinkslip/data";
 import { JobDetail } from "../features/job-detail/JobDetail";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/_split/jobs/$jobId")({
       personal ? context.queryClient.fetchQuery(jobQueryOptions(context.api, params.jobId)).catch(() => null) : null,
     ]);
     if (!job && !own) throw notFound();
+    await drawLogoShapes(context.queryClient, context.api, [own?.company_domain ?? job?.company_domain]);
     return job;
   },
   head: ({ loaderData, params }) => {
