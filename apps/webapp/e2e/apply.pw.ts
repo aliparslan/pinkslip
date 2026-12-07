@@ -273,7 +273,7 @@ test("with no resume for sends, Apply for me says so and opens Resume", async ({
   await page.goto(`/jobs/${smokeJob.id}`);
   await page.getByRole("button", { name: "Apply for me", exact: true }).click();
   await expect(page.getByText("Add your resume to send applications")).toBeVisible();
-  await expect(page).toHaveURL(/\/you\/resume/);
+  await expect(page).toHaveURL(/\/profile\/resume/);
   expect(writes.some((write) => write.path === "/apply/sends")).toBe(false);
 });
 
@@ -441,6 +441,11 @@ test("for an admin, several sends share the pill: a ring each, a tray, a stop th
   await expect(tray.getByRole("button", { name: "Acme Corporation, 4 of 9 filled. Open the job." })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveAttribute("aria-expanded", "false");
+  // Reached by keyboard, the focus ring is the pill's own outline, not a box inside it.
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toBeFocused();
+  await expect(page.locator("[data-several]")).toHaveCSS("outline-style", "solid");
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveCSS("outline-style", "none");
 
   // On the running job's own page it stays: it's the overview.
   await page.goto("/jobs/job-one");
