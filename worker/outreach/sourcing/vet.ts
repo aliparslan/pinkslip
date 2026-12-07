@@ -108,6 +108,10 @@ const COMMON_FIRST_NAMES = new Set([
   "maria", "catherine", "heather", "olivia", "julie", "victoria", "lauren", "kelly", "christina", "andrea", "hannah",
   "megan", "ana", "julia", "grace", "danielle", "charlotte", "natalie", "diana", "brittany", "kayla", "alexis",
   "katie", "kate", "sophia", "madison", "wei", "jing", "min", "priya", "amit",
+  // Short forms: the plain address went to the first of many.
+  "sam", "nick", "tom", "ben", "joe", "will", "jake", "josh", "tony", "steve", "jim", "bob", "rob", "bill", "dave",
+  "jeff", "greg", "nate", "zach", "max", "drew", "erin", "jess", "jenny", "beth", "liz", "meg", "kim", "sara",
+  "ann", "anne", "jamie", "jordan", "taylor", "morgan", "casey", "amber", "tiffany", "crystal",
 ]);
 
 /** Places outside the US a profile names, for locations the US reader can't

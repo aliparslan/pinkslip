@@ -80,6 +80,8 @@ describe("vetting a sourced recruiter", () => {
     expect(reason(vetCandidate(person(), { ...zephyr, template: "{first}", headcount: 30_000 }))).toBe("first-name addresses at a large company often belong to someone else");
     expect(reason(vetCandidate(person(), { ...zephyr, template: "{first}", listedNames: ["Dana Reyes"] }))).toBe("first-name addresses at a large company often belong to someone else");
     expect(vetCandidate(person(), { ...zephyr, template: "{first}", headcount: 4_000 }).verdict).toBe("check");
+    const sam = person({ name: "Sam Okafor", profile_url: "https://www.linkedin.com/in/samokafor", email_guess: "sam@zephyr.example" });
+    expect(reason(vetCandidate(sam, { ...zephyr, template: "{first}", headcount: 4_000 }))).toBe("first-name addresses at a large company often belong to someone else");
     expect(reason(vetCandidate(person({ name: "Dana Lee", profile_url: "https://www.linkedin.com/in/danalee" }), { ...zephyr, template: "{f}{last}" })))
       .toBe("common last name at a large company: the address may be someone else's");
     const garcia = person({ name: "Sarah Garcia", profile_url: "https://www.linkedin.com/in/sarahgarcia", email_guess: "sarah.garcia@zephyr.example" });
