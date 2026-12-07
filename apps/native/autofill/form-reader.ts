@@ -582,6 +582,12 @@ export function submittedPage(): boolean {
   // words or "Your application was successfully submitted" (owner,
   // 2026-11-04: Ashby never registered as applied, Greenhouse did).
   if (document.querySelector(".ashby-application-form-success-container")) return true;
+  // Workday goes back to its job list with the application's id in the
+  // address and the title "Congratulations", under a pop-up offering an
+  // account, whose boxes would otherwise read as a form still open
+  // (Adobe, 2026-12-07).
+  if (/\.myworkdayjobs\.com$/.test(location.hostname)
+    && (/[?&]Job_Application_ID=/i.test(location.search) || /^congratulations\b/i.test(document.title.trim()))) return true;
   if (document.querySelector("input:not([type=hidden]), textarea, select")) return false;
   return /\/(confirmation|thanks|thank-you|success)\b/i.test(location.pathname)
     || /(thank you|thanks) for (applying|your application|submitting)|application (was |has been )?(successfully )?(submitted|received)|we('ve| have) received your application/i
