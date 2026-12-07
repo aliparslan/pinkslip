@@ -115,5 +115,5 @@ export interface ApplyPlan {
   /** Workday sections with fewer entries than the resume has jobs or
    * degrees: the phone presses Add Another until each shows its count,
    * then reads and plans the page again. */
-  entries?: Array<{ section: "Work Experience" | "Education"; count: number }>;
+  entries?: Array<{ section: "Work Experience" | "Education" | "Websites"; count: number }>;
 }

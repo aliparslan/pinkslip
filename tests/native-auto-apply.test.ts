@@ -3,7 +3,7 @@ import { createApiClient } from "../packages/core/src/api";
 import type { ApplyPlan, FormControl } from "../shared/application-form";
 import { runAutoApply, type ApplicationBrowserSession, type FillProgress } from "../apps/native/src/platform/autofill/auto-apply-loop";
 import { READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
-import { assistedStartUrl } from "../apps/native/src/platform/autofill/workday";
+import { assistedStartUrl, makePassword, workdayHost } from "../apps/native/src/platform/autofill/workday";
 
 const email = (): FormControl => ({ ref: "email", kind: "email", label: "Email", required: true, options: [], searchable: false, value: null });
 const plan: ApplyPlan = { steps: [{ ref: "email", kind: "email", value: "avery@example.com" }], needs: [], inferred: [] };
@@ -104,6 +104,20 @@ describe("native application session", () => {
     } finally { flow.close(); }
     await flow.result;
   });
+
+  test("knows a Workday page by its new fields when the progress bar says nothing (CrowdStrike, 2026-12-07)", async () => {
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "Save and Continue" });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready for the next page"));
+      expect(flow.progress.filter((update) => update.phase === "form").at(-1)).toMatchObject({ next: true });
+      flow.setControls([{ ...email(), ref: "p9" }]);
+      await until(() => flow.plans === 2);
+      flow.showStep("Review · last");
+      await until(() => flow.statuses.includes("Ready to submit"));
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
 
   test("leaves a sign-in provider's page alone", async () => {
     const flow = harness({ url: WORKDAY, workdayPages: true });
@@ -308,6 +322,28 @@ describe("native application session", () => {
       expect(flow.submits).toBe(0);
     } finally { flow.close(); }
     expect(await flow.result).toBe("submitted");
+  });
+});
+
+describe("a Workday account Pinkslip makes", () => {
+  const random = () => crypto.getRandomValues(new Uint8Array(96));
+  test("has the password every Workday site asks for", () => {
+    for (let run = 0; run < 500; run += 1) {
+      const password = makePassword(random());
+      expect(password).toHaveLength(20);
+      expect(password).toMatch(/[A-Z]/);
+      expect(password).toMatch(/[a-z]/);
+      expect(password).toMatch(/[0-9]/);
+      expect(password).toMatch(/[^A-Za-z0-9]/);
+    }
+    expect(makePassword(random())).not.toBe(makePassword(random()));
+  });
+  test("refuses to make one from too little randomness", () => {
+    expect(() => makePassword(new Uint8Array(4))).toThrow();
+  });
+  test("is one per Workday site", () => {
+    expect(workdayHost("https://CrowdStrike.wd5.myworkdayjobs.com/crowdstrikecareers/job/x/apply")).toBe("crowdstrike.wd5.myworkdayjobs.com");
+    expect(workdayHost("https://evil.test/?u=https://a.wd5.myworkdayjobs.com/")).toBeNull();
   });
 });
 

@@ -1,0 +1,110 @@
+/**
+ * Workday's Create Account and Sign In pages. Runs inside the employer's page,
+ * so it stays self-contained: no imports and no references outside the
+ * function. The "I agree" box is never ticked here: that tap is the person's.
+ */
+
+export type AccountRequest =
+  | { do: "look" }
+  /** Email, password and (on Create Account) the password again. */
+  | { do: "fill"; email: string; password: string }
+  /** Create Account, pressed only once the person has agreed. */
+  | { do: "create" }
+  | { do: "signIn" }
+  /** From Sign In to Create Account, and back. */
+  | { do: "toCreate" }
+  | { do: "toSignIn" };
+
+export interface AccountPage {
+  /** `verify`: Workday asks the person to confirm their email first. */
+  page: "create" | "signIn" | "verify" | "none";
+  agreed: boolean;
+  /** The email box already holds this (lowercased). */
+  email: string;
+  /** What Workday said went wrong, when it did. */
+  error: string;
+  pressed: boolean;
+}
+
+export async function workdayAccount(request: AccountRequest): Promise<AccountPage> {
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const byId = (id: string) => document.querySelector<HTMLElement>(`[data-automation-id='${id}']`);
+  const shown = (element: Element | null): element is HTMLElement =>
+    element instanceof HTMLElement && (element.offsetParent !== null || element.getClientRects().length > 0);
+
+  const page = (): AccountPage["page"] => {
+    if (shown(byId("createAccountSubmitButton")) || shown(byId("verifyPassword"))) return "create";
+    if (shown(byId("signInSubmitButton"))) return "signIn";
+    const text = (document.querySelector("main") ?? document.body).innerText.slice(0, 4000);
+    if (/verif(y|ication)|activat|confirm/i.test(text) && /e-?mail/i.test(text) && !document.querySelector("form input:not([type=hidden])")) return "verify";
+    return "none";
+  };
+  const agreed = () => {
+    const box = byId("createAccountCheckbox");
+    if (!box) return false;
+    return box instanceof HTMLInputElement ? box.checked : box.getAttribute("aria-checked") === "true";
+  };
+  const error = () => [...document.querySelectorAll<HTMLElement>("[data-automation-id='errorMessage'], [data-automation-id*='error' i][role='alert'], [role='alert']")]
+    .filter(shown).map((element) => element.innerText.trim()).filter(Boolean).join(" ").slice(0, 300);
+  const look = (pressed = false): AccountPage => ({
+    page: page(),
+    agreed: agreed(),
+    email: ((byId("email") as HTMLInputElement | null)?.value ?? "").trim().toLowerCase(),
+    error: error(),
+    pressed,
+  });
+
+  // React tracks the native setter, so set through it and announce the change.
+  const setValue = (input: HTMLInputElement, value: string) => {
+    input.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    input.dispatchEvent(new FocusEvent("blur"));
+  };
+  // Workday lays a click catcher over its buttons; the press goes to it when
+  // there is one.
+  const press = async (id: string) => {
+    const button = byId(id);
+    if (!shown(button)) return false;
+    const label = (button.getAttribute("aria-label") ?? button.textContent ?? "").trim();
+    const catcher = [...(button.parentElement?.querySelectorAll<HTMLElement>("[data-automation-id='click_filter']") ?? [])]
+      .find((element) => shown(element) && (!label || (element.getAttribute("aria-label") ?? "").trim() === label));
+    const target = catcher ?? button;
+    target.scrollIntoView({ block: "center" });
+    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
+    }
+    target.click();
+    await wait(1500);
+    return true;
+  };
+
+  switch (request.do) {
+    case "look":
+      return look();
+    case "fill": {
+      const email = byId("email");
+      const password = byId("password");
+      const again = byId("verifyPassword");
+      if (email instanceof HTMLInputElement) setValue(email, request.email);
+      if (password instanceof HTMLInputElement && request.password) setValue(password, request.password);
+      if (again instanceof HTMLInputElement && request.password) setValue(again, request.password);
+      await wait(300);
+      return look();
+    }
+    case "create":
+      return look(agreed() && await press("createAccountSubmitButton"));
+    case "signIn":
+      return look(await press("signInSubmitButton"));
+    case "toCreate":
+    case "toSignIn": {
+      const link = byId(request.do === "toCreate" ? "createAccountLink" : "signInLink");
+      if (!shown(link)) return look();
+      link.click();
+      await wait(1500);
+      return look(true);
+    }
+  }
+}

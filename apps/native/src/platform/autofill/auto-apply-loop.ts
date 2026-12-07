@@ -1,7 +1,7 @@
 import type { ApiClient } from "@pinkslip/core/api";
 import type { ApplyPlan, FillStep, FormControl } from "@pinkslip/domain/application-form";
-import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "./scripts.generated";
-import { isSignInProvider, isWorkdayUrl } from "./workday";
+import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
+import { isSignInProvider, isWorkdayUrl, workdayHost } from "./workday";
 
 /** Seconds the person has to cancel before Submit is pressed for them. */
 const SUBMIT_COUNTDOWN_SECONDS = 3;
@@ -26,12 +26,15 @@ export interface FormBlank { ref: string; label: string; kind: FormControl["kind
 
 export type FillProgress =
   | { phase: "filling"; done: number; of: number }
-  | { phase: "form"; filled: number; total: number; open: string[]; byPinkslip: string[]; blanks: FormBlank[] }
+  /** `next`: a page of a multi-page application with more after it. */
+  | { phase: "form"; filled: number; total: number; open: string[]; byPinkslip: string[]; blanks: FormBlank[]; next?: boolean }
   | { phase: "applied" };
 
 interface PageRead { submitted: boolean; controls: FormControl[]; step?: string | null }
 type FillOutcome = "filled" | "missing" | "no_match" | "failed";
 interface FillReport { outcomes: Record<string, FillOutcome> }
+/** Workday's account pages as autofill/workday-account.ts reads them. */
+interface AccountPage { page: "create" | "signIn" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean }
 interface SubmitReport { status: "submitted" | "captcha" | "invalid" | "no_button" | "code" | "unknown"; errors: string[]; url: string }
 
 export type AutoApplyResult = "submitted" | "closed";
@@ -42,6 +45,26 @@ export interface AutoApplyOptions {
   /** Read Workday's dropdowns and fill each of its pages (Kit, off by default). */
   workdayPages?: boolean;
   onSubmitted?: () => void;
+  /** Makes and signs in to Workday accounts for the person (with workdayPages). */
+  workdayAccount?: WorkdayAccounts;
+}
+
+/** A Workday account Pinkslip made on one site, kept in the phone's Keychain. */
+export interface SavedWorkdayAccount {
+  email: string;
+  password: string;
+  /** Workday took it; until then it's the password being offered. */
+  created: boolean;
+  savedAt: string;
+}
+export interface WorkdayAccounts {
+  /** The email accounts are made with: the resume's. */
+  email(): Promise<string | null>;
+  newPassword(): string;
+  get(host: string): Promise<SavedWorkdayAccount | null>;
+  save(host: string, account: SavedWorkdayAccount): Promise<void>;
+  /** Workday's "verify your email" link, once forwarded mail brought it. */
+  verifyLink?(host: string): Promise<string | null>;
 }
 export interface ResumeUpload { name: string; base64: string }
 
@@ -102,8 +125,116 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let unprotected = false;
     // Save and Continue, the Terms box and Submit stay the person's on Workday.
     const autoSubmit = options.autoSubmit && !isWorkdayUrl(options.url);
-    const moreToCome = () => { const at = step?.match(/(\d+) of (\d+)/); return at ? Number(at[1]) < Number(at[2]) : false; };
+    const moreToCome = () => {
+      if (!step || / · last$/.test(step)) return false;
+      const at = step.match(/(\d+) of (\d+)/);
+      return at ? Number(at[1]) < Number(at[2]) : isWorkdayUrl(options.url);
+    };
+    /** The fields the last pass saw: none of them left means a new page. */
+    let passRefs = new Set<string>();
+    /** A new page as last seen: it's filled once it looks the same twice, since
+     * Workday draws a page after its step changes (CrowdStrike, 2026-12-07:
+     * pages filled nothing until Fill again). */
+    let settling = "";
     const tell = (fields: Record<string, unknown>) => void api.apply.report({ host, page: step ? `${step}: ${page}` : page, ...fields }).catch(() => undefined);
+
+    // Hands-free Workday accounts: everything but the "I agree" box.
+    const accounts = readsWorkday ? options.workdayAccount : undefined;
+    const tenant = workdayHost(options.url);
+    /** Each account step once per page load. */
+    let accountSteps = { revision: -1, filled: false, pressed: false };
+    let toCreateTried = false;
+    /** Filled into Create Account; kept as made once Workday moves on. */
+    let offered: SavedWorkdayAccount | null = null;
+    let creating: SavedWorkdayAccount | null = null;
+    let verifyAskedAt = 0;
+    let accountSaid = "";
+    const accountRun = async (request: Record<string, unknown>) =>
+      JSON.parse(await within(browser.run(`return JSON.stringify(await (${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)}));`), 20_000)) as AccountPage;
+    const say = async (text: string) => { if (text !== accountSaid) { accountSaid = text; await browser.setStatus(text); } };
+
+    const verify = async (expected: number) => {
+      await say("Open Workday's email to verify your account");
+      if (!accounts?.verifyLink || !tenant || Date.now() - verifyAskedAt < 5_000) return true;
+      verifyAskedAt = Date.now();
+      const link = await accounts.verifyLink(tenant).catch(() => null);
+      if (!link || !isCurrent(expected) || workdayHost(link) !== tenant) return true;
+      tell({ stage: "account", step: "verify_link" });
+      await browser.run(`location.href = ${JSON.stringify(link)}; return "";`);
+      return true;
+    };
+    /** Workday's Create Account and Sign In pages: true while one is showing. */
+    const account = async (expected: number): Promise<boolean> => {
+      if (!accounts || !tenant) return false;
+      let at = await accountRun({ do: "look" });
+      if (!isCurrent(expected)) return true;
+      if (accountSteps.revision !== revision) accountSteps = { revision, filled: false, pressed: false };
+      // Workday took the account once Create Account is gone without a complaint.
+      if (creating && at.page !== "create") {
+        await accounts.save(tenant, { ...creating, created: true });
+        tell({ stage: "account", step: "created" });
+        creating = null;
+      }
+      if (at.page === "none") { accountSaid = ""; return false; }
+      if (at.page === "verify") return verify(expected);
+      const saved = await accounts.get(tenant);
+      if (!isCurrent(expected)) return true;
+
+      if (at.page === "signIn") {
+        if (saved?.created) {
+          if (accountSteps.pressed) { if (at.error) await say("Sign in by hand"); return true; }
+          accountSteps.pressed = true;
+          await say("Signing in…");
+          await accountRun({ do: "fill", email: saved.email, password: saved.password });
+          if (!isCurrent(expected)) return true;
+          await accountRun({ do: "signIn" });
+          tell({ stage: "account", step: "sign_in" });
+          return true;
+        }
+        if (toCreateTried) {
+          // An account of their own here: the email is filled, the password is theirs.
+          const email = await accounts.email();
+          if (email && !accountSteps.filled && !at.email && isCurrent(expected)) { accountSteps.filled = true; await accountRun({ do: "fill", email, password: "" }); }
+          await say("Sign in to start filling");
+          return true;
+        }
+        toCreateTried = true;
+        at = await accountRun({ do: "toCreate" });
+        if (!isCurrent(expected) || at.page !== "create") return true;
+      }
+
+      // Create Account.
+      if (saved?.created) {
+        await accountRun({ do: "toSignIn" });
+        return true;
+      }
+      if (at.error) {
+        creating = null;
+        toCreateTried = true;
+        await say(/already|exist|in use|registered/i.test(at.error) ? "You have an account here. Sign in." : "Check the page, then Create Account");
+        return true;
+      }
+      if (!accountSteps.filled) {
+        const email = saved?.email ?? await accounts.email();
+        if (!isCurrent(expected)) return true;
+        if (!email) { await say("Add your email to your resume, or fill this in"); return true; }
+        offered = saved ?? { email, password: accounts.newPassword(), created: false, savedAt: new Date().toISOString() };
+        // In the Keychain before Workday sees it, so no account is made without its password.
+        if (offered !== saved) await accounts.save(tenant, offered);
+        at = await accountRun({ do: "fill", email: offered.email, password: offered.password });
+        if (!isCurrent(expected)) return true;
+        accountSteps.filled = true;
+      }
+      if (!at.agreed) { await say("Tick the box and Pinkslip makes your account"); return true; }
+      if (accountSteps.pressed || !offered) return true;
+      accountSteps.pressed = true;
+      creating = offered;
+      await say("Making your account…");
+      at = await accountRun({ do: "create" });
+      if (!at.pressed) { creating = null; accountSteps.pressed = false; }
+      tell({ stage: "account", step: "create" });
+      return true;
+    };
 
     const progress = (update: FillProgress) => browser.setProgress?.(update).catch(() => undefined);
     const tally = (controls: FormControl[]): FillProgress => ({
@@ -114,6 +245,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       byPinkslip: controls.filter((control) => byPinkslip.has(control.ref) && !isEmpty(control)).map((control) => control.ref),
       blanks: controls.filter((control) => control.required && isEmpty(control))
         .map((control) => ({ ref: control.ref, label: control.label, kind: control.kind })),
+      ...(moreToCome() ? { next: true } : {}),
     });
 
     const fill = async (steps: FillStep[], resume: Awaited<typeof resumeFile>, expected: number) => {
@@ -164,19 +296,33 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       if (!running && !submitted && loaded && !signingIn && !unprotected) {
         const expected = revision;
         try {
-          const { submitted: done, controls, step: showing } = await read();
-          if (!running && isCurrent(expected)) {
-            if (done) { tell({ stage: "submitted", by: "user" }); await applied(expected); }
-            else if (showing && showing !== step && controls.length > 0) {
-              watched = new Map(); learned.clear(); byPinkslip = new Set();
-              await pass();
-            }
-            else if (!formShown && controls.length > 0) await pass();
-            else if (formShown) {
-              await learnFrom(controls);
-              if (isCurrent(expected)) {
-                await progress(tally(controls));
-                await showOpen(controls.filter((control) => control.required && isEmpty(control)).length);
+          running = true;
+          let onAccount = false;
+          try { onAccount = await account(expected); } finally {
+            running = false;
+            if (again) { again = false; if (!closed) void pass(); }
+          }
+          if (!onAccount) {
+            const { submitted: done, controls, step: showing } = await read();
+            if (!running && isCurrent(expected)) {
+              if (done) { tell({ stage: "submitted", by: "user" }); await applied(expected); }
+              else if (controls.length > 0 && ((showing && showing !== step)
+                || (passRefs.size > 0 && !controls.some((control) => passRefs.has(control.ref))))) {
+                const seen = `${showing}|${controls.map((control) => control.ref).join(",")}`;
+                if (seen !== settling) settling = seen;
+                else {
+                  settling = "";
+                  watched = new Map(); learned.clear(); byPinkslip = new Set();
+                  await pass();
+                }
+              }
+              else if (!formShown && controls.length > 0) await pass();
+              else if (formShown) {
+                await learnFrom(controls);
+                if (isCurrent(expected)) {
+                  await progress(tally(controls));
+                  await showOpen(controls.filter((control) => control.required && isEmpty(control)).length);
+                }
               }
             }
           }
@@ -197,6 +343,10 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       let filled: Awaited<ReturnType<typeof fill>> | null = null;
       let fillMs = 0;
       try {
+        phase = "account";
+        if (await account(expected)) return;
+        phase = "read";
+        accountSaid = "";
         await browser.setStatus("Reading…");
         const first = await read();
         if (!isCurrent(expected)) return;
@@ -252,8 +402,11 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         fillMs = Date.now() - started;
         phase = "reread";
         const before = new Map(controls.map((control) => [control.ref, control]));
-        controls = (await read()).controls;
+        const after = await read();
         if (!isCurrent(expected)) return;
+        controls = after.controls;
+        step = after.step ?? step;
+        passRefs = new Set(controls.map((control) => control.ref));
         const open = controls.filter((control) => control.required && isEmpty(control));
         await progress(tally(controls));
         tell({
@@ -289,7 +442,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       onNavigating: () => { loaded = false; revision += 1; watched = new Map(); learned.clear(); byPinkslip = new Set(); formShown = false; },
       onLoaded: (url) => {
         if (closed) return;
-        loaded = true; revision += 1; page = where(url); watched = new Map(); learned.clear(); byPinkslip = new Set(); formShown = false;
+        loaded = true; revision += 1; page = where(url); watched = new Map(); learned.clear(); byPinkslip = new Set(); formShown = false; passRefs = new Set(); settling = "";
         signingIn = isSignInProvider(url);
         unprotected = /^http:\/\//i.test(url);
         void pass();

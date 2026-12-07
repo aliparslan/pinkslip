@@ -2,8 +2,10 @@ import type { FormControl } from "../../shared/application-form";
 import type { ResumeProfile } from "../../shared/resume-profile";
 
 /** The phone labels Workday's repeated fields by their panel: "Work
- * experience 1: Job Title", "Education 1: Degree". */
-const ENTRY = /^(work experience|education) (\d+): (.+)$/i;
+ * experience 1: Job Title", "Education 1: Degree", "Websites 1: URL". */
+const ENTRY = /^(work experience|education|websites) (\d+): (.+)$/i;
+type Section = "Work Experience" | "Education" | "Websites";
+const sectionOf = (name: string): Section => /^work/i.test(name) ? "Work Experience" : /^edu/i.test(name) ? "Education" : "Websites";
 const ONGOING = /present|current|now|ongoing/i;
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const DEGREE_RANK = ["doctorate", "professional", "master", "bachelor", "associate", "certificate", "high_school"];
@@ -38,8 +40,10 @@ export function workdayEntryAnswer(control: FormControl, profile: ResumeProfile)
   if (!entry) return undefined;
   const index = Number(entry[2]) - 1;
   const field = entry[3]!.trim();
+  const section = sectionOf(entry[1]!);
 
-  if (/^work/i.test(entry[1]!)) {
+  if (section === "Websites") return websites(profile)[index] ?? "";
+  if (section === "Work Experience") {
     const job = profile.experience[index];
     if (!job) return "";
     const current = ONGOING.test(job.endDate);
@@ -80,25 +84,38 @@ function degrees(profile: ResumeProfile): Degree[] {
   });
 }
 
+/** The resume's links for Workday's Websites, the person's own site first. */
+function websites(profile: ResumeProfile): string[] {
+  const { website, github, linkedin } = profile.contact;
+  return [website, github, linkedin ? linkedinUrl(linkedin) : ""]
+    .map((link) => link.trim())
+    .filter(Boolean)
+    .map((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`));
+}
+
 /** Most entries Pinkslip adds to one section. */
 const MAX_ENTRIES = 6;
 
 /** Workday sections showing fewer entries than the resume has: the phone
- * presses each section's Add Another until it shows the count. */
-export function workdayEntriesWanted(controls: FormControl[], profile: ResumeProfile): Array<{ section: "Work Experience" | "Education"; count: number }> {
-  const shown = { "Work Experience": 0, Education: 0 };
+ * presses each section's Add until it shows the count. A section can start
+ * with none (CrowdStrike's Education and Websites, 2026-12-07), so only
+ * Workday's experience page asks: one with an entry or its Resume/CV box. */
+export function workdayEntriesWanted(controls: FormControl[], profile: ResumeProfile): Array<{ section: Section; count: number }> {
+  if (!controls.some((control) => ENTRY.test(control.label.trim()) || (control.kind === "file" && /resume|\bcv\b/i.test(control.label)))) return [];
+  const shown: Record<Section, number> = { "Work Experience": 0, Education: 0, Websites: 0 };
   for (const control of controls) {
     const entry = ENTRY.exec(control.label.trim());
     if (!entry) continue;
-    const section = /^work/i.test(entry[1]!) ? "Work Experience" : "Education";
+    const section = sectionOf(entry[1]!);
     shown[section] = Math.max(shown[section], Number(entry[2]));
   }
-  const wanted = {
+  const wanted: Record<Section, number> = {
     "Work Experience": Math.min(MAX_ENTRIES, profile.experience.filter((job) => job.company.trim() || job.title.trim()).length),
     Education: Math.min(MAX_ENTRIES, degrees(profile).filter(({ school }) => school.institution.trim()).length),
+    Websites: Math.min(MAX_ENTRIES, websites(profile).length),
   };
-  return (["Work Experience", "Education"] as const)
-    .filter((section) => shown[section] > 0 && wanted[section] > shown[section])
+  return (["Work Experience", "Education", "Websites"] as const)
+    .filter((section) => wanted[section] > shown[section])
     .map((section) => ({ section, count: wanted[section] }));
 }
 

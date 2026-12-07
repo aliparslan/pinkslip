@@ -570,9 +570,19 @@ export async function addWorkdayEntries(entries: Array<{ section: string; count:
 }
 
 /** Which page of a multi-page application is showing. Workday changes page
- * without navigating, so this is the only sign. */
+ * without navigating, so this is the only sign. The progress bar says
+ * "current step 2 of 5" on most sites; where it says nothing (CrowdStrike,
+ * 2026-12-07) the page's heading stands in. The bottom button says Save and
+ * Continue until the last page, where it says Submit: " · last" marks it. */
 export function formStep(): string | null {
-  return document.querySelector("[data-automation-id='progressBarActiveStep']")?.textContent?.trim() || null;
+  const text = (element: Element | null) => (element?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const where = text(document.querySelector("[data-automation-id='progressBarActiveStep']"))
+    || text(document.querySelector("[data-automation-id^='progressBar'] [aria-current='step']"))
+    || (document.body?.innerText.match(/\bstep \d+ of \d+/i)?.[0] ?? "")
+    || text(document.querySelector("[data-automation-id='applyFlowPage'] h2, main h2"));
+  const next = text(document.querySelector("[data-automation-id='pageFooterNextButton']"));
+  if (!where && !next) return null;
+  return `${where || next}${/\bsubmit\b/i.test(next) ? " · last" : ""}`;
 }
 
 /** Whether the page says an application just went through. Only a page with

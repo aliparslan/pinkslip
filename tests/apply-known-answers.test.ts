@@ -271,6 +271,18 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(workdayEntriesWanted([entry("First Name")], twoJobs)).toEqual([]);
   });
 
+  it("starts sections the page shows empty, and the websites (CrowdStrike, 2026-12-07)", () => {
+    const linked = { ...person, contact: { ...person.contact, website: "alip.dev", linkedin: "linkedin.com/in/someone" } };
+    const page = [control("r", "file", "Resume/CV"), entry("Work experience 1: Job Title")];
+    expect(workdayEntriesWanted(page, linked)).toEqual([
+      { section: "Education", count: 2 },
+      { section: "Websites", count: 2 },
+    ]);
+    expect(workdayEntryAnswer(entry("Websites 1: URL"), linked)).toBe("https://alip.dev");
+    expect(workdayEntryAnswer(entry("Websites 2: URL"), linked)).toBe("https://www.linkedin.com/in/someone");
+    expect(workdayEntryAnswer(entry("Websites 3: URL"), linked)).toBe("");
+  });
+
   it("writes LinkedIn as Workday accepts it", () => {
     expect(linkedinUrl("https://linkedin.com/in/someone")).toBe("https://www.linkedin.com/in/someone");
     expect(linkedinUrl("linkedin.com/in/someone/")).toBe("https://www.linkedin.com/in/someone");

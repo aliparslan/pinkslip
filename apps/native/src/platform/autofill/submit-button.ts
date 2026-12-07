@@ -5,6 +5,9 @@
  * win, so "submit" is looked for before "apply".
  */
 export const SUBMIT_BUTTON = `(() => {
+  // Workday's bottom button: Save and Continue, and Submit on the last page.
+  const workday = document.querySelector("[data-automation-id='pageFooterNextButton']");
+  if (workday && workday.getClientRects().length > 0) return workday;
   const scope = document.querySelector("form") || document;
   const shown = [...scope.querySelectorAll("button, [role=button], input[type=submit], input[type=button]")]
     .filter((b) => b.getClientRects().length > 0);

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { addWorkdayEntries, formStep, readDropdowns, readForm, submittedPage, waitForForm } from "../autofill/form-reader";
 import { fillForm, submitForm } from "../autofill/form-filler";
+import { workdayAccount } from "../autofill/workday-account";
 
 const target = fileURLToPath(new URL("../src/platform/autofill/scripts.generated.ts", import.meta.url));
 const readBody = (workday: boolean) => `const submitted = ${submittedPage};
@@ -29,6 +30,9 @@ export const ADD_ENTRIES_FUNCTION = ${JSON.stringify(addWorkdayEntries.toString(
 
 /** \`fillForm(request)\`; called with one step (and the resume for uploads). */
 export const FILL_FORM_FUNCTION = ${JSON.stringify(fillForm.toString())};
+
+/** \`workdayAccount(request)\`: Workday's Create Account and Sign In pages. */
+export const WORKDAY_ACCOUNT_FUNCTION = ${JSON.stringify(workdayAccount.toString())};
 
 export const SUBMIT_FORM_BODY = ${JSON.stringify(`return JSON.stringify(await (${submitForm})());`)};
 `;

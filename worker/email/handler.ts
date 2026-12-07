@@ -7,6 +7,7 @@ import { recordRecruiterSighting } from "./sightings";
 import { readStageWithAi } from "./stage-reader";
 import { deliverSendCode, greenhouseCode, hasSendWaitingForCode, isGreenhouseCodeEmail, sendForCodeEmail } from "../apply/sends";
 import { confirmHeldSend } from "../apply/sent-push";
+import { isWorkdaySender, saveWorkdayVerifyLink, workdayVerifyLink } from "../apply/workday-verify";
 import type { Env } from "../types";
 import { hashMessage, processEmail, trackedCompanies } from "./process";
 import {
@@ -123,6 +124,17 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
     const sendId = code ? await sendForCodeEmail(env.DB, userId, parsed.subject) : null;
     logOutcome(code && sendId && await deliverSendCode(env, userId, code, sendId) ? "apply_code" : "apply_code_missing", from.address);
     return;
+  }
+  // Workday's "verify your email": the link alone is kept, for the phone
+  // setting up the account (apply/workday-verify.ts).
+  if (isWorkdaySender(from.address) && env.RESUME_BUCKET) {
+    const parsed = toEmailContent(await PostalMime.parse(message.raw), from);
+    const link = workdayVerifyLink(parsed.from.address, parsed.subject, parsed.text, parsed.links);
+    if (link) {
+      await saveWorkdayVerifyLink(env.RESUME_BUCKET, userId, link);
+      logOutcome("workday_verify", from.address);
+      return;
+    }
   }
   // A bounce is never a step: it only tells the contact list an address is dead.
   if (isBounce(from, subject)) {

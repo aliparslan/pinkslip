@@ -160,7 +160,13 @@ const WATCH_PAGE = `(() => { if (window.__pinkslipWatch) return; window.__pinksl
     const el = event.target && event.target.closest && event.target.closest("[data-pinkslip-ref]");
     send({ pinkslipEvent: "focus", ref: el ? el.getAttribute("data-pinkslip-ref") : null });
   }, true);
-  document.addEventListener("submit", tell, true);
+  // Signing in and Workday's Save and Continue submit a form too, and
+  // aren't a send (owner, 2026-12-07: "Did that go through?" on page 1).
+  document.addEventListener("submit", (event) => {
+    const by = event.submitter;
+    if (by && /sign ?in|log ?in|create account|register|continue|next|save/i.test((by.textContent || by.value || "").trim())) return;
+    tell();
+  }, true);
   // A form's own Submit counts once the form really submits (after the
   // board's checks pass); a script-driven one counts on the press.
   document.addEventListener("click", (event) => {
@@ -391,8 +397,9 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
       </View>
       <BarButton label="Done" onPress={finish} />
     </FillBar>
-    : form ? <FillBar title={form.filled === form.total ? `All ${form.total} filled` : `${form.filled} of ${form.total} filled`} detail="Submit is at the bottom">
-      <BarButton label="Go to Submit" icon="down" pink onPress={() => web.current?.injectJavaScript(showSubmitScript(marks.accent))} />
+    : form ? <FillBar title={form.filled === form.total ? `All ${form.total} filled` : `${form.filled} of ${form.total} filled`}
+      detail={form.next ? "Next page is at the bottom" : "Submit is at the bottom"}>
+      <BarButton label={form.next ? "Go to Next" : "Go to Submit"} icon="down" pink onPress={() => web.current?.injectJavaScript(showSubmitScript(marks.accent))} />
     </FillBar>
     : status ? <FillBar title={status}><BarButton label="Done" onPress={finish} /></FillBar>
     : null;

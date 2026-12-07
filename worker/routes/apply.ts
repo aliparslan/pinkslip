@@ -5,6 +5,7 @@ import { resolveJobId } from "../job-identity";
 import { ApplyError, prepareApplication, saveApplicationAnswers } from "../apply/prepare";
 import { learnAnswers, planApplication } from "../apply/plan";
 import { deleteAnswer, listAnswers, saveAnswer } from "../apply/answer-bank";
+import { takeWorkdayVerifyLink } from "../apply/workday-verify";
 import sends from "./apply-sends";
 import asks from "./apply-asks";
 import type { FormControl, FormControlKind } from "../../shared/application-form";
@@ -133,6 +134,15 @@ apply.post("/learn", async (c) => {
   const controls = parseControls(body?.controls);
   if (!controls) return c.json({ error: "Invalid form", code: "invalid_request" }, 400);
   return c.json({ saved: await learnAnswers(c.env.DB, c.get("userId"), controls) });
+});
+
+/** Workday's verification link, once forwarded mail brought it, for the site
+ * the phone is setting up an account on. */
+apply.get("/workday-verify", async (c) => {
+  const host = (c.req.query("host") ?? "").trim().toLowerCase();
+  if (!/^[a-z0-9.-]+\.myworkdayjobs\.com$/.test(host)) return c.json({ error: "Invalid host", code: "invalid_request" }, 400);
+  const bucket = c.env.RESUME_BUCKET;
+  return c.json({ link: bucket ? await takeWorkdayVerifyLink(bucket, c.get("userId"), host) : null });
 });
 
 apply.route("/", sends);

@@ -998,6 +998,9 @@ function createEndpoints(context: ClientContext) {
       }, 30_000),
     report: (report: Record<string, unknown>) =>
       request<void>("/apply/report", { method: "POST", body: JSON.stringify(report) }),
+    /** Workday's "verify your email" link for a site, once forwarded mail brought it. */
+    workdayVerify: (host: string) =>
+      request<{ link: string | null }>(`/apply/workday-verify?host=${encodeURIComponent(host)}`),
     learn: (controls: FormControl[]) =>
       request<{ saved: number }>("/apply/learn", {
         method: "POST",
