@@ -166,7 +166,9 @@ const WATCH_PAGE = `(() => { if (window.__pinkslipWatch) return; window.__pinksl
   document.addEventListener("click", (event) => {
     const button = event.target && event.target.closest && event.target.closest("button, [role=button], input[type=submit]");
     if (!button || (button.form && button.type === "submit")) return;
-    if (/submit|apply/i.test((button.textContent || button.value || "").trim())) tell();
+    // Only a real send: "Apply", "Apply Manually" and "Autofill with Resume"
+    // open the form (owner, 2026-12-07: Workday asked after Apply Manually).
+    if (/\\bsubmit\\b|^send application$/i.test((button.textContent || button.value || "").trim())) tell();
   }, true);
 })(); true;`;
 

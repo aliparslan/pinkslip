@@ -12,11 +12,16 @@ const KEY = "resume-file";
 const listeners = new Set<() => void>();
 let cached: LocalResumeFile | null | undefined;
 
+/** Always Documents/resume.pdf. iOS moves the app's folder when the app
+ * updates, so a full path saved earlier stops pointing at the file. */
+const keptFile = () => new File(Paths.document, "resume.pdf");
+
 function read(): LocalResumeFile | null {
   if (cached !== undefined) return cached;
   try {
     const parsed = JSON.parse(storage.getString(KEY) ?? "null") as LocalResumeFile | null;
-    cached = parsed && new File(parsed.uri).exists ? parsed : null;
+    const file = keptFile();
+    cached = parsed && file.exists ? { ...parsed, uri: file.uri } : null;
   } catch {
     cached = null;
   }
@@ -44,7 +49,7 @@ export async function pickPdf(): Promise<{ uri: string; name: string; size: numb
 }
 
 export async function keepResumeFile(source: { uri: string; name: string }): Promise<LocalResumeFile> {
-  const target = new File(Paths.document, "resume.pdf");
+  const target = keptFile();
   if (target.exists) target.delete();
   await new File(source.uri).copy(target);
   const kept = { uri: target.uri, name: source.name, size: target.size, savedAt: new Date().toISOString() };
