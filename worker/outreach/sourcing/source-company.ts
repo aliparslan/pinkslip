@@ -23,7 +23,9 @@ import {
   nearOffice,
   parseLinkedInResult,
   recruiterQuery,
+  headcountQuery,
   isTeamTitle,
+  readHeadcount,
   teamQuery,
   recruitsOutsideTech,
   RECRUITER_KIND_RANK,
@@ -75,6 +77,8 @@ export interface SourcedCompany {
   linkedin: LinkedInCompany | null;
   /** Another company on LinkedIn has the same name (Weave). */
   nameShared: boolean;
+  /** How many people work there, by search snippets; null when unknown. */
+  headcount: number | null;
   github: GithubFormat | null;
   claims: FormatClaim[];
   roleAddresses: string[];
@@ -85,8 +89,9 @@ export interface SourcedCompany {
 
 /** Searches per company: two early-career pages, one technical-recruiter
  * page, one founders-and-engineering-leads page, one "email format" page, the
- * company's LinkedIn page by its website, and its LinkedIn namesakes. */
-export const SEARCHES_PER_COMPANY = 7;
+ * company's LinkedIn page by its website, its LinkedIn namesakes, and its
+ * headcount. */
+export const SEARCHES_PER_COMPANY = 8;
 
 export interface SourceOptions {
   /** The format you set from a Hunter check; it wins over everything. */
@@ -104,7 +109,7 @@ export async function sourceCompany(
   lookup: (domain: string) => Promise<string[]> = lookupMx,
   options: SourceOptions = {},
 ): Promise<SourcedCompany> {
-  const [earlyFirst, earlySecond, recruiterResults, teamResults, formatResults, pageResults, namesakeResults] = await Promise.all([
+  const [earlyFirst, earlySecond, recruiterResults, teamResults, formatResults, pageResults, namesakeResults, headcountResults] = await Promise.all([
     search(earlyCareerQuery(company), 1),
     search(earlyCareerQuery(company), 2),
     search(recruiterQuery(company), 1),
@@ -112,6 +117,7 @@ export async function sourceCompany(
     search(formatQuery(company), 1),
     search(companyPageQuery(site), 1),
     search(sameNameQuery(company), 1),
+    search(headcountQuery(company, site), 1),
   ]);
   const linkedin = companyPageFor(pageResults, site);
   const nameShared = namesakes(namesakeResults, company) > 1;
@@ -187,6 +193,7 @@ export async function sourceCompany(
     pattern,
     linkedin,
     nameShared,
+    headcount: readHeadcount(headcountResults),
     github,
     claims,
     roleAddresses: addressesAt(`${formatText}\n${peopleText}`, mail.domain).filter(isRoleAddress),

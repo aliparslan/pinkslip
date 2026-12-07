@@ -78,6 +78,31 @@ export function isTeamTitle(person: Pick<LinkedInPerson, "headline"> & { role?: 
   return TEAM.test(person.role ?? "") || TEAM.test(person.headline);
 }
 
+/** Headcount pages (LinkedIn, Glassdoor, data sites) say "51-200 employees"
+ * or "127 employees" in their snippets. */
+export function headcountQuery(company: string, site: string): string {
+  return `${company} ${site} number of employees`;
+}
+
+/** The middle of the headcounts the snippets give: a range counts as its
+ * midpoint, "10,001+" as its floor. Null when none gives one. */
+export function readHeadcount(results: SearchResult[]): number | null {
+  const counts: number[] = [];
+  const number = (text: string) => Number(text.replace(/[,.]/g, ""));
+  for (const result of results) {
+    const text = `${result.title} ${result.snippet ?? ""}`;
+    for (const match of text.matchAll(/(\d[\d,.]*)\s*(?:(?:-|–|to)\s*(\d[\d,.]*))?\s*(\+)?\s*employees/gi)) {
+      const low = number(match[1] ?? "");
+      const high = match[2] ? number(match[2]) : null;
+      if (!Number.isFinite(low) || low <= 0) continue;
+      counts.push(high && high > low ? Math.round((low + high) / 2) : low);
+    }
+  }
+  if (counts.length === 0) return null;
+  counts.sort((a, b) => a - b);
+  return counts[Math.floor((counts.length - 1) / 2)]!;
+}
+
 /** The company's own LinkedIn page, found by its website: the page's About
  * shows "Website: https://acme.com", which a same-name company's doesn't. */
 export function companyPageQuery(domain: string): string {

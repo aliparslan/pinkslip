@@ -60,8 +60,8 @@ export async function saveSourcing(db: D1Database, company: CompanyToSource, res
     db.prepare(
       `INSERT INTO recruiter_sourcing
          (company_id, site, mail_domain, mail_domain_source, mail_provider, pattern, pattern_votes, pattern_sources, searches, error, ran_at,
-          pattern_source, linkedin_slug, linkedin_name, name_shared, github_org, github_pattern, github_votes, github_total)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          pattern_source, linkedin_slug, linkedin_name, name_shared, github_org, github_pattern, github_votes, github_total, headcount)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(company_id) DO UPDATE SET
          site = excluded.site, mail_domain = excluded.mail_domain, mail_domain_source = excluded.mail_domain_source,
          mail_provider = excluded.mail_provider, pattern = excluded.pattern, pattern_votes = excluded.pattern_votes,
@@ -69,12 +69,14 @@ export async function saveSourcing(db: D1Database, company: CompanyToSource, res
          error = NULL, ran_at = excluded.ran_at, pattern_source = excluded.pattern_source,
          linkedin_slug = excluded.linkedin_slug, linkedin_name = excluded.linkedin_name, name_shared = excluded.name_shared,
          github_org = excluded.github_org, github_pattern = excluded.github_pattern,
-         github_votes = excluded.github_votes, github_total = excluded.github_total`
+         github_votes = excluded.github_votes, github_total = excluded.github_total,
+         headcount = COALESCE(excluded.headcount, recruiter_sourcing.headcount)`
     ).bind(
       company.id, company.site, result.mail.domain, result.mail.source, result.provider,
       result.pattern?.template ?? null, result.pattern?.votes ?? 0, result.pattern?.total ?? 0, result.searches, now,
       result.pattern?.source ?? null, result.linkedin?.slug ?? null, result.linkedin?.name ?? null, result.nameShared ? 1 : 0,
       result.github?.org ?? null, result.github?.template ?? null, result.github?.votes ?? 0, result.github?.total ?? 0,
+      result.headcount,
     ),
     // Labels stay; everything the search says is refreshed.
     ...result.people.map((row) => db.prepare(

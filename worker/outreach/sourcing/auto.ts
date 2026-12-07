@@ -14,11 +14,12 @@ import type { Env } from "../../types";
  * recruiters are looked up again every quarter, and anyone who moved on is
  * taken off. RECRUITER_SOURCING_PER_DAY caps the companies a day. */
 
-/** "Small": search found at most this many recruiters, and the company has
- * fewer open jobs than SMALL_OPEN_JOBS. Open jobs alone misreads companies
- * whose board Pinkslip reads only partly. */
+/** "Small": at most SMALL_HEADCOUNT people by search snippets, and search
+ * found at most SMALL_RECRUITERS recruiters. An unknown headcount isn't
+ * small: a first-name address there may reach someone else. Open jobs can't
+ * tell (LinkedIn shows nine, its board is read only partly). */
+const SMALL_HEADCOUNT = 200;
 const SMALL_RECRUITERS = 1;
-const SMALL_OPEN_JOBS = 50;
 /** How long a search or a profile check stays good. */
 const STALE_DAYS = 90;
 /** Listed recruiters looked up again per tick once the day's companies are done. */
@@ -65,17 +66,16 @@ async function vetCompanyFacts(db: D1Database, companyId: string): Promise<VetCo
   const row = await db.prepare(
     `SELECT c.name, rs.linkedin_name, COALESCE(f.pattern, rs.pattern) AS template,
             CASE WHEN f.pattern IS NOT NULL THEN 'owner' ELSE rs.pattern_source END AS template_source,
-            rs.pattern_votes, rs.pattern_sources,
+            rs.pattern_votes, rs.pattern_sources, rs.headcount,
             (SELECT COUNT(*) FROM recruiter_candidates rc WHERE rc.company_id = c.id AND rc.left_out_reason IS NULL
-               AND rc.kind IN ('early_career', 'technical', 'recruiter')) AS recruiters,
-            (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.id AND j.closed_at IS NULL) AS open_jobs
+               AND rc.kind IN ('early_career', 'technical', 'recruiter')) AS recruiters
      FROM companies c
      JOIN recruiter_sourcing rs ON rs.company_id = c.id
      LEFT JOIN company_mail_formats f ON f.company_id = c.id
      WHERE c.id = ?`
   ).bind(companyId).first<{
     name: string; linkedin_name: string | null; template: string | null; template_source: PatternSource | null;
-    pattern_votes: number; pattern_sources: number; recruiters: number; open_jobs: number;
+    pattern_votes: number; pattern_sources: number; headcount: number | null; recruiters: number;
   }>();
   if (!row) return null;
   const listed = await db.prepare("SELECT name FROM company_contacts WHERE company_id = ? AND status = 'listed'")
@@ -87,7 +87,7 @@ async function vetCompanyFacts(db: D1Database, companyId: string): Promise<VetCo
     templateSource: row.template_source,
     templateVotes: row.pattern_votes,
     templateTotal: row.pattern_sources,
-    small: row.recruiters <= SMALL_RECRUITERS && row.open_jobs < SMALL_OPEN_JOBS,
+    small: row.headcount !== null && row.headcount <= SMALL_HEADCOUNT && row.recruiters <= SMALL_RECRUITERS,
     seenTemplates: await seenTemplates(db, companyId),
     listedNames: (listed.results ?? []).map((contact) => contact.name),
   };

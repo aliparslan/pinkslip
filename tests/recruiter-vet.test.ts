@@ -263,3 +263,26 @@ describe("writing to a startup's team", () => {
     expect(contacts.resting).toBe(1);
   });
 });
+
+describe("telling a startup from a large company", () => {
+  it("takes the middle headcount the snippets give, ranges at their midpoint", async () => {
+    const { readHeadcount } = await import("@worker/outreach/sourcing/linkedin-search");
+    const result = (snippet: string): SearchResult => ({ title: "Company size", link: "https://example.com", snippet });
+    expect(readHeadcount([result("51-200 employees"), result("Has 127 employees."), result("7 employees"), result("216 employees")])).toBe(126);
+    expect(readHeadcount([result("22,798 employees"), result("10,001+ employees"), result("18,500 employees"), result("960 employees")])).toBe(10001);
+    expect(readHeadcount([result("A great place to work.")])).toBeNull();
+  });
+
+  it("lists a founder only where the headcount is known and small and search found no more than one recruiter", async () => {
+    const { sqlite, db } = setup();
+    sqlite.run(`INSERT INTO recruiter_candidates (id, company_id, profile_url, name, headline, current_title, current_employer, kind,
+        employer_evidence, email_guess, found_at, seen_at)
+      VALUES ('f1', 'zephyr', 'https://www.linkedin.com/in/dana-whitfield', 'Dana Whitfield', 'Co-Founder & CEO at Zephyr', 'Co-Founder & CEO',
+        'Zephyr', 'other', 'current employer', 'dana.whitfield@zephyr.example', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z')`);
+    const search = async () => [profileResult("dana-whitfield", "Dana Whitfield", "Co-Founder & CEO", "Zephyr")];
+    expect(await vetCompany(db, "zephyr", search)).toEqual({ listed: 0, held: 1, checks: 0 });
+    sqlite.run("UPDATE recruiter_sourcing SET headcount = 40, ran_at = '2026-12-08T00:00:00Z'");
+    expect(await vetCompany(db, "zephyr", search)).toEqual({ listed: 1, held: 0, checks: 1 });
+    expect(sqlite.query("SELECT job FROM recruiter_candidates WHERE id = 'f1'").get()).toEqual({ job: "founder" });
+  });
+});
