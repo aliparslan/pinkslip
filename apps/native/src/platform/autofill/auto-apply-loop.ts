@@ -1,6 +1,6 @@
 import type { ApiClient } from "@pinkslip/core/api";
 import type { ApplyPlan, FillStep, FormControl } from "@pinkslip/domain/application-form";
-import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "./scripts.generated";
+import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "./scripts.generated";
 import { isSignInProvider, isWorkdayUrl } from "./workday";
 
 /** Seconds the person has to cancel before Submit is pressed for them. */
@@ -93,6 +93,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let page = "";
     /** The page of a multi-page application that's showing (Workday's). */
     let step: string | null = null;
+    /** Workday pages whose missing job and school entries were added. */
+    const entriesAdded = new Set<string>();
     /** On Google's or LinkedIn's own sign-in page, which is never filled. */
     let signingIn = false;
     /** On a plain http page, where what's typed can be read on its way.
@@ -215,8 +217,26 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         phase = "plan";
         shownOpen = -1;
         await browser.setStatus("Filling…");
-        const plan: ApplyPlan = await within(api.apply.plan(options.jobId, controls), 30_000);
+        let plan: ApplyPlan = await within(api.apply.plan(options.jobId, controls), 30_000);
         if (!isCurrent(expected)) return;
+        // One Workday entry per job and degree on the resume: add the rest
+        // once per page, then read and plan it again.
+        if (readsWorkday && plan.entries?.length && !entriesAdded.has(step ?? "")) {
+          entriesAdded.add(step ?? "");
+          const added = Number(await within(browser.run(`return String(await (${ADD_ENTRIES_FUNCTION})(${JSON.stringify(plan.entries)}));`), 25_000).catch(() => "0"));
+          if (!isCurrent(expected)) return;
+          if (added > 0) {
+            // A read stamps the new dropdowns, so their options can be learned.
+            await read();
+            if (!isCurrent(expected)) return;
+            await within(browser.run(READ_DROPDOWNS_BODY), 25_000).catch(() => undefined);
+            if (!isCurrent(expected)) return;
+            controls = (await read()).controls;
+            if (!isCurrent(expected)) return;
+            plan = await within(api.apply.plan(options.jobId, controls), 30_000);
+            if (!isCurrent(expected)) return;
+          }
+        }
         const byRef = new Map(controls.map((control) => [control.ref, control]));
         watched = new Map([
           ...plan.needs.map((need) => [need.ref, ""] as const),

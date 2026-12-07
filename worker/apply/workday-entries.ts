@@ -53,11 +53,9 @@ export function workdayEntryAnswer(control: FormControl, profile: ResumeProfile)
     return "";
   }
 
-  const school = profile.education[index];
-  if (!school) return "";
-  const credential = [...school.credentials].sort((a, b) =>
-    DEGREE_RANK.indexOf(a.degreeType ?? "") - DEGREE_RANK.indexOf(b.degreeType ?? ""))
-    .find((candidate) => candidate.degreeType) ?? school.credentials[0];
+  const degree = degrees(profile)[index];
+  if (!degree) return "";
+  const { school, credential } = degree;
   if (/^school|university|institution/i.test(field)) return school.institution.trim();
   if (/^degree/i.test(field)) {
     const pattern = DEGREE_OPTION[credential?.degreeType ?? ""];
@@ -68,6 +66,40 @@ export function workdayEntryAnswer(control: FormControl, profile: ResumeProfile)
   if (/first year|^from|start/i.test(field)) return year(school.startDate);
   if (/last year|^to\b|end|graduat/i.test(field)) return year(school.endDate);
   return "";
+}
+
+/** Workday asks one degree per Education entry, so a school with a master's
+ * and a bachelor's is two, the higher first. */
+type Degree = { school: ResumeProfile["education"][number]; credential: ResumeProfile["education"][number]["credentials"][number] | undefined };
+
+function degrees(profile: ResumeProfile): Degree[] {
+  return profile.education.flatMap((school): Degree[] => {
+    const ranked = [...school.credentials].sort((a, b) =>
+      DEGREE_RANK.indexOf(a.degreeType ?? "") - DEGREE_RANK.indexOf(b.degreeType ?? ""));
+    return ranked.length > 0 ? ranked.map((credential) => ({ school, credential })) : [{ school, credential: undefined }];
+  });
+}
+
+/** Most entries Pinkslip adds to one section. */
+const MAX_ENTRIES = 6;
+
+/** Workday sections showing fewer entries than the resume has: the phone
+ * presses each section's Add Another until it shows the count. */
+export function workdayEntriesWanted(controls: FormControl[], profile: ResumeProfile): Array<{ section: "Work Experience" | "Education"; count: number }> {
+  const shown = { "Work Experience": 0, Education: 0 };
+  for (const control of controls) {
+    const entry = ENTRY.exec(control.label.trim());
+    if (!entry) continue;
+    const section = /^work/i.test(entry[1]!) ? "Work Experience" : "Education";
+    shown[section] = Math.max(shown[section], Number(entry[2]));
+  }
+  const wanted = {
+    "Work Experience": Math.min(MAX_ENTRIES, profile.experience.filter((job) => job.company.trim() || job.title.trim()).length),
+    Education: Math.min(MAX_ENTRIES, degrees(profile).filter(({ school }) => school.institution.trim()).length),
+  };
+  return (["Work Experience", "Education"] as const)
+    .filter((section) => shown[section] > 0 && wanted[section] > shown[section])
+    .map((section) => ({ section, count: wanted[section] }));
 }
 
 /** "linkedin.com/in/x" as Workday accepts it: https and www. */

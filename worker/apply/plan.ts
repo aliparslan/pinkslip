@@ -1,4 +1,4 @@
-import { linkedinUrl, workdayEntryAnswer } from "./workday-entries";
+import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer } from "./workday-entries";
 import { getUserProfile } from "../account";
 import { aiBudgetStatus } from "../ai-budget";
 import type { Env } from "../types";
@@ -508,7 +508,8 @@ export async function planApplication(
     }
   }
 
-  return { steps, needs, inferred, cost_usd: costUsd };
+  const entries = workdayEntriesWanted(input.controls, profile.data);
+  return { steps, needs, inferred, ...(entries.length > 0 ? { entries } : {}), cost_usd: costUsd };
 }
 
 /** Saves what the user typed into a form, so the same question fills itself

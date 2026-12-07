@@ -403,7 +403,9 @@ export function readForm(workdayPage = false): FormControl[] {
   const checkboxGroups = new Map<string | Element, HTMLInputElement[]>();
   for (const box of checkboxes) {
     if (!visible(box) && !box.labels?.[0] && !box.closest("label")) continue;
-    const key = box.closest("fieldset, [data-field-path]") ?? (box.name || box);
+    // Each of Workday's job panels has its own "I currently work here".
+    const key = (workday && box.closest("[aria-labelledby$='-panel']") ? box : null)
+      ?? box.closest("fieldset, [data-field-path]") ?? (box.name || box);
     const group = checkboxGroups.get(key) ?? [];
     group.push(box);
     checkboxGroups.set(key, group);
@@ -543,6 +545,28 @@ export async function readDropdowns(): Promise<void> {
     input.blur();
     await until(() => rows().length === 0, 1000);
   }
+}
+
+/** Presses Add Another in Workday's Work Experience and Education until
+ * each shows as many entries as the resume has. Returns how many it added. */
+export async function addWorkdayEntries(entries: Array<{ section: string; count: number }>): Promise<number> {
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  let added = 0;
+  for (const { section, count } of entries) {
+    const group = document.querySelector(`[aria-labelledby='${section.replace(/ /g, "-")}-section']`);
+    if (!group) continue;
+    const panels = () => group.querySelectorAll("[aria-labelledby$='-panel']").length;
+    for (let guard = 0; guard < 8 && panels() < count; guard += 1) {
+      const button = [...group.querySelectorAll("[data-automation-id='add-button']")].at(-1) as HTMLElement | undefined;
+      if (!button) break;
+      const before = panels();
+      button.click();
+      for (let waited = 0; waited < 3000 && panels() === before; waited += 50) await wait(50);
+      if (panels() === before) break;
+      added += 1;
+    }
+  }
+  return added;
 }
 
 /** Which page of a multi-page application is showing. Workday changes page

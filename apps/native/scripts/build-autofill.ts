@@ -4,7 +4,7 @@
 // made here, by Bun. `--check` fails when the generated file is stale.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { formStep, readDropdowns, readForm, submittedPage, waitForForm } from "../autofill/form-reader";
+import { addWorkdayEntries, formStep, readDropdowns, readForm, submittedPage, waitForForm } from "../autofill/form-reader";
 import { fillForm, submitForm } from "../autofill/form-filler";
 
 const target = fileURLToPath(new URL("../src/platform/autofill/scripts.generated.ts", import.meta.url));
@@ -23,6 +23,9 @@ export const READ_WORKDAY_FORM_BODY = ${JSON.stringify(readBody(true))};
 
 /** Learns the options of dropdowns that list them only while open. */
 export const READ_DROPDOWNS_BODY = ${JSON.stringify(`await (${readDropdowns})(); return "";`)};
+
+/** \`addWorkdayEntries(entries)\`: one entry per job and degree on the resume. */
+export const ADD_ENTRIES_FUNCTION = ${JSON.stringify(addWorkdayEntries.toString())};
 
 /** \`fillForm(request)\`; called with one step (and the resume for uploads). */
 export const FILL_FORM_FUNCTION = ${JSON.stringify(fillForm.toString())};

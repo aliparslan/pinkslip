@@ -3,7 +3,7 @@ import { createEmptyResumeProfile, type ResumeProfile } from "../shared/resume-p
 import type { FormControl } from "../shared/application-form";
 import { answerKey, knownAnswer, nationalNumber, placeOption, rangeOption, workStatusOption } from "../worker/apply/answers";
 import { planApplication } from "../worker/apply/plan";
-import { linkedinUrl, workdayEntryAnswer } from "../worker/apply/workday-entries";
+import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer } from "../worker/apply/workday-entries";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -252,6 +252,23 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(workdayEntryAnswer(entry("Education 1: Field of Study", "combobox"), person)).toBe("Computer Science");
     expect(workdayEntryAnswer(entry("Education 1: last year attended", "date"), person)).toBe("2025");
     expect(workdayEntryAnswer(entry("Education 1: first year attended", "date"), person)).toBe("");
+  });
+
+  it("gives each degree its own entry, the higher first", () => {
+    const degree = (label: string) => entry(label, "select", ["Bachelors", "Masters"]);
+    expect(workdayEntryAnswer(degree("Education 1: Degree"), person)).toBe("Masters");
+    expect(workdayEntryAnswer(degree("Education 2: Degree"), person)).toBe("Bachelors");
+    expect(workdayEntryAnswer(entry("Education 2: Field of Study", "combobox"), person)).toBe("Math");
+  });
+
+  it("asks for an entry per job and degree the page doesn't show yet", () => {
+    const shown = [entry("Work experience 1: Job Title"), entry("Education 1: Degree", "select")];
+    const twoJobs = { ...person, experience: [...person.experience, { ...person.experience[0]!, id: "y", endDate: "June 2026" }] };
+    expect(workdayEntriesWanted(shown, twoJobs)).toEqual([
+      { section: "Work Experience", count: 2 },
+      { section: "Education", count: 2 },
+    ]);
+    expect(workdayEntriesWanted([entry("First Name")], twoJobs)).toEqual([]);
   });
 
   it("writes LinkedIn as Workday accepts it", () => {
