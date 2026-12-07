@@ -370,9 +370,13 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
         <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
         <div className={styles.heading}>
           <Text role="subhead" weight="medium" tone="ink-2">
-            {/* The company's own page, its other open jobs (owner, 2026-12-07). */}
+            {/* The company's own page, its other open jobs (owner, 2026-12-07).
+                Beside a list, the company takes the list's place and this job
+                stays open (owner, 2026-12-07); a phone opens the page itself. */}
             {companySlug(company)
-              ? <Link to="/companies/$slug" params={{ slug: companySlug(company) }} className={styles.companyLink}>
+              ? <Link {...(wide
+                ? { to: "/jobs/$jobId", params: { jobId: job.id }, search: { from: "company" as const, company: companySlug(company) }, resetScroll: false }
+                : { to: "/companies/$slug", params: { slug: companySlug(company) } })} className={styles.companyLink}>
                 {company}
                 {/* The app's disclosure mark: the name opens a page. */}
                 <CaretRight size={11} weight="bold" className={styles.companyCaret} aria-hidden />
