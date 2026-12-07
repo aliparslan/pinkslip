@@ -3,7 +3,8 @@ import { useRef, type Ref } from "react";
 import styles from "./DateField.module.css";
 
 export interface DateFieldProps {
-  /** `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with a time; empty for none. */
+  /** `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with a time; empty for none. With
+   * `time`, a bare day is all day and reads as the day alone. */
   value: string;
   onChange: (value: string) => void;
   /** Required: what the date is, for screen readers. */
@@ -22,11 +23,11 @@ export interface DateFieldProps {
 
 /** "Thu, Dec 3", with " · 2:00 PM" when there's a time; "Dec 2026" for a month. */
 function written(value: string, time: boolean, month = false): string {
-  const date = new Date(time ? value : month ? `${value}-01T12:00` : `${value}T12:00`);
+  const date = new Date(time && value.includes("T") ? value : month ? `${value}-01T12:00` : `${value}T12:00`);
   if (Number.isNaN(date.getTime())) return value;
   if (month) return date.toLocaleDateString([], { month: "short", year: "numeric" });
   const day = date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
-  return time ? `${day} · ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : day;
+  return time && value.includes("T") ? `${day} · ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : day;
 }
 
 /**
@@ -52,7 +53,8 @@ export function DateField({ value, onChange, time = false, month = false, look =
       <CalendarBlank size={16} aria-hidden />
       <span>{value ? written(value, time, month) : placeholder}</span>
     </button>
-    <input ref={input} className={styles.input} type={time ? "datetime-local" : month ? "month" : "date"} value={value}
+    <input ref={input} className={styles.input} type={time ? "datetime-local" : month ? "month" : "date"}
+      value={time && value && !value.includes("T") ? `${value}T00:00` : value}
       tabIndex={-1} aria-hidden onChange={(event) => onChange(event.target.value)} />
   </span>;
 }
