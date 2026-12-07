@@ -5,9 +5,9 @@ import styles from "./SortButton.module.css";
 export interface SortButtonProps {
   /** Which way the column runs now; null when the table is sorted by another. */
   direction: "asc" | "desc" | null;
-  /** `end` for a column of numbers aligned right: the caret goes before the
-   * name, so the name's last letter stays on the numbers' edge whether or not
-   * the column is the sorted one. */
+  /** `end` for a column of numbers aligned right: the name ends on the
+   * numbers' edge, and when the column is the sorted one the caret takes that
+   * edge and the name steps left to make room (owner, 2026-12-07). */
   align?: "start" | "end";
   onClick: () => void;
   children: ReactNode;
