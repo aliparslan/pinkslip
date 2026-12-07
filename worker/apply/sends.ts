@@ -81,6 +81,8 @@ interface JobForSend extends Pick<CompanyRow, "ats_type" | "source_type" | "ats_
  * real send takes one of the plan's sends until it's known nothing went out.
  * `start: false` is for a send the Workflow itself was started for.
  */
+const ASHBY_HANDOVER = "Ashby asks for a captcha on Submit. Finish it in the app; nothing was sent.";
+
 export async function queueSend(
   env: Env,
   userId: string,
@@ -122,6 +124,19 @@ export async function queueSend(
   // The catalog can list a posting that's gone (Cursor's, in phase 0).
   const form = await fetchApplicationForm(source, options.fetcher).catch(() => undefined);
   if (form === null) throw new SendError("This posting is gone.", 409, "gone");
+
+  // Ashby's reCAPTCHA gives Pinkslip's browser a picture puzzle on every
+  // Submit, while the phone's in-app browser gets through (owner's Vals AI
+  // application, 2026-12-06). A real send goes to the phone before a browser
+  // starts; a check never presses Submit, so it still runs here.
+  if (!input.dryRun && source.ats === "ashby") {
+    const stamp = now.toISOString();
+    await env.DB.prepare(
+      `INSERT INTO apply_sends (id, user_id, job_id, ats, url, dry_run, status, detail, created_at, started_at, finished_at, updated_at)
+       VALUES (?, ?, ?, 'ashby', ?, 0, 'blocked', ?, ?, ?, ?, ?)`
+    ).bind(sendId, userId, job.id, url, ASHBY_HANDOVER, stamp, stamp, stamp, stamp).run();
+    return describeSend(env.DB, (await loadRow(env.DB, sendId))!);
+  }
 
   let ledgerId: string | null = null;
   if (!input.dryRun) {

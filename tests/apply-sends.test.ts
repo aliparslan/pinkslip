@@ -493,6 +493,26 @@ describe("queueing a send", () => {
     expect(await rejected(queue("j2"))).toBe("hidden_company");
   });
 
+  it("hands an Ashby send to the phone at once: no browser, nothing used, a check still runs", async () => {
+    const { env, sqlite, bucket, created, ledger } = setup();
+    sqlite.run("INSERT INTO companies (id, name, ats_type, ats_slug) VALUES ('valstest', 'Valstest', 'ashby', 'valstest')");
+    sqlite.run("INSERT INTO jobs (id, company_id, external_id, title, url, location) VALUES ('j4', 'valstest', 'abc-123', 'Software Engineer', 'https://jobs.ashbyhq.com/valstest/abc-123', 'Remote')");
+    await saveApplyResume(bucket as unknown as R2Bucket, "u1", PDF, "Resume.pdf");
+    const ashbyDown = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
+
+    const send = await queueSend(env, "u1", { jobId: "j4", dryRun: false }, { fetcher: ashbyDown });
+    expect(send).toMatchObject({ job_id: "j4", status: "blocked", dry_run: false, ats: "ashby" });
+    expect(send.detail).toMatch(/nothing was sent/i);
+    expect(created).toEqual([]);
+    expect(ledger()).toEqual([]);
+    // Again later is the same handover, not "already sent".
+    expect((await queueSend(env, "u1", { jobId: "j4", dryRun: false }, { fetcher: ashbyDown })).status).toBe("blocked");
+
+    const check = await queueSend(env, "u1", { jobId: "j4", dryRun: true }, { fetcher: ashbyDown });
+    expect(check.status).toBe("queued");
+    expect(created).toHaveLength(1);
+  });
+
   it("stops at the plan's allowance", async () => {
     const { env, sqlite, bucket, greenhouseUp } = setup();
     // Someone on Free: admins are never refused.

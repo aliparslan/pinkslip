@@ -11,6 +11,9 @@ import type { ApplyState } from "./apply-state";
 
 /** The forms Pinkslip's own browser sends. Everything else is plain Apply. */
 export const SENDABLE = new Set(["greenhouse", "ashby"]);
+/** Forms whose captcha stops Pinkslip's browser on Submit: Apply for me fills
+ * them in the in-app browser instead (owner, 2026-12-06). */
+export const FILLED_ON_PHONE = new Set(["ashby"]);
 
 const WENT_OUT = new Set<ApplySend["status"]>(["submitted", "unconfirmed"]);
 

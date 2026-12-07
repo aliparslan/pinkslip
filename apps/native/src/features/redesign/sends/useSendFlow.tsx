@@ -11,7 +11,7 @@ import { haptics } from "../../../platform/haptics";
 import { localResumeFile } from "../../../platform/resume-file";
 import type { DetailJob } from "../../job-detail/useJobPage";
 import { plainText } from "../job-facts";
-import { askedNeeds, followedSend, refusal, sendButtonState, SENDABLE, sheetCanAsk, stoppable } from "../send-facts";
+import { askedNeeds, FILLED_ON_PHONE, followedSend, refusal, sendButtonState, SENDABLE, sheetCanAsk, stoppable } from "../send-facts";
 import type { SendOpening } from "./LiveSends";
 import { useGettingCode } from "./code-wait";
 import { CodeSheet, NeedsSheet, type SendJob } from "./SendSheets";
@@ -147,7 +147,7 @@ export function useSendFlow(job: DetailJob, { applied, closed, applyMyself, open
   const onPress = (): (() => void) | undefined => {
     if (!state || !send && state.kind !== "applyForMe") return undefined;
     switch (state.kind) {
-      case "applyForMe": return () => go(false);
+      case "applyForMe": return FILLED_ON_PHONE.has(job.source_type ?? "") ? applyMyself : () => go(false);
       case "checked": return () => openSend(send!.id);
       case "code": return () => setSheet("code");
       case "needsYou": return () => setSheet("needs");
