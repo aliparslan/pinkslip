@@ -29,6 +29,7 @@ const person = (fields: Partial<VetCandidate> = {}): VetCandidate => ({
 });
 
 const check = (fields: Partial<ProfileCheck> = {}): ProfileCheck => ({
+  name: "Dana Whitfield",
   employer: "Zephyr",
   title: "University Recruiter",
   location: "Austin, Texas, United States",
@@ -69,6 +70,9 @@ describe("vetting a sourced recruiter", () => {
     expect(reason(vetCandidate(person(), { ...zephyr, listedNames: ["Dana Whitfield"] }))).toBe("already listed under another profile");
     expect(reason(vetCandidate(person({ current_title: "Recruiting Coordinator", headline: "" }), zephyr))).toBe("coordinators aren't listed");
     expect(reason(vetCandidate(person({ current_title: "Recruiter", headline: "Recruiter @ Zephyr" }), zephyr))).toBe("title doesn't say what they hire for");
+    expect(reason(vetCandidate(person({ current_title: "Talent Analyst, Campus Recruiting", headline: "" }), zephyr))).toBe("recruiting operations or regional hiring");
+    expect(reason(vetCandidate(person({ current_title: "Regional Recruiter - University Talent Acquisition", headline: "" }), zephyr))).toBe("recruiting operations or regional hiring");
+    expect(reason(vetCandidate(person(), zephyr, check({ name: "Dana Whitfield (Roe)" })))).toBe("profile shows another last name, maybe a name change");
     expect(reason(vetCandidate(person({ current_title: "Senior Technical Recruiter", headline: "Spacecraft & Satellite Systems" }), zephyr)))
       .toBe("may hire for hardware or manufacturing");
     expect(reason(vetCandidate(person({ current_title: "Campus Recruiter, Sales", headline: "" }), zephyr))).toBe("hires for business roles");

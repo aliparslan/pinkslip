@@ -34,6 +34,8 @@ export interface VetCompany {
 
 /** What the profile's own search result says now. */
 export interface ProfileCheck {
+  /** The name as the profile shows it now, "Jane Doe (Roe)" included. */
+  name: string;
   employer: string | null;
   title: string | null;
   location: string | null;
@@ -57,6 +59,9 @@ const TECHNICAL = /technical|\btech\b|engineer|software|developer|machine learni
 /** Technical at a rocket or defense company often means hardware or a
  * factory (the Dec 7 round). Held, not refused: some do hire software. */
 const NOT_SOFTWARE = /hardware|manufactur|factory|production|spacecraft|satellite|\bspace\b|propulsion|mechanical|electrical|avionics|supply chain|rocket|launch|arsenal|clearance|cleared|trades|technician|warehouse|fulfillment|retail|clinical|nurs/i;
+/** Recruiting operations and analysts, or regional hiring (warehouses and
+ * stores at Amazon), aren't the person a job seeker should write to. */
+const OPERATIONS = /\banalyst\b|operations|\bops\b|\bregional\b|area manager/i;
 /** "Anduril Industries" is Anduril; "Relativity Space" isn't Relativity. */
 const GENERIC_TAIL = /^(?:industries|group|global|holdings|international|technology|systems|software|computing|ai|usa|us)$/;
 
@@ -142,6 +147,7 @@ export function vetCandidate(candidate: VetCandidate, company: VetCompany, check
   if (types.agency) return held("may recruit through an agency");
   if (types.job === "not_recruiting") return held("title doesn't say recruiting");
   if (types.job === "coordinator") return held("coordinators aren't listed");
+  if (OPERATIONS.test(titles.join(" | "))) return held("recruiting operations or regional hiring");
   if (NOT_SOFTWARE.test(words)) return held("may hire for hardware or manufacturing");
   const early = EARLY.test(words);
   if (!early && !TECHNICAL.test(words)) return held("title doesn't say what they hire for");
@@ -151,6 +157,8 @@ export function vetCandidate(candidate: VetCandidate, company: VetCompany, check
 
   // The employer, from the profile's own result.
   if (!check) return { verdict: "check" };
+  const shown = cleanPersonName(check.name);
+  if (shown && shown.lasts.length > 1) return held("profile shows another last name, maybe a name change");
   if (!check.employer) return held("profile doesn't name a current employer");
   if (!isEmployer(check.employer, company)) return held(`works at ${check.employer}`);
   if (check.location && !basedInUs({ location: check.location })) return held(`based outside the US (${check.location})`);
@@ -181,6 +189,7 @@ export function readProfileCheck(results: SearchResult[], profileUrl: string): P
     if (!person || person.slug !== slug) continue;
     const employer = person.employer ?? person.experience;
     return {
+      name: person.rawName,
       employer,
       title: person.role ?? (person.headline || null),
       location: person.location ?? (/Location:\s*([^·|]+?)\s*(?:·|\||$)/i.exec(person.snippet)?.[1]?.trim() ?? null),
