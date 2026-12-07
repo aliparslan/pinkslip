@@ -382,6 +382,9 @@ test("for an admin, one send is a pill at the foot of every page, and the Jobs l
   await page.goto("/tracker");
   const pill = page.getByRole("button", { name: "Applying to Northstar Labs, 4 of 9. Open the job." });
   await expect(pill).toBeVisible();
+  // It opens the job, so its words underline under the pointer, as a link's do.
+  await pill.hover();
+  await expect(pill.getByText("Applying to Northstar Labs")).toHaveCSS("text-decoration-line", "underline");
   await page.goto("/jobs");
   await expect(pill).toBeVisible();
   await expect(page.getByRole("button", { name: /^Applying to Northstar Labs · / })).toHaveCount(0);
@@ -431,12 +434,24 @@ test("for an admin, several sends share the pill: a ring each, a tray, a stop th
   await expect(tray.getByRole("listitem")).toHaveCount(3);
   await expect(tray.getByRole("button", { name: "Acme Corporation, 4 of 9 filled. Open the job." })).toBeVisible();
   await expect(tray.getByRole("button", { name: "Orbit Works, queued. Open the job." })).toBeVisible();
+  // Pressing it opens the tray, so its words don't underline as a link's would.
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Hide/ }).getByText("Applying to Acme Corporation")).toHaveCSS("text-decoration-line", "none");
+  // Tab goes from the pill into its rows, first row first.
+  await page.keyboard.press("Tab");
+  await expect(tray.getByRole("button", { name: "Acme Corporation, 4 of 9 filled. Open the job." })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveAttribute("aria-expanded", "false");
 
   // On the running job's own page it stays: it's the overview.
   await page.goto("/jobs/job-one");
   await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toBeVisible();
+  // Escape closes the tray and leaves the job open under it.
+  await page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ }).click();
+  await expect(tray.getByRole("listitem")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/\/jobs\/job-one$/);
+  await expect(page.getByRole("heading", { name: "Engineer 1" })).toBeVisible();
 
   // Northstar stops on a question: its ring turns pink and the run goes on.
   list.splice(0, list.length, ...trioRun({ status: "running", progress: { filled: 7, of: 9 } },
@@ -478,10 +493,11 @@ test("for an admin, twelve queued hold one width: the logos move past and the tr
   await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
   await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
   const names = ["Acme", "Brex", "Coda", "Deel", "Etsy", "Figma", "Gusto", "Hims", "Intuit", "Jasper", "Kayak", "Lyft"];
-  const twelve = (running: number) => runOf(names.map((name, index) => ({
+  const twelve = (running: number, code?: number) => runOf(names.map((name, index) => ({
     job_id: `job-${index}`, company: name,
-    ...(index < running ? { status: "submitted", finished_at: new Date().toISOString() } : index === running ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
+    ...(index === code ? { status: "code_needed" } : index < running ? { status: "submitted", finished_at: new Date().toISOString() } : index === running ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
   })));
+  const logo = (index: number) => page.locator(`[data-several] button[aria-expanded] [data-send="r${index}"]`);
   const list = await mockSends(page, { writes, sends: twelve(2) });
   await page.goto("/tracker");
   await expect(page.getByRole("button", { name: "Applying to Coda, 3 of 12. Show each application." })).toBeVisible();
@@ -494,6 +510,23 @@ test("for an admin, twelve queued hold one width: the logos move past and the tr
   const tray = page.getByRole("list", { name: "Applications in this run" });
   await expect(tray.getByRole("listitem")).toHaveCount(12);
   expect(await tray.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+  await page.keyboard.press("Escape");
+
+  // A code interrupts, and the pill shows the logo of the send it's for.
+  list.splice(0, list.length, ...twelve(11, 7));
+  await expect(page.getByRole("button", { name: "Hims needs Greenhouse's code. Show each application." })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByRole("button", { name: "Enter", exact: true })).toBeVisible();
+  await expect(logo(7)).toBeInViewport();
+  await expect(page.locator("[data-several] button[aria-expanded] [data-send]")).toHaveCount(1);
+
+  // The run ends on its last logos; they don't slide back to the first.
+  list.splice(0, list.length, ...twelve(11));
+  await expect(page.getByRole("button", { name: /^Applying to Lyft/ })).toBeVisible({ timeout: 8_000 });
+  await expect(logo(11)).toBeInViewport();
+  list.splice(0, list.length, ...twelve(12));
+  await expect(page.getByRole("button", { name: "Applied to 12 jobs. Show each application." })).toBeVisible({ timeout: 8_000 });
+  await expect(logo(11)).toBeInViewport();
+  await expect(logo(0)).not.toBeInViewport();
 });
 
 test("Check first's result shows what it would send; Send posts a real send", async ({ page }) => {

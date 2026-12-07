@@ -56,7 +56,7 @@ const ALL_SHOWN = 4;
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Ring({ send, now }: { send: LivePillSend; now: boolean }) {
-  return <span className={styles.ring} data-state={send.state} data-now={now || undefined}
+  return <span className={styles.ring} data-send={send.id} data-state={send.state} data-now={now || undefined}
     style={{ "--_ring": send.state === "done" ? 1 : send.share } as CSSProperties}>
     <span className={styles.ringLogo}><CompanyLogo name={send.company} domain={send.domain} size="stack" /></span>
   </span>;
@@ -124,7 +124,12 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
   useEffect(() => { if (!several) setOpen(false); }, [several]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    // The tray takes the key: the page under it would close its job too.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
@@ -156,10 +161,12 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
   const many = sends.length > ALL_SHOWN;
   const stuck = sends.filter((send) => send.state === "stuck");
   const at = Math.max(0, sends.findIndex((send) => send.id === focus));
-  // Past four: three move past, the one the words are about in the middle;
-  // a long run that ends by asking shows only what stopped.
-  const ringed = many && needs ? stuck.slice(0, 3) : sends;
-  const shift = many && !needs ? Math.min(Math.max(at - 1, 0), sends.length - 3) : 0;
+  // Past four: three move past, the one the words are about in the middle,
+  // and the last three stay once it ends. A long run that asks shows only
+  // what it asks about: what stopped, or the one that needs a code.
+  const asking = sends.find((send) => send.id === focus);
+  const ringed = many && needs ? (asking && asking.state !== "stuck" ? [asking] : stuck.slice(0, 3)) : sends;
+  const shift = many && !needs ? (mode === "done" ? sends.length - 3 : Math.min(Math.max(at - 1, 0), sends.length - 3)) : 0;
   // What needs you leads a long list, so it's never fifteen rows down.
   const listed = many ? [...stuck, ...sends.filter((send) => send.state !== "stuck")] : sends;
   const place = many && mode === "going" ? { value: at + 1, of: sends.length } : null;
@@ -175,16 +182,9 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
 
   return <div ref={node} className={styles.root} data-several={several || undefined} data-needs={needs || undefined}
     data-open={open || undefined} data-closing={closing || undefined}>
-    {several && <div className={styles.unfold} data-open={open || undefined} inert={!open}>
-      <div className={styles.trayBox}>
-        <ul ref={tray} id={trayId} className={styles.tray} data-many={many || undefined} aria-label="Applications in this run">
-          {listed.map((send) => <TrayRow key={send.id} send={send}
-            onOpen={onOpenSend ? () => { setOpen(false); onOpenSend(send.id); } : undefined} />)}
-        </ul>
-      </div>
-    </div>}
     <div className={styles.bar}>
       <button type="button" className={styles.main} disabled={!press} onClick={press} aria-label={label}
+        data-link={(!several && Boolean(onOpen)) || undefined}
         aria-expanded={several ? open : undefined} aria-controls={several ? trayId : undefined}>
         {several
           ? <span className={styles.rings} data-many={(many && !needs) || undefined}>
@@ -224,6 +224,15 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
       </button>
       {needs && action && <button type="button" className={styles.action} onClick={onAction ?? onOpen}>{action}</button>}
     </div>
+    {/* After its button, so Tab goes from the pill into the rows; drawn above it. */}
+    {several && <div className={styles.unfold} data-open={open || undefined} inert={!open}>
+      <div className={styles.trayBox}>
+        <ul ref={tray} id={trayId} className={styles.tray} data-many={many || undefined} aria-label="Applications in this run">
+          {listed.map((send) => <TrayRow key={send.id} send={send}
+            onOpen={onOpenSend ? () => { setOpen(false); onOpenSend(send.id); } : undefined} />)}
+        </ul>
+      </div>
+    </div>}
     <span role="status"><VisuallyHidden>{mode === "going" ? "" : question ? `${words}: ${question}` : said}</VisuallyHidden></span>
   </div>;
 }

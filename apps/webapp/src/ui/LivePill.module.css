@@ -326,7 +326,12 @@
   transform: rotate(180deg);
 }
 
-/* The tray: a row for each send in the run. */
+/* The tray: a row for each send in the run. It follows the bar in the
+   page's order, for the keyboard, and is drawn above it. */
+.root > .unfold {
+  order: -1;
+}
+
 .trayBox {
   overflow: hidden;
   min-height: 0;
@@ -406,7 +411,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .main:hover:not(:disabled) .words {
+  /* One send's pill opens its job; several open the tray, which is no link. */
+  .main[data-link]:hover .words {
     text-decoration: underline;
   }
 
