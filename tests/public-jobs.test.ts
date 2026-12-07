@@ -216,9 +216,21 @@ describe("public job projection", () => {
     expect(await response.json()).toMatchObject({ error: "Invalid domain" });
   });
 
+  it("lists enabled companies for a signed-out visitor, with no poll state and nothing hidden", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.exec(`ALTER TABLE companies ADD COLUMN ats_type TEXT; ALTER TABLE companies ADD COLUMN ats_slug TEXT;
+      ALTER TABLE companies ADD COLUMN source_type TEXT; ALTER TABLE companies ADD COLUMN last_poll_error TEXT;
+      UPDATE companies SET ats_type = 'greenhouse', ats_slug = 'acme', last_poll_error = 'timeout';`);
+    const response = await request("/companies");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    const { companies } = await response.json() as { companies: Record<string, unknown>[] };
+    expect(companies).toEqual([{ id: "company", name: "Acme", ats_type: "greenhouse", ats_slug: "acme", source_type: null, website: "example.com", enabled: 1, blocked: 0 }]);
+  });
+
   it("leaves personal routes protected, including behind the invite gate", async () => {
     const { request, env, queries } = fixture();
-    for (const path of ["/jobs/saved/list", "/profile", "/companies"]) {
+    for (const path of ["/jobs/saved/list", "/profile"]) {
       const response = await request(path);
       expect(response.status).toBe(401);
       expect(await response.json()).toMatchObject({ code: "session_required" });

@@ -97,6 +97,16 @@ companies.get("/", async (c) => {
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
+  // A signed-out visitor gets the public directory: no poll state, nothing hidden.
+  if (!c.get("userId")) {
+    const result = await c.env.DB.prepare(
+      `SELECT c.id, c.name, c.ats_type, c.ats_slug, c.source_type, c.website, c.enabled, 0 AS blocked
+       FROM companies c ${where}
+       ORDER BY c.name ASC`
+    ).bind(...bindings).all<CompanyRow>();
+    return c.json({ companies: (result.results ?? []).map(serializeCompany) });
+  }
+
   const result = await c.env.DB.prepare(
     `SELECT c.*,
        CAST(EXISTS(

@@ -387,6 +387,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: Varia
         "/api/v2/logo/shapes",
         "/api/v2/stats",
         "/api/v2/jobs",
+        "/api/v2/companies",
       ]);
       if (!anonymousReads.has(pathname)) {
         return c.json(

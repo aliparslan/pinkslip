@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { ArrowUUpLeft, Buildings, EyeSlash, Flag, Plus } from "@phosphor-icons/react";
 import type { Company } from "@pinkslip/core/api";
-import { companyCareersUrl } from "@pinkslip/domain/company-sources";
+import { companySlug } from "@pinkslip/domain/public-jobs";
+import { Link } from "@tanstack/react-router";
 import { useCompanies, useReportCompany, useRequestCompany, useSetCompanyHidden } from "@pinkslip/data";
 import {
   Button, CompanyLogo, Dialog, EmptyNote, Field, IconButton, Input, SearchField, Segmented, SettingsGroup, SettingsPage, SettingsRow, Stack, Textarea, toast, UNDO_TOAST_DURATION,
@@ -20,10 +21,11 @@ export function matchesQuery(company: Company, query: string): boolean {
   return needle === "" || company.name.toLowerCase().includes(needle) || company.ats_slug.toLowerCase().includes(needle);
 }
 
+/** The name opens the company's page on Pinkslip, its open jobs beside it. */
 export function CompanyName({ company }: { company: Company }) {
-  const url = companyCareersUrl(company.ats_type, company.ats_slug);
-  return url
-    ? <a className={styles.name} href={url} target="_blank" rel="noopener noreferrer">{company.name}</a>
+  const slug = companySlug(company.name);
+  return slug
+    ? <Link className={styles.name} to="/companies/$slug" params={{ slug }}>{company.name}</Link>
     : <span className={styles.name}>{company.name}</span>;
 }
 
