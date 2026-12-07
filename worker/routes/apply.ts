@@ -1,5 +1,6 @@
 import { Hono } from "hono";
-import { requireAuthenticated } from "../auth";
+import { isAdminUser, requireAuthenticated } from "../auth";
+import { captureForm } from "../apply/form-capture";
 import { requireFlag } from "../feature-flags";
 import { resolveJobId } from "../job-identity";
 import { ApplyError, prepareApplication, saveApplicationAnswers } from "../apply/prepare";
@@ -95,6 +96,11 @@ apply.post("/plan", async (c) => {
   const controls = parseControls(body?.controls);
   if (!controls) return c.json({ error: "Invalid form", code: "invalid_request" }, 400);
   const jobId = typeof body?.job_id === "string" && body.job_id ? await resolveJobId(c.env.DB, body.job_id) : null;
+  // An admin's pages are kept, questions only, to test answer models on.
+  if (c.env.RESUME_BUCKET && await isAdminUser(c.env.DB, c.get("userId"), c.get("sessionState"))) {
+    await captureForm(c.env.RESUME_BUCKET, c.get("userId"), jobId, controls).catch((error: unknown) =>
+      console.error("Keeping a form failed:", error instanceof Error ? error.message : String(error)));
+  }
   // The person looks the form over before submitting, so Jev may guess.
   return c.json(await planApplication(c.env, c.get("userId"), { jobId, controls, guessRequired: true }));
 });
