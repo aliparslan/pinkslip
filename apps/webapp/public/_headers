@@ -3,6 +3,15 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+# Google shows a site's favicon in results only if it may index the icon file
+# itself; under the rule above it showed a blank globe (Dec 7).
+/favicon.svg
+  ! X-Robots-Tag
+/favicon.ico
+  ! X-Robots-Tag
+/icons/*
+  ! X-Robots-Tag
+
 # The kill-switch service worker (public/sw.js) must never be cached.
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate

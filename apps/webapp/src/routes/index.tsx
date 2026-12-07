@@ -6,8 +6,22 @@ import { Landing } from "../features/landing/Landing";
 import { pages } from "../features/navigation/pages";
 import { useNeedsYouCount } from "../features/today/plan";
 import { pageCardImage, publicHead } from "../features/navigation/seo";
+import { CANONICAL_ORIGIN } from "../server/routing";
 
-const description = "Early-career software jobs (internships, new grad and early career), straight from company career pages and updated every 15 minutes.";
+// The landing page's own lede (Landing.tsx), so search results say what the page says.
+const description = "Real jobs from companies’ own career pages, and the tools to apply, track and follow up.";
+
+// Tells Google the site's name is "Pinkslip" (it showed the bare domain) and
+// which logo and profiles are its own.
+const site = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${CANONICAL_ORIGIN}/#website`, name: "Pinkslip", alternateName: ["pinkslip.work", "Pinkslip jobs"], url: `${CANONICAL_ORIGIN}/` },
+    { "@type": "Organization", "@id": `${CANONICAL_ORIGIN}/#organization`, name: "Pinkslip", url: `${CANONICAL_ORIGIN}/`,
+      logo: `${CANONICAL_ORIGIN}/icons/icon-512.png`,
+      sameAs: ["https://apps.apple.com/us/app/pinkslip-job-search-apply/id6775630865", "https://github.com/aliparslan/pinkslip"] },
+  ],
+};
 
 // A visitor reads the landing page (server-rendered); someone signed in to
 // an account goes straight to Today when something needs them and to Jobs
@@ -19,10 +33,11 @@ export const Route = createFileRoute("/")({
   ssr: true,
   staticData: { page: pages["/"] },
   head: () => publicHead({
-    title: "Pinkslip · Early-career jobs from company career pages",
+    title: "Pinkslip · Everything for your next job",
     shareTitle: "Pinkslip",
     description,
     path: "/",
+    structuredData: site,
     image: pageCardImage("home", "Pinkslip: everything for your next job"),
   }),
   component: Home,

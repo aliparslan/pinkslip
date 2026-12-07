@@ -5,7 +5,7 @@ import { pages } from "../features/navigation/pages";
 import { pageCardImage, publicHead } from "../features/navigation/seo";
 import { SelectJob } from "../features/split/SelectJob";
 
-const description = "Early-career software jobs (internships, new grad and early career), straight from company career pages and updated every 15 minutes.";
+const description = "Open jobs for new grads and early-career people, taken straight from companies’ own career pages.";
 
 export const Route = createFileRoute("/_split/jobs/")({
   ssr: true,

@@ -52,6 +52,16 @@ test.describe("landing", () => {
     await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
   });
 
+  test("search results read the site's name, icon and current words", async ({ page }) => {
+    await open(page);
+    await expect(page).toHaveTitle("Pinkslip · Everything for your next job");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /tools to apply, track and follow up/);
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent() ?? "{}");
+    const site = data["@graph"]?.find((node: { "@type": string }) => node["@type"] === "WebSite");
+    expect(site).toMatchObject({ name: "Pinkslip", url: "https://pinkslip.work/" });
+    await expect(page.locator('link[rel="icon"][href="/favicon.svg"]')).toHaveCount(1);
+  });
+
   test("the live list shows the freshest jobs, each linking to its page", async ({ page }) => {
     await open(page);
     const panel = page.getByRole("region", { name: "Latest jobs" });
