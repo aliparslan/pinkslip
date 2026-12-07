@@ -244,7 +244,7 @@
   flex: none;
 }
 
-/* Past four sends: a window three logos wide over a rail that slides one
+/* Past three sends: a window three logos wide over a rail that slides one
    place as each send ends, so the pill never grows. */
 .rings[data-many] {
   overflow: hidden;

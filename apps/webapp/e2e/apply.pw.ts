@@ -493,9 +493,11 @@ test("for an admin, twelve queued hold one width: the logos move past and the tr
   await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
   await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
   const names = ["Acme", "Brex", "Coda", "Deel", "Etsy", "Figma", "Gusto", "Hims", "Intuit", "Jasper", "Kayak", "Lyft"];
-  const twelve = (running: number, code?: number) => runOf(names.map((name, index) => ({
+  const twelve = (running: number, code?: number, stops: number[] = []) => runOf(names.map((name, index) => ({
     job_id: `job-${index}`, company: name,
-    ...(index === code ? { status: "code_needed" } : index < running ? { status: "submitted", finished_at: new Date().toISOString() } : index === running ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
+    ...(index === code ? { status: "code_needed" }
+      : stops.includes(index) ? { status: "needs_you", progress: { filled: 3, of: 8 }, needs: [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }], finished_at: new Date().toISOString() }
+      : index < running ? { status: "submitted", finished_at: new Date().toISOString() } : index === running ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
   })));
   const logo = (index: number) => page.locator(`[data-several] button[aria-expanded] [data-send="r${index}"]`);
   const list = await mockSends(page, { writes, sends: twelve(2) });
@@ -510,6 +512,16 @@ test("for an admin, twelve queued hold one width: the logos move past and the tr
   const tray = page.getByRole("list", { name: "Applications in this run" });
   await expect(tray.getByRole("listitem")).toHaveCount(12);
   expect(await tray.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+  await page.keyboard.press("Escape");
+
+  // A question waits while the ninth applies: the tray opens on the question,
+  // at its top, not scrolled down to the one running.
+  list.splice(0, list.length, ...twelve(8, undefined, [1]));
+  const ninth = page.getByRole("button", { name: "Applying to Intuit, 9 of 12, 1 question. Show each application." });
+  await expect(ninth).toBeVisible({ timeout: 8_000 });
+  await ninth.click();
+  await expect(tray.getByRole("listitem").first()).toContainText("Brex");
+  await expect(tray.getByRole("button", { name: /^Brex, has a question/ })).toBeInViewport();
   await page.keyboard.press("Escape");
 
   // A code interrupts, and the pill shows the logo of the send it's for.
@@ -527,6 +539,44 @@ test("for an admin, twelve queued hold one width: the logos move past and the tr
   await expect(page.getByRole("button", { name: "Applied to 12 jobs. Show each application." })).toBeVisible({ timeout: 8_000 });
   await expect(logo(11)).toBeInViewport();
   await expect(logo(0)).not.toBeInViewport();
+});
+
+test("for an admin, four sends keep the words whole: three logos show and the fourth waits its turn", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  await mockSends(page, { writes, sends: runOf(["Acme", "Brex", "Coda", "Deel"].map((name, index) => ({
+    job_id: `job-${index}`, company: name, ...(index === 0 ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
+  }))) });
+  await page.goto("/tracker");
+  const pill = page.getByRole("button", { name: "Applying to Acme, 1 of 4. Show each application." });
+  await expect(pill).toBeVisible();
+  const words = pill.getByText("Applying to Acme", { exact: true });
+  expect(await words.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await expect(pill.locator('[data-send="r2"]')).toBeInViewport();
+  await expect(pill.locator('[data-send="r3"]')).not.toBeInViewport();
+});
+
+test("for an admin, a long run that stopped twice asks once and says which is first", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const at = new Date().toISOString();
+  await mockSends(page, { writes, sends: runOf(["Acme", "Brex", "Coda", "Deel", "Etsy"].map((name, index) => ({
+    job_id: `job-${index}`, company: name,
+    ...(index === 1 || index === 3 ? { status: "needs_you", progress: { filled: 3, of: 8 }, needs: [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }], finished_at: at }
+      : { status: "submitted", finished_at: at }),
+  }))) });
+  await page.goto("/tracker");
+  const pill = page.getByRole("button", { name: "2 have questions. Show each application." });
+  await expect(pill).toBeVisible();
+  // Answer opens Brex's job, and the pill says so.
+  await expect(pill.getByText("Brex is first.", { exact: true })).toBeVisible();
+  await expect(pill.locator("[data-send]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Answer", exact: true }).click();
+  await expect(page).toHaveURL(/\/jobs\/job-1$/);
 });
 
 test("Check first's result shows what it would send; Send posts a real send", async ({ page }) => {

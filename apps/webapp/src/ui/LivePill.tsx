@@ -51,8 +51,9 @@ export interface LivePillView {
 }
 
 const OUT_MS = 150;
-/** Past this many sends the logos move past a window three wide. */
-const ALL_SHOWN = 4;
+/** Past this many sends the logos move past a window as wide. A fourth
+ * logo left the words 106px, and "Applying to Acme" needs 113. */
+const ALL_SHOWN = 3;
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Ring({ send, now }: { send: LivePillSend; now: boolean }) {
@@ -139,16 +140,21 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
     node.current?.animate([{ translate: "0 0" }, { translate: "0 -6px", offset: 0.35 }, { translate: "0 0" }],
       { duration: 420, delay: 120, easing: "ease-out" });
   }, [needs]);
-  // A long tray keeps the one running in view, unless you're reading it.
+  // A long tray keeps the send the words are about in view, unless you're
+  // reading it. While questions wait it stays at its top, where they are:
+  // following the one running scrolled them out of sight.
   const focus = drawn?.focus;
+  const waiting = drawn?.sends?.filter((send) => send.state === "stuck").length ?? 0;
+  const onStuck = drawn?.sends?.find((send) => send.id === focus)?.state === "stuck";
   useEffect(() => {
     const box = tray.current;
-    if (!open || !box || box.matches(":hover")) return;
-    const row = box.querySelector<HTMLElement>(`[data-send="${CSS.escape(focus ?? "")}"]`);
-    if (row && box.scrollHeight > box.clientHeight) {
-      box.scrollTo({ top: row.offsetTop - (box.clientHeight - row.offsetHeight) / 2, behavior: reduced() ? "auto" : "smooth" });
-    }
-  }, [open, focus]);
+    if (!open || !box || box.matches(":hover") || box.scrollHeight <= box.clientHeight) return;
+    const behavior = reduced() ? "auto" : "smooth";
+    // A code interrupts for a send that isn't one of them: its row wins.
+    const row = waiting > 0 && (drawn?.mode !== "needs" || onStuck) ? null : box.querySelector<HTMLElement>(`[data-send="${CSS.escape(focus ?? "")}"]`);
+    if (row) box.scrollTo({ top: row.offsetTop - (box.clientHeight - row.offsetHeight) / 2, behavior });
+    else if (waiting > 0) box.scrollTo({ top: 0, behavior });
+  }, [open, focus, waiting]);
 
   // The count stays a moment once the fields are done, so it can fade.
   const counted = useRef<{ value: number; of: number } | null>(null);
@@ -161,7 +167,7 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
   const many = sends.length > ALL_SHOWN;
   const stuck = sends.filter((send) => send.state === "stuck");
   const at = Math.max(0, sends.findIndex((send) => send.id === focus));
-  // Past four: three move past, the one the words are about in the middle,
+  // Past three: three move past, the one the words are about in the middle,
   // and the last three stay once it ends. A long run that asks shows only
   // what it asks about: what stopped, or the one that needs a code.
   const asking = sends.find((send) => send.id === focus);

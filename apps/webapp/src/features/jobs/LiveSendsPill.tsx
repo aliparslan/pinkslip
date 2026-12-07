@@ -72,7 +72,8 @@ export function pillOf({ run, done, domainOf }: LiveRunFacts): Pill | null {
     const first = stuck[0];
     if (!first) return null;
     const asks = stuck.length > 1
-      ? { words: `${stuck.length} have questions`, question: "Answer them in one go.", action: "Answer" }
+      // Answer opens the first of them, so it says which (owner, Dec 7).
+      ? { words: `${stuck.length} have questions`, question: `${company(first)} is first.`, action: "Answer" }
       : first.answerable
         ? { words: `${company(first)} has a question`, question: first.asked, action: "Answer" }
         : { words: `${company(first)} needs you`, question: "Open the job to finish it.", action: "Finish" };
