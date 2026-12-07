@@ -40,9 +40,11 @@ function words(state: ApplyState): string {
     case "apply": return state.closed ? "Listing closed" : "Apply";
     case "applyForMe": return "Apply for me";
     case "queued": return state.ahead > 0 ? `Queued · ${state.ahead} ahead` : "Queued · next";
-    case "opening": return "Applying · opening the form";
-    case "applying": return `Applying · ${state.filled} of ${state.of} filled`;
-    case "sending": return `Applying · sending to ${state.company}`;
+    // The bot mark and the filling button already say it's applying; the
+    // words say only the step, as the website's button does.
+    case "opening": return "Opening the form";
+    case "applying": return `${state.filled} of ${state.of} filled`;
+    case "sending": return `Sending to ${state.company}`;
     case "needsYou": return `Answer ${state.questions} question${state.questions === 1 ? "" : "s"} to finish`;
     case "checked": return "Review and send";
     case "code": return "Enter Greenhouse's code";
