@@ -289,6 +289,12 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(linkedinUrl("https://alip.dev")).toBe("https://alip.dev");
   });
 
+  it("reads a long question by its opening (CrowdStrike, 2026-12-07)", () => {
+    const conflict = "Conflict of Interest If hired, do you expect that you will engage in any outside employment, consulting, freelance or advisory work, board service, trade or industry group, teaching role, personally owned business, financial interest, or other outside professional or business activity that could reasonably conflict with CrowdStrike's business or interfere with the responsibilities of the position for which you are applying (excluding non-competing personal hobbies, passive investments, or uncompensated volunteer work) at any point after your start date?";
+    expect(answerKey("q", conflict, "select")).toStartWith("q:");
+    expect(answerKey("q", "What is your earliest start date?", "text")).toBe("start_date");
+  });
+
   it("knows legal age is the over-18 question", () => {
     expect(answerKey("q", "Are you of legal age to work in the country in which this position will be based?", "select")).toBe("over_18");
   });

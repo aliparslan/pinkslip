@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createApiClient } from "../packages/core/src/api";
 import type { ApplyPlan, FormControl } from "../shared/application-form";
 import { runAutoApply, type ApplicationBrowserSession, type FillProgress } from "../apps/native/src/platform/autofill/auto-apply-loop";
-import { READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
+import { NEXT_PAGE_BODY, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
 import { assistedStartUrl, makePassword, workdayHost } from "../apps/native/src/platform/autofill/workday";
 
 const email = (): FormControl => ({ ref: "email", kind: "email", label: "Email", required: true, options: [], searchable: false, value: null });
@@ -10,7 +10,7 @@ const plan: ApplyPlan = { steps: [{ ref: "email", kind: "email", value: "avery@e
 const deferred = <T>() => Promise.withResolvers<T>();
 const WORKDAY = "https://nvidia.wd5.myworkdayjobs.com/site/job/place/title/apply/applyManually";
 async function until(condition: () => boolean) {
-  const deadline = Date.now() + 6_000;
+  const deadline = Date.now() + 12_000;
   while (!condition()) {
     if (Date.now() > deadline) throw new Error("Application flow did not reach the expected state");
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -28,6 +28,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
   let submits = 0;
   let plans = 0;
   let reads = 0;
+  let nexts = 0;
   let cleaned = false;
   let submitStatus = "submitted";
   const statuses: string[] = [];
@@ -49,6 +50,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
       if (body === READ_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step: null }); }
       if (body === READ_WORKDAY_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step }); }
       if (body === READ_DROPDOWNS_BODY) { peeks += 1; return ""; }
+      if (body === NEXT_PAGE_BODY) { nexts += 1; return "pressed"; }
       if (body === SUBMIT_FORM_BODY) {
         submits += 1;
         submitted = submitStatus === "submitted";
@@ -74,7 +76,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
     showStep: (next: string) => { step = next; controls = [email()]; },
     setControls: (next: FormControl[]) => { controls = next; },
     get peeks() { return peeks; },
-    get fills() { return fills; }, get plans() { return plans; }, get reads() { return reads; },
+    get fills() { return fills; }, get plans() { return plans; }, get reads() { return reads; }, get nexts() { return nexts; },
     get submits() { return submits; }, get submittedCalls() { return submittedCalls; }, get cleaned() { return cleaned; },
   };
 }
@@ -92,15 +94,31 @@ describe("native application session", () => {
   });
 
   test("fills each page of a multi-page form as it appears, with no navigation", async () => {
-    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 2" });
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 2", countdown: [true] });
     try {
       flow.load();
-      await until(() => flow.statuses.includes("Ready for the next page"));
+      // A page with nothing left for the person goes on, after the count.
+      await until(() => flow.nexts === 1);
+      expect(flow.countdowns).toEqual([3]);
       expect(flow.plans).toBe(1);
+      // Workday kept the page: once only, and it says so.
+      await until(() => flow.statuses.includes("Check the page, then Save and Continue"));
       flow.showStep("current step 2 of 2");
       await until(() => flow.fills === 2);
       expect(flow.plans).toBe(2);
+      // The last page's Submit stays the person's.
       await until(() => flow.statuses.includes("Ready to submit"));
+      expect(flow.nexts).toBe(1);
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
+
+  test("a cancelled count leaves Save and Continue to the person", async () => {
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 2", countdown: [false] });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready for the next page"));
+      expect(flow.nexts).toBe(0);
     } finally { flow.close(); }
     await flow.result;
   });
@@ -109,7 +127,7 @@ describe("native application session", () => {
     const flow = harness({ url: WORKDAY, workdayPages: true, step: "Save and Continue" });
     try {
       flow.load();
-      await until(() => flow.statuses.includes("Ready for the next page"));
+      await until(() => flow.nexts === 1);
       expect(flow.progress.filter((update) => update.phase === "form").at(-1)).toMatchObject({ next: true });
       flow.setControls([{ ...email(), ref: "p9" }]);
       await until(() => flow.plans === 2);

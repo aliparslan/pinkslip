@@ -151,9 +151,23 @@ const clearStripScript = (above: number, below: number) => `setTimeout(() => {
 }, 320); true;`;
 const DROP_ROOM = `(() => { const room = document.getElementById("pinkslip-room"); if (room) room.remove(); })(); true;`;
 
+/** Room left under the page for the fill bar, in points. */
+const BAR_ROOM = 88;
+
 /** Tells the app when Submit is pressed, so it can ask if no confirmation
- * follows, and which field has the cursor, for the answers strip (2.3). */
+ * follows, and which field has the cursor, for the answers strip (2.3).
+ * On Workday it also lifts the pinned Save and Continue bar above the fill
+ * bar (owner, 2026-12-07: the fill bar covered it). */
 const WATCH_PAGE = `(() => { if (window.__pinkslipWatch) return; window.__pinkslipWatch = true;
+  if (/\\.myworkdayjobs\\.com$/.test(location.hostname)) setInterval(() => {
+    const button = document.querySelector("[data-automation-id='pageFooterNextButton']");
+    for (let el = button; el && el !== document.body; el = el.parentElement) {
+      const position = getComputedStyle(el).position;
+      if (position !== "fixed" && position !== "sticky") continue;
+      if (el.dataset.pinkslipLifted !== "1") { el.style.setProperty("bottom", "${BAR_ROOM}px", "important"); el.dataset.pinkslipLifted = "1"; }
+      break;
+    }
+  }, 1000);
   const send = (message) => window.ReactNativeWebView.postMessage(JSON.stringify(message));
   const tell = () => send({ pinkslipEvent: "submit" });
   document.addEventListener("focusin", (event) => {
@@ -218,6 +232,7 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
   const [asking, setAsking] = useState(false);
   /** Seconds left before Submit is pressed for the person, while it counts. */
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [countingTo, setCountingTo] = useState<"submit" | "next">("submit");
   const countdownDone = useRef<((go: boolean) => void) | null>(null);
   const endCountdown = useCallback((go: boolean) => {
     countdownDone.current?.(go);
@@ -293,8 +308,9 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
       web.current.injectJavaScript(wrap(id, body));
     }),
     setStatus: async (text) => setStatus(text),
-    confirmSubmit: (seconds) => new Promise<boolean>((resolve) => {
+    confirmSubmit: (seconds, what) => new Promise<boolean>((resolve) => {
       countdownDone.current = resolve;
+      setCountingTo(what ?? "submit");
       setCountdown(seconds);
     }),
     setProgress: async (next) => setProgress((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next),
@@ -380,7 +396,7 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
   const line = useAnimatedStyle(() => ({ width: `${loading.value * 100}%`, opacity: loading.value > 0 && loading.value < 1 ? 1 : 0 }));
 
   const bar: ReactNode = applied || typing ? null
-    : countdown !== null ? <FillBar title={`Sending in ${countdown}`}>
+    : countdown !== null ? <FillBar title={countingTo === "next" ? `Next page in ${countdown}` : `Sending in ${countdown}`}>
       <BarButton label="Cancel" onPress={() => endCountdown(false)} />
     </FillBar>
     : asking ? <FillBar title="Did that go through?">
@@ -428,7 +444,7 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
       </View>
       <View style={styles.track}><Animated.View style={[styles.line, line]} /></View>
       {url ? <WebView ref={web} source={request?.local ? { html: SAMPLE_FORM, baseUrl: url } : { uri: url }} style={styles.web} onMessage={onMessage}
-        injectedJavaScript={WATCH_PAGE} contentInset={{ bottom: 88 }} onLayout={(event) => setWebTop(event.nativeEvent.layout.y)}
+        injectedJavaScript={WATCH_PAGE} contentInset={{ bottom: BAR_ROOM }} onLayout={(event) => setWebTop(event.nativeEvent.layout.y)}
         onLoadStart={() => { events.current?.onNavigating(); cancelScripts("The page changed"); setProgress(null); setFocused(null); setAnswered(new Set()); }}
         onLoadProgress={(event) => { loading.value = withTiming(event.nativeEvent.progress, { duration: 150 }); }}
         onLoadEnd={(event) => {

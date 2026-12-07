@@ -218,7 +218,11 @@ export function answerKey(
   const custom = question ? `q:${question}` : `field:${fieldId}`;
   // "Other website" is a second link, not the same one again.
   if (/^other\b/i.test(cleaned)) return custom;
-  const match = (voluntary ? VOLUNTARY_KEYS : LABEL_KEYS).find(([pattern]) => pattern.test(cleaned))?.[1];
+  // A long question is read by its opening: CrowdStrike's 500-word conflict
+  // of interest question mentions a start date late on and was answered as
+  // one (2026-12-07).
+  const opening = cleaned.slice(0, 200);
+  const match = (voluntary ? VOLUNTARY_KEYS : LABEL_KEYS).find(([pattern]) => pattern.test(opening))?.[1];
   if (!match) return custom;
   // A yes/no key only fits a choice, and a resume key only fits free text:
   // "If you'd need to relocate, where?" is not the relocation question.

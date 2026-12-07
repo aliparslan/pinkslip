@@ -552,3 +552,18 @@ export function fillScript(request: FillRequest): string {
 export function submitScript(): string {
   return `return JSON.stringify(await (${submitForm.toString()})());`;
 }
+
+/** Presses Workday's Save and Continue. Never Submit: on the last page the
+ * bottom button says Submit, and that one stays the person's. Runs in the
+ * page, self-contained. */
+export async function nextWorkdayPage(): Promise<"pressed" | "last" | "none"> {
+  const button = document.querySelector<HTMLElement>("[data-automation-id='pageFooterNextButton']");
+  if (!button || button.getClientRects().length === 0) return "none";
+  if (/\bsubmit\b/i.test(button.textContent ?? "")) return "last";
+  button.scrollIntoView({ block: "center" });
+  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
+    button.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }));
+  }
+  button.click();
+  return "pressed";
+}

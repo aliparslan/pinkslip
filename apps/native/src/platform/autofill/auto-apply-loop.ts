@@ -1,6 +1,6 @@
 import type { ApiClient } from "@pinkslip/core/api";
 import type { ApplyPlan, FillStep, FormControl } from "@pinkslip/domain/application-form";
-import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
+import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, NEXT_PAGE_BODY, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
 import { isSignInProvider, isWorkdayUrl, workdayHost } from "./workday";
 
 /** Seconds the person has to cancel before Submit is pressed for them. */
@@ -12,9 +12,10 @@ export interface ApplicationBrowserSession {
   /** Runs `body` as an async function in the form page; it returns a string. */
   run(body: string): Promise<string>;
   setStatus(text: string): Promise<void>;
-  /** Shows "Sending in …" with Cancel before Submit is pressed for the person:
-   * true once the count runs out, false if they cancelled. */
-  confirmSubmit?(seconds: number): Promise<boolean>;
+  /** Shows "Sending in …" (or "Next page in …" for Workday's Save and
+   * Continue) with Cancel before it's pressed for the person: true once the
+   * count runs out, false if they cancelled. */
+  confirmSubmit?(seconds: number, what?: "submit" | "next"): Promise<boolean>;
   /** The same moments as numbers, for the fill bar (Paper "2 · The in-app
    * browser and fill bar"): how far filling has got, then the form as it
    * stands, which fields Pinkslip filled and which still need you. */
@@ -126,8 +127,12 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     /** On a plain http page, where what's typed can be read on its way.
      * Nothing is filled there, on its own or from Fill again. */
     let unprotected = false;
-    // Save and Continue, the Terms box and Submit stay the person's on Workday.
+    // The Terms box and Submit stay the person's on Workday; Save and
+    // Continue is pressed once a page has nothing left for them (owner,
+    // 2026-12-07: not moving through the pages was the biggest flaw).
     const autoSubmit = options.autoSubmit && !isWorkdayUrl(options.url);
+    /** Workday pages Save and Continue was pressed on, once each. */
+    const advanced = new Set<string>();
     const moreToCome = () => {
       if (!step || / · last$/.test(step)) return false;
       const at = step.match(/(\d+) of (\d+)/);
@@ -440,6 +445,21 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
             .map(([ref, outcome]) => `${before.get(ref)?.kind}: ${before.get(ref)?.label}: ${outcome}${filled?.errors[ref] ? ` (${filled.errors[ref]})` : ""}`),
         });
         phase = "submit";
+        if (open.length === 0 && readsWorkday && moreToCome() && step && !advanced.has(step)) {
+          advanced.add(step);
+          if (browser.confirmSubmit && !(await browser.confirmSubmit(SUBMIT_COUNTDOWN_SECONDS, "next"))) { await showOpen(0); return; }
+          if (!isCurrent(expected)) return;
+          await browser.setStatus("Next page…");
+          const pressed = await within(browser.run(NEXT_PAGE_BODY), 10_000);
+          tell({ stage: "next_page", pressed });
+          if (pressed !== "pressed") { await showOpen(0); return; }
+          // Still here after a moment: Workday wants something on this page.
+          await new Promise((resolve) => setTimeout(resolve, 4_000));
+          if (!isCurrent(expected)) return;
+          const now = await read();
+          if (isCurrent(expected) && now.step === step && !now.submitted) { shownOpen = 0; await browser.setStatus("Check the page, then Save and Continue"); }
+          return;
+        }
         if (open.length > 0 || !autoSubmit) { await showOpen(open.length); return; }
         // A moment to look before it goes (owner, 2026-12-06); Cancel leaves Submit to them.
         if (browser.confirmSubmit && !(await browser.confirmSubmit(SUBMIT_COUNTDOWN_SECONDS))) { await showOpen(0); return; }
