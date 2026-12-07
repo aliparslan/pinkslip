@@ -195,6 +195,9 @@ describe("public job projection", () => {
     sqlite.run(`INSERT INTO jobs SELECT 'gone', external_id, 'company', title, url, location, department,
       salary, posted_at, first_seen_at, evergreen, datetime('now'), description FROM jobs WHERE id = 'open'`);
     sqlite.run("UPDATE job_features SET salary_min = 120000, salary_max = 140000, salary_currency = 'USD', salary_period = 'year', sponsorship_available = 1 WHERE job_id = 'open'");
+    // A posting with no description isn't public, so it isn't counted.
+    sqlite.run(`INSERT INTO jobs SELECT 'blank', external_id, company_id, title, url, location, department,
+      salary, posted_at, first_seen_at, evergreen, NULL, '  ' FROM jobs WHERE id = 'open'`);
 
     const response = await request("/public/companies");
     expect(response.status).toBe(200);

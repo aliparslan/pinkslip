@@ -109,6 +109,19 @@ async function sitemapRows(db: D1Database): Promise<SummaryRow[]> {
   return results.filter(eligible);
 }
 
+/** Every published row, with no cap: the Companies page counts each
+ * company's roles, and the sitemap's 2000 newest left most companies out
+ * (11,434 published rows, Dec 2026). Eligibility only asks whether a job has
+ * a description, so a flag stands in for the text, and the columns no count
+ * uses stay behind. */
+async function publishedRowsForStats(db: D1Database): Promise<SummaryRow[]> {
+  const statsFields = fields
+    .replace("j.id, j.title, j.url,", "j.id, j.title, NULL AS url,")
+    .replace("j.external_id, j.description,", "NULL AS external_id, CASE WHEN trim(COALESCE(j.description, '')) = '' THEN '' ELSE 'y' END AS description,");
+  const { results } = await db.prepare(`SELECT ${statsFields} ${fromPublished}`).all<SummaryRow>();
+  return results.filter(eligible);
+}
+
 /** Every public job page, newest first, with the same eligibility as the
  * pages themselves: the sitemap and the Indexing API never name a URL that
  * would 404. */
@@ -181,7 +194,7 @@ publicJobs.get("/companies", async (c) => {
   const key = new Request(new URL("/api/v2/public/companies", c.req.url).toString());
   const kept = await cache?.match(key);
   if (kept) return kept;
-  const body: PublicCompanyStats = { companies: companyStats(await sitemapRows(c.env.DB)) };
+  const body: PublicCompanyStats = { companies: companyStats(await publishedRowsForStats(c.env.DB)) };
   const response = c.json(body, 200, { "cache-control": `public, max-age=${COMPANY_STATS_TTL}` });
   if (cache) {
     const put = cache.put(key, response.clone());
