@@ -158,13 +158,16 @@ export interface LiveBarFacts {
   queue: { now: ApplySend | null; next: ApplySend[]; sent: ApplySend[] };
   /** The job the bar's action or tap opens. */
   jobId: string | null;
+  /** How many sends the run holds, the ones that stopped included. */
+  size: number;
 }
 
 export type LiveBarState =
   | { kind: "sending"; company: string; count: string; share: number }
   /** One job waits on you, or (`group`) several wait on answers the one
-   * sheet in Today takes. `detail` says how many are still applying. */
-  | { kind: "needs"; company: string; words: string; action: string; detail?: string; group?: boolean };
+   * sheet in Today takes. `detail` says how many are still applying;
+   * `asked` is the question, when there's just one. */
+  | { kind: "needs"; company: string; words: string; action: string; detail?: string; group?: boolean; asked?: string };
 
 /** A stop that waits on the person until they act. */
 const WAITS = new Set<ApplySend["status"]>(["needs_you", "blocked", "code_needed"]);
@@ -207,11 +210,12 @@ export function liveBar(
   if (waiting) {
     const asks = waiting.status === "code_needed" ? { words: `${name(waiting)} needs Greenhouse's code`, action: "Enter" }
       : waiting.status === "blocked" || !sheetCanAsk(waiting) ? { words: `${name(waiting)} needs you`, action: "Finish" }
-      : { words: `${name(waiting)} needs ${waiting.needs.length === 1 ? "1 answer" : `${waiting.needs.length} answers`}`, action: "Answer" };
-    return { state: { kind: "needs", company: name(waiting), ...asks, ...(detail ? { detail } : {}) }, queue, jobId: waiting.job_id };
+      : { words: `${name(waiting)} needs ${waiting.needs.length === 1 ? "1 answer" : `${waiting.needs.length} answers`}`, action: "Answer",
+        ...(waiting.needs.length === 1 ? { asked: waiting.needs[0]!.label } : {}) };
+    return { state: { kind: "needs", company: name(waiting), ...asks, ...(detail ? { detail } : {}) }, queue, jobId: waiting.job_id, size: run.length };
   }
   if (answerable.length > 1) {
-    return { state: { kind: "needs", company: "", words: `${answerable.length} jobs need answers`, action: "Answer", group: true, ...(detail ? { detail } : {}) }, queue, jobId: null };
+    return { state: { kind: "needs", company: "", words: `${answerable.length} jobs need answers`, action: "Answer", group: true, ...(detail ? { detail } : {}) }, queue, jobId: null, size: run.length };
   }
   const done = run.length - going.length;
   // One application counts its fields, then says it's checking the filled
@@ -227,7 +231,7 @@ export function liveBar(
     : run.length === 1
       ? { kind: "sending", company: name(current!), count: "", share: 0.04 }
       : { kind: "sending", company: name(current!), count: `${done + 1} of ${run.length}`, share: done / run.length };
-  return { state, queue, jobId: current?.job_id ?? null };
+  return { state, queue, jobId: current?.job_id ?? null, size: run.length };
 }
 
 /** The bar's last word once a run ends (4.3, Done): how many went, and how

@@ -111,6 +111,7 @@ describe("the live bar", () => {
   test("follows one application field by field", () => {
     const bar = liveBar([job("Toast", { status: "running", progress: { filled: 11, of: 17 } })], at);
     expect(bar?.state).toEqual({ kind: "sending", company: "Toast", count: "11 of 17", share: 11 / 17 });
+    expect(bar?.size).toBe(1);
   });
 
   test("counts applications when several are going, and lists the queue", () => {
@@ -122,6 +123,7 @@ describe("the live bar", () => {
     expect(bar?.state).toMatchObject({ kind: "sending", company: "Ramp", count: "2 of 3" });
     expect(bar?.queue.next.map((item) => item.company)).toEqual(["Notion"]);
     expect(bar?.queue.sent.map((item) => item.company)).toEqual(["Stripe"]);
+    expect(bar?.size).toBe(3);
   });
 
   test("puts the job that needs you first, and only the newest send of a job counts", () => {
@@ -132,7 +134,7 @@ describe("the live bar", () => {
     ];
     expect(liveBar(answered, at)?.state).toMatchObject({ kind: "sending", company: "Toast" });
     expect(liveBar([job("Toast", { status: "needs_you", needs, finished_at: minutesAgo(1) })], at)?.state)
-      .toEqual({ kind: "needs", company: "Toast", words: "Toast needs 1 answer", action: "Answer" });
+      .toEqual({ kind: "needs", company: "Toast", words: "Toast needs 1 answer", action: "Answer", asked: "Postal code" });
     expect(liveBar([job("Toast", { status: "code_needed" })], at)?.state).toMatchObject({ words: "Toast needs Greenhouse's code", action: "Enter" });
   });
 

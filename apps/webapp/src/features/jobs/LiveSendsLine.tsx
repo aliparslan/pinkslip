@@ -1,65 +1,13 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ApplySend } from "@pinkslip/core/api";
-import { liveBar, liveBarDone } from "@pinkslip/core/send-facts";
-import { useAppliedJobs, useApplySends, useCompanies, useSession } from "@pinkslip/data";
+import { useSession } from "@pinkslip/data";
 import { LiveLine } from "../../ui";
-import { useGettingCode } from "../apply/code-wait";
+import { useLiveSends } from "./live-sends";
 import styles from "./LiveSendsLine.module.css";
 
-const DONE_MS = 4_000;
-
-interface Done {
-  words: string;
-  detail?: string;
-  send?: ApplySend;
-}
-
 export function LiveSendsLine() {
-  const navigate = useNavigate();
-  const enabled = Boolean(useSession().data?.me?.features?.auto_apply_send_enabled);
-  const sends = useApplySends(enabled);
-  const appliedJobs = useAppliedJobs(enabled).data;
-  const applied = useMemo(() => new Set((appliedJobs ?? []).map((job) => job.id)), [appliedJobs]);
-  const gettingCode = useGettingCode(sends.data, enabled);
-  const [now, setNow] = useState(() => Date.now());
-  const facts = enabled ? liveBar(sends.data, now, applied, gettingCode) : null;
-
-  const companies = useCompanies(enabled).data;
-  const websites = useMemo(() => new Map((companies ?? []).map((company) => [company.name.trim().toLowerCase(), company.website])), [companies]);
-  const domainOf = (company: string | null | undefined) => (company ? websites.get(company.trim().toLowerCase()) ?? null : null);
-
-  useEffect(() => {
-    if (!facts) return;
-    const tick = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(tick);
-  }, [Boolean(facts)]);
-  useEffect(() => setNow(Date.now()), [sends.dataUpdatedAt]);
-
-  const run = useRef<Set<string>>(new Set());
-  const [done, setDone] = useState<Done | null>(null);
-  useLayoutEffect(() => {
-    if (facts) {
-      for (const send of [facts.queue.now, ...facts.queue.next, ...facts.queue.sent]) if (send) run.current.add(send.job_id);
-      setDone(null);
-      return;
-    }
-    if (run.current.size === 0) return;
-    const jobs = run.current;
-    run.current = new Set();
-    const newest = new Map<string, ApplySend>();
-    for (const send of sends.data ?? []) if (!send.dry_run && jobs.has(send.job_id) && !newest.has(send.job_id)) newest.set(send.job_id, send);
-    const sent = [...newest.values()].filter((send) => send.status === "submitted" || send.status === "unconfirmed");
-    const words = liveBarDone(sent);
-    setDone(words && { ...words, send: sent.length === 1 ? sent[0] : undefined });
-  }, [facts === null, sends.dataUpdatedAt]);
-  useEffect(() => {
-    if (!done) return;
-    const leave = setTimeout(() => setDone(null), DONE_MS);
-    return () => clearTimeout(leave);
-  }, [done]);
-
-  const open = (jobId: string) => void navigate({ to: "/jobs/$jobId", params: { jobId }, search: {}, resetScroll: false });
+  const { facts, done, single, domainOf, open } = useLiveSends();
+  // One send is the pill's, for admins on desktop (LiveSendsPill).
+  const pill = Boolean(useSession().data?.me?.is_admin) && single;
+  if (pill) return null;
   if (facts) {
     const { state, jobId } = facts;
     const company = state.company || undefined;

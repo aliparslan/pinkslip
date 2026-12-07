@@ -1,0 +1,231 @@
+/* The live line as a pill at the foot of the window (the Apply for me
+   polish round, Dec 6). A raised surface with the menu's shadow; one width
+   while it goes, wider when it asks. It rises in and drops out. */
+.root {
+  display: grid;
+  overflow: hidden;
+  width: min(21rem, 100%);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-desk-raised);
+  box-shadow: var(--ui-desk-menu-shadow);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-menu-size);
+  line-height: var(--ui-desk-type-menu-line);
+  pointer-events: auto;
+  animation: live-pill-in 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: width 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Room to read what the form asked. */
+.root[data-needs] {
+  width: min(28rem, 100%);
+}
+
+.root[data-closing] {
+  animation: live-pill-out 150ms ease-in forwards;
+}
+
+@keyframes live-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.96);
+  }
+}
+
+@keyframes live-pill-out {
+  to {
+    opacity: 0;
+    transform: translateY(50%);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-2) var(--ui-space-2);
+  gap: var(--ui-space-3);
+}
+
+.root[data-needs] .bar {
+  padding-inline-end: var(--ui-space-2);
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  gap: var(--ui-space-3);
+  text-align: start;
+}
+
+.main:disabled {
+  cursor: default;
+}
+
+.main:focus-visible,
+.action:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+}
+
+.body {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.words {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-inline-start: auto;
+}
+
+.count {
+  display: inline-flex;
+  flex: none;
+  color: var(--ui-ink-3);
+  font-variant-numeric: tabular-nums;
+  gap: var(--ui-space-1);
+  transition: opacity 200ms ease-out;
+}
+
+.count[data-out] {
+  opacity: 0;
+}
+
+.detail {
+  color: var(--ui-ink-3);
+}
+
+/* Under the words: the thin line, or what the form asked. */
+.under {
+  display: grid;
+  padding-block-start: calc(var(--ui-space-1) * 0.75);
+}
+
+.under > * {
+  grid-area: 1 / 1;
+}
+
+.line {
+  position: relative;
+  overflow: hidden;
+  height: 2px;
+  align-self: start;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-separator);
+  transition: opacity 180ms ease-out;
+}
+
+.line::after {
+  position: absolute;
+  background: var(--ui-ink-2);
+  content: "";
+  inset: 0;
+  transform: scaleX(var(--_fill, 0));
+  transform-origin: 0 50%;
+  transition: transform 560ms cubic-bezier(0.23, 1, 0.32, 1), background-color 240ms ease-out;
+}
+
+.line[data-done]::after {
+  background: var(--ui-good);
+}
+
+.line[data-off] {
+  opacity: 0;
+}
+
+.unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.unfold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.question {
+  display: block;
+  overflow: hidden;
+  min-height: 0;
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  display: grid;
+  height: var(--ui-desk-size-control);
+  flex: none;
+  padding: 0 var(--ui-space-4);
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-accent-fill);
+  color: var(--ui-accent-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  place-items: center;
+  animation: live-pill-action-in 320ms cubic-bezier(0.23, 1, 0.32, 1) 140ms both;
+}
+
+@keyframes live-pill-action-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main:hover:not(:disabled) .words {
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .unfold,
+  .line::after {
+    transition: none;
+  }
+
+  .root,
+  .root[data-closing],
+  .action {
+    animation: none;
+  }
+}

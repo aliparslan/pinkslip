@@ -17,6 +17,7 @@ import {
 } from "../../ui";
 import { SentSection } from "../apply/SentSection";
 import { useSplit } from "../jobs/split";
+import { useJobOnScreen } from "../jobs/live-sends";
 import { trackerNeighbours } from "../tracker/tracker-order";
 import { stageDateField, stageDateFromField, stepDayField, stepDayFromField } from "./dates";
 import styles from "./ApplicationPage.module.css";
@@ -88,6 +89,7 @@ function ApplicationView({ application, wide, from }: { application: Application
   const features = useSession().data?.me?.features;
   const sends = useApplySends(Boolean(features?.auto_apply_send_enabled));
   const send = application.job_id ? followedSend(sends.data, application.job_id) : null;
+  useJobOnScreen(application.job_id);
   const sent = send && !send.dry_run && (send.status === "submitted" || send.status === "unconfirmed") ? send : null;
 
   const setStage = (stage: ApplicationStage) => {

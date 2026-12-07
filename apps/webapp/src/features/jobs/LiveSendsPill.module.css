@@ -1,0 +1,12 @@
+/* Centred under the page, clear of the rail, above the page's own sticky
+   bars and below dialogs and toasts. */
+.dock {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--ui-space-5);
+  inset-block-end: var(--ui-space-5);
+  inset-inline: var(--ui-desk-size-rail) 0;
+  pointer-events: none;
+}

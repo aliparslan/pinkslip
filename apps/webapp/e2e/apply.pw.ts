@@ -362,6 +362,40 @@ test("the progress line says what's applying and opens that job", async ({ page 
   await expect(page).toHaveURL(/\/jobs\/job-two$/);
 });
 
+test("for an admin, one send is a pill at the foot of every page, and the Jobs line leaves it be", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { writes, sends: [aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", created_at: new Date().toISOString() })] });
+  await page.goto("/tracker");
+  const pill = page.getByRole("button", { name: "Applying to Northstar Labs, 4 of 9. Open the job." });
+  await expect(pill).toBeVisible();
+  await page.goto("/jobs");
+  await expect(pill).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Applying to Northstar Labs · / })).toHaveCount(0);
+  // On the job's own page its button says it, so the pill steps aside.
+  await pill.click();
+  await expect(page).toHaveURL(/\/jobs\/job-two$/);
+  await expect(pill).toHaveCount(0);
+
+  await page.goto("/tracker");
+  list.splice(0, list.length, aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", status: "needs_you", progress: { filled: 6, of: 9 },
+    needs: [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }], created_at: new Date().toISOString(), finished_at: new Date().toISOString() }));
+  await expect(page.getByRole("button", { name: "Northstar Labs needs 1 answer. Open the job." })).toBeVisible();
+  await expect(page.getByText("Will you need sponsorship?", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Answer", exact: true })).toBeVisible();
+
+  list.splice(0, list.length, aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", created_at: new Date().toISOString() }));
+  await page.reload();
+  await expect(pill).toBeVisible();
+  list.splice(0, list.length, aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", status: "submitted", progress: { filled: 9, of: 9 },
+    created_at: new Date().toISOString(), finished_at: new Date().toISOString() }));
+  const done = page.getByRole("button", { name: "Sent to Northstar Labs, Confirmed. Open the job." });
+  await expect(done).toBeVisible();
+  await expect(done).toHaveCount(0, { timeout: 8_000 });
+});
+
 test("Check first's result shows what it would send; Send posts a real send", async ({ page }) => {
   const writes: Write[] = [];
   await withSends(page, writes);
@@ -378,7 +412,7 @@ test("Check first's result shows what it would send; Send posts a real send", as
   });
   await page.goto(`/jobs/${smokeJob.id}`);
   await expect(page.getByRole("heading", { name: "Ready to send" })).toBeVisible();
-  await expect(page.getByText("Will you need sponsorship?")).toBeVisible();
+  await expect(page.getByText("Will you need sponsorship?", { exact: true })).toBeVisible();
   await expect(page.getByText("Guessed from your resume")).toBeVisible();
   await page.getByRole("button", { name: "Send to Acme Corporation" }).click();
   await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });

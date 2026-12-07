@@ -19,6 +19,7 @@ export { FilterChip, FilterChips, type FilterChipProps } from "./FilterChip";
 export { IconButton, IconLink, type IconButtonLook, type IconButtonProps, type IconLinkProps } from "./IconButton";
 export { JobRow, type JobRowDensity, type JobRowElementProps, type JobRowProps } from "./JobRow";
 export { LiveLine, type LiveLineProps } from "./LiveLine";
+export { LivePill, type LivePillView } from "./LivePill";
 export { Menu, MenuChoice, MenuItem, MenuSeparator, MenuSubmenu, type MenuSubmenuProps, type MenuChoiceProps, type MenuGlyph, type MenuItemProps, type MenuProps } from "./Menu";
 export { PickList, type PickListProps } from "./PickList";
 export { RecentList, type RecentListProps } from "./RecentList";

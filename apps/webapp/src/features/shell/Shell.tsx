@@ -10,6 +10,7 @@ import { OfflineBanner } from "../states/OfflineBanner";
 import { rememberedFeedSearch } from "../feed/criteria";
 import { filtersOnly } from "../search/page-search";
 import { useNeedsYouCount } from "../today/plan";
+import { LiveSendsPill } from "../jobs/LiveSendsPill";
 import { BrandMark } from "./BrandMark";
 import styles from "./Shell.module.css";
 
@@ -160,5 +161,6 @@ export function Shell({ children }: { children: ReactNode }) {
       {children}
       </div>
     </main>
+    {isAdmin && <LiveSendsPill />}
   </div>;
 }

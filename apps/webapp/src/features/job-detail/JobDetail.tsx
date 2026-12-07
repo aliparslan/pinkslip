@@ -31,6 +31,7 @@ import { jobRoot } from "../navigation/back-target";
 import { useProvideCommands } from "../commands/registry";
 import { useNeighbours } from "../split/neighbours";
 import { useSplit } from "../jobs/split";
+import { useJobOnScreen } from "../jobs/live-sends";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { JobNotFoundPage } from "../states/PageStates";
 import { openApplication } from "./application-return";
@@ -84,6 +85,7 @@ export function JobDetailOf({ jobId: given, shownFirst = false }: {
   const access = useSessionAccess();
   const promote = usePromoteVisitor();
 
+  useJobOnScreen(jobId);
   const publicJob = usePublicJob(jobId);
   const personal = useJob(jobId, access.personal);
   const seed = useMemo(() => cachedJob(queryClient, jobId), [queryClient, jobId]);
