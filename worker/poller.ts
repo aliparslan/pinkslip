@@ -38,7 +38,7 @@ import {
 } from "./admin-alerts";
 import { hasTable } from "./db-schema";
 import { movedRoles } from "./moved-roles";
-import { applyLocationRulings, locationRulings, sourceDecisionRecorder } from "./classification-shadow";
+import { applyLocationRules, applyLocationRulings, locationRulings, sourceDecisionRecorder } from "./classification-shadow";
 import { queuedPollingTiers, sourcePollRecord } from "./poll-schedule";
 import type { PayRange } from "../shared/pay-ranges";
 
@@ -673,7 +673,7 @@ export async function pollCompany(
       )
     : { jobs: [], complete: false };
   const fetchedSnapshot = firstListingPerJob(options.admitLocationRulings
-    ? applyLocationRulings(pollingSnapshot.jobs, await locationRulings(db, company.id))
+    ? applyLocationRulings(applyLocationRules(pollingSnapshot.jobs), await locationRulings(db, company.id))
     : pollingSnapshot.jobs);
   await options.recordDecisions?.(company.id, fetchedSnapshot, customTitles);
   // A complete detail backfill proves which manifest rows were inspected. Read

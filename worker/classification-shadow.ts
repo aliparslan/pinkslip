@@ -2,7 +2,7 @@ import type { JobListing } from "./adapters/types";
 import type { Env } from "./types";
 import { classifyTitleScope } from "./job-scope";
 import { classifyJob, catalogCareerStage, hasPotentiallyEligibleSeniority, JOB_CLASSIFIER_VERSION, requiresSecurityClearance } from "./job-features";
-import { isUnreadableLocation, isUsJobLocation, ruledUsLocation } from "./us-jobs";
+import { isUnreadableLocation, isUsJobLocation, ruledByRules, ruledUsLocation } from "./us-jobs";
 import { isFreshPostedAt, namesUpcomingCohort } from "../shared/job-policy";
 import { hasTable } from "./db-schema";
 import { classifyWithJev, JEV_MODEL, JEV_QUESTION_VERSION, type JevRunner } from "./jev";
@@ -175,6 +175,15 @@ export async function locationRulings(db: D1Database, companyId: string): Promis
     latest.set(row.external_id, row.choice === "yes" && (row.yes ?? 0) >= MIN_RULING_CONFIDENCE);
   }
   return new Set([...latest].filter(([, open]) => open).map(([id]) => id));
+}
+
+/** Unreadable locations the rules settle before Jev is asked: a region that
+ * contains the US, or the posting's own "Available Locations" line. */
+export function applyLocationRules(jobs: JobListing[]): JobListing[] {
+  return jobs.map((job) => {
+    const ruled = ruledByRules(job.location, job.description);
+    return ruled ? { ...job, location: ruled } : job;
+  });
 }
 
 /** Only a location no filter can read changes: if the source later names a place, that wins. */

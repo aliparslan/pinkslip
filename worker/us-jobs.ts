@@ -122,6 +122,47 @@ export function isUnreadableLocation(location: string): boolean {
   return words.length > 0 && UNREADABLE_WORDS.test(words);
 }
 
+const US_REGION = /\b(?:north america|americas?|n?amer)\b/;
+
+/** The posting's own "Available Locations:" line, if it has one. */
+export function availableLocations(description: string | null | undefined): string[] | null {
+  if (!description) return null;
+  const text = description.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&");
+  const match = /available locations?(?:\s*\(s\))?\s*:\s*([^\n]{1,240})/i.exec(text);
+  if (!match) return null;
+  // The line ends where the posting moves on ("About the Role", a new sentence).
+  const line = match[1]!.split(/\s+(?:about (?:the|this) role|role overview|responsibilities)\b|\.\s/i)[0]!;
+  const places = line.split(/\s*(?:\||;|\/|,?\s+or\s+|,?\s+and\s+|\s-\s|^-\s*)\s*/i)
+    .flatMap((piece) => piece.split(/,\s*/).length > 2 ? piece.split(/,\s*(?=[A-Z][a-z])/) : [piece])
+    .map((piece) => piece.replace(/\((?:hybrid|remote)\)|\b(?:hybrid|remote)\b/gi, "").replace(/^[\s,:-]+|[\s,.:-]+$/g, ""))
+    // A country code before a city ("IN Bengaluru") isn't a US state.
+    .map((piece) => piece.replace(/^[A-Z]{2}\s+(?=[A-Z][a-z])/, ""))
+    .filter((piece) => /[a-z]/i.test(piece));
+  return places.length > 0 ? places : null;
+}
+
+/**
+ * An unreadable location the rules can settle without Jev (owner, 2026-12-07):
+ * a region that contains the US ("North America", "AMER"), or a posting whose
+ * own "Available Locations" line names a US place. Null leaves it to Jev.
+ */
+export function ruledByRules(location: string, description: string | null | undefined): string | null {
+  if (!isUnreadableLocation(location)) return null;
+  if (US_REGION.test(location.toLowerCase())) return ruledUsLocation(location);
+  const places = availableLocations(description);
+  return places?.some(isUsPlace) ? ruledUsLocation(location) : null;
+}
+
+const US_SHORTHAND = /^(?:nyc(?: metro)?|sf|la|(?:sf |sv |sf \/ sv )?bay area|san francisco \(bay area\))$/i;
+
+/** One place from an "Available Locations" line, which uses shorthand ("NYC",
+ * "Bay Area", "Houston TX") and lists cities with commas ("Austin, Dallas"). */
+function isUsPlace(place: string): boolean {
+  if (US_REGION.test(place.toLowerCase())) return true;
+  return [place, ...place.split(/,\s*/)].some((part) => US_SHORTHAND.test(part.trim())
+    || isUsJobLocation(part.trim().replace(/\s+([A-Z]{2})$/, ", $1")));
+}
+
 /** The same posting once Jev has read it as open in the US, in words the filters and the feed understand. */
 export function ruledUsLocation(location: string): string {
   const words = location.toLowerCase();

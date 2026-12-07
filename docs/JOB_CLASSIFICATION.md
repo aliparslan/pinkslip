@@ -69,6 +69,15 @@ are Cloudflare's and state their location in the text, so this says nothing abou
 foreign posting that doesn't. With 22 of 22, the true miss rate could still be as high
 as about 13%. The key for the 23 non-Cloudflare postings is a reading of their text.
 
+- **Rules first (2026-12-07).** Before Jev is asked, `ruledByRules` settles two
+  kinds without it: a region that contains the US ("North America", "Americas",
+  "AMER", "NAMER"), and a posting whose own "Available Locations" line names a US
+  place (Cloudflare writes one into most "Hybrid" and "In-Office" postings). On
+  Cloudflare's live board it admitted 141 of 455 such postings and no foreign-only
+  one; 126 name only foreign places and stay out, and 188 with no line stay with
+  Jev. In Jev's 0.63–0.76 misses most were these two kinds. Lowering the 0.8 bar
+  isn't the answer: in production Jev said yes at 0.74–0.76 to London, Paris and
+  "Europe" postings.
 - `isUnreadableLocation` decides what counts. A place named anywhere in the text
   ("Remote - EU", "Hybrid - Toronto") stays the filter's call.
 - A posting is queued as `location_ruling` only when the location is all that

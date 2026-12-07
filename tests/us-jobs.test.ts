@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isUnreadableLocation, isUsJobLocation, ruledUsLocation } from "@worker/us-jobs";
+import { availableLocations, isUnreadableLocation, isUsJobLocation, ruledByRules, ruledUsLocation } from "@worker/us-jobs";
 
 describe("isUsJobLocation", () => {
   it("accepts US cities, states, and generic remote roles", () => {
@@ -106,5 +106,36 @@ describe("isUsJobLocation", () => {
     expect(isUsJobLocation("San Francisco Office")).toBe(true);
     expect(isUsJobLocation("San Francisco (Remote)")).toBe(true);
     expect(isUsJobLocation("Cambridge, UK")).toBe(false);
+  });
+});
+
+describe("ruledByRules", () => {
+  const posting = (line: string) => `<p><strong>Available Location(s):</strong> ${line}</p><p>About the Role We build things.</p>`;
+
+  it("admits a region that contains the US without Jev", () => {
+    expect(ruledByRules("North America", null)).toBe("United States");
+    expect(ruledByRules("Americas Remote", null)).toBe("Remote, United States");
+    expect(ruledByRules("Remote, AMER", null)).toBe("Remote, United States");
+  });
+
+  it("reads the posting's own Available Locations line", () => {
+    expect(ruledByRules("Hybrid", posting("Austin, TX | Lisbon, Portugal | London, UK"))).toBe("Hybrid, United States");
+    expect(ruledByRules("Hybrid", posting("NYC, SF, LA"))).toBe("Hybrid, United States");
+    expect(ruledByRules("Hybrid", posting("Austin, Dallas or Houston TX"))).toBe("Hybrid, United States");
+    expect(ruledByRules("In-Office", posting("SF / SV Bay Area, US"))).toBe("On-site, United States");
+  });
+
+  it("leaves foreign-only lines, unclear regions and missing lines to Jev", () => {
+    expect(ruledByRules("Hybrid", posting("Lisbon, Portugal or London, the UK"))).toBeNull();
+    expect(ruledByRules("In-Office", posting("IN Bengaluru"))).toBeNull();
+    expect(ruledByRules("Hybrid", posting("Toronto, Canada"))).toBeNull();
+    expect(ruledByRules("Hybrid", posting("Northeast"))).toBeNull();
+    expect(ruledByRules("Hybrid", "<p>Join the team.</p>")).toBeNull();
+    expect(ruledByRules("Remote, Global", null)).toBeNull();
+  });
+
+  it("never touches a location the filter can read", () => {
+    expect(ruledByRules("London", posting("Austin, TX"))).toBeNull();
+    expect(availableLocations(posting("Singapore About the Role Account Executives"))).toEqual(["Singapore"]);
   });
 });
