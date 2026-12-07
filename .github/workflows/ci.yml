@@ -5,9 +5,15 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push replaces the run before it: its run covers the older commit too.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -18,6 +24,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.11
+
+      - name: Keep downloaded packages between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
@@ -31,8 +44,15 @@ jobs:
       - name: Build web app
         run: bun run build
 
+  # The website's tests, split four ways: one runner took twelve minutes.
   e2e:
+    name: e2e (${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
@@ -44,6 +64,13 @@ jobs:
         with:
           bun-version: 1.3.11
 
+      - name: Keep downloaded packages between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
 
@@ -52,18 +79,22 @@ jobs:
       - name: Apply local migrations
         run: bun run db:migrate
 
+      # Without --with-deps: the runner has every library Chromium needs. The
+      # flag only added fonts and upgrades from a package mirror, which took
+      # ten minutes on a slow day. If Playwright says the host is missing
+      # dependencies, put the flag back.
       - name: Install Chromium
         working-directory: apps/webapp
-        run: bunx playwright install --with-deps chromium
+        run: bunx playwright install chromium
 
       - name: Website end-to-end tests
         working-directory: apps/webapp
-        run: bun run test:e2e
+        run: bun run test:e2e --shard=${{ matrix.shard }}/4
 
       - name: Keep traces of failures
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.shard }}
           path: .playwright-results/react
           retention-days: 7
