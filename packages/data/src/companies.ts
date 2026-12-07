@@ -18,6 +18,20 @@ export function useCompanies(enabled = true) {
   return useQuery({ ...companiesQueryOptions(useApi()), enabled });
 }
 
+/** The Companies page's numbers for every company with public roles (open,
+ * new this week, pay, visas, cities, newest three). Public and the same for
+ * everyone; the server keeps it for ten minutes, so this does too. */
+export const publicCompanyStatsQueryOptions = (api: ApiClient) =>
+  queryOptions({
+    queryKey: queryKeys.public.companies(),
+    queryFn: async () => (await api.public.companies()).companies,
+    staleTime: 10 * 60_000,
+  });
+
+export function usePublicCompanyStats() {
+  return useQuery(publicCompanyStatsQueryOptions(useApi()));
+}
+
 type Companies = Company[];
 
 /** Patches one company in the cached list; returns the rollback. */

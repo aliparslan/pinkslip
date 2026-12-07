@@ -189,6 +189,25 @@ describe("public job projection", () => {
     expect(body.companies.map((company) => company.slug)).toEqual(["acme"]);
   });
 
+  it("gives the Companies page each company's public roles and stats, and only its public ones", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("INSERT INTO companies VALUES ('quiet', 'Quiet Co', 'quiet.example', 1)");
+    sqlite.run(`INSERT INTO jobs SELECT 'gone', external_id, 'company', title, url, location, department,
+      salary, posted_at, first_seen_at, evergreen, datetime('now'), description FROM jobs WHERE id = 'open'`);
+    sqlite.run("UPDATE job_features SET salary_min = 120000, salary_max = 140000, salary_currency = 'USD', salary_period = 'year', sponsorship_available = 1 WHERE job_id = 'open'");
+
+    const response = await request("/public/companies");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("public, max-age=600");
+    const body = await response.json() as { companies: Array<Record<string, unknown>> };
+    expect(body.companies).toEqual([{
+      slug: "acme", open: 1, fresh: 1, pay: { low: 130000, high: 130000 }, sponsors: true, cities: ["Chicago"], more_cities: 0,
+      last_posted: expect.any(String),
+      recent: [{ id: "open", title: "Frontend Engineer", location: "Chicago", posted_at: expect.any(String), first_seen_at: expect.any(String) }],
+    }]);
+  });
+
   it("bounds the public preview and does not accept private feed filters", async () => {
     const { request, sqlite } = fixture();
     for (let i = 0; i < 35; i++) sqlite.run(`INSERT INTO jobs SELECT ?, external_id, company_id, title,

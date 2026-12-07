@@ -1,0 +1,167 @@
+/* A company in a grid: the raised card, a hairline over its roles. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-1);
+  border: 0.5px solid var(--ui-separator);
+  border-radius: var(--ui-desk-radius-card);
+  background: var(--ui-desk-raised);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-text);
+}
+
+.card[data-open] {
+  border-color: var(--ui-ink-3);
+}
+
+.head,
+.more,
+.button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  padding: var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-row);
+  gap: var(--ui-space-3);
+}
+
+/* Room at the end for the mark over the corner. */
+.head[data-marked] {
+  padding-inline-end: var(--ui-space-8);
+}
+
+/* On the name's line, as far in from the end as the logo is from the start
+   (the card's 4 and the head's 8); the mark is 16 high. */
+.mark {
+  position: absolute;
+  inset-block-start: calc(var(--ui-space-3) + (var(--ui-desk-type-title-line) - var(--ui-space-4)) / 2);
+  inset-inline-end: var(--ui-space-3);
+  display: flex;
+  color: var(--ui-ink-2);
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--ui-desk-type-title-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-title-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.roles {
+  margin: 0;
+  padding: var(--ui-space-1) 0 0;
+  border-block-start: 0.5px solid var(--ui-separator);
+  list-style: none;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-row);
+  color: inherit;
+  text-decoration: none;
+}
+
+.roleTitle,
+.roleMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleTitle {
+  font-size: var(--ui-desk-type-base-size);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.roleMeta {
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.more {
+  margin-block-start: auto;
+  padding: var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-row);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-menu-size);
+  line-height: var(--ui-desk-type-menu-line);
+}
+
+.button {
+  display: flex;
+  width: 100%;
+  min-height: var(--ui-desk-size-nav-row);
+  align-items: center;
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-desk-radius-item);
+  color: var(--ui-ink-2);
+  font-family: var(--ui-font-text);
+  font-size: var(--ui-desk-type-base-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-base-line);
+  --_logo: var(--ui-space-5);
+}
+
+.button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button[data-open] {
+  background: var(--ui-desk-selected);
+  color: var(--ui-ink);
+}
+
+/* Stepping with J and K (features/keys/keyboard-mode.ts). */
+:where(:root[data-list-keys]) :is(.card, .button)[data-current] {
+  outline: 2px solid var(--ui-ink-3);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.head, .role, .more, .button) {
+    transition: background-color var(--ui-desk-motion-hover) ease-out;
+  }
+
+  :is(.head, .role, .more, .button):hover {
+    background: var(--ui-desk-hover);
+  }
+
+  .more:hover {
+    color: var(--ui-ink);
+  }
+}
+
+:is(.head, .role, .more, .button):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}

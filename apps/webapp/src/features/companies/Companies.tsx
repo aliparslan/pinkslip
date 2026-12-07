@@ -29,7 +29,9 @@ export function CompanyName({ company }: { company: Company }) {
     : <span className={styles.name}>{company.name}</span>;
 }
 
-export function Companies({ desk = false }: { desk?: boolean }) {
+/** Companies on a phone, and in a window too narrow for the table: one list
+ * to search, hide from Jobs and report; a name opens the company's page. */
+export function Companies() {
   const companies = useCompanies();
   const setHidden = useSetCompanyHidden();
   const [view, setView] = useState<View>("all");
@@ -101,14 +103,10 @@ export function Companies({ desk = false }: { desk?: boolean }) {
     <RequestCompanyDialog name={requesting} onClose={() => setRequesting(null)} />
   </>;
 
-  if (!desk) return <SettingsPage title="Companies">{content}</SettingsPage>;
-  return <div className={styles.desk}>
-    <div className={styles.bar}><h1 className={styles.title}>Companies</h1></div>
-    <div className={styles.column}>{content}</div>
-  </div>;
+  return <SettingsPage title="Companies">{content}</SettingsPage>;
 }
 
-function ReportCompanyDialog({ company, onClose }: { company: Company | null; onClose: () => void }) {
+export function ReportCompanyDialog({ company, onClose }: { company: Pick<Company, "id" | "name"> | null; onClose: () => void }) {
   const report = useReportCompany();
   const [notes, setNotes] = useState("");
   return <Dialog open={company !== null} onOpenChange={(open) => { if (!open) onClose(); }} size="sm" busy={report.isPending}
@@ -125,7 +123,7 @@ function ReportCompanyDialog({ company, onClose }: { company: Company | null; on
   </Dialog>;
 }
 
-function RequestCompanyDialog({ name, onClose }: { name: string | null; onClose: () => void }) {
+export function RequestCompanyDialog({ name, onClose }: { name: string | null; onClose: () => void }) {
   return <Dialog open={name !== null} onOpenChange={(open) => { if (!open) onClose(); }} size="sm" title="Request a company">
     {name !== null && <RequestCompanyForm key={name} initialName={name} onClose={onClose} />}
   </Dialog>;

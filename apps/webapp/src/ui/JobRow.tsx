@@ -20,6 +20,7 @@ export interface JobRowElementProps {
   "data-density": JobRowDensity;
   "data-unread"?: true;
   "data-last"?: true;
+  "data-bare"?: true;
   "aria-current"?: "page";
   "data-picked"?: true;
   children: ReactNode;
@@ -45,6 +46,9 @@ export interface JobRowProps {
   sends?: string;
   /** Stands in the logo's place (Today's date tile for what is coming up). */
   leading?: ReactNode;
+  /** In one company's own list (its pane, its page): no logo and no company
+   * name, which every row would repeat; the facts start with the place. */
+  bare?: boolean;
   /** The last row of its section has no line under it. */
   last?: boolean;
   density?: JobRowDensity;
@@ -68,7 +72,7 @@ export interface JobRowProps {
  * cluster (`data-row-end`), so a screen can put the row's actions in its
  * place on hover.
  */
-export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, leading, last, density = "line", render }: JobRowProps) {
+export function JobRow({ title, company, domain, place, pay, age, ageLabel, unread, selected, picked, sends, leading, bare, last, density = "line", render }: JobRowProps) {
   // The title fades out only when it's actually cut short (owner, 2026-11-30:
   // a fade on a title that fits read as a rendering fault). Checked again
   // whenever the title's box changes, so dragging the list wider unfades it.
@@ -104,10 +108,11 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
     "data-density": density,
     "data-unread": unread || undefined,
     "data-last": last || undefined,
+    "data-bare": bare || undefined,
     "aria-current": selected ? "page" : undefined,
     "data-picked": picked || undefined,
     children: <>
-      <span className={styles.logo}>{leading ? <span className={styles.leading}>{leading}</span> : <CompanyLogo name={company} domain={domain} />}</span>
+      {!bare && <span className={styles.logo}>{leading ? <span className={styles.leading}>{leading}</span> : <CompanyLogo name={company} domain={domain} />}</span>}
       <span className={styles.text}>
         <span className={styles.lead}>
           <span ref={titleRef} className={styles.title}>{unread && <span className={styles.hidden}>Unread, </span>}{title}</span>
@@ -120,7 +125,7 @@ export function JobRow({ title, company, domain, place, pay, age, ageLabel, unre
           </span>
         </span>
         <span className={styles.facts}>
-          <span className={styles.company}>{company}</span>
+          {!bare && <span className={styles.company}>{company}</span>}
           {place && <span className={styles.place}>{place}</span>}
           {pay && <span className={styles.pay}>{pay}</span>}
         </span>

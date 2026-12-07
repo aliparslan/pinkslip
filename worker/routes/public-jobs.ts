@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../types";
 import { companySlug, type PublicCompany, type PublicJob, type PublicJobSummary } from "../../shared/public-jobs";
 import { MAX_POSTED_AGE_DAYS } from "../../shared/job-policy";
+import { companyStats, type PublicCompanyStats } from "../../shared/company-stats";
 import { resolveJobId } from "../job-identity";
 import { rowToListing, storedJobFeaturesFromRow, type FeatureJobRow, type StoredJobFeatureColumns } from "../job-features";
 import { evaluateJobForProfile } from "../user-job-matches";
@@ -165,6 +166,28 @@ publicJobs.get("/sitemap", async (c) => {
   const rows = await sitemapRows(c.env.DB);
   const jobs = rows.map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
   return c.json({ jobs, companies: publicCompanies(rows) }, 200, { "cache-control": "public, max-age=3600" });
+});
+
+/** How long a Companies table's numbers are kept at the edge, in seconds. */
+const COMPANY_STATS_TTL = 600;
+
+/** Every company with a public role, and what the Companies page says about
+ * it, from the same public jobs the sitemap and the company pages list. The
+ * scan reads every published row, so the answer is kept in the edge cache
+ * for ten minutes rather than run for each visit (the D1 overload of
+ * December 2026 came from repeated scans). */
+publicJobs.get("/companies", async (c) => {
+  const cache = typeof caches === "undefined" ? null : caches.default;
+  const key = new Request(new URL("/api/v2/public/companies", c.req.url).toString());
+  const kept = await cache?.match(key);
+  if (kept) return kept;
+  const body: PublicCompanyStats = { companies: companyStats(await sitemapRows(c.env.DB)) };
+  const response = c.json(body, 200, { "cache-control": `public, max-age=${COMPANY_STATS_TTL}` });
+  if (cache) {
+    const put = cache.put(key, response.clone());
+    try { c.executionCtx.waitUntil(put); } catch { await put; }
+  }
+  return response;
 });
 
 // Unknown paths and writes stop here, before the session-creating middleware.

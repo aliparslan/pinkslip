@@ -1,0 +1,175 @@
+/* Companies in a TableScreen (owner, 2026-12-07): eight columns across the
+   window that step aside as a pane narrows it, or a grid of cards. */
+.root {
+  display: contents;
+}
+
+.search {
+  width: calc(var(--ui-desk-space-18) * 13);
+  min-width: 0;
+  flex-shrink: 1;
+  margin-inline-start: var(--ui-space-1);
+}
+
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dash {
+  color: var(--ui-ink-3);
+}
+
+.apply {
+  display: inline-flex;
+  color: var(--ui-ink-2);
+}
+
+/* Table. The first column starts on the page's gutter, under the toolbar's
+   title; the last ends on it. Logos at 24 in the 44 row. */
+.root [data-col="name"] {
+  padding-inline-start: var(--ui-size-gutter);
+}
+
+.root [data-col="last"] {
+  padding-inline-end: var(--ui-size-gutter);
+}
+
+.root td:not([data-col="name"]) {
+  color: var(--ui-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.root :is(th, td)[data-numeric] {
+  text-align: end;
+}
+
+/* A count before a column that starts on the left gets more room, so "3"
+   doesn't run into "$195k". */
+.root :is(th, td)[data-numeric]:not([data-col="last"]) {
+  padding-inline-end: var(--ui-space-8);
+}
+
+.company {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ui-space-3);
+  --_logo: var(--ui-space-6);
+}
+
+.root col[data-col="name"] {
+  width: 21%;
+}
+
+.root col[data-col="open"] {
+  width: 9%;
+}
+
+.root col[data-col="fresh"] {
+  width: 10%;
+}
+
+.root col[data-col="pay"] {
+  width: 12%;
+}
+
+.root col[data-col="where"] {
+  width: 21%;
+}
+
+.root col[data-col="visa"] {
+  width: 10%;
+}
+
+.root col[data-col="apply"] {
+  width: 9%;
+}
+
+.root col[data-col="last"] {
+  width: 8%;
+}
+
+/* As the pane or the window narrows the table, the least needed go first. */
+@container (width < 1100px) {
+  .root [data-col="visa"] {
+    display: none;
+  }
+}
+
+@container (width < 980px) {
+  .root [data-col="apply"] {
+    display: none;
+  }
+}
+
+@container (width < 820px) {
+  .root [data-col="fresh"] {
+    display: none;
+  }
+}
+
+@container (width < 680px) {
+  .root [data-col="where"] {
+    display: none;
+  }
+}
+
+.foot {
+  display: flex;
+  min-height: var(--ui-desk-size-list-row);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
+  color: var(--ui-ink-3);
+  font-size: var(--ui-desk-type-meta-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.footActions {
+  display: flex;
+  gap: var(--ui-space-1);
+}
+
+.empty {
+  padding-block-start: var(--ui-space-10);
+}
+
+/* Grid */
+.grid {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ui-space-2) var(--ui-size-gutter) var(--ui-space-4);
+  gap: var(--ui-space-6);
+}
+
+.cards {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--ui-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 16), 1fr));
+  list-style: none;
+}
+
+.quietTitle {
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+.names {
+  display: grid;
+  margin: 0 calc(-1 * var(--ui-space-2));
+  padding: 0;
+  gap: 0 var(--ui-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 12), 1fr));
+  list-style: none;
+}

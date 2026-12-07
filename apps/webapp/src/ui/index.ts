@@ -9,6 +9,7 @@ export { CheckDraw } from "./CheckDraw";
 export { Roll } from "./Roll";
 export { Swap } from "./Swap";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
+export { CompanyButton, CompanyCard, CompanyCardRole, type CompanyButtonProps, type CompanyCardProps, type CompanyCardRoleElementProps } from "./CompanyCard";
 export { CompanyLogo, type CompanyLogoSize } from "./CompanyLogo";
 export { DateField, type DateFieldProps } from "./DateField";
 export { DataTable, DataTableOpen, type DataTableOpenProps, type DataTableProps } from "./DataTable";

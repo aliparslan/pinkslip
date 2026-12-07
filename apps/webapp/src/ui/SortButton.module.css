@@ -20,6 +20,12 @@
   white-space: nowrap;
 }
 
+/* Numbers: the overhang on the right instead, and the caret before the name. */
+.root[data-align="end"] {
+  flex-direction: row-reverse;
+  margin-inline: 0 calc(-1 * var(--ui-desk-space-6));
+}
+
 .root[data-sorted] {
   color: var(--ui-ink);
 }

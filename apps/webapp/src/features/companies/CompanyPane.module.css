@@ -1,0 +1,97 @@
+/* A company beside the Companies table: Sources' pane parts, then its roles.
+   DetailPane's body brings the gutter and the 24 between its parts. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-6);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.site {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-menu-size);
+  gap: var(--ui-space-1);
+  line-height: var(--ui-desk-type-menu-line);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site:hover {
+    color: var(--ui-ink);
+  }
+}
+
+.site:focus-visible {
+  border-radius: var(--ui-desk-radius-key);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  font-size: var(--ui-desk-type-base-size);
+  gap: var(--ui-space-2);
+  line-height: var(--ui-desk-type-base-line);
+}
+
+.facts > div {
+  display: grid;
+  gap: var(--ui-space-3);
+  grid-template-columns: calc(var(--ui-desk-space-18) * 6) minmax(0, 1fr);
+}
+
+.facts dt {
+  color: var(--ui-ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.label {
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-desk-type-meta-size);
+  font-weight: 500;
+  line-height: var(--ui-desk-type-meta-line);
+}
+
+/* The rows are JobRow's narrow desk row, bare: their fill reaches 8 past the
+   text and they sit 12 in, so pulling the list out by both puts the text on
+   the pane's margin, under the facts. */
+.list {
+  margin: 0 calc(-1 * (var(--ui-space-3) + var(--ui-space-2)));
+  padding: 0;
+  container: joblines / inline-size;
+  list-style: none;
+}
+
+.waiting {
+  display: grid;
+  min-height: var(--ui-desk-size-list-row);
+  place-items: center start;
+  color: var(--ui-ink-3);
+}

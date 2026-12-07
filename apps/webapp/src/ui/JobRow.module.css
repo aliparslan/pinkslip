@@ -122,6 +122,16 @@
   content: " · ";
 }
 
+/* A bare row (one company's own list) has no company to follow. */
+[data-bare] .facts > :first-child::before {
+  content: none;
+}
+
+/* With no logo, the text starts on the margin. */
+.row[data-bare] .text {
+  padding-inline-start: var(--ui-size-gutter);
+}
+
 .hidden {
   position: absolute;
   overflow: hidden;
@@ -266,6 +276,12 @@
     width: auto;
     padding: 0;
     border: 0;
+  }
+
+  /* No logo to balance: the fill reaches 8 past the text, so a pane can put
+     the text on its own margin (CompanyPane). */
+  .row[data-density="two"][data-bare] {
+    padding: 0 var(--ui-space-2);
   }
 
   .row[data-density="two"] .title {
