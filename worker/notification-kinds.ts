@@ -169,6 +169,13 @@ const GROUPS: Partial<Record<NotificationKind, (rows: LoggedNotification[]) => {
     body: listNames(rows.map((row) => row.title)),
     url: notificationLinks.saved(),
   }),
+  // Each row's title is the company; the evening summary of Apply for me's
+  // sends (apply/sent-push.ts) is these together.
+  apply_sent: (rows) => ({
+    title: `Applied to ${rows.length} jobs`,
+    body: listNames(rows.map((row) => row.title)),
+    url: notificationLinks.applied(),
+  }),
 };
 
 export function groupedNotification(kind: NotificationKind, rows: LoggedNotification[]) {

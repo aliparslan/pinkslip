@@ -175,6 +175,10 @@ AUTO_APPLY_JEV_REQUIRED = "on"
 # docs/apply-for-me-desktop-polish-2026-12-06.md are covered by tests, not
 # yet seen on a real send.
 AUTO_APPLY_ONE_PUSH = "on"
+# Apply for me's unasked sends told once a day, at 6pm where the person is,
+# in one push (worker/apply/sent-push.ts). On since 2026-12-07 (owner); stops
+# that need the person still push as they come.
+AUTO_APPLY_SENT_SUMMARY = "on"
 # Support Pinkslip (tips; docs/support-pinkslip-2026-10-22.md): on for
 # everyone since 2026-10-24 (owner: "turn tips on"); the iPhone app shows the
 # row on US devices only. The Stripe Payment Links are public, named

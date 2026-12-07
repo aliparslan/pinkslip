@@ -3,7 +3,7 @@ import { trackJob } from "../applications";
 import { releaseAllowance, reserveAllowance } from "../plans";
 import { scheduleNotification } from "../notifications";
 import { applySendNotification, applySentNotification } from "../notification-kinds";
-import { SENT_HOLD_MS, forwardingOn, onePushOn } from "./sent-push";
+import { SENT_HOLD_MS, forwardingOn, onePushOn, summaryAt, summaryOn } from "./sent-push";
 import type { CompanyRow, Env } from "../types";
 import type { ApplyPlan, FormControl } from "../../shared/application-form";
 import { SENDABLE_ATS, type ApplySend, type ApplySendStatus, type SendNeed, type SentAnswer } from "../../shared/auto-apply";
@@ -356,6 +356,8 @@ async function notifySend(env: Env, row: SendRow, status: ApplySendStatus, needs
     ? applySendNotification({ status, company, title: job?.title ?? "", jobId: row.job_id, needs: needs.filter((need) => need.ref).length })
     : applySentNotification({ company, title: job?.title ?? "", jobId: row.job_id }, false);
   if (!push) return;
+  // Sent unasked by Apply for me: told in the evening's one push (sent-push.ts).
+  const summed = SENT.has(status) && summaryOn(env) ? await summaryAt(env.DB, row, now) : null;
   await scheduleNotification(env.DB, {
     userId: row.user_id,
     kind: push.kind,
@@ -365,7 +367,7 @@ async function notifySend(env: Env, row: SendRow, status: ApplySendStatus, needs
     url: push.url,
     entityType: "apply_send",
     entityId: row.id,
-    scheduledFor: status === "code_needed" ? new Date(now.getTime() + 60_000) : held ? new Date(now.getTime() + SENT_HOLD_MS) : now,
+    scheduledFor: summed ?? (status === "code_needed" ? new Date(now.getTime() + 60_000) : held ? new Date(now.getTime() + SENT_HOLD_MS) : now),
   }, now).catch((error: unknown) => console.error("Auto-apply push failed:", error instanceof Error ? error.message : String(error)));
 }
 

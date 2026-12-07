@@ -107,6 +107,9 @@ export interface Env {
   /** "on": a send gets one push, ever; an unconfirmed one holds it for the
    * confirmation email (apply/sent-push.ts). Off by default. */
   AUTO_APPLY_ONE_PUSH?: string;
+  /** "on": Apply for me's unasked sends are told in one push at 6pm
+   * (apply/sent-push.ts). Off by default. */
+  AUTO_APPLY_SENT_SUMMARY?: string;
   /** "on": Jev may answer a send's required choice questions (worker/apply/jev-answers.ts). */
   AUTO_APPLY_JEV_REQUIRED?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */

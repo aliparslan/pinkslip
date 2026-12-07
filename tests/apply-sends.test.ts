@@ -5,6 +5,8 @@ import { createGuestSession } from "@worker/auth";
 import worker from "@worker/index";
 import { handleInboundEmail } from "@worker/email/handler";
 import { getOrCreateInbox } from "@worker/inbox";
+import { summaryTime } from "@worker/apply/sent-push";
+import { groupedNotification } from "@worker/notification-kinds";
 import type { OpenedPage } from "@worker/apply/browser";
 import {
   CLOSE_POPOVERS_BODY,
@@ -988,6 +990,65 @@ describe("running a send", () => {
       const send = await queued(context);
       await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps));
       expect(pushes(context).map((push) => push.body)).toEqual(["Sent for you · Software Engineer"]);
+    });
+
+    describe("Apply for me's sends, told at 6pm", () => {
+      // 15:00Z is 11am in New York, so the summary is 6pm there, 22:00Z.
+      const evening = "2026-10-24T22:00:00.000Z";
+      const unasked = async (context: ReturnType<typeof setup>, { on = true } = {}) => {
+        if (on) (context.env as { AUTO_APPLY_SENT_SUMMARY?: string }).AUTO_APPLY_SENT_SUMMARY = "on";
+        const send = await queued(context);
+        context.sqlite.run("INSERT INTO apply_asks (id, user_id, job_id, status, send_id, created_at) VALUES ('a1', 'u1', 'j1', 'sent', ?, '2026-10-24T14:00:00.000Z')", [send.id]);
+        return send;
+      };
+
+      it("a send Apply for me made unasked waits for 6pm where the person is", async () => {
+        const context = setup();
+        const send = await unasked(context);
+        await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps));
+        expect(pushes(context)).toEqual([{ body: "Sent for you · Software Engineer", status: "scheduled", scheduled_for: evening }]);
+      });
+
+      it("off, it goes at once", async () => {
+        const context = setup();
+        const send = await unasked(context, { on: false });
+        await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps));
+        expect(pushes(context)[0]!.scheduled_for).toBe("2026-10-24T15:00:00.000Z");
+      });
+
+      it("a send the person started is told as it finishes", async () => {
+        const context = setup();
+        (context.env as { AUTO_APPLY_SENT_SUMMARY?: string }).AUTO_APPLY_SENT_SUMMARY = "on";
+        const send = await queued(context);
+        await runSend(context.env, send.id, deps(fakePage({ controls: form() }), steps));
+        expect(pushes(context)[0]!.scheduled_for).toBe("2026-10-24T15:00:00.000Z");
+      });
+
+      it("a confirmation email changes its words, not its time", async () => {
+        const context = setup();
+        (context.env as { AUTO_APPLY_ONE_PUSH?: string }).AUTO_APPLY_ONE_PUSH = "on";
+        await getOrCreateInbox(context.db, "u1");
+        context.sqlite.run("UPDATE email_inboxes SET forwarding_confirmed_at = '2026-10-01T00:00:00.000Z' WHERE user_id = 'u1'");
+        const send = await unasked(context);
+        await runSend(context.env, send.id, deps(fakePage({ controls: form(), submits: ["unknown"] }), steps));
+        expect(pushes(context)).toEqual([{ body: "Sent to Acme · Software Engineer", status: "scheduled", scheduled_for: evening }]);
+        await confirmation(context);
+        expect(pushes(context)).toEqual([{ body: "Applied, confirmed by email · Software Engineer", status: "scheduled", scheduled_for: evening }]);
+        expect(context.row(send.id).status).toBe("submitted");
+      });
+
+      it("after 6pm it waits for tomorrow's, in the person's own time zone", () => {
+        expect(summaryTime(new Date("2026-10-24T22:30:00Z"), "America/New_York").toISOString()).toBe("2026-10-25T22:00:00.000Z");
+        expect(summaryTime(new Date("2026-10-24T15:00:00Z"), "America/Los_Angeles").toISOString()).toBe("2026-10-25T01:00:00.000Z");
+        // The last day of the month rolls into the next.
+        expect(summaryTime(new Date("2026-10-31T23:00:00Z"), "America/New_York").toISOString()).toBe("2026-11-01T23:00:00.000Z");
+      });
+
+      it("the evening's sends go as one push", () => {
+        const row = (company: string) => ({ id: company, kind: "apply_sent" as const, title: company, body: "Sent for you", url: "/jobs/x", entity_id: null });
+        expect(groupedNotification("apply_sent", [row("Acme"), row("Ramp"), row("Figma")]))
+          .toEqual({ title: "Applied to 3 jobs", body: "Acme, Ramp and Figma", url: "/library/applied" });
+      });
     });
   });
 

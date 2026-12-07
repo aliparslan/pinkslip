@@ -1,4 +1,5 @@
 import { trackJob } from "../applications";
+import { DEFAULT_TIME_ZONE, localParts, validTimeZone, zonedTime } from "../local-time";
 import { applySentNotification } from "../notification-kinds";
 import { companyEvidence, detectStage, domainOf, isHiringService, type EmailContent } from "../email/rules";
 import type { Env } from "../types";
@@ -19,6 +20,34 @@ export const SENT_HOLD_MS = 10 * 60_000;
 
 export const onePushOn = (env: Pick<Env, "AUTO_APPLY_ONE_PUSH">) => env.AUTO_APPLY_ONE_PUSH?.trim().toLowerCase() === "on";
 
+/**
+ * Sends Apply for me makes on its own, unasked, are told once a day at 6pm
+ * where the person is, all in one push ("Applied to 3 jobs"; owner,
+ * 2026-12-07). Stops that need the person still push as they come
+ * (waiting.ts). Sends the person started are told as they finish.
+ */
+export const SUMMARY_HOUR = 18;
+
+export const summaryOn = (env: Pick<Env, "AUTO_APPLY_SENT_SUMMARY">) => env.AUTO_APPLY_SENT_SUMMARY?.trim().toLowerCase() === "on";
+
+/** The next 6pm where the person is: today's, or tomorrow's once it has passed. */
+export function summaryTime(now: Date, timeZone: string): Date {
+  const local = localParts(now, timeZone);
+  const day = local.hour < SUMMARY_HOUR ? local.day : local.day + 1;
+  const date = new Date(Date.UTC(local.year, local.month - 1, day));
+  return zonedTime(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), SUMMARY_HOUR, timeZone);
+}
+
+/** When a sent send's push goes: the evening summary for one Apply for me
+ * sent unasked, otherwise null. */
+export async function summaryAt(db: D1Database, send: { id: string; user_id: string }, now: Date): Promise<Date | null> {
+  const row = await db.prepare(
+    `SELECT u.time_zone FROM apply_asks a JOIN users u ON u.id = a.user_id
+     WHERE a.send_id = ? AND a.user_id = ? AND a.status = 'sent'`
+  ).bind(send.id, send.user_id).first<{ time_zone: string | null }>();
+  return row ? summaryTime(now, validTimeZone(row.time_zone, DEFAULT_TIME_ZONE)) : null;
+}
+
 export async function forwardingOn(db: D1Database, userId: string): Promise<boolean> {
   const row = await db.prepare("SELECT forwarding_confirmed_at FROM email_inboxes WHERE user_id = ?")
     .bind(userId).first<{ forwarding_confirmed_at: string | null }>();
@@ -34,6 +63,8 @@ interface HeldSend {
   name: string;
   website: string | null;
   ats_slug: string;
+  /** Waits for the evening summary, so the email only changes its words. */
+  summed: number;
 }
 
 /**
@@ -45,7 +76,8 @@ interface HeldSend {
 export async function confirmHeldSend(db: D1Database, userId: string, email: EmailContent, now = new Date()): Promise<string | null> {
   if (detectStage(email) !== "applied") return null;
   const held = (await db.prepare(
-    `SELECT n.id AS notification_id, s.id AS send_id, s.job_id, j.title, c.id AS company_id, c.name, c.website, c.ats_slug
+    `SELECT n.id AS notification_id, s.id AS send_id, s.job_id, j.title, c.id AS company_id, c.name, c.website, c.ats_slug,
+            EXISTS (SELECT 1 FROM apply_asks a WHERE a.send_id = s.id AND a.status = 'sent') AS summed
      FROM notification_log n
      JOIN apply_sends s ON s.id = n.entity_id
      JOIN jobs j ON j.id = s.job_id
@@ -59,8 +91,8 @@ export async function confirmHeldSend(db: D1Database, userId: string, email: Ema
   if (!send) return null;
   const push = applySentNotification({ company: send.name, title: send.title, jobId: send.job_id }, true);
   const stamp = now.toISOString();
-  const moved = await db.prepare("UPDATE notification_log SET body = ?, scheduled_for = ? WHERE id = ? AND status = 'scheduled'")
-    .bind(push.body, stamp, send.notification_id).run();
+  const moved = await db.prepare("UPDATE notification_log SET body = ?, scheduled_for = CASE WHEN ? THEN scheduled_for ELSE ? END WHERE id = ? AND status = 'scheduled'")
+    .bind(push.body, send.summed ? 1 : 0, stamp, send.notification_id).run();
   if (!moved.meta.changes) return null;
   await db.prepare("UPDATE apply_sends SET status = 'submitted', detail = ?, updated_at = ? WHERE id = ? AND status = 'unconfirmed'")
     .bind("Confirmed by email.", stamp, send.send_id).run();
