@@ -7,12 +7,12 @@ import { installApiMocks, mockJob, smokeJob, type MockJob } from "./api-mocks";
 
 type Write = { method: string; path: string; body: unknown };
 
-async function withFeatures(page: Page, features: Record<string, boolean>) {
+async function withFeatures(page: Page, features: Record<string, boolean>, admin = false) {
   await page.route("**/api/v2/me", (route) => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({
       user: { id: "u1", name: "Avery", role: "user", created_at: "2026-01-01" }, session: { state: "authenticated" },
-      account: { authenticated: true, email: "avery@example.com", provider: "email", providers: ["email"] }, is_admin: false,
+      account: { authenticated: true, email: "avery@example.com", provider: "email", providers: ["email"] }, is_admin: admin,
       features: { access_required: false, tailoring_enabled: false, tailoring_provider: null, tailoring_model: "", ...features },
     }),
   }));
@@ -271,6 +271,22 @@ test("when the send goes out, the ticket's stub tears off (and just goes with re
   await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toHaveCount(0);
   await expect(page.locator("[data-torn]")).toHaveCount(1);
+});
+
+test("beside the list, an admin's sent job keeps its stub and is stamped instead", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { sends: [aSend()], writes });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toBeVisible();
+  await expect(page.getByText("Applied", { exact: true })).toHaveCount(0);
+  list.splice(0, list.length, aSend({ status: "submitted", finished_at: "2026-11-29T12:05:00.000Z" }));
+  await expect(page.getByRole("button", { name: /^Applied / })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Applied", { exact: true })).toBeVisible();
+  await expect(page.getByText("Posted Aug 25 · via Greenhouse")).toBeVisible();
+  await expect(page.locator("[data-torn]")).toHaveCount(0);
 });
 
 // Task 2, part B: several jobs at once, the live line, and what it sent.

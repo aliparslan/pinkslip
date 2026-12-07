@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
 import { parseJobDescription } from "@pinkslip/core/job-description";
+import { shortDate } from "@pinkslip/core/tracker-facts";
 import { applyButtonState, fitsYourSearch, plainText, ticketRows, ticketStub } from "@pinkslip/core/job-facts";
 import {
   useBlockJob, useHideCompany, useHideJob, useJob, useMarkApplied, useMarkViewed, usePreferences, usePublicJob, useSaveJob, useSession,
@@ -274,6 +275,13 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   const sentSend = flow.latest && (flow.latest.status === "ready" || (!flow.latest.dry_run && (flow.latest.status === "submitted" || flow.latest.status === "unconfirmed")))
     ? flow.latest : null;
   const status = applyButtonState(asJob, applied, closed);
+  // Beside the list the stub stays and is stamped (owner, 2026-12-06); alone
+  // on a phone-sized page it tears off as in the app. Admins only while it's
+  // proven.
+  const gone = applied || flow.wentOut;
+  const stamped = wide && access.admin;
+  // A send that has just gone out is dated today until the job catches up.
+  const stampDate = status.kind === "stage" ? null : (status.kind === "applied" && status.date) || shortDate(new Date().toISOString());
   const applyState: ApplyState = flow.state ? (flow.state.kind === "apply" ? { ...flow.state, company, noLink: !job.url } : flow.state)
     : status.kind === "apply" ? { kind: "apply", company, closed, noLink: !job.url }
     : status.kind === "applied" ? { kind: "applied", date: status.date }
@@ -345,7 +353,9 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
 
       {wide && statusLine}
 
-      <div className={styles.ticket} data-waiting={factsReady ? undefined : ""}><Ticket rows={rows} stub={ticketStub(asJob)} torn={applied || flow.wentOut} /></div>
+      <div className={styles.ticket} data-waiting={factsReady ? undefined : ""}>
+        <Ticket rows={rows} stub={ticketStub(asJob)} torn={gone && !stamped} stamp={gone && stamped ? { date: stampDate } : undefined} />
+      </div>
 
       {fits.length > 0 && <p className={styles.fits}>
         <CheckCircle size={18} aria-hidden />

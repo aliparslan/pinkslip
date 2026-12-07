@@ -1,7 +1,7 @@
 import { CaretRight, CheckCircle } from "@phosphor-icons/react";
 import { fallTime, stubPose } from "@pinkslip/core/stub-motion";
 import { TEAR_STRIP, tornEdge } from "@pinkslip/core/torn-edge";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import styles from "./Ticket.module.css";
 
 export interface TicketFact {
@@ -23,6 +23,11 @@ export interface TicketProps {
   /** After Apply the stub has torn off into Tracker; the ticket keeps a torn
    * edge. Turning true while the ticket is on screen tears the stub off. */
   torn?: boolean;
+  /** Beside the list on the website the stub stays after Apply and an ink
+   * stamp, "Applied" and the date, lands on it instead (owner, 2026-12-06).
+   * Turning on while the ticket is on screen stamps it; mounted on, it's
+   * just there. Ignored once torn. */
+  stamp?: { date: string | null };
   /** Printed above the facts, on the same paper: the landing page's tickets
    * carry their company and title here. */
   head?: ReactNode;
@@ -41,7 +46,7 @@ const SHORT_DROP = 56;
  * just goes. The page behind shows through the holes, so it belongs on
  * `--ui-bg`.
  */
-export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
+export function Ticket({ rows, stub, torn = false, stamp, head }: TicketProps) {
   const root = useRef<HTMLDivElement>(null);
   const width = useWidth(root);
   const held = useRef<HTMLDivElement>(null);
@@ -82,6 +87,8 @@ export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
   }, [flight]);
 
   const cut = torn || flight !== null;
+  const landing = useStampLanding(root, Boolean(stamp));
+  const ink = `ticket-ink-${useId().replace(/[^\w-]/g, "")}`;
   return <div ref={root} className={styles.ticket} data-torn={cut || undefined}>
     {head && <div className={styles.head}>{head}</div>}
     {rows.map((row, index) => <dl key={index} className={styles.row}>
@@ -103,6 +110,17 @@ export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
     {stub && !cut && <div ref={held}>
       <div className={styles.perforation} aria-hidden />
       <p className={styles.stub}>{stub}</p>
+      {stamp && <>
+        <span className={styles.stamp} data-land={landing || undefined} style={{ "--_ink": `url("#${ink}")` } as CSSProperties}>
+          <span>Applied</span>{stamp.date && <span className={styles.stampDate}>{stamp.date}</span>}
+        </span>
+        <svg className={styles.defs} width={0} height={0} aria-hidden>
+          <filter id={ink} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={4} result="grain" />
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale={1.6} />
+          </filter>
+        </svg>
+      </>}
     </div>}
     {stub && flight && <div ref={piece} className={styles.piece} aria-hidden style={{ "--_top": `${flight.top}px`, "--_height": `${flight.height}px` } as CSSProperties}>
       <TornEdge width={width} className={styles.pieceTear} />
@@ -116,6 +134,21 @@ export function Ticket({ rows, stub, torn = false, head }: TicketProps) {
       <span className={`${styles.halfNotch} ${styles.notchRight}`} aria-hidden />
     </>}
   </div>;
+}
+
+/** The stamp lands only when it turns on in front of you: the phone's
+ * stamp timing, and the ticket gives a point and a half under it. */
+function useStampLanding(root: RefObject<HTMLElement | null>, stamped: boolean): boolean {
+  const before = useRef(stamped);
+  const [landing, setLanding] = useState(false);
+  useLayoutEffect(() => {
+    if (before.current === stamped) return;
+    before.current = stamped;
+    if (!stamped || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setLanding(false);
+    setLanding(true);
+    root.current?.animate([{ translate: "0 0" }, { translate: "0 1.5px" }, { translate: "0 0" }], { duration: 200, delay: 150, easing: "ease-out" });
+  }, [root, stamped]);
+  return landing;
 }
 
 /** The sliver of paper torn along the perforation, grain and all. */
