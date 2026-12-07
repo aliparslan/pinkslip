@@ -8,7 +8,7 @@ import type {
 } from "../../shared/application-form";
 import { isAnswered } from "../../shared/application-form";
 import {
-  DEFAULT_SEARCH_PROFILE,
+  chosenWorkAuthorization,
   normalizeSearchProfile,
   type WorkAuthorization,
 } from "../../shared/search-profile";
@@ -62,8 +62,8 @@ export async function preferredWorkAuthorization(db: D1Database, userId: string)
   ).bind(userId).first<{ profile_json: string; onboarding_completed_at: string | null }>().catch(() => null);
   if (!row) return null;
   try {
-    const chosen = normalizeSearchProfile(JSON.parse(row.profile_json)).work_authorization;
-    return row.onboarding_completed_at || chosen !== DEFAULT_SEARCH_PROFILE.work_authorization ? chosen : null;
+    const profile = normalizeSearchProfile(JSON.parse(row.profile_json));
+    return chosenWorkAuthorization({ work_authorization: profile.work_authorization, onboarding_completed_at: row.onboarding_completed_at });
   } catch {
     return null;
   }

@@ -298,6 +298,30 @@ function levelFromLegacy(value: unknown): CareerStage {
     : DEFAULT_SEARCH_PROFILE.target_levels[0];
 }
 
+/** The settings that aren't the search itself. */
+const NOT_THE_SEARCH = new Set<keyof SearchProfile>(["notifications_enabled", "onboarding_version", "onboarding_completed_at"]);
+
+const sameSetting = (a: unknown, b: unknown) => Array.isArray(a) && Array.isArray(b)
+  ? a.length === b.length && [...a].map(String).sort().join("\n") === [...b].map(String).sort().join("\n")
+  : a === b;
+
+/** Whether the person has said what they're looking for: they finished
+ * setup, or changed the search every new account starts with. Until then
+ * nothing should say a job fits "your" search. */
+export function searchChosen(profile: SearchProfile): boolean {
+  if (profile.onboarding_completed_at) return true;
+  return (Object.keys(DEFAULT_SEARCH_PROFILE) as (keyof SearchProfile)[])
+    .some((key) => !NOT_THE_SEARCH.has(key) && !sameSetting(profile[key], DEFAULT_SEARCH_PROFILE[key]));
+}
+
+/** Work authorization as the person chose it: after setup, or any value but
+ * the default. The default alone isn't their answer. */
+export function chosenWorkAuthorization(profile: Pick<SearchProfile, "work_authorization" | "onboarding_completed_at">): WorkAuthorization | null {
+  return profile.onboarding_completed_at || profile.work_authorization !== DEFAULT_SEARCH_PROFILE.work_authorization
+    ? profile.work_authorization
+    : null;
+}
+
 export function normalizeSearchProfile(value: unknown): SearchProfile {
   const input = value && typeof value === "object"
     ? value as Record<string, unknown>

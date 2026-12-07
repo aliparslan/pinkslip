@@ -6,7 +6,7 @@ import {
   answersByTopic, CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
   staleAuthorizationKeys,
 } from "@pinkslip/domain/application-answers";
-import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
+import { chosenWorkAuthorization, type WorkAuthorization } from "@pinkslip/domain/search-profile";
 import {
   useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSession, useSetAnswer, useUpdatePreferences,
 } from "@pinkslip/data";
@@ -87,10 +87,16 @@ function AnswerBank() {
   };
 
   const profile = preferences.data?.search_profile;
-  const sponsorship = profile ? effectiveAuthorization(profile.work_authorization, bank) : undefined;
+  // The default ("authorized") isn't an answer until the person gives one.
+  const chosen = profile ? chosenWorkAuthorization(profile) : null;
+  const answered = chosen !== null || bank.some((answer) => answer.key === "sponsorship");
+  const sponsorship = profile && answered ? effectiveAuthorization(profile.work_authorization, bank) : undefined;
   const chooseSponsorship = (choice: WorkAuthorization) => {
     if (profile && profile.work_authorization !== choice) {
       updatePreferences.mutate({ search_profile: { ...profile, work_authorization: choice } }, { onError: failed });
+    } else if (chosen === null) {
+      // Picking the default changes no preference, so the answer is kept.
+      save("sponsorship", choice === "sponsorship" ? "yes" : "no");
     }
     // A saved answer outranks job preferences, so one that disagrees goes.
     for (const key of staleAuthorizationKeys(choice, bank)) clear(key);

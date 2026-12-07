@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { companySlug } from "@pinkslip/domain/public-jobs";
+import { searchChosen } from "@pinkslip/domain/search-profile";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -185,7 +186,8 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     const places = facts.filter((fact) => fact.label.startsWith("Location"));
     return [facts.filter((fact) => !places.includes(fact)), places].filter((row) => row.length > 0);
   }, [job, profile, wide]);
-  const fits = useMemo(() => fitsYourSearch(job as Job, profile), [job, profile]);
+  // Only a search the person chose is "your search"; the defaults are nobody's.
+  const fits = useMemo(() => (profile && searchChosen(profile) ? fitsYourSearch(job as Job, profile) : []), [job, profile]);
   const blocks = useMemo(() => parseJobDescription(job.description, { title: job.title, companyName: job.company_name }),
     [job.description, job.title, job.company_name]);
   const [descriptionNews, setDescriptionNews] = useState("");

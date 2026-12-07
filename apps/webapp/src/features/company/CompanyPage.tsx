@@ -1,4 +1,5 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
+import { searchChosen } from "@pinkslip/domain/search-profile";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarBlank, CaretLeft, Plus, UsersThree } from "@phosphor-icons/react";
 import type { PublicCompany } from "@pinkslip/core/api";
@@ -34,7 +35,7 @@ export function CompanyPage({ data, selectedId, onOrderChange }: { data: PublicC
   const leave = useLeaveCompany(data.company.slug);
 
   const { jobs, sections } = useMemo(() => {
-    const fitting = profile ? data.jobs.filter((job) => fitsYourSearch(job, profile).length > 0) : [];
+    const fitting = profile && searchChosen(profile) ? data.jobs.filter((job) => fitsYourSearch(job, profile).length > 0) : [];
     const others = data.jobs.filter((job) => !fitting.includes(job));
     const list: ListSection[] = [];
     if (fitting.length) list.push({ title: "Fits your search", start: 0, count: fitting.length });

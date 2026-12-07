@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { REQUEST_HINTS_KEY, SETUP_DISMISSED_COOKIE, type RequestHints } from "../../platform/request-hints";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, DotsThree, Funnel, MagnifyingGlass, SlidersHorizontal, SortDescending, Sparkle, WarningCircle, X } from "@phosphor-icons/react";
-import { ONBOARDING_VERSION } from "@pinkslip/domain/search-profile";
+import { ONBOARDING_VERSION, searchChosen } from "@pinkslip/domain/search-profile";
 import { timeAgo } from "@pinkslip/core/utils";
 import { useFeed, usePreferences, usePublicJobs, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import {
@@ -171,7 +171,8 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
       {reader && <QuickFilters search={search} onSearchChange={onSearchChange} stages={available}
         roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark} />}
 
-      {reader && profile && (!profile.onboarding_completed_at || profile.onboarding_version < ONBOARDING_VERSION) && <SetupPrompt />}
+      {/* Until the person picks a search, or after setup changes underneath them. */}
+      {reader && profile && (profile.onboarding_completed_at ? profile.onboarding_version < ONBOARDING_VERSION : !searchChosen(profile)) && <SetupPrompt />}
 
       {pollStale && lastPolled && <p className={styles.stale}>
         <WarningCircle size={16} aria-hidden />
