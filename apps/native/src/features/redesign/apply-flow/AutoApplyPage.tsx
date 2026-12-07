@@ -4,7 +4,7 @@ import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Menu } from "../../../kit";
+import { Menu } from "../../../ui";
 import { Icon, Radio, RowPlaceholders, Text, toast } from "../../../ui";
 import { YouPage } from "../you/Page";
 import { howManyLabel, pausedLine } from "./auto-apply-facts";

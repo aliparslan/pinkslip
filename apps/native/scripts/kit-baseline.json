@@ -2,14 +2,8 @@
   "src/features/account/SignInSheet.tsx": {
     "raw-text": 2
   },
-  "src/features/admin/parts.tsx": {
-    "raw-pressable": 1
-  },
   "src/features/apply/ApplicationBrowser.tsx": {
     "spacing": 6
-  },
-  "src/features/apply/OutreachSheet.tsx": {
-    "spacing": 2
   },
   "src/features/apply/sample-form.ts": {
     "spacing": 5
@@ -18,10 +12,6 @@
     "raw-text": 1,
     "font-weight": 1,
     "hex": 1
-  },
-  "src/features/jobs/JobRow.tsx": {
-    "raw-pressable": 1,
-    "spacing": 1
   },
   "src/features/onboarding/Handles.tsx": {
     "spacing": 2

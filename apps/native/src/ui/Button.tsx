@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { PressableScale } from "../kit/PressableScale";
+import { PressableScale } from "./PressableScale";
 import { Icon, type IconName } from "./Icon";
 import { Text, type TextTone } from "./Text";
 

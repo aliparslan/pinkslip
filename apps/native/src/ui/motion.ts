@@ -1,4 +1,4 @@
-import { ui } from "@pinkslip/tokens/native";
+import { duration, ease, ui } from "@pinkslip/tokens/native";
 import { Easing } from "react-native-reanimated";
 
 type Curve = readonly [number, number, number, number];
@@ -36,3 +36,12 @@ export function project(velocity: number) {
 
 /** The motion tokens (Paper "Motion and icons · Oct 12"). */
 export const motion = ui.motion;
+
+/** Presses and things that enter use the strong ease-out. */
+export const easeOut = Easing.bezier(...ease.out);
+
+export const durations = duration;
+
+/** A drag released short of its target: settles home without overshooting,
+ * so the other side's action never peeks out. Pass the release velocity. */
+export const settleSpring = { duration: 380, dampingRatio: 1, overshootClamping: true } as const;

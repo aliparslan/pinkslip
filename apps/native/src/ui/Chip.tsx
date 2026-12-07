@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native-unistyles";
-import { PressableScale } from "../kit/PressableScale";
+import { PressableScale } from "./PressableScale";
 import { Text } from "./Text";
 
 export interface ChipProps {

@@ -17,7 +17,7 @@ import {
   PageLoading, TextPlaceholders, toast, useSheet,
   type GlyphMenuItem, type GlyphMenuSpec, type StubStamp,
 } from "../../ui";
-import { PressableScale } from "../../kit/PressableScale";
+import { PressableScale } from "../../ui/PressableScale";
 import { useDetailJob, type DetailJob } from "../job-detail/useJobPage";
 import { addInterviewToCalendar, useInCalendar } from "./interview-calendar";
 import {

@@ -7,7 +7,7 @@ import { ActivityIndicator, Keyboard, Linking, Modal, View } from "react-native"
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import WebView, { type WebViewMessageEvent } from "react-native-webview";
-import { PressableScale } from "../../kit/PressableScale";
+import { PressableScale } from "../../ui/PressableScale";
 import { GlyphMenu, Icon, IconButton, Text, type IconName } from "../../ui";
 import { suggestAnswer, type AnswerSuggestion } from "./answer-match";
 import { autoApply, type ApplicationBrowserSession, type AutoApplyResult, type FillProgress } from "../../platform/autofill/auto-apply";

@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { enableDevicePush, openNotificationSettings } from "../../../platform/push";
 import { AlertPreview, EmptyState, GroupPlaceholders, ListGroup, ListItem, toast } from "../../../ui";
-import { useDevicePush } from "../../alerts/Alerts";
+import { useDevicePush } from "../../alerts/device-push";
 import { YouPage } from "./Page";
 
 export type NewJobAlerts = "post" | "daily" | "off";

@@ -5,7 +5,7 @@ import * as Notifications from "expo-notifications";
 import { router, SplashScreen } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
-import { toast, ToastHost, UNDO_TOAST_DURATION } from "../../kit";
+import { toast, ToastHost, UNDO_TOAST_DURATION } from "../../ui";
 import { appPathFor, fromAlert, homeTabOf, inHomeTab } from "../../platform/links";
 import { persistOptions } from "../../platform/persistence";
 import { ASK_APPLY, ASK_DISMISS, isAlertButton, notificationTarget, refreshDevicePush } from "../../platform/push";

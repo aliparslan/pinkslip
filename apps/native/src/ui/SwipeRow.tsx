@@ -4,13 +4,12 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue,
 } from "react-native-reanimated";
-import { settleSpring } from "../kit/motion";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { haptics } from "../platform/haptics";
 import { face } from "./fonts";
 import { Icon, type IconName } from "./Icon";
-import { motion, project, rubberBand, spring } from "./motion";
+import { motion, project, rubberBand, settleSpring, spring } from "./motion";
 import { motionTrial } from "./motion-trial";
 
 /** What an action is, which sets its colour: pink saves, blue reads, green

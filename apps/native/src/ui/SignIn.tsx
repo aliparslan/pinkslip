@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, Pressable, TextInput, View, type TextInputProps } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { PressableScale } from "../kit/PressableScale";
+import { PressableScale } from "./PressableScale";
 import { face } from "./fonts";
 import { Icon } from "./Icon";
 import { SHEET_GROUP_RADIUS } from "./sheet-geometry";

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Pressable, TextInput, View } from "react-native";
 import { ui } from "@pinkslip/tokens/native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Menu } from "../../../kit";
+import { Menu } from "../../../ui";
 import { clearResumeFile, keepResumeFile, useLocalResumeFile, type LocalResumeFile } from "../../../platform/resume-file";
 import {
   AddRow, BulletRows, Button, CompanyLogo, DangerRow, EmptyState, face, FieldGroup, Icon, InlineField, ListGroup, ListItem, MonthRow, ProgressBar,

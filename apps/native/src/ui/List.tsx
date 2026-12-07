@@ -1,4 +1,4 @@
-import { Menu, type MenuItem } from "../kit/Menu";
+import { Menu, type MenuItem } from "./Menu";
 import { Children, createContext, Fragment, useContext, type ReactNode } from "react";
 import { Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";

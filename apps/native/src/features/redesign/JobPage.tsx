@@ -64,7 +64,7 @@ function JobView({ job, full, pendingDescription, onRetryDescription, outreachTh
   const insets = useSafeAreaInsets();
   usePinnedBarToastLift();
   const profile = usePreferences().data?.search_profile;
-  const { saved, applied, closed, covered, toggleSave, apply, share, glyphMenu, sheets, applyFlow } = useJobPageActions(job, { outreachThread, controlsColor: theme.ui.color.accent, ownSheets: true });
+  const { saved, applied, closed, covered, toggleSave, apply, share, glyphMenu, sheets, applyFlow } = useJobPageActions(job, { outreachThread, controlsColor: theme.ui.color.accent });
   const [placesOpen, setPlacesOpen] = useState(false);
   // The stub tears once you can see it, and the button says Applied as it lands.
   const tear = useStubCatch(applied, covered);

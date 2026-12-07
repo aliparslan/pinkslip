@@ -6,7 +6,7 @@ import {
 import { Children, Fragment, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Menu } from "../../../kit";
+import { Menu } from "../../../ui";
 import { Button, Icon, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, Text, TextField, toast, useSheet } from "../../../ui";
 
 /** A6's Add and Edit, in Pinkslip's sheet: the name, the ATS and its board,

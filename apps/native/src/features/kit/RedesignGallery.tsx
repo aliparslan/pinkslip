@@ -25,7 +25,7 @@ function CountsRollDemo() {
  * kit's parts are a tap away. */
 export function RedesignGallery() {
   const workdayPages = useWorkdayPages();
-  return <KitPage title="Redesign kit" style={kitStyles.screen} contentStyle={kitStyles.content}>
+  return <KitPage title="Kit" style={kitStyles.screen} contentStyle={kitStyles.content}>
     <Section flush>
       <JudgedTrials />
     </Section>

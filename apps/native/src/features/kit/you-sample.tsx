@@ -28,7 +28,7 @@ export function SampleYouScreen() {
   };
   const live: Partial<Record<YouDestination, Href>> = {
     resume: "/you/resume", answers: "/you/answers", outreach: "/you/outreach", tailoring: "/you/tailoring", help: "/you/feedback", whatsNew: "/you/whats-new",
-    admin: "/you/admin", kit: "/you/kit-redesign",
+    admin: "/you/admin", kit: "/you/kit",
   };
   return <>
   <YouView

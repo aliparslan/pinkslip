@@ -15,11 +15,9 @@ import { haptics } from "../../platform/haptics";
 import { shareJob } from "../../platform/share";
 import { ApplicationBrowser, type ApplicationRequest } from "../apply/ApplicationBrowser";
 import { useWorkdayPages } from "../apply/workday-pages";
-import { OutreachSheet } from "../apply/OutreachSheet";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { useTrack } from "../jobs/track";
 import { ReportJobSheet } from "../redesign/ReportJobSheet";
-import { ReportSheet } from "./ReportSheet";
 import { askToKeepSaves } from "../account/keep-saves";
 import { tailoringShown } from "../tailoring/shown";
 
@@ -68,12 +66,6 @@ export function useDetailJob(jobId: string) {
   };
 }
 
-export interface JobMenuItem {
-  label: string;
-  destructive?: boolean;
-  run: () => void;
-}
-
 /**
  * Everything a job page does: Save, Apply (Safari over the app, or the
  * application browser with auto-apply), the More menu, and the sheets those
@@ -82,12 +74,9 @@ export interface JobMenuItem {
 export interface JobPageActionOptions {
   outreachThread?: string;
   controlsColor: string;
-  /** The redesign asks "Did you apply?" and prepares an assisted
-   * application in its own sheets; today's page uses the system alert. */
-  ownSheets?: boolean;
 }
 
-export function useJobPageActions(job: DetailJob, { outreachThread, controlsColor, ownSheets = false }: JobPageActionOptions) {
+export function useJobPageActions(job: DetailJob, { outreachThread, controlsColor }: JobPageActionOptions) {
   const group = useTabGroup();
   const session = useSession().data;
   const features = session?.me?.features;
@@ -115,22 +104,16 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const [reporting, setReporting] = useState(false);
   const [asking, setAsking] = useState(false);
   const [preparing, setPreparing] = useState(false);
-  const [emailing, setEmailing] = useState(Boolean(outreachThread && outreach && !ownSheets));
   const startOutreach = useStartOutreach();
   // The redesign writes to a person from their page (Paper O2): a reminder's
   // link opens that page, and "Email recruiter" starts the thread there.
   const openPerson = (threadId: string) => router.push({ pathname: `/(tabs)/${group}/people/[threadId]` as "/(tabs)/(jobs)/people/[threadId]", params: { threadId } });
   useEffect(() => {
     if (!outreachThread || !outreach) return;
-    if (ownSheets) openPerson(outreachThread);
-    else setEmailing(true);
+    openPerson(outreachThread);
     // A reminder's link opens it once.
   }, [outreachThread, outreach]);
   const emailRecruiter = () => {
-    if (!ownSheets) {
-      setEmailing(true);
-      return;
-    }
     startOutreach.mutate(job.id, {
       onSuccess: (thread) => openPerson(thread.id),
       onError: () => toast.error("Couldn't find someone to write to. Try again."),
@@ -143,18 +126,16 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const asJob = job as Job;
 
   const setApplied = (value: boolean) => (value ? markApplied : unmarkApplied).mutate(asJob, {
-    // The page's button says where it stands, so no toast. The redesigned
-    // page's success comes as the torn stub lands in its button.
-    onSuccess: () => { if (value && !ownSheets) haptics.success(); },
+    // The page's button says where it stands, so no toast; its success
+    // comes as the torn stub lands in the button.
     onError: () => toast.error("Couldn't update this job. Try again."),
   });
   /** The board confirmed it, or you said so (Paper 2.5): the stub tears into
    * Tracker, and the toast says where it went, with Undo. */
   const appliedThroughBrowser = () => markApplied.mutate(asJob, {
     onSuccess: () => {
-      // The redesigned page's success comes as the torn stub lands in its
-      // button; one buzz per moment (docs/haptics-rule-2026-11-08.md).
-      if (!ownSheets) haptics.success();
+      // Its success comes as the torn stub lands in the page's button; one
+      // buzz per moment (docs/haptics-rule-2026-11-08.md).
       toast.show({ message: `Applied to ${job.company_name}. It's in Tracker.`, icon: "done", duration: UNDO_TOAST_DURATION,
         action: { label: "Undo", run: () => setApplied(false) } });
     },
@@ -173,29 +154,16 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
     if (!job.url) return;
     track("apply_clicked", { type: "job", id: job.id, properties: autoApply ? { source: "prep" } : {} });
     await WebBrowser.openBrowserAsync(job.url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET, controlsColor });
-    if (applied) return;
-    if (ownSheets) {
-      setAsking(true);
-      return;
-    }
-    Alert.alert("Did you apply?", `${job.title} at ${job.company_name}`, [
-      { text: "Not yet", style: "cancel" },
-      { text: "Yes, I applied", onPress: () => setApplied(true) },
-    ]);
+    if (!applied) setAsking(true);
   };
 
   /** With auto-apply, the form opens in the application browser, which reads,
    * fills and (when allowed) submits it; a confirmed submission marks the job
    * applied. */
-  const prepareRequest = async (counted = true): Promise<ApplicationRequest | null> => {
-    if (counted) track("apply_clicked", { type: "job", id: job.id, properties: { source: "auto_apply" } });
+  const prepareRequest = async (): Promise<ApplicationRequest | null> => {
     const prepared = await api.apply.prepare(job.id).catch(() => null);
     const url = prepared?.apply_url ?? job.url;
     return url ? { jobId: job.id, url: workdayPages ? assistedStartUrl(url) : url, autoSubmit, workdayPages, company: job.company_name } : null;
-  };
-  const startAutoApply = async () => {
-    const request = await prepareRequest();
-    if (request) browse(request);
   };
   // iOS shows one modal at a time and quietly drops a second: the browser
   // waits for Apply's sheet to be gone, and "Did you apply?" for the
@@ -208,7 +176,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
    * 2026-11-08: Apply myself felt slow between the sheet and the browser). */
   const openPrep = () => {
     wantsBrowser.current = false;
-    afterPrep.current = prepareRequest(false);
+    afterPrep.current = prepareRequest();
     setPreparing(true);
   };
   const askAfterBrowser = useRef(false);
@@ -237,16 +205,6 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
     }) },
   ]);
 
-  const menu = [
-    applied ? { label: "I didn't apply", run: () => setApplied(false) } : { label: "I applied", run: () => setApplied(true) },
-    !applied && { label: "Not interested", run: notInterested },
-    outreach && { label: "Email recruiter", run: emailRecruiter },
-    tailoringShown && { label: "Tailor resume", run:() => router.push({ pathname: `/(tabs)/${group}/tailor/[jobId]`, params: { jobId: job.id } }) },
-    { label: "Share", run: () => void shareJob(job) },
-    job.company_id && { label: `Hide ${job.company_name}`, run: hideTheCompany },
-    { label: "Report listing", run: () => setReporting(true) },
-    admin && { label: "Block for everyone", destructive: true, run: confirmBlock },
-  ].filter((item): item is JobMenuItem => Boolean(item));
 
   // The redesigned page's ⋯ (Paper "Menus · Oct 16" M2): Save and Hide
   // lead the rows, in words like the rest (owner, 2026-11-07: no longer
@@ -275,7 +233,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
         // Closed with no confirmation: ask, as Safari's posting does, once
         // the browser has gone. Never when it already knew (owner,
         // 2026-11-04: no "Applied?" once it's marked).
-        askAfterBrowser.current = result === "closed" && !applied && !knownApplied.current && ownSheets;
+        askAfterBrowser.current = result === "closed" && !applied && !knownApplied.current;
         knownApplied.current = false;
       }}
       onDismissed={() => {
@@ -286,10 +244,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
       }}
       onSubmitted={() => { knownApplied.current = true; appliedThroughBrowser(); }}
       onConfirmApplied={() => { knownApplied.current = true; appliedThroughBrowser(); }} />}
-    {ownSheets
-      ? <ReportJobSheet jobId={job.id} open={reporting} onClosed={() => setReporting(false)} onReportedClosed={hideQuietly} />
-      : <ReportSheet jobId={job.id} open={reporting} onOpenChange={setReporting} />}
-    {outreach && !ownSheets && <OutreachSheet jobId={job.id} companyName={job.company_name} threadId={outreachThread ?? null} open={emailing} onOpenChange={setEmailing} />}
+    <ReportJobSheet jobId={job.id} open={reporting} onClosed={() => setReporting(false)} onReportedClosed={hideQuietly} />
   </>;
 
   return {
@@ -297,8 +252,8 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
     applied,
     closed,
     toggleSave,
-    apply: () => (autoApply ? (ownSheets ? openPrep() : void startAutoApply()) : void openApplication()),
-    /** The Apply sheets (with `ownSheets`): "Did you apply?" after the
+    apply: () => (autoApply ? openPrep() : void openApplication()),
+    /** The Apply sheets: "Did you apply?" after the
      * posting closes, and the assisted application's preparation. */
     applyFlow: {
       asking,
@@ -309,7 +264,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
       openAssisted: () => {
         track("apply_clicked", { type: "job", id: job.id, properties: { source: "auto_apply" } });
         wantsBrowser.current = true;
-        afterPrep.current ??= prepareRequest(false);
+        afterPrep.current ??= prepareRequest();
       },
       /** Apply's sheet has left the screen: the browser can open. */
       prepGone: () => {
@@ -324,7 +279,6 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
      * the stub waits to tear until you can see it. */
     covered: asking || preparing || browserUp,
     share: () => void shareJob(job),
-    menu,
     glyphMenu,
     sheets,
   };

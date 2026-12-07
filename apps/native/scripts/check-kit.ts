@@ -1,8 +1,8 @@
 /**
  * Keeps the iOS screens on the kit (direction D2 in docs/research/
  * directions.md, owner 2026-11-08), as `scripts/check-webapp-governance.ts`
- * does for the web. Outside `src/ui` and `src/kit` (and the kit's own sample
- * pages), a screen draws with kit parts and kit values:
+ * does for the web. Outside `src/ui` (and the kit's own sample pages), a
+ * screen draws with kit parts and kit values:
  *
  *   raw-pressable  `<Pressable>` from react-native (use Button, ListItem, IconButton, PressableScale)
  *   raw-textinput  `<TextInput>` from react-native (use TextField, SearchField, Form parts)
@@ -14,12 +14,13 @@
  *
  * What's there today is the baseline (`kit-baseline.json`); only new cases
  * fail, so the list can only shrink. A deliberate one carries an
- * `// intentional: why` comment on its line or the line above.
+ * `// intentional: why` comment on its line or the line above. `src/ui` is
+ * the only kit: the old `src/kit` was retired (Dec 2026) and can't return.
  *
  *   bun scripts/check-kit.ts           check
  *   bun scripts/check-kit.ts --update  write today's counts as the baseline
  */
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 type Rule = "raw-pressable" | "raw-textinput" | "raw-text" | "font-size" | "font-weight" | "spacing" | "hex";
@@ -29,10 +30,15 @@ const appRoot = resolve(import.meta.dir, "..");
 const sourceRoot = join(appRoot, "src");
 const baselinePath = join(import.meta.dir, "kit-baseline.json");
 
+if (existsSync(join(sourceRoot, "kit"))) {
+  console.error("src/kit is retired: put the part in src/ui and import it from there.");
+  process.exit(1);
+}
+
 /** The kit itself, and its sample pages, which show parts on purpose. */
 function exempt(path: string): boolean {
   const rel = relative(sourceRoot, path);
-  return rel.startsWith("ui/") || rel.startsWith("kit/") || rel.startsWith("features/kit/") || /app\/\(tabs\)\/\(you\)\/you\/kit[^/]*\.tsx$/.test(rel);
+  return rel.startsWith("ui/") || rel.startsWith("features/kit/") || /app\/\(tabs\)\/\(you\)\/you\/kit[^/]*\.tsx$/.test(rel);
 }
 
 function files(dir: string): string[] {

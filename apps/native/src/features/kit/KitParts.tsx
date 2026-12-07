@@ -1,11 +1,9 @@
-import { BookmarkSimple, EyeSlash } from "phosphor-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
-  ApplyButton, Badge, Button, Chip, IconButton, JobRow, ListGroup, ListItem, PunchCard, SectionHeader, Text, Ticket, toast, type ApplyState,
+  ApplyButton, Badge, Button, Chip, IconButton, JobRow, SwipeRow, ListGroup, ListItem, PunchCard, SectionHeader, Text, Ticket, toast, type ApplyState,
 } from "../../ui";
-import { SwipeRow } from "../../kit";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
@@ -92,9 +90,9 @@ export function KitParts() {
     <Section title="Job rows" flush>
       <View>
         <SectionHeader title="New today" count="12" />
-        <SwipeRow id="demo" appearance="capsule"
-          leading={{ label: "Save", icon: BookmarkSimple, symbol: "save", tone: "accent", run: () => toast.show({ message: "Saved (demo)" }) }}
-          trailing={{ label: "Hide", icon: EyeSlash, symbol: "hide", tone: "bad", run: () => toast.show({ message: "Hidden (demo)" }) }}>
+        <SwipeRow id="demo"
+          leading={[{ id: "save", label: "Save", icon: "save", tone: "accent", run: () => toast.show({ message: "Saved (demo)" }) }]}
+          trailing={[{ id: "hide", label: "Hide", icon: "hide", tone: "neutral", run: () => toast.show({ message: "Hidden (demo)" }) }]}>
           <JobRow title="Software Engineer, New Grad" company="Stripe" facts="Remote · $145k–$175k" age="2h" unread logo={{ name: "Stripe", color: "#635BFF" }} />
         </SwipeRow>
         <JobRow title="Product Designer, New Grad" company="Ramp" facts="New York · $130k–$160k" age="5h" unread logo={{ name: "Ramp", color: "#E8F45C" }} />

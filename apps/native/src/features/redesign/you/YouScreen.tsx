@@ -7,13 +7,13 @@ import { useState } from "react";
 import { Linking, Pressable, ScrollView, Text as RNText, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
-import { Menu } from "../../../kit";
+import { Menu } from "../../../ui";
 import { deviceRegion } from "../../../platform/region";
 import { useLocalResumeFile } from "../../../platform/resume-file";
 import { setAppearancePreference, useAppearancePreference, type AppearancePreference } from "../../../theme/appearance";
 import { face, Icon, IconTile, ListGroup, ListItem, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
-import { useDevicePush } from "../../alerts/Alerts";
+import { useDevicePush } from "../../alerts/device-push";
 import { autoApplyValue } from "../apply-flow/auto-apply-facts";
 import { EditSearchSheet } from "../EditSearch";
 import { trackingState, trackingStateLabels } from "../email/email-facts";
@@ -185,7 +185,7 @@ export function YouScreen() {
   const destinations: Record<Exclude<YouDestination, "search" | "support">, Href> = {
     account: "/you/account", email: "/you/email", alerts: "/you/alerts", resume: "/you/resume", answers: "/you/answers",
     outreach: "/you/outreach", tailoring: "/you/tailoring", plan: "/you/plan", autoApply: "/you/auto-apply", swipes: "/you/swipes", help: "/you/feedback", whatsNew: "/you/whats-new",
-    admin: "/you/admin", kit: __DEV__ ? "/you/kit" : "/you/kit-redesign",
+    admin: "/you/admin", kit: "/you/kit",
   };
   return <>
     <YouView

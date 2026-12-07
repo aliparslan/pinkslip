@@ -9,7 +9,7 @@ import { useAnswers, useDeleteAnswer, usePreferences, useResumeProfile, useSessi
 import { useState, type ReactNode } from "react";
 import { Alert, Pressable, TextInput, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Menu, type MenuItem } from "../../../kit";
+import { Menu, type MenuItem } from "../../../ui";
 import {
   Button, Choice, Choices, EmptyState, face, Icon, MonthRow, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, Text, toast, useSheet, } from "../../../ui";
 import { ComingSoon, YouPage } from "./Page";

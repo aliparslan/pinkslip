@@ -4,7 +4,7 @@ import Animated, {
   FadeIn, FadeOut, interpolateColor, LinearTransition, useAnimatedStyle, useSharedValue, withTiming,
 } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { PressableScale } from "../kit/PressableScale";
+import { PressableScale } from "./PressableScale";
 import { Button } from "./Button";
 import { GlyphMenu } from "./GlyphMenu";
 import { Icon } from "./Icon";

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-import { easeOut } from "../kit/motion";
+import { easeOut } from "./motion";
 
 /** Long for UI motion on purpose: it reports progress, it doesn't answer a tap. */
 const GROW = { duration: 600, easing: easeOut };

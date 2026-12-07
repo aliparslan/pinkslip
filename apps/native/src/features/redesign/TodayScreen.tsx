@@ -6,7 +6,7 @@ import { Link, router, Stack, useFocusEffect, useLocalSearchParams, type Href } 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { usePullToRefresh } from "../../kit";
+import { usePullToRefresh } from "../../ui";
 import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, LastInSection, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
