@@ -64,7 +64,8 @@ export function rowLevel(job: FactsJob): string | null {
   const { stage, years } = stageOf(job);
   if (!stage || titleLevels[stage].test(job.title)) return null;
   if (years !== null) return `${years}+ yrs`;
-  return stage === "early_career" ? "1–3 yrs" : levelNames[stage];
+  // Early career with no stated years (owner, 2026-12-07: not "1–3 yrs").
+  return stage === "early_career" ? "Yrs not listed" : levelNames[stage];
 }
 
 /** Line two of a row after the company: level, place, pay. The level is left

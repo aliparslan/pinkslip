@@ -36,12 +36,12 @@ describe("level and experience", () => {
     expect(rowLevel(job({ title: "Software Engineer, New Grad", match_fact: "New-grad role" }))).toBeNull();
     expect(rowLevel(job({ title: "Software Engineer Intern", match_fact: "Internship" }))).toBeNull();
     expect(rowLevel(job({ match_fact: "New-grad role" }))).toBe("New grad");
-    expect(rowLevel(job({ match_fact: "Early-career role" }))).toBe("1–3 yrs");
+    expect(rowLevel(job({ match_fact: "Early-career role" }))).toBe("Yrs not listed");
     expect(rowLevel(job({ match_fact: "Asks for 3+ years" }))).toBe("3+ yrs");
   });
 
   test("a row's line two is level, place, pay", () => {
-    expect(rowFacts(job({ match_fact: "Early-career role" }))).toBe("1–3 yrs · New York · $145k–$175k");
+    expect(rowFacts(job({ match_fact: "Early-career role" }))).toBe("Yrs not listed · New York · $145k–$175k");
     expect(rowFacts(job({ salary: "$147000 - $210000" }))).toBe("New York · $147k–$210k");
   });
 
@@ -49,7 +49,7 @@ describe("level and experience", () => {
     const newGrad = job({ match_fact: "New-grad role" });
     expect(rowFacts(newGrad)).toBe("New grad · New York · $145k–$175k");
     expect(rowFacts(newGrad, "new_grad")).toBe("New York · $145k–$175k");
-    expect(rowFacts(job({ match_fact: "Early-career role" }), "new_grad")).toBe("1–3 yrs · New York · $145k–$175k");
+    expect(rowFacts(job({ match_fact: "Early-career role" }), "new_grad")).toBe("Yrs not listed · New York · $145k–$175k");
   });
 });
 
