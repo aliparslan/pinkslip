@@ -75,6 +75,9 @@ export interface Env {
   /** A GitHub token (public read only) for the address-format cross-check:
    * 5,000 requests an hour instead of 60. Optional. */
   GITHUB_TOKEN?: string;
+  /** Companies searched for recruiters a day by the notifications cron
+   * (worker/outreach/sourcing/auto.ts); unset or "0" is off. */
+  RECRUITER_SOURCING_PER_DAY?: string;
   /** Support Pinkslip (tips): "on", "admin", or unset, like OUTREACH. */
   SUPPORT?: string;
   /** The tips' Stripe Payment Links, `once_5 = "https://buy.stripe.com/…"`

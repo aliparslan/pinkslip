@@ -10,24 +10,20 @@ import {
 } from "../../shared/recruiter-review";
 import { requireAdmin } from "../auth";
 import { hasTable } from "../db-schema";
-import { githubApi, githubFormat } from "../outreach/sourcing/github-format";
-import { lookupMx, websiteDomain } from "../outreach/sourcing/mail-domain";
-import { serperSearch, sourceCompany } from "../outreach/sourcing/source-company";
+import { sourceAndSave } from "../outreach/sourcing/auto";
+import { websiteDomain } from "../outreach/sourcing/mail-domain";
+import { serperSearch } from "../outreach/sourcing/source-company";
 import {
   companiesByIds,
   companiesToSource,
   companyChoices,
-  companyOffices,
   labelCandidate,
-  ownerFormat,
   recruiterReview,
-  saveSourcing,
-  saveSourcingError,
   setOwnerFormat,
   type CandidateLabels,
   type CompanyFilter,
 } from "../outreach/sourcing/store";
-import { syncCandidateContact, syncCompanyCandidates } from "../outreach/contacts";
+import { syncCandidateContact } from "../outreach/contacts";
 import type { Env, Variables } from "../types";
 
 /** Admin review of recruiter sourcing: run it on a few catalog companies and
@@ -59,29 +55,9 @@ recruiters.post("/run", async (c) => {
     ? Math.min(Math.max(body.count, 1), MAX_COMPANIES_PER_RUN)
     : 5;
   const search = serperSearch(key);
-  const github = githubApi(c.env.GITHUB_TOKEN);
   const runs: RecruiterRun[] = [];
   const companies = ids.length > 0 ? await companiesByIds(c.env.DB, ids) : await companiesToSource(c.env.DB, count);
-  for (const company of companies) {
-    const now = new Date().toISOString();
-    try {
-      const [owner, offices] = await Promise.all([ownerFormat(c.env.DB, company.id), companyOffices(c.env.DB, company.id)]);
-      const result = await sourceCompany(company.name, company.site, search, lookupMx, {
-        owner,
-        offices,
-        github: (domain) => githubFormat(domain, github),
-      });
-      await saveSourcing(c.env.DB, company, result, now);
-      // A recruiter already on People keeps up with a changed guess.
-      await syncCompanyCandidates(c.env.DB, company.id);
-      const kept = result.people.filter((row) => row.reason === null).length;
-      runs.push({ company: company.name, kept, left_out: result.people.length - kept, error: null });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      await saveSourcingError(c.env.DB, company, message, now);
-      runs.push({ company: company.name, kept: 0, left_out: 0, error: message });
-    }
-  }
+  for (const company of companies) runs.push(await sourceAndSave(c.env, company, search));
   return c.json({ runs });
 });
 

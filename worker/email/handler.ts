@@ -3,6 +3,7 @@ import { activityForEmail, notifyActivity } from "../activity";
 import { findInboxUser, recordForwardingConfirmation, recordInboxDelivery } from "../inbox";
 import { isAutoReply, isBounce, recordAutoReply, recordBounce } from "./bounces";
 import { recordRecruiterReply } from "./replies";
+import { recordRecruiterSighting } from "./sightings";
 import { readStageWithAi } from "./stage-reader";
 import { deliverSendCode, greenhouseCode, hasSendWaitingForCode, isGreenhouseCodeEmail, sendForCodeEmail } from "../apply/sends";
 import type { Env } from "../types";
@@ -157,6 +158,9 @@ export async function handleInboundEmail(message: ForwardableEmailMessage, env: 
   // Notifications start from what the email wrote to the Activity stream:
   // an application it moved (N3) or "which application?" (N4).
   if ("emailId" in outcome) {
+    // A recruiter writing from the company's own domain is kept (sightings.ts).
+    await recordRecruiterSighting(env.DB, outcome.emailId).catch((error) =>
+      console.error("Recruiter sighting failed:", error instanceof Error ? error.message : String(error)));
     for (const activity of await activityForEmail(env.DB, outcome.emailId)) {
       await notifyActivity(env.DB, activity);
     }

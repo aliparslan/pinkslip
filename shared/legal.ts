@@ -2,8 +2,8 @@
  * React web app. The App Store links to `/privacy` and `/support`, and the
  * app's sign-in sheet to `/terms` and `/privacy`, so the paths are stable.
  * Bodies are static, repository-owned HTML. */
-export const LEGAL_UPDATED_AT = "November 9, 2026";
-export const TERMS_UPDATED_AT = "October 23, 2026";
+export const LEGAL_UPDATED_AT = "December 7, 2026";
+export const TERMS_UPDATED_AT = "December 7, 2026";
 export const SUPPORT_EMAIL = "support@pinkslip.work";
 
 export interface LegalPage {
@@ -26,7 +26,7 @@ export const privacyPolicy: LegalPage = {
 <ul>
   <li><strong>Account information:</strong> your display name, email address, sign-in provider, and the identifiers needed to keep you signed in.</li>
   <li><strong>Career information:</strong> job preferences, location choices, resume and profile content, answers you save for applications (including optional demographic answers such as gender, race, veteran and disability status), tailoring instructions and results, saved or dismissed jobs, viewed jobs, applications, and application status.</li>
-  <li><strong>Forwarded email:</strong> job emails you forward to your Pinkslip address, used to keep your applications' status current.</li>
+  <li><strong>Forwarded email:</strong> job emails you forward to your Pinkslip address, used to keep your applications' status current. When a recruiter writes to you from their company's address, Pinkslip also keeps their name and work address (see Recruiters).</li>
   <li><strong>Notification information:</strong> notification preferences and a device push token when you enable notifications.</li>
   <li><strong>Support content:</strong> feedback, content reports, and information you include when asking for help.</li>
   <li><strong>Technical and usage information:</strong> app version, session and security information, request IP address for abuse prevention, product interactions, and error or delivery details used to operate and improve the service.</li>
@@ -45,7 +45,11 @@ export const privacyPolicy: LegalPage = {
   <li>a link to their public profile;</li>
   <li>a work email address Pinkslip guesses from the company's usual address format.</li>
 </ul>
-<p>This comes from public search results and the company's own public information, not from the recruiter.</p>
+<p>This comes from public search results and the company's own public information, not from the recruiter. Pinkslip also learns from job emails people forward to it:</p>
+<ul>
+  <li>When a recruiter writes to a Pinkslip user from their company's own address, Pinkslip keeps that recruiter's name, work address, and company, and what the address shows about the company's format. It doesn't keep the email itself.</li>
+  <li>When a listed recruiter replies, Pinkslip notes that their address works.</li>
+</ul>
 <ul>
   <li>Only signed-in Pinkslip users see it, one person at a time.</li>
   <li>An address appears only when someone starts writing to that recruiter, and the email is sent from the job seeker's own mail.</li>
@@ -111,7 +115,7 @@ export const termsPage: LegalPage = {
 </ul>
 
 <h2>Email and outreach</h2>
-<p>If you forward email to Pinkslip, only forward mail you're allowed to share. If you use Pinkslip to write to recruiters, you're responsible for what you send. Don't use it for spam or bulk messages nobody asked for. Pinkslip limits how many messages go out and may stop outreach from an account that misuses it.</p>
+<p>If you forward email to Pinkslip, only forward mail you're allowed to share. Pinkslip may keep the name and work address of recruiters who write to you about a job, as the privacy policy describes. If you use Pinkslip to write to recruiters, you're responsible for what you send. Don't use it for spam or bulk messages nobody asked for. Pinkslip limits how many messages go out and may stop outreach from an account that misuses it.</p>
 
 <h2>Your content</h2>
 <p>Your resume, answers, and anything else you add stay yours. You let Pinkslip store, process, and use them only to run the features you use, such as matching jobs, filling in applications, and tailoring a resume. Only add content you have the right to use, and don't add other people's personal information without their permission.</p>

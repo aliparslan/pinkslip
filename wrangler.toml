@@ -139,6 +139,11 @@ JOB_CLASSIFICATION_AUDIT = "true"
 # would otherwise keep the last value.
 OUTREACH = "on"
 OUTREACH_TEST_RECIPIENT = ""
+# Recruiters found and vetted without a person (owner, 2026-12-07;
+# worker/outreach/sourcing/auto.ts): companies searched a day on the
+# notifications cron, where people look first. About 10 Serper credits a
+# company (6 searches, one profile check per likely pass). "0" turns it off.
+RECRUITER_SOURCING_PER_DAY = "40"
 # Assisted apply (the in-app browser's fill, Apply's sheet, Answers) for
 # every signed-in user (owner, 2026-10-22). Submission stays manual unless
 # AUTO_APPLY_SUBMIT is explicitly enabled separately.

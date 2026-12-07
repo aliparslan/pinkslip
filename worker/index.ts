@@ -24,6 +24,7 @@ import statRoutes from "./routes/stats";
 import profileRoutes from "./routes/profile";
 import tailorRoutes from "./routes/tailor";
 import runRoutes from "./routes/runs";
+import { runRecruiterTick } from "./outreach/sourcing/auto";
 import authRoutes, { buildAccountState } from "./routes/auth";
 import { appleWebConfig } from "./apple-web";
 import { googleConfig } from "./google";
@@ -588,6 +589,11 @@ async function runScheduledCycle(cycle: ScheduledCycle, env: Env, ctx: Execution
     const nudged = await nudgeStoppedForwarding(env);
     if (nudged > 0) console.log(`Forwarding stopped: ${nudged} emails sent`);
     await runClassificationShadow(env).catch(() => console.error("Classification shadow cycle failed"));
+    const recruiters = await runRecruiterTick(env).catch(async (error) => {
+      await recordError(env.DB, { source: "cron", route: "recruiters", ...describeThrown(error) });
+      return null;
+    });
+    if (recruiters) console.log(recruiters);
     await runSearchIndexingStep(env);
     return;
   }
