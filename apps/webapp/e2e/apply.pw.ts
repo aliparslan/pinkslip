@@ -384,6 +384,42 @@ test("Check first's result shows what it would send; Send posts a real send", as
   await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });
 });
 
+test("beside the list, an admin's Check first opens a dialog from the button; Not now, Review and send, then Send", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write) });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { writes, sends: [aSend({ dry_run: true })] });
+  await page.goto(`/jobs/${smokeJob.id}`);
+  await expect(page.getByRole("button", { name: "Filling in the form, 4 of 9", exact: true })).toBeVisible();
+  list.splice(0, list.length, aSend({
+    status: "ready", dry_run: true, progress: null, finished_at: "2026-11-29T12:02:00.000Z",
+    sent: [
+      { label: "Resume", value: "resume.pdf", by: "pinkslip" },
+      { label: "First name", value: "Avery", by: "pinkslip" },
+      { label: "Will you need sponsorship?", value: "No", by: "jev" },
+    ],
+  }));
+  const dialog = page.getByRole("dialog", { name: "Ready to send" });
+  await expect(dialog).toBeVisible({ timeout: 10_000 });
+  await expect(dialog.getByRole("heading", { name: /Drafted by Pinkslip/ })).toBeVisible();
+  await expect(dialog.getByText("Will you need sponsorship?")).toBeVisible();
+  await expect(dialog.getByText("resume.pdf")).toBeVisible();
+  // What came from the profile is folded.
+  await expect(dialog.getByText("Avery")).toBeHidden();
+  await dialog.getByRole("button", { name: /From your profile/ }).click();
+  await expect(dialog.getByText("Avery")).toBeVisible();
+  await dialog.getByRole("button", { name: "Not now" }).click();
+  await expect(dialog).toBeHidden();
+  // Nothing in the page repeats it.
+  await expect(page.locator("#what-it-sent")).toHaveCount(0);
+  await page.getByRole("button", { name: "Review and send" }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Meta+Enter");
+  await expect.poll(() => writes.find((write) => write.path === "/apply/sends")?.body).toEqual({ job_id: smokeJob.id, dry_run: false });
+  await expect(dialog).toBeHidden();
+});
+
 test("a send that went out shows what Pinkslip sent, with proof", async ({ page }) => {
   const writes: Write[] = [];
   await withSends(page, writes);

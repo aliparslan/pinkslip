@@ -86,6 +86,25 @@
   transition-duration: 150ms;
 }
 
+/* Grown from a control: it scales from there, further than a plain
+   dialog, and goes back into it. */
+.card[data-from] {
+  transform-origin: var(--_ox, 50%) var(--_oy, 50%);
+  transition:
+    opacity 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.card[data-from][data-starting-style] {
+  transform: scale(0.88);
+}
+
+.card[data-from][data-ending-style] {
+  transform: scale(0.92);
+  transition-duration: 150ms;
+  transition-timing-function: ease-in;
+}
+
 .card[data-swiping] {
   transition-duration: 0ms;
 }
@@ -263,7 +282,9 @@
 @media (prefers-reduced-motion: reduce) {
   .card,
   .card[data-starting-style],
-  .card[data-ending-style] {
+  .card[data-ending-style],
+  .card[data-from][data-starting-style],
+  .card[data-from][data-ending-style] {
     transform: none;
     transition: opacity var(--ui-desk-motion-fade) linear;
   }

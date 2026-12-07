@@ -4,7 +4,7 @@ import { CaretDown } from "@phosphor-icons/react";
 import styles from "./Disclosure.module.css";
 
 export interface DisclosureProps {
-  summary: string;
+  summary: ReactNode;
   defaultOpen?: boolean;
   children: ReactNode;
 }

@@ -17,6 +17,7 @@ import {
   AlertDialog, ApplyButton, type ApplyState, Button, CompanyLogo, IconButton, Menu, MenuItem, MenuSeparator, Text, TextPlaceholders, Ticket, toast, Tooltip, UNDO_TOAST_DURATION, VisuallyHidden,
 } from "../../ui";
 import { ApplicationPrepSheet } from "../apply/ApplicationPrepSheet";
+import { CheckFirstDialog } from "../apply/CheckFirstDialog";
 import { OutreachDialog } from "../apply/OutreachDialog";
 import { SendQuestions } from "../apply/SendQuestions";
 import { SentSection } from "../apply/SentSection";
@@ -250,7 +251,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     }
     if (key === "Escape") return act(leave);
     if (key === "Enter" && !target?.closest("a, button") && job.url && !closed && !applied) {
-      return act(() => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)));
+      return act(() => (flow.state ? pressFlow?.() : autoApply ? setPreparing(true) : apply(null)));
     }
   };
   const openPosting = () => { window.open(job.url, "_blank", "noopener,noreferrer"); };
@@ -274,6 +275,21 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
   });
   const sentSend = flow.latest && (flow.latest.status === "ready" || (!flow.latest.dry_run && (flow.latest.status === "submitted" || flow.latest.status === "unconfirmed")))
     ? flow.latest : null;
+  // Beside the list, Check first's result is a dialog grown from the
+  // toolbar's button (owner, 2026-12-06), not a section in the page. It
+  // opens as the check finishes and again from Review and send. Admins only
+  // while it's proven.
+  const reviewing = wide && access.admin;
+  const readySend = reviewing && sentSend?.status === "ready" && !applied && !closed ? sentSend : null;
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const toolbarApply = useRef<HTMLSpanElement>(null);
+  const wasChecked = useRef(flow.state?.kind === "checked");
+  useEffect(() => {
+    const checked = flow.state?.kind === "checked";
+    if (checked && !wasChecked.current && readySend) setReviewOpen(true);
+    wasChecked.current = checked;
+  }, [flow.state?.kind, readySend]);
+  const pressFlow = readySend && flow.state?.kind === "checked" ? () => setReviewOpen(true) : flow.onPress;
   const status = applyButtonState(asJob, applied, closed);
   // Beside the list the stub stays and is stamped (owner, 2026-12-06); alone
   // on a phone-sized page it tears off as in the app. Admins only while it's
@@ -289,7 +305,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
 
   useProvideCommands("job", {
     company,
-    apply: job.url && !closed && !applied ? () => (flow.state ? flow.onPress?.() : autoApply ? setPreparing(true) : apply(null)) : undefined,
+    apply: job.url && !closed && !applied ? () => (flow.state ? pressFlow?.() : autoApply ? setPreparing(true) : apply(null)) : undefined,
     save: access.canRead ? { label: saved ? "Unsave" : "Save", run: toggleSave } : undefined,
     notInterested: access.personal && !applied ? () => notInterested() : undefined,
     openPosting: job.url ? openPosting : undefined,
@@ -328,7 +344,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     </>}
   </Menu>;
   const applyButton = (size: "large" | "small") => <ApplyButton size={size} animated={access.admin} state={applyState} saved={saved} pending={applyPending} onSave={access.canRead ? toggleSave : undefined}
-            onPress={flow.state ? flow.onPress : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
+            onPress={flow.state ? pressFlow : applyState.kind === "apply" ? () => (autoApply ? setPreparing(true) : apply(null)) : undefined}
             onApplyMyself={() => apply(null)} onCheckFirst={flow.onCheckFirst}
             describedBy={closed || !job.url ? "application-status" : undefined} />;
 
@@ -340,7 +356,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       <Tooltip content="Next job" shortcut="J"><IconButton icon={CaretDown} label="Next job" look="quiet" disabled={!next} onClick={() => next && navigateTo(next)} /></Tooltip>
       <span className={styles.spacer} />
       {moreMenu("quiet")}
-      {applyButton("small")}
+      <span ref={toolbarApply} className={styles.toolbarApply}>{applyButton("small")}</span>
     </div>}
     <div className={styles.body}>
       <header className={styles.identity}>
@@ -365,7 +381,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       {flow.ask && <SendQuestions key={flow.ask.send.id} ask={flow.ask} company={company} dryRun={flow.ask.send.dry_run} pending={flow.answering}
         codePending={flow.codePending} codeFailed={flow.codeFailed} onAnswer={flow.answer} onCode={flow.sendCode} onDontSend={flow.stop} />}
 
-      {sentSend && <SentSection send={sentSend} company={company} sending={flow.starting}
+      {sentSend && sentSend !== readySend && <SentSection send={sentSend} company={company} sending={flow.starting}
         onSend={sentSend.status === "ready" && !applied && !closed ? flow.sendNow : undefined} />}
 
       <section className={styles.about} aria-labelledby={blocks[0]?.kind === "heading" ? undefined : "about-role"} aria-label={blocks[0]?.kind === "heading" ? "About the role" : undefined}
@@ -392,6 +408,8 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
       </div>
     </div>}
 
+    {readySend && <CheckFirstDialog send={readySend} company={company} title={plainText(job.title)} open={reviewOpen} onOpenChange={setReviewOpen}
+      sending={flow.starting} from={toolbarApply} onSend={() => { setReviewOpen(false); flow.sendNow(); }} />}
     {autoApply && <ApplicationPrepSheet jobId={job.id} companyName={job.company_name} open={preparing} onOpenChange={setPreparing} onOpenApplication={apply} />}
     {outreach && <OutreachDialog jobId={job.id} companyName={job.company_name} threadId={requestedThread} open={emailing} onOpenChange={setEmailing} />}
     <ReportDialog jobId={job.id} open={reporting} onOpenChange={setReporting} onSent={promote} />

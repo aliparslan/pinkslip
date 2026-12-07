@@ -205,6 +205,11 @@
   gap: var(--ui-desk-space-2);
 }
 
+/* Holds the apply button so a dialog can grow out of it. */
+.toolbarApply {
+  display: flex;
+}
+
 .spacer {
   flex: 1;
 }

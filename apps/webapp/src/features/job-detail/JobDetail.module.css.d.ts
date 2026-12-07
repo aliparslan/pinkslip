@@ -17,6 +17,7 @@ declare const styles: {
   readonly "textButton": string;
   readonly "ticket": string;
   readonly "toolbar": string;
+  readonly "toolbarApply": string;
 };
 
 export default styles;

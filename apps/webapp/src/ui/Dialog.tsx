@@ -1,6 +1,6 @@
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { Drawer } from "@base-ui/react/drawer";
-import type { ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { X } from "@phosphor-icons/react";
 import { Button } from "./Button";
 import { cx } from "./cx";
@@ -35,11 +35,30 @@ export interface DialogProps extends OverlayProps {
   subtitle?: string;
   /** sm 340px (confirmations), md 380px, lg 560px. */
   size?: "sm" | "md" | "lg";
+  /** The control it comes from: it grows out of it and closes back into it
+   * (Check first from the apply button, owner 2026-12-06). */
+  from?: RefObject<HTMLElement | null>;
 }
 
-/** Modal.svelte: a centered card on wide screens and a swipe-to-dismiss
- * bottom sheet at 640px and below. */
-export function Dialog({ open, onOpenChange, title, subtitle, busy, size = "md", children }: DialogProps) {
+/** Points the card's scale at the middle of `from`, measured from the
+ * card's untransformed box. Measured as it opens and again as it closes,
+ * since what's in it can change its height and so where it sits. */
+function useGrowFrom(from: RefObject<HTMLElement | null> | undefined, open: boolean) {
+  const card = useRef<HTMLElement | null>(null);
+  const aim = useCallback(() => {
+    const element = card.current;
+    const source = from?.current?.getBoundingClientRect();
+    const frame = element?.offsetParent?.getBoundingClientRect();
+    if (!element || !source || !frame) return;
+    element.style.setProperty("--_ox", `${source.left + source.width / 2 - frame.left - element.offsetLeft}px`);
+    element.style.setProperty("--_oy", `${source.top + source.height / 2 - frame.top - element.offsetTop}px`);
+  }, [from]);
+  useLayoutEffect(() => { if (!open) aim(); }, [open, aim]);
+  return useCallback((element: HTMLElement | null) => { card.current = element; aim(); }, [aim]);
+}
+
+export function Dialog({ open, onOpenChange, title, subtitle, busy, size = "md", from, children }: DialogProps) {
+  const grow = useGrowFrom(from, open);
   if (useScrollSheets()) {
     return <ScrollSheet open={open} onOpenChange={onOpenChange} busy={busy} className={styles.card}>
       <div className={styles.handle} aria-hidden />
@@ -57,7 +76,7 @@ export function Dialog({ open, onOpenChange, title, subtitle, busy, size = "md",
     <Drawer.Portal>
       <Drawer.Backdrop className={styles.backdrop} data-variant="dialog" />
       <Drawer.Viewport className={styles.viewport} data-variant="dialog">
-        <Drawer.Popup className={styles.card} data-size={size}>
+        <Drawer.Popup ref={grow} className={styles.card} data-size={size} data-from={from ? "" : undefined}>
           <Drawer.Content>
             <div className={styles.handle} aria-hidden />
             <div className={styles.header}>
