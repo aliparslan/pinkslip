@@ -242,3 +242,85 @@ export function liveBarDone(sent: readonly ApplySend[]): { words: string; detail
   if (sent.length === 1) return { words: `Sent to ${sent[0]!.company ?? "the company"}`, detail: confirmed ? "Confirmed" : undefined };
   return { words: `${sent.length} sent`, detail: `${confirmed} confirmed so far` };
 }
+
+/** Where one send in the desktop pill's run stands (owner, Dec 7: each send
+ * stays legible, a stop doesn't interrupt, and it's told once at the end). */
+export type LiveRunStep =
+  | "queued" | "opening" | "applying" | "sending"
+  /** Forwarding is still bringing Greenhouse's code. */
+  | "fetching"
+  /** Waits on the code, typed: it interrupts, since the code expires. */
+  | "code"
+  /** Stopped on the person: questions, or something only they can finish. */
+  | "stuck"
+  | "sent"
+  /** It ended without sending. */
+  | "failed";
+
+export interface LiveRunSend {
+  send: ApplySend;
+  step: LiveRunStep;
+  /** How far its form got, 0 to 1; a stop keeps where it stopped. */
+  share: number;
+  /** The question, when it stopped on just one. */
+  asked?: string;
+  /** Its stop has questions the sheet takes (Answer), not a Finish. */
+  answerable?: boolean;
+}
+
+/** One send's step in the pill's run. */
+export function liveRunStep(send: ApplySend, gettingCode: ReadonlySet<string> = new Set()): LiveRunSend {
+  const filled = send.progress ? Math.min(1, send.progress.filled / Math.max(send.progress.of, 1)) : 0;
+  switch (send.status) {
+    case "queued": return { send, step: "queued", share: 0 };
+    case "running": return send.progress ? { send, step: "applying", share: filled } : { send, step: "opening", share: 0 };
+    case "submitting": return { send, step: "sending", share: 1 };
+    case "code_needed": return { send, step: gettingCode.has(send.id) ? "fetching" : "code", share: 1 };
+    case "submitted":
+    case "unconfirmed": return { send, step: "sent", share: 1 };
+    case "needs_you":
+      if (send.needs.length === 0) return { send, step: "failed", share: filled };
+      return { send, step: "stuck", share: filled, answerable: sheetCanAsk(send),
+        ...(send.needs.length === 1 && sheetCanAsk(send) ? { asked: send.needs[0]!.label } : {}) };
+    case "blocked": return { send, step: "stuck", share: filled };
+    default: return { send, step: "failed", share: filled };
+  }
+}
+
+const RUN_GOING = new Set<LiveRunStep>(["queued", "opening", "applying", "sending", "fetching"]);
+export const runGoing = (item: LiveRunSend) => RUN_GOING.has(item.step);
+
+/**
+ * The desktop pill's run: the sends asked for before the last one finished,
+ * oldest first, each with its own step. Only the newest send of a job
+ * counts, and stops the person finished themselves or stopped don't. Null
+ * once nothing is going and nothing waits on the person: then the run's
+ * last words are `liveBarDone`'s. The phone's line keeps `liveBar`.
+ */
+export function liveRun(
+  sends: readonly ApplySend[] | undefined,
+  now = Date.now(),
+  applied: ReadonlySet<string> = new Set(),
+  gettingCode: ReadonlySet<string> = new Set(),
+): LiveRunSend[] | null {
+  const newest = new Map<string, ApplySend>();
+  for (const send of sends ?? []) {
+    if (send.dry_run || now - Date.parse(send.created_at) > RUN_WINDOW_MS) continue;
+    if (!newest.has(send.job_id)) newest.set(send.job_id, send);
+  }
+  const kept = [...newest.values()]
+    .filter((send) => !send.stopped && !(applied.has(send.job_id) && WAITS.has(send.status)))
+    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  // A run starts with a send asked for after everything before it had finished.
+  let run: ApplySend[] = [];
+  let openUntil = Number.NEGATIVE_INFINITY;
+  for (const send of kept) {
+    if (Date.parse(send.created_at) > openUntil) run = [];
+    run.push(send);
+    openUntil = Math.max(openUntil, send.finished_at ? Date.parse(send.finished_at) : Number.POSITIVE_INFINITY);
+  }
+  const items = run.map((send) => liveRunStep(send, gettingCode));
+  const waits = (item: LiveRunSend) => item.step === "code"
+    || (item.step === "stuck" && !lapsed(item.send, now) && now - Date.parse(item.send.finished_at ?? item.send.created_at) < WAITS_ON_BAR_MS);
+  return items.some((item) => runGoing(item) || waits(item)) ? items : null;
+}

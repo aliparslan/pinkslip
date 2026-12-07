@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ApplySend } from "../shared/auto-apply";
 import {
-  answerSource, followedSend, lapsed, liveBar, queueable, liveBarDone, needControl, refusal, sendButtonState, splitResume, sheetCanAsk,
+  answerSource, followedSend, lapsed, liveBar, liveRun, queueable, liveBarDone, needControl, refusal, sendButtonState, splitResume, sheetCanAsk,
 } from "../apps/native/src/features/redesign/send-facts";
 
 const send = (patch: Partial<ApplySend> = {}): ApplySend => ({
@@ -219,3 +219,51 @@ describe("queueing a send from a job row", () => {
     expect(queueable({ source_type: "greenhouse", closed_at: "2026-11-01T00:00:00Z" })).toBe(false);
   });
 });
+
+describe("the desktop pill's run", () => {
+  const at = Date.parse("2026-12-07T15:00:00Z");
+  const minutesAgo = (minutes: number) => new Date(at - minutes * 60_000).toISOString();
+  const job = (id: string, patch: Partial<ApplySend>) => send({ id, job_id: id, company: id, created_at: minutesAgo(5), progress: null, ...patch });
+  const steps = (run: ReturnType<typeof liveRun>) => run?.map((item) => [item.send.company, item.step]);
+
+  test("holds each send asked together, oldest first, with its own step and share", () => {
+    const run = liveRun([
+      job("Ramp", { status: "queued", created_at: minutesAgo(3) }),
+      job("Stripe", { status: "running", created_at: minutesAgo(4), progress: { filled: 8, of: 16 } }),
+      job("Flexport", { status: "submitted", created_at: minutesAgo(5), finished_at: minutesAgo(2) }),
+    ], at);
+    expect(steps(run)).toEqual([["Flexport", "sent"], ["Stripe", "applying"], ["Ramp", "queued"]]);
+    expect(run?.[1]?.share).toBe(0.5);
+  });
+
+  test("a send asked after the rest had finished starts a new run", () => {
+    const run = liveRun([
+      job("Ramp", { status: "running", created_at: minutesAgo(1) }),
+      job("Flexport", { status: "submitted", created_at: minutesAgo(9), finished_at: minutesAgo(4) }),
+    ], at);
+    expect(steps(run)).toEqual([["Ramp", "opening"]]);
+  });
+
+  test("a stop doesn't end the run; once nothing is going it waits, then lets go", () => {
+    const needs = [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }];
+    const stuck = job("Stripe", { status: "needs_you", needs, created_at: minutesAgo(5), finished_at: minutesAgo(3), progress: { filled: 6, of: 12 } });
+    const going = liveRun([stuck, job("Ramp", { status: "running", created_at: minutesAgo(4) })], at);
+    expect(going?.[0]).toMatchObject({ step: "stuck", share: 0.5, asked: "Will you need sponsorship?", answerable: true });
+    const after = [stuck, job("Ramp", { status: "submitted", created_at: minutesAgo(4), finished_at: minutesAgo(1) })];
+    expect(steps(liveRun(after, at))).toEqual([["Stripe", "stuck"], ["Ramp", "sent"]]);
+    expect(liveRun(after, at + 20 * 60_000)).toBeNull();
+  });
+
+  test("a code waiting interrupts; one forwarding brings is still going", () => {
+    const waiting = job("Stripe", { status: "code_needed", finished_at: minutesAgo(1) });
+    expect(steps(liveRun([waiting], at))).toEqual([["Stripe", "code"]]);
+    expect(steps(liveRun([waiting], at, new Set(), new Set([waiting.id])))).toEqual([["Stripe", "fetching"]]);
+  });
+
+  test("ends once everything has gone, and leaves out dry runs and stops you finished", () => {
+    expect(liveRun([job("Ramp", { status: "submitted", finished_at: minutesAgo(1) })], at)).toBeNull();
+    expect(liveRun([job("Ramp", { status: "running", dry_run: true })], at)).toBeNull();
+    expect(liveRun([job("Render", { status: "blocked", finished_at: minutesAgo(1) })], at, new Set(["Render"]))).toBeNull();
+  });
+});
+

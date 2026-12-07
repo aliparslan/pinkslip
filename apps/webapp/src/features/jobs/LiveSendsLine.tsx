@@ -4,10 +4,9 @@ import { useLiveSends } from "./live-sends";
 import styles from "./LiveSendsLine.module.css";
 
 export function LiveSendsLine() {
-  const { facts, done, single, domainOf, open } = useLiveSends();
-  // One send is the pill's, for admins on desktop (LiveSendsPill).
-  const pill = Boolean(useSession().data?.me?.is_admin) && single;
-  if (pill) return null;
+  const { facts, done, domainOf, open } = useLiveSends();
+  // On desktop an admin's sends are the pill's (LiveSendsPill).
+  if (useSession().data?.me?.is_admin) return null;
   if (facts) {
     const { state, jobId } = facts;
     const company = state.company || undefined;

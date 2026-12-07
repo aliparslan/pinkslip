@@ -402,9 +402,98 @@ test("for an admin, one send is a pill at the foot of every page, and the Jobs l
   await expect(pill).toBeVisible();
   list.splice(0, list.length, aSend({ id: "s9", job_id: "job-two", company: "Northstar Labs", status: "submitted", progress: { filled: 9, of: 9 },
     created_at: new Date().toISOString(), finished_at: new Date().toISOString() }));
-  const done = page.getByRole("button", { name: "Sent to Northstar Labs, Confirmed. Open the job." });
+  const done = page.getByRole("button", { name: "Applied to Northstar Labs. Open the job." });
   await expect(done).toBeVisible();
   await expect(done).toHaveCount(0, { timeout: 8_000 });
+});
+
+/** Sends asked together, oldest first, a second apart. */
+const runOf = (patches: Array<Record<string, unknown>>) => patches.map((patch, index) =>
+  aSend({ id: `r${index}`, created_at: new Date(Date.now() - (60 - index) * 1000).toISOString(), progress: null, status: "queued", ...patch }));
+const trioRun = (one: Record<string, unknown>, two: Record<string, unknown>, three: Record<string, unknown>) => runOf([
+  { job_id: "job-one", company: "Acme Corporation", ...one },
+  { job_id: "job-two", company: "Northstar Labs", ...two },
+  { job_id: "job-three", company: "Orbit Works", ...three },
+]);
+
+test("for an admin, several sends share the pill: a ring each, a tray, a stop that waits, then one ask", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { writes, sends: trioRun({ status: "running", progress: { filled: 4, of: 9 } }, {}, {}) });
+  await page.goto("/tracker");
+  const pill = page.getByRole("button", { name: "Applying to Acme Corporation. Show each application." });
+  await expect(pill).toBeVisible();
+  await expect(pill).toHaveAttribute("aria-expanded", "false");
+  await pill.click();
+  const tray = page.getByRole("list", { name: "Applications in this run" });
+  await expect(tray.getByRole("listitem")).toHaveCount(3);
+  await expect(tray.getByRole("button", { name: "Acme Corporation, 4 of 9 filled. Open the job." })).toBeVisible();
+  await expect(tray.getByRole("button", { name: "Orbit Works, queued. Open the job." })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveAttribute("aria-expanded", "false");
+
+  // On the running job's own page it stays: it's the overview.
+  await page.goto("/jobs/job-one");
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toBeVisible();
+
+  // Northstar stops on a question: its ring turns pink and the run goes on.
+  list.splice(0, list.length, ...trioRun({ status: "running", progress: { filled: 7, of: 9 } },
+    { status: "needs_you", progress: { filled: 3, of: 8 }, needs: [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }], finished_at: new Date().toISOString() },
+    {}));
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Answer", exact: true })).toHaveCount(0);
+
+  // Nothing left going: it asks, once.
+  const at = new Date().toISOString();
+  list.splice(0, list.length, ...trioRun({ status: "submitted", progress: { filled: 9, of: 9 }, finished_at: at },
+    { status: "needs_you", progress: { filled: 3, of: 8 }, needs: [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }], finished_at: at },
+    { status: "unconfirmed", finished_at: at }));
+  await expect(page.getByRole("button", { name: /^Northstar Labs has a question\. Show/ })).toBeVisible({ timeout: 8_000 });
+  // In the pill; the closed tray holds it too.
+  await expect(page.getByText("Will you need sponsorship?", { exact: true }).last()).toBeVisible();
+  await page.getByRole("button", { name: "Answer", exact: true }).click();
+  await expect(page).toHaveURL(/\/jobs\/job-two$/);
+});
+
+test("for an admin, a run of several ends on one line, then goes", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const list = await mockSends(page, { writes, sends: trioRun({ status: "submitted", finished_at: new Date().toISOString() }, { status: "running" }, {}) });
+  await page.goto("/tracker");
+  await expect(page.getByRole("button", { name: /^Opening Northstar Labs's form\. Show/ })).toBeVisible();
+  const at = new Date().toISOString();
+  list.splice(0, list.length, ...trioRun({ status: "submitted", finished_at: at }, { status: "submitted", finished_at: at }, { status: "unconfirmed", finished_at: at }));
+  const done = page.getByRole("button", { name: "Applied to 3 jobs. Show each application." });
+  await expect(done).toBeVisible({ timeout: 8_000 });
+  await expect(done).toHaveCount(0, { timeout: 8_000 });
+});
+
+test("for an admin, twelve queued hold one width: the logos move past and the tray scrolls", async ({ page }) => {
+  const writes: Write[] = [];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await installApiMocks(page, { onWrite: (write) => writes.push(write), jobs: trio() });
+  await withFeatures(page, { auto_apply_enabled: true, auto_apply_send_enabled: true }, true);
+  const names = ["Acme", "Brex", "Coda", "Deel", "Etsy", "Figma", "Gusto", "Hims", "Intuit", "Jasper", "Kayak", "Lyft"];
+  const twelve = (running: number) => runOf(names.map((name, index) => ({
+    job_id: `job-${index}`, company: name,
+    ...(index < running ? { status: "submitted", finished_at: new Date().toISOString() } : index === running ? { status: "running", progress: { filled: 2, of: 9 } } : {}),
+  })));
+  const list = await mockSends(page, { writes, sends: twelve(2) });
+  await page.goto("/tracker");
+  await expect(page.getByRole("button", { name: "Applying to Coda, 3 of 12. Show each application." })).toBeVisible();
+  const box = page.locator("[data-several]");
+  const before = await box.boundingBox();
+  list.splice(0, list.length, ...twelve(5));
+  await expect(page.getByRole("button", { name: "Applying to Figma, 6 of 12. Show each application." })).toBeVisible({ timeout: 8_000 });
+  expect((await box.boundingBox())?.width).toBe(before?.width);
+  await page.getByRole("button", { name: /^Applying to Figma/ }).click();
+  const tray = page.getByRole("list", { name: "Applications in this run" });
+  await expect(tray.getByRole("listitem")).toHaveCount(12);
+  expect(await tray.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
 });
 
 test("Check first's result shows what it would send; Send posts a real send", async ({ page }) => {
