@@ -13,6 +13,9 @@ const zephyr: VetCompany = {
   linkedinName: "Zephyr",
   template: "{first}.{last}",
   templateSource: "github",
+  templateVotes: 0,
+  templateTotal: 0,
+  small: false,
   seenTemplates: [],
   listedNames: [],
 };
@@ -54,28 +57,45 @@ describe("vetting a sourced recruiter", () => {
     expect(vet).toMatchObject({ verdict: "listed", labels: { hires: ["experienced"], hires_for: ["engineering"] } });
   });
 
-  it("holds anyone whose address or job can't be read with confidence, saying why", () => {
-    expect(reason(vetCandidate(person(), { ...zephyr, templateSource: "pages" }))).toBe("format only from format sites");
+  it("lists a guess that's only wrong at worst, since its first bounce takes it off", () => {
+    const listed = (fields: Partial<VetCandidate>, company: Partial<VetCompany> = {}) =>
+      vetCandidate(person(fields), { ...zephyr, ...company }, check({ title: fields.current_title ?? "University Recruiter" })).verdict;
+    expect(listed({}, { templateSource: "pages", templateVotes: 3, templateTotal: 4 })).toBe("listed");
+    expect(listed({ name: "Larry Whitfield", profile_url: "https://www.linkedin.com/in/larrywhitfield" })).toBe("listed");
+    expect(listed({ name: "Dana Guerra-Whitfield", profile_url: "https://www.linkedin.com/in/dana-guerra-whitfield" })).toBe("listed");
+    expect(listed({ profile_url: "https://www.linkedin.com/in/danaroe" })).toBe("listed");
+    expect(listed({ current_title: "Recruiter", headline: "Recruiter @ Zephyr" })).toBe("listed");
+    expect(listed({ current_title: "Recruiting Coordinator", headline: "" })).toBe("listed");
+    expect(listed({ current_title: "Talent Analyst, Campus Recruiting", headline: "" })).toBe("listed");
+  });
+
+  it("holds a guess likely to reach someone else, which would never bounce, and off-target jobs, saying why", () => {
+    expect(reason(vetCandidate(person(), { ...zephyr, templateSource: "pages", templateVotes: 2, templateTotal: 5 }))).toBe("format sites disagree on the format");
+    expect(reason(vetCandidate(person(), { ...zephyr, templateSource: null }))).toBe("format unknown");
     expect(reason(vetCandidate(person(), { ...zephyr, templateSource: "pages", seenTemplates: ["{f}{last}"] }))).toBe("real mail shows {f}{last}, the guess uses {first}.{last}");
     expect(vetCandidate(person(), { ...zephyr, templateSource: "pages", seenTemplates: ["{first}.{last}"] }).verdict).toBe("check");
-    expect(reason(vetCandidate(person(), { ...zephyr, template: "{first}" }))).toBe("first-name addresses often belong to someone else");
-    expect(reason(vetCandidate(person({ name: "Larry Whitfield", profile_url: "https://www.linkedin.com/in/larrywhitfield" }), zephyr)))
-      .toBe("goes by a short name; the address may use the full one");
+    expect(reason(vetCandidate(person(), { ...zephyr, template: "{first}" }))).toBe("first-name addresses at a large company often belong to someone else");
     expect(reason(vetCandidate(person({ name: "Dana Lee", profile_url: "https://www.linkedin.com/in/danalee" }), { ...zephyr, template: "{f}{last}" })))
-      .toBe("common last name: the address may be someone else's");
-    expect(reason(vetCandidate(person({ name: "Dana Whitfield (Roe)" }), zephyr))).toBe("last name has more than one spelling");
-    expect(reason(vetCandidate(person({ name: "Dana Guerra-Whitfield", profile_url: "https://www.linkedin.com/in/dana-guerra-whitfield" }), zephyr)))
-      .toBe("last name has more than one spelling");
-    expect(reason(vetCandidate(person({ profile_url: "https://www.linkedin.com/in/danaroe" }), zephyr))).toBe("profile link shows another name, maybe a name change");
+      .toBe("common last name at a large company: the address may be someone else's");
     expect(reason(vetCandidate(person(), { ...zephyr, listedNames: ["Dana Whitfield"] }))).toBe("already listed under another profile");
-    expect(reason(vetCandidate(person({ current_title: "Recruiting Coordinator", headline: "" }), zephyr))).toBe("coordinators aren't listed");
-    expect(reason(vetCandidate(person({ current_title: "Recruiter", headline: "Recruiter @ Zephyr" }), zephyr))).toBe("title doesn't say what they hire for");
-    expect(reason(vetCandidate(person({ current_title: "Talent Analyst, Campus Recruiting", headline: "" }), zephyr))).toBe("recruiting operations or regional hiring");
-    expect(reason(vetCandidate(person({ current_title: "Regional Recruiter - University Talent Acquisition", headline: "" }), zephyr))).toBe("recruiting operations or regional hiring");
-    expect(reason(vetCandidate(person(), zephyr, check({ name: "Dana Whitfield (Roe)" })))).toBe("profile shows another last name, maybe a name change");
+    expect(reason(vetCandidate(person({ current_title: "Software Engineer", headline: "Building things" }), zephyr))).toBe("not in recruiting or leading the team");
+    expect(reason(vetCandidate(person({ current_title: "Regional Recruiter - University Talent Acquisition", headline: "" }), zephyr))).toBe("may hire for hardware, factories or stores");
     expect(reason(vetCandidate(person({ current_title: "Senior Technical Recruiter", headline: "Spacecraft & Satellite Systems" }), zephyr)))
-      .toBe("may hire for hardware or manufacturing");
+      .toBe("may hire for hardware, factories or stores");
     expect(reason(vetCandidate(person({ current_title: "Campus Recruiter, Sales", headline: "" }), zephyr))).toBe("hires for business roles");
+  });
+
+  it("lists the team at a small company, first-name addresses included, and holds it at a large one", () => {
+    const founder = person({ current_title: "Co-Founder & CEO", headline: "Co-Founder & CEO at Zephyr", email_guess: "dana@zephyr.example" });
+    const small = { ...zephyr, template: "{first}", small: true };
+    expect(vetCandidate(founder, small, check({ title: "Co-Founder & CEO" }))).toEqual({
+      verdict: "listed",
+      labels: { works_there: "yes", hires: ["interns", "new_grads", "experienced"], hires_for: ["everything"], job: "founder", agency: false },
+    });
+    expect(vetCandidate(person({ current_title: "Head of Engineering", headline: "" }), { ...zephyr, small: true }, check({ title: "Head of Engineering" })))
+      .toMatchObject({ verdict: "listed", labels: { job: "engineering_lead", hires_for: ["engineering"] } });
+    expect(reason(vetCandidate(person({ current_title: "Head of Engineering", headline: "" }), zephyr))).toBe("leads the team at a company with recruiters");
+    expect(vetCandidate(person({ name: "Dana Lee", profile_url: "https://www.linkedin.com/in/danalee" }), { ...zephyr, template: "{f}{last}", small: true }).verdict).toBe("check");
   });
 
   it("holds a namesake's recruiter, which the company name alone lets through", () => {
@@ -139,7 +159,7 @@ describe("vetting a company's people", () => {
        VALUES (?, 'zephyr', ?, ?, ?, ?, 'Zephyr', 'early_career', 'current employer', ?, '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z')`,
       [id, `https://www.linkedin.com/in/${slug}`, name, `${title} at Zephyr`, title, `${slug.replace("-", ".")}@zephyr.example`]);
     candidate("c1", "Dana Whitfield", "dana-whitfield", "University Recruiter");
-    candidate("c2", "Robin Marsh", "robin-marsh", "Recruiter");
+    candidate("c2", "Robin Marsh", "robin-marsh", "Software Engineer");
     candidate("c3", "Avery Stone", "avery-stone", "Campus Recruiter");
     const searched: string[] = [];
     const search = async (query: string) => {
@@ -149,12 +169,12 @@ describe("vetting a company's people", () => {
     };
 
     expect(await vetCompany(db, "zephyr", search)).toEqual({ listed: 1, held: 2, checks: 2 });
-    // Robin's plain title is held before any search is spent.
+    // Robin, an engineer at a company with recruiters, is held before any search is spent.
     expect(searched).toEqual(["linkedin.com/in/dana-whitfield", "linkedin.com/in/avery-stone"]);
     expect(sqlite.query("SELECT email, status FROM company_contacts").all()).toEqual([{ email: "dana.whitfield@zephyr.example", status: "listed" }]);
     expect(sqlite.query("SELECT id, vet_verdict, vet_reason, school, works_there FROM recruiter_candidates ORDER BY id").all()).toEqual([
       { id: "c1", vet_verdict: "listed", vet_reason: null, school: "State University", works_there: "yes" },
-      { id: "c2", vet_verdict: "held", vet_reason: "title doesn't say what they hire for", school: null, works_there: null },
+      { id: "c2", vet_verdict: "held", vet_reason: "not in recruiting or leading the team", school: null, works_there: null },
       { id: "c3", vet_verdict: "held", vet_reason: "works at Zephyr Robotics", school: "State University", works_there: null },
     ]);
     // Nobody is looked at twice until the company is searched again.
@@ -215,5 +235,31 @@ describe("what forwarded mail proves", () => {
       { id: "k1", confirmed_by: "reply", confirmed_at: "2026-12-07T01:00:00.000Z" },
       { id: "k2", confirmed_by: "mail", confirmed_at: "2026-12-07T02:00:00.000Z" },
     ]);
+  });
+});
+
+describe("writing to a startup's team", () => {
+  it("rests a founder after two Pinkslip users wrote this week, where a recruiter takes three", async () => {
+    const { sqlite, db } = setup();
+    for (const id of ["u2", "u3", "u4"]) sqlite.run("INSERT INTO users (id, name) VALUES (?, '')", [id]);
+    sqlite.run(`INSERT INTO recruiter_candidates (id, company_id, profile_url, name, headline, current_title, kind, employer_evidence,
+        email_guess, found_at, seen_at, works_there, job, hires, hires_for)
+      VALUES ('f1', 'zephyr', 'https://www.linkedin.com/in/dana-whitfield', 'Dana Whitfield', 'Co-Founder & CEO', 'Co-Founder & CEO', 'other',
+        'current employer', 'dana@zephyr.example', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'yes', 'founder', '["new_grads"]', '["everything"]'),
+             ('r1', 'zephyr', 'https://www.linkedin.com/in/sam-reyes', 'Sam Reyes', 'Technical Recruiter', 'Technical Recruiter', 'technical',
+        'current employer', 'sam@zephyr.example', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'yes', 'recruiter', '["new_grads"]', '["engineering"]')`);
+    sqlite.run(`INSERT INTO company_contacts (id, company_id, email, name, title, source, status, created_at, candidate_id) VALUES
+      ('kf', 'zephyr', 'dana@zephyr.example', 'Dana Whitfield', 'Co-Founder & CEO', 'sourcing', 'listed', '2026-12-01T00:00:00Z', 'f1'),
+      ('kr', 'zephyr', 'sam@zephyr.example', 'Sam Reyes', 'Technical Recruiter', 'sourcing', 'listed', '2026-12-01T00:00:00Z', 'r1')`);
+    for (const [index, user] of ["u2", "u3"].entries()) {
+      for (const contact of ["kf", "kr"]) {
+        sqlite.run(`INSERT INTO outreach_threads (id, user_id, company_id, contact_id, status, created_at, updated_at)
+          VALUES (?, ?, 'zephyr', ?, 'active', '2026-12-06T00:00:00Z', '2026-12-06T00:00:00Z')`, [`t${index}${contact}`, user, contact]);
+      }
+    }
+    const { companyContacts } = await import("@worker/outreach/contacts");
+    const contacts = await companyContacts({ DB: db } as never, "zephyr", "u4", new Date("2026-12-07T00:00:00Z"));
+    expect(contacts.available.map((contact) => contact.id)).toEqual(["kr"]);
+    expect(contacts.resting).toBe(1);
   });
 });

@@ -196,7 +196,7 @@ export const FIELD_WORDS: Record<RecruiterField, string> = {
   engineering: "Engineering", product_design: "Product and design", business: "Business", research: "Research", everything: "Everything",
 };
 export const JOB_WORDS: Record<RecruiterJob, string> = {
-  recruiter: "Recruiter", sourcer: "Sourcer", coordinator: "Coordinator", programs: "Programs and events", leads: "Leads the team",
+  recruiter: "Recruiter", sourcer: "Sourcer", coordinator: "Coordinator", programs: "Programs and events", leads: "Leads the team", founder: "Founder", engineering_lead: "Engineering lead",
   not_recruiting: "Not in recruiting",
 };
 

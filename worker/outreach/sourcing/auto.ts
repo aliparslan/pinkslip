@@ -14,6 +14,11 @@ import type { Env } from "../../types";
  * recruiters are looked up again every quarter, and anyone who moved on is
  * taken off. RECRUITER_SOURCING_PER_DAY caps the companies a day. */
 
+/** "Small": search found at most this many recruiters, and the company has
+ * fewer open jobs than SMALL_OPEN_JOBS. Open jobs alone misreads companies
+ * whose board Pinkslip reads only partly. */
+const SMALL_RECRUITERS = 1;
+const SMALL_OPEN_JOBS = 50;
 /** How long a search or a profile check stays good. */
 const STALE_DAYS = 90;
 /** Listed recruiters looked up again per tick once the day's companies are done. */
@@ -59,12 +64,19 @@ async function seenTemplates(db: D1Database, companyId: string): Promise<string[
 async function vetCompanyFacts(db: D1Database, companyId: string): Promise<VetCompany | null> {
   const row = await db.prepare(
     `SELECT c.name, rs.linkedin_name, COALESCE(f.pattern, rs.pattern) AS template,
-            CASE WHEN f.pattern IS NOT NULL THEN 'owner' ELSE rs.pattern_source END AS template_source
+            CASE WHEN f.pattern IS NOT NULL THEN 'owner' ELSE rs.pattern_source END AS template_source,
+            rs.pattern_votes, rs.pattern_sources,
+            (SELECT COUNT(*) FROM recruiter_candidates rc WHERE rc.company_id = c.id AND rc.left_out_reason IS NULL
+               AND rc.kind IN ('early_career', 'technical', 'recruiter')) AS recruiters,
+            (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.id AND j.closed_at IS NULL) AS open_jobs
      FROM companies c
      JOIN recruiter_sourcing rs ON rs.company_id = c.id
      LEFT JOIN company_mail_formats f ON f.company_id = c.id
      WHERE c.id = ?`
-  ).bind(companyId).first<{ name: string; linkedin_name: string | null; template: string | null; template_source: PatternSource | null }>();
+  ).bind(companyId).first<{
+    name: string; linkedin_name: string | null; template: string | null; template_source: PatternSource | null;
+    pattern_votes: number; pattern_sources: number; recruiters: number; open_jobs: number;
+  }>();
   if (!row) return null;
   const listed = await db.prepare("SELECT name FROM company_contacts WHERE company_id = ? AND status = 'listed'")
     .bind(companyId).all<{ name: string }>();
@@ -73,6 +85,9 @@ async function vetCompanyFacts(db: D1Database, companyId: string): Promise<VetCo
     linkedinName: row.linkedin_name,
     template: row.template,
     templateSource: row.template_source,
+    templateVotes: row.pattern_votes,
+    templateTotal: row.pattern_sources,
+    small: row.recruiters <= SMALL_RECRUITERS && row.open_jobs < SMALL_OPEN_JOBS,
     seenTemplates: await seenTemplates(db, companyId),
     listedNames: (listed.results ?? []).map((contact) => contact.name),
   };
@@ -113,7 +128,12 @@ export async function vetCompany(db: D1Database, companyId: string, search: Sear
       summary.checks += 1;
       await db.prepare("UPDATE recruiter_candidates SET school = ?, profile_checked_at = ? WHERE id = ?")
         .bind(check?.school ?? null, stamp, candidate.id).run();
-      vet = check ? vetCandidate(candidate, company, check) : { verdict: "held", reason: "search didn't return the profile" };
+      // Google not returning the profile proves nothing: the search that found
+      // them named the employer already.
+      const fallback = !check && candidate.employer_evidence === "current employer" && candidate.current_employer
+        ? { name: candidate.name, employer: candidate.current_employer, title: candidate.current_title, location: null, school: null, text: "" }
+        : null;
+      vet = check || fallback ? vetCandidate(candidate, company, check ?? fallback) : { verdict: "held", reason: "search didn't return the profile" };
     }
     if (vet.verdict === "listed") {
       await labelCandidate(db, candidate.id, vet.labels, stamp);

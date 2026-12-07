@@ -28,6 +28,12 @@ export interface CompanyContactRow {
 
 /** Most Pinkslip users a single recruiter hears from in a week. */
 export const RECIPIENT_WEEKLY_CAP = 3;
+/** A founder or engineering lead fields everything else too (owner, 2026-12-07). */
+export const TEAM_WEEKLY_CAP = 2;
+
+function weeklyCap(types: RecruiterTypes): number {
+  return types.job === "founder" || types.job === "engineering_lead" ? TEAM_WEEKLY_CAP : RECIPIENT_WEEKLY_CAP;
+}
 
 const TITLE_RANK: Array<[RegExp, number]> = [
   [/universit|campus|early.?career|new.?grad|intern|emerging talent|student/i, 0],
@@ -73,7 +79,7 @@ export async function seekerFor(db: D1Database, userId: string): Promise<Seeker>
 }
 
 const JOB_ORDER: Record<RecruiterJob, number> = {
-  recruiter: 0, sourcer: 0, coordinator: 1, programs: 1, leads: 1, not_recruiting: 2,
+  recruiter: 0, sourcer: 0, coordinator: 1, programs: 1, leads: 1, founder: 1, engineering_lead: 1, not_recruiting: 2,
 };
 
 /** Lower comes first (Decided, recruiter types): someone who hires the
@@ -173,7 +179,7 @@ export async function companyContacts(
     // The test stand-in is for trying it out, whatever its title says.
     .filter(({ row, types }) => row.source === "test" || listable(types));
   const available = scored
-    .filter(({ row }) => row.recent_users < RECIPIENT_WEEKLY_CAP)
+    .filter(({ row, types }) => row.recent_users < weeklyCap(types))
     .sort((a, b) => recruiterScore(a.types, seeker) - recruiterScore(b.types, seeker)
       || contactRank(a.row.title) - contactRank(b.row.title) || a.row.created_at.localeCompare(b.row.created_at))
     .map(({ row }): CompanyContactRow => ({

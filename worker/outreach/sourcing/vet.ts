@@ -25,6 +25,11 @@ export interface VetCompany {
   linkedinName: string | null;
   template: string | null;
   templateSource: PatternSource | null;
+  /** How many format sites named the template, of how many that named any. */
+  templateVotes: number;
+  templateTotal: number;
+  /** At most one recruiter found: the team does the hiring. */
+  small: boolean;
   /** Formats real mail showed at this company: recruiters seen in forwarded
    * mail, and listed addresses that wrote back. */
   seenTemplates: string[];
@@ -54,29 +59,16 @@ export type Vet =
 
 /** Titles that say early career on sight, named programs included. */
 const EARLY = /universit|campus|early.?(career|talent)|emerging talent|new.?grad|futureforce|\bintern(ship)?s? recruit|student|graduate (recruit|program)/i;
-/** Titles that say technical hiring. */
-const TECHNICAL = /technical|\btech\b|engineer|software|developer|machine learning|\bai\b|\bml\b|\bdata\b|security|infrastructure/i;
-/** Technical at a rocket or defense company often means hardware or a
- * factory (the Dec 7 round). Held, not refused: some do hire software. */
-const NOT_SOFTWARE = /hardware|manufactur|factory|production|spacecraft|satellite|\bspace\b|propulsion|mechanical|electrical|avionics|supply chain|rocket|launch|arsenal|clearance|cleared|trades|technician|warehouse|fulfillment|retail|clinical|nurs/i;
-/** Recruiting operations and analysts, or regional hiring (warehouses and
- * stores at Amazon), aren't the person a job seeker should write to. */
-const OPERATIONS = /\banalyst\b|operations|\bops\b|\bregional\b|area manager/i;
+/** Titles that say the hiring isn't software: rockets and satellites,
+ * factories, warehouses and stores (Amazon's regional recruiters). Read from
+ * titles only, so a company called "Something Space" doesn't trip it. */
+const NOT_SOFTWARE = /hardware|manufactur|factory|spacecraft|satellite|propulsion|mechanical|avionics|supply chain|rocket|arsenal|clearance|trades|technician|warehouse|fulfillment|retail|clinical|nurs|\bregional\b|area manager/i;
 /** "Anduril Industries" is Anduril; "Relativity Space" isn't Relativity. */
 const GENERIC_TAIL = /^(?:industries|group|global|holdings|international|technology|systems|software|computing|ai|usa|us)$/;
+/** Format sites count when at least three agree and few disagree. */
+const AGREED_VOTES = 3;
+const AGREED_SHARE = 0.75;
 
-/** Short names the address may spell out in full (Larry for Lawrence). */
-const SHORT_NAMES = new Set([
-  "al", "ally", "allie", "alex", "andy", "abby", "ben", "beth", "betsy", "betty", "bill", "billy", "bob", "bobby",
-  "cathy", "chris", "chuck", "dan", "danny", "dave", "deb", "debbie", "don", "ed", "eddie", "fred", "gabe", "greg",
-  "hank", "jack", "jake", "jen", "jenny", "jess", "jessie", "jim", "jimmy", "joe", "joey", "jon", "josh", "kate",
-  "katie", "kathy", "ken", "larry", "libby", "liz", "maggie", "matt", "max", "meg", "mike", "molly", "nate", "ned",
-  "nick", "nikki", "pam", "pat", "patty", "peggy", "pete", "phil", "polly", "rich", "rick", "rob", "ron", "russ",
-  "sam", "steve", "sue", "ted", "teddy", "tim", "tom", "tommy", "tony", "trish", "val", "vicky", "vince", "walt",
-  "will", "zach", "zack",
-]);
-/** Short names whose full name starts with another letter (Bill, William). */
-const OTHER_INITIAL = new Set(["bill", "billy", "bob", "bobby", "ted", "teddy", "ned", "hank", "chuck", "peggy", "polly", "molly", "liz", "libby", "beth", "betsy", "betty", "tony"]);
 /** Surnames common enough that an address without the first name is likely
  * someone else's at a big employer (Kim, Nguyen, Anderson). */
 const COMMON_SURNAMES = new Set([
@@ -112,67 +104,59 @@ export function isEmployer(employer: string, company: Pick<VetCompany, "name" | 
 }
 
 /**
- * The rules, in the order the owner's checks went: the address first (a
- * wrong address costs a real person a message), then the employer, then what
- * they hire for. Pass the profile check once `vetCandidate` asks for it.
+ * The rules (owner, 2026-12-07: "err on too much data, then prune"). A guess
+ * that's only wrong bounces, and the first bounce takes it off for everyone,
+ * so those list. A guess likely to reach a different person never bounces,
+ * so those stay held: a first-name or common-surname address at a large
+ * company. At a small company (at most one recruiter found) the team is who
+ * to write to, so founders and engineering leads list there. The profile's
+ * own result has the last word on the employer.
  */
 export function vetCandidate(candidate: VetCandidate, company: VetCompany, check: ProfileCheck | null = null): Vet {
   // The address.
   if (!candidate.email_guess || !company.template) return held("no address guessed");
   const template = company.template;
-  if (template === "{first}") return held("first-name addresses often belong to someone else");
   if (company.seenTemplates.length > 0 && !company.seenTemplates.includes(template)) {
     return held(`real mail shows ${company.seenTemplates[0]}, the guess uses ${template}`);
   }
-  const formatConfirmed = company.templateSource === "owner" || company.templateSource === "github" || company.seenTemplates.includes(template);
-  if (!formatConfirmed) return held("format only from format sites");
+  const agreed = company.templateSource === "owner" || company.templateSource === "github" || company.seenTemplates.includes(template)
+    || (company.templateSource === "pages" && company.templateVotes >= AGREED_VOTES && company.templateVotes / Math.max(company.templateTotal, 1) >= AGREED_SHARE);
+  if (!agreed) return held(company.templateSource === "pages" ? "format sites disagree on the format" : "format unknown");
   const slug = slugOf(candidate.profile_url);
   const cleaned = cleanPersonName(candidate.name);
   const name = cleaned ? completeNameFromSlug(cleaned, slug) : null;
-  if (!name || name.lasts.length === 0) return held("no full name");
-  const [first = "", last = ""] = [name.firsts[0], name.lasts[0]];
-  // A hyphenated or former last name, "Jane (Roe) Doe": which one the address uses isn't known.
-  if (name.lasts.length > 1) return held("last name has more than one spelling");
-  if (!slug.replace(/[^a-z]/g, "").includes(last)) return held("profile link shows another name, maybe a name change");
-  const usesFirst = template.includes("{first}");
-  if (usesFirst && (name.firsts.length > 1 || SHORT_NAMES.has(first))) return held("goes by a short name; the address may use the full one");
-  if (!usesFirst && OTHER_INITIAL.has(first)) return held("goes by a short name with another initial");
-  if (!usesFirst && COMMON_SURNAMES.has(last)) return held("common last name: the address may be someone else's");
-  if (company.listedNames.some((listed) => listed.toLowerCase() === name.display.toLowerCase())) return held("already listed under another profile");
+  const last = name?.lasts[0] ?? "";
+  if (template === "{first}" && !company.small) return held("first-name addresses at a large company often belong to someone else");
+  if (!template.includes("{first}") && !company.small && COMMON_SURNAMES.has(last)) return held("common last name at a large company: the address may be someone else's");
+  const display = (name?.display ?? candidate.name).toLowerCase();
+  if (company.listedNames.some((listed) => listed.toLowerCase() === display)) return held("already listed under another profile");
 
-  // What they hire for, from every line that names their job.
+  // Their job, from the lines that name it.
   const titles = [check?.title, candidate.current_title, candidate.headline].filter((line): line is string => Boolean(line?.trim()));
-  const words = [...titles, check?.text ?? ""].join(" | ");
+  const titleText = titles.join(" | ");
   const types = recruiterTypesFromTitle(titles[0] ?? "");
   if (types.agency) return held("may recruit through an agency");
-  if (types.job === "not_recruiting") return held("title doesn't say recruiting");
-  if (types.job === "coordinator") return held("coordinators aren't listed");
-  if (OPERATIONS.test(titles.join(" | "))) return held("recruiting operations or regional hiring");
-  if (NOT_SOFTWARE.test(words)) return held("may hire for hardware or manufacturing");
-  const early = EARLY.test(words);
-  if (!early && !TECHNICAL.test(words)) return held("title doesn't say what they hire for");
+  if (types.job === "not_recruiting") return held("not in recruiting or leading the team");
+  const team = types.job === "founder" || types.job === "engineering_lead";
+  if (team && !company.small) return held("leads the team at a company with recruiters");
+  if (!team && NOT_SOFTWARE.test(titleText)) return held("may hire for hardware, factories or stores");
   const techFields: RecruiterField[] = ["engineering", "research", "product_design", "everything"];
   const hiresFor = types.hires_for.filter((field) => techFields.includes(field));
-  if (hiresFor.length === 0) return held("hires for business roles");
+  if (!team && hiresFor.length === 0) return held("hires for business roles");
+  const early = EARLY.test(titleText);
 
   // The employer, from the profile's own result.
   if (!check) return { verdict: "check" };
-  const shown = cleanPersonName(check.name);
-  if (shown && shown.lasts.length > 1) return held("profile shows another last name, maybe a name change");
   if (!check.employer) return held("profile doesn't name a current employer");
   if (!isEmployer(check.employer, company)) return held(`works at ${check.employer}`);
   if (check.location && !basedInUs({ location: check.location })) return held(`based outside the US (${check.location})`);
 
-  return {
-    verdict: "listed",
-    labels: {
-      works_there: "yes",
-      hires: early ? ["interns", "new_grads"] : types.hires,
-      hires_for: early && hiresFor.includes("everything") ? ["everything"] : hiresFor,
-      job: types.job,
-      agency: false,
-    },
-  };
+  const labels: ListLabels = team
+    ? { works_there: "yes", hires: ["interns", "new_grads", "experienced"], hires_for: types.job === "engineering_lead" ? ["engineering"] : ["everything"], job: types.job, agency: false }
+    : early
+      ? { works_there: "yes", hires: ["interns", "new_grads"], hires_for: hiresFor.includes("everything") ? ["everything"] : hiresFor, job: types.job, agency: false }
+      : { works_there: "yes", hires: types.hires, hires_for: hiresFor, job: types.job, agency: false };
+  return { verdict: "listed", labels };
 }
 
 /** The query for one profile's own search result. */

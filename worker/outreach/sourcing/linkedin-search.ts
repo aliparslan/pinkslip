@@ -63,6 +63,21 @@ export function recruiterQuery(company: string): string {
   return `site:linkedin.com/in (${TECH_RECRUITER_TITLES.map((title) => `"${title}"`).join(" OR ")}) "${company}"`;
 }
 
+/** Who hires where there's no recruiter (owner, 2026-12-07): founders and
+ * engineering leaders. Searched at every company; the rules decide by size. */
+const TEAM_TITLES = ["co-founder", "founder", "CEO", "CTO", "head of engineering", "VP of engineering", "engineering manager", "head of talent"];
+
+export function teamQuery(company: string): string {
+  return `site:linkedin.com/in (${TEAM_TITLES.map((title) => `"${title}"`).join(" OR ")}) "${company}"`;
+}
+
+const TEAM = /\bco-?founder\b|\bfounder\b|\bceo\b|\bcto\b|chief (executive|technology)|head of (engineering|technology|talent|people|ai|ml|platform)|(vp|vice president),? (of )?engineering|director of engineering|engineering (manager|director|lead)/i;
+
+/** A founder or engineering leader, by role or headline. */
+export function isTeamTitle(person: Pick<LinkedInPerson, "headline"> & { role?: string | null }): boolean {
+  return TEAM.test(person.role ?? "") || TEAM.test(person.headline);
+}
+
 /** The company's own LinkedIn page, found by its website: the page's About
  * shows "Website: https://acme.com", which a same-name company's doesn't. */
 export function companyPageQuery(domain: string): string {

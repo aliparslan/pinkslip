@@ -23,6 +23,8 @@ import {
   nearOffice,
   parseLinkedInResult,
   recruiterQuery,
+  isTeamTitle,
+  teamQuery,
   recruitsOutsideTech,
   RECRUITER_KIND_RANK,
   sameNameQuery,
@@ -82,9 +84,9 @@ export interface SourcedCompany {
 }
 
 /** Searches per company: two early-career pages, one technical-recruiter
- * page, one "email format" page, the company's LinkedIn page by its website,
- * and its LinkedIn namesakes. */
-export const SEARCHES_PER_COMPANY = 6;
+ * page, one founders-and-engineering-leads page, one "email format" page, the
+ * company's LinkedIn page by its website, and its LinkedIn namesakes. */
+export const SEARCHES_PER_COMPANY = 7;
 
 export interface SourceOptions {
   /** The format you set from a Hunter check; it wins over everything. */
@@ -102,10 +104,11 @@ export async function sourceCompany(
   lookup: (domain: string) => Promise<string[]> = lookupMx,
   options: SourceOptions = {},
 ): Promise<SourcedCompany> {
-  const [earlyFirst, earlySecond, recruiterResults, formatResults, pageResults, namesakeResults] = await Promise.all([
+  const [earlyFirst, earlySecond, recruiterResults, teamResults, formatResults, pageResults, namesakeResults] = await Promise.all([
     search(earlyCareerQuery(company), 1),
     search(earlyCareerQuery(company), 2),
     search(recruiterQuery(company), 1),
+    search(teamQuery(company), 1),
     search(formatQuery(company), 1),
     search(companyPageQuery(site), 1),
     search(sameNameQuery(company), 1),
@@ -116,7 +119,7 @@ export async function sourceCompany(
   const aliases = linkedin && companyKey(linkedin.name) !== companyKey(company) ? [linkedin.name] : [];
 
   const profiles = new Map<string, LinkedInPerson>();
-  for (const result of [...earlyFirst, ...earlySecond, ...recruiterResults]) {
+  for (const result of [...earlyFirst, ...earlySecond, ...recruiterResults, ...teamResults]) {
     const person = parseLinkedInResult(result);
     if (person && !profiles.has(person.slug)) profiles.set(person.slug, person);
   }
@@ -147,7 +150,8 @@ export async function sourceCompany(
     // With the name shared, someone far from every office probably works at the namesake.
     const awayFromOffices = nameShared && nearOffice(person.location, options.offices ?? []) === false;
     const reason = !person.name ? "no usable name"
-      : rank >= 9 ? (kind === "intern" ? "recruiting intern" : "not a recruiter")
+      : kind === "intern" ? "recruiting intern"
+      : rank >= 9 && !isTeamTitle(person) ? "not a recruiter"
       : recruitsOutsideTech(person) ? "recruits outside tech"
       : match === "former" ? `left the company${person.employer ? ` (now at ${person.employer})` : ""}`
       : match === "none" ? (person.employer ? `works at ${person.employer}` : "company not confirmed")

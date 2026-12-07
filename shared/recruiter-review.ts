@@ -14,7 +14,10 @@ export const RECRUITER_LEVELS = ["interns", "new_grads", "experienced", "leaders
 export type RecruiterLevel = (typeof RECRUITER_LEVELS)[number];
 export const RECRUITER_FIELDS = ["engineering", "product_design", "business", "research", "everything"] as const;
 export type RecruiterField = (typeof RECRUITER_FIELDS)[number];
-export const RECRUITER_JOBS = ["recruiter", "sourcer", "coordinator", "programs", "leads", "not_recruiting"] as const;
+/* At a startup with no recruiter, the team hires (owner, 2026-12-07):
+ * "founder" (founders, the CEO) and "engineering_lead" (CTO, heads and
+ * managers of engineering). The rules list them only at small companies. */
+export const RECRUITER_JOBS = ["recruiter", "sourcer", "coordinator", "programs", "leads", "founder", "engineering_lead", "not_recruiting"] as const;
 export type RecruiterJob = (typeof RECRUITER_JOBS)[number];
 
 export interface RecruiterTypes {
@@ -27,6 +30,9 @@ export interface RecruiterTypes {
   /** Hired through an outside firm or on a fixed term: never listed. */
   agency: boolean;
 }
+
+const FOUNDER = /\bco-?founder\b|\bfounder\b|\bceo\b|chief executive/;
+const ENGINEERING_LEAD = /\bcto\b|chief technology|head of (engineering|technology|ai|ml|platform|infrastructure)|(vp|vice president),? (of )?engineering|director of engineering|engineering (manager|director|lead)|\btech(nical)? lead\b/;
 
 /** The types a title suggests, for the owner to confirm. */
 export function recruiterTypesFromTitle(title: string): RecruiterTypes {
@@ -56,7 +62,11 @@ export function recruiterTypesFromTitle(title: string): RecruiterTypes {
           ? "leads"
           : recruiting
             ? "recruiter"
-            : "not_recruiting";
+            : FOUNDER.test(text)
+              ? "founder"
+              : ENGINEERING_LEAD.test(text)
+                ? "engineering_lead"
+                : "not_recruiting";
   const agency = /agency|contract(or)?\b|\brpo\b|staffing|consultant|freelance|on behalf of/.test(text);
   return { hires, hires_for: hiresFor, job, agency };
 }
