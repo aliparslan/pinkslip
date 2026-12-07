@@ -13,7 +13,7 @@ import { isAnswered } from "../../shared/application-form";
 /** Keys filled from the resume. Everything else comes from saved answers. */
 const ABOUT_KEYS = new Set([
   "first_name", "last_name", "full_name", "preferred_name", "email", "phone",
-  "location", "linkedin", "github", "website", "resume", "cover_letter",
+  "location", "city", "linkedin", "github", "website", "resume", "cover_letter",
   "school", "degree", "discipline", "graduation", "gpa",
   "current_company", "current_title",
 ]);
@@ -60,7 +60,9 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/^(legal )?first name/i, "first_name"],
   [/^(legal |preferred )?(last name|surname)|family name/i, "last_name"],
   [/^e-?mail/i, "email"],
-  [/^(mobile |cell )?phone/i, "phone"],
+  // Workday asks the number beside its own extension, device type and
+  // country code boxes, each starting "Phone".
+  [/^(mobile |cell )?phone(?!\s*(extension|ext\b|device|type|country|code))/i, "phone"],
   [/linkedin/i, "linkedin"],
   [/github/i, "github"],
   [/website|portfolio|personal (site|page)/i, "website"],
@@ -91,7 +93,9 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/school|university|college|institution/i, "school"],
   [/^degree|degree (type|level)|highest (level of )?education/i, "degree"],
   [/major|discipline|field of study|area of study/i, "discipline"],
-  [/where are you (currently )?(located|based)|current (location|city)|^(location|city)\b|city.*(live|reside)/i, "location"],
+  // A box for the city alone gets "Dallas", not "Dallas, TX".
+  [/^(current |home )?city\b(?!.*\b(state|country|province|region)\b)|\baddress city$/i, "city"],
+  [/where are you (currently )?(located|based)|current (location|city)|^location\b|^city\b.*\b(state|country)\b|city.*(live|reside)/i, "location"],
 ];
 
 const VOLUNTARY_KEYS: Array<[RegExp, string]> = [
@@ -151,15 +155,47 @@ const STATE_NAMES: Record<string, string> = {
   WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
 };
 
-/** "Austin, TX" or "Austin, Texas" → "Texas". */
+/** Places people write without a state: their city and its state. */
+const CITY_STATES: Record<string, [string, string]> = {
+  nyc: ["New York", "New York"], "new york city": ["New York", "New York"],
+  manhattan: ["New York", "New York"], brooklyn: ["New York", "New York"],
+  sf: ["San Francisco", "California"], "san francisco": ["San Francisco", "California"],
+  "bay area": ["", "California"], "sf bay area": ["", "California"],
+  "los angeles": ["Los Angeles", "California"], seattle: ["Seattle", "Washington"],
+  boston: ["Boston", "Massachusetts"], chicago: ["Chicago", "Illinois"],
+  austin: ["Austin", "Texas"], dallas: ["Dallas", "Texas"], houston: ["Houston", "Texas"],
+  atlanta: ["Atlanta", "Georgia"], denver: ["Denver", "Colorado"],
+};
+
+/** "Austin, TX", "Austin, Texas" or "NYC" → the state's name. */
 function stateName(location: string): string {
-  for (const part of location.split(",").map((piece) => piece.trim())) {
+  const parts = location.split(",").map((piece) => piece.trim());
+  for (const part of parts) {
     const upper = part.toUpperCase();
     if (STATE_NAMES[upper]) return STATE_NAMES[upper];
     const full = Object.values(STATE_NAMES).find((name) => name.toLowerCase() === part.toLowerCase());
     if (full) return full;
   }
-  return "";
+  return CITY_STATES[parts[0].toLowerCase()]?.[1] ?? "";
+}
+
+/** "Dallas, TX" → "Dallas"; "NYC" → "New York"; a state or country alone → "". */
+function cityName(location: string): string {
+  const first = location.split(",")[0].trim();
+  const known = CITY_STATES[first.toLowerCase()];
+  if (known) return known[0];
+  if (!first || /^remote\b/i.test(first) || STATE_NAMES[first.toUpperCase()]) return "";
+  if (Object.values(STATE_NAMES).some((name) => name.toLowerCase() === first.toLowerCase())) return "";
+  if (/^(united states|usa?|u\.s\.a?\.?|america)$/i.test(first)) return "";
+  return first;
+}
+
+/** A Workday-style number beside its own country code box: "+1 571…" → "571…". */
+export function nationalNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  // "+1" or "1 " leads; a bare eleven digits from 1 can be a Chinese mobile.
+  if (digits.length === 11 && /^\+\s*1|^1[\s.(-]/.test(phone.trim())) return digits.slice(1);
+  return phone.trim();
 }
 
 const US_STATE = /\b(A[LKZR]|C[AOT]|DE|DC|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b|united states|\busa?\b/i;
@@ -234,6 +270,7 @@ export function resumeAnswer(profile: ResumeProfile, key: string): string {
     case "email": return profile.contact.email.trim();
     case "phone": return profile.contact.phone.trim();
     case "location": return profile.contact.location.trim();
+    case "city": return cityName(profile.contact.location);
     case "linkedin": return profile.contact.linkedin.trim();
     case "github": return profile.contact.github.trim();
     case "website": return (profile.contact.website || profile.contact.github).trim();
@@ -374,11 +411,26 @@ export function defaultAnswer(field: ApplicationField): ApplicationAnswerValue |
   if (choice && field.options.length === 1) {
     return field.type === "multiselect" ? [field.options[0].label] : field.options[0].label;
   }
+  // The resume's number is the one people carry.
+  if (choice && /\bphone (device |number )?type\b/i.test(field.label)) {
+    const mobile = field.options.find((candidate) => /\b(mobile|cell)/i.test(candidate.label));
+    if (mobile) return mobile.label;
+  }
   if (field.key === "how_heard") {
     if (!choice) return "Job board";
-    for (const preference of HOW_HEARD_PREFERENCES) {
+    // Workday's menu with levels reads "Job Board › LinkedIn": the leaf is
+    // the answer, so a named site under "Job Board" claims that site.
+    const leaf = (label: string) => label.split(" › ").at(-1)!;
+    const group = (label: string) => (label.includes(" › ") ? label.split(" › ")[0]! : "");
+    // The company's own site as its menu names it ("Adobe Source ›
+    // Adobe.com"): where the application is made.
+    const ownSite = (label: string) => group(label) !== ""
+      && /^[a-z0-9-]+\.(com|io|ai|co|org|net)$/i.test(leaf(label))
+      && !/job|board|social|media|event|organi[sz]ation|universit|school|agenc|referr|partner/i.test(group(label));
+    for (const [index, preference] of HOW_HEARD_PREFERENCES.entries()) {
       const option = field.options.find((candidate) =>
-        preference.test(candidate.label) && !HOW_HEARD_EXCLUDED.test(candidate.label));
+        (preference.test(leaf(candidate.label)) || (index === 2 && ownSite(candidate.label)))
+        && !HOW_HEARD_EXCLUDED.test(candidate.label));
       if (option) return field.type === "multiselect" ? [option.label] : option.label;
     }
     return null;
@@ -390,6 +442,8 @@ export function defaultAnswer(field: ApplicationField): ApplicationAnswerValue |
   return null;
 }
 
+const PLACE_KEYS = new Set(["city", "state", "country"]);
+
 export function prepareFields(
   fields: ApplicationField[],
   profile: ResumeProfile,
@@ -399,6 +453,15 @@ export function prepareFields(
   return fields.map((field) => {
     const fill = (value: ApplicationAnswerValue | null, source: ApplicationAnswerSource) =>
       isAnswered(value) ? { ...field, answer: value, source } : null;
+
+    // Where the person lives comes from one place, the resume's location,
+    // ahead of an answer typed on an older form: a saved "NYC" filled
+    // Workday's City beside a Texas address (owner, 2026-12-07).
+    const placeKey = PLACE_KEYS.has(field.key) ? field.key : resumeKeyForLabel(field.label);
+    if (placeKey && PLACE_KEYS.has(placeKey)) {
+      const fromPlace = fill(fitToField(field, knownAnswer(profile, saved, placeKey)), "resume");
+      if (fromPlace) return fromPlace;
+    }
 
     const own = field.key === questionKey(field) ? undefined : saved.get(questionKey(field));
     const stored = own ?? saved.get(field.key);
@@ -429,9 +492,10 @@ export function knownAnswer(profile: ResumeProfile, saved: Map<string, Applicati
     const value = saved.get(name);
     return typeof value === "string" ? value.trim() : "";
   };
-  if (key === "country" || key === "state") {
+  if (key === "country" || key === "state" || key === "city") {
     const location = profile.contact.location.trim() || own("location");
     if (key === "state") return stateName(location);
+    if (key === "city") return cityName(location);
     return US_STATE.test(location) ? "United States" : "";
   }
   return ABOUT_KEYS.has(key) ? own(key) : "";
@@ -527,8 +591,7 @@ const COUNTRY_NAMES: Record<string, string[]> = {
 export function placeOption(options: string[], location: string, country: string): string | null {
   const words = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
   // "Dallas, TX" names a city; "Illinois" alone doesn't.
-  const first = location.includes(",") ? location.split(",")[0]!.trim() : "";
-  const city = first && !stateName(first) ? first : "";
+  const city = location.includes(",") || CITY_STATES[location.trim().toLowerCase()] ? cityName(location) : "";
   const state = stateName(location);
   const names = COUNTRY_NAMES[country.toLowerCase()] ?? (country ? [country.toLowerCase()] : []);
   const inCountry = (option: string) => names.some((name) => words(option).includes(` ${name} `));

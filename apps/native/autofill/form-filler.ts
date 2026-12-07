@@ -275,13 +275,77 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     return "no_match";
   };
 
+  /** Workday's menu, flat or with levels ("Job Board › LinkedIn"). A row
+   * with a chevron opens the next level, and rows answer only a full press,
+   * not a click. */
+  const workdayMenu = async (input: HTMLInputElement, wanted: string[]): Promise<FillOutcome> => {
+    const fire = (target: Element, type: string) => target.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { bubbles: true, cancelable: true, composed: true, view: window, button: 0, buttons: 1 }));
+    const tap = (target: Element) => {
+      for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) fire(target, type);
+    };
+    const rows = () => [...(document.querySelector("[data-automation-id='activeListContainer']")?.querySelectorAll("[role='option']") ?? [])];
+    const name = (row: Element) => (row.querySelector("[data-automation-id='promptOption']")?.getAttribute("data-automation-label") ?? row.textContent ?? "").replace(/\s+/g, " ").trim();
+    const shown = () => rows().map(name).join("|");
+    const until = async (test: () => boolean, ms = 2000) => {
+      for (let waited = 0; waited < ms && !test(); waited += 50) await wait(50);
+      return test();
+    };
+    const field = input.closest("[data-automation-id^='formField']") ?? input.parentElement;
+    const chosen = () => [...(field?.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']") ?? [])].map((item) => norm(item.textContent));
+    const has = (value: string) => chosen().includes(norm(value.split(" › ").at(-1)));
+    const back = async () => {
+      const button = document.querySelector("[data-automation-id='multiSelectHeader'] [data-automation-id='backButton']");
+      if (!button) return false;
+      const before = shown();
+      tap(button);
+      return until(() => rows().length > 0 && shown() !== before);
+    };
+    const close = async () => {
+      // On a phone the menu fills the screen and only its own close button shuts it.
+      const shut = document.querySelector("[role='dialog'] [data-automation-id='responsiveMonikerPrompt'] [data-automation-id='icon']");
+      if (shut) tap(shut);
+      else (document.activeElement ?? input).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
+      input.blur();
+      await until(() => rows().length === 0, 1000);
+    };
+    for (const value of wanted) {
+      if (has(value)) continue;
+      input.focus();
+      input.click();
+      if (!(await until(() => rows().length > 0))) break;
+      for (let level = 0; level < 4 && (await back()); level += 1);
+      const path = value.split(" › ");
+      for (const [index, part] of path.entries()) {
+        let row = rows().find((candidate) => norm(name(candidate)) === norm(part));
+        if (!row && path.length === 1) {
+          // A long list draws only the rows in view and its search box is
+          // hidden on a phone, so scroll it through (249 phone codes).
+          const list = document.querySelector("[data-automation-id='activeListContainer']") as HTMLElement | null;
+          for (let top = 0; list && !row && top < list.scrollHeight; top += Math.max(200, list.clientHeight * 0.8)) {
+            list.scrollTop = top;
+            list.dispatchEvent(new Event("scroll"));
+            await wait(80);
+            row = rows().find((candidate) => norm(name(candidate)) === norm(part))
+              ?? rows().find((candidate) => norm(name(candidate)).startsWith(norm(part)));
+          }
+        }
+        if (!row) break;
+        const before = shown();
+        tap(row.querySelector("[data-automation-id='promptLeafNode']") ?? row);
+        if (index < path.length - 1 && !(await until(() => rows().length > 0 && shown() !== before))) break;
+      }
+      await until(() => has(value), 1500);
+      await close();
+    }
+    if (rows().length > 0) await close();
+    return wanted.every(has) ? "filled" : "no_match";
+  };
+
   /** On Workday, agreeing to terms is the person's own, at sign-up and on
-   * page 4. Its menus take a real tap and draw only some of their rows, and
-   * its date boxes aren't plain text. */
+   * page 4, and its date boxes aren't plain text. */
   const leftToThePerson = (element: Element) =>
     /termsAndConditions/i.test(element.id)
     || element.getAttribute("data-automation-id") === "createAccountCheckbox"
-    || element.getAttribute("data-uxi-widget-type") === "selectinput"
     || (element.getAttribute("data-automation-id") ?? "").startsWith("dateSection");
 
   const fillStep = async (step: FillStep): Promise<FillOutcome> => {
@@ -315,6 +379,7 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       }
       case "combobox": {
         const input = element as HTMLInputElement;
+        if (input.getAttribute("data-uxi-widget-type") === "selectinput") return workdayMenu(input, wanted);
         const select = reactSelect(input);
         if (select?.props?.options?.length && !step.pick) {
           let any = false;

@@ -19,6 +19,7 @@ import {
   isAcknowledgement,
   isOptionalConsent,
   knownAnswer,
+  nationalNumber,
   monthSpan,
   placeOption,
   prepareFields,
@@ -322,6 +323,9 @@ export async function planApplication(
     implied,
   ).map((field) => [field.id, field]));
 
+  // Workday asks the country code in a box of its own, so the number goes
+  // in without "+1" (owner, 2026-12-07: the phone number failed).
+  const phoneCodeBox = input.controls.some((control) => /\b(country )?phone code\b|\bphone country\b|^country code\b/i.test(control.label));
   const steps: FillStep[] = [];
   const needs: ApplyPlan["needs"] = [];
   const inferred: ApplyPlan["inferred"] = [];
@@ -383,7 +387,7 @@ export async function planApplication(
       steps.push({
         ref: control.ref,
         kind: control.kind,
-        value: asValue(control, field.answer),
+        value: asValue(control, field.key === "phone" && phoneCodeBox && typeof field.answer === "string" ? nationalNumber(field.answer) : field.answer),
         ...(pick ? { pick: true } : {}),
         ...(place ? { place: true } : {}),
       });

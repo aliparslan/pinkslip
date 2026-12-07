@@ -317,13 +317,14 @@ export function readForm(workdayPage = false): FormControl[] {
         if (around.querySelectorAll("[data-uxi-widget-type='selectinput']").length > 1) break;
         chosen = [...around.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']")].map((item) => clean(item.textContent));
       }
+      const options = JSON.parse(input.getAttribute("data-pinkslip-options") ?? "[]") as string[];
       controls.push({
         ref: stamp(input),
         kind: "combobox",
         label: label.text,
         required: isRequired(input, label),
-        options: [],
-        searchable: true,
+        options,
+        searchable: options.length === 0,
         value: chosen.length > 1 ? chosen : chosen[0] ?? null,
       });
       continue;
@@ -459,6 +460,63 @@ export async function readDropdowns(): Promise<void> {
     button.setAttribute("data-pinkslip-options", JSON.stringify(options));
     (document.activeElement ?? list).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
     for (let attempt = 0; attempt < 10 && list.isConnected; attempt += 1) await wait(50);
+  }
+
+  // A menu with levels ("How Did You Hear About Us?"): each row with a
+  // chevron opens the next level, and its rows answer only a full press.
+  // Its options are written "Job Board › LinkedIn". A long list (schools)
+  // draws only the rows in view and is searched instead, so it's left alone.
+  const fire = (target: Element, type: string) => target.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { bubbles: true, cancelable: true, composed: true, view: window, button: 0, buttons: 1 }));
+  const tap = (target: Element) => {
+    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) fire(target, type);
+  };
+  const rows = () => [...(document.querySelector("[data-automation-id='activeListContainer']")?.querySelectorAll("[role='option']") ?? [])];
+  const name = (row: Element) => (row.querySelector("[data-automation-id='promptOption']")?.getAttribute("data-automation-label") ?? row.textContent ?? "").replace(/\s+/g, " ").trim();
+  const shown = () => rows().map(name).join("|");
+  const until = async (test: () => boolean, ms = 2000) => {
+    for (let waited = 0; waited < ms && !test(); waited += 50) await wait(50);
+    return test();
+  };
+  const back = async () => {
+    const button = document.querySelector("[data-automation-id='multiSelectHeader'] [data-automation-id='backButton']");
+    if (!button) return false;
+    const before = shown();
+    tap(button);
+    return until(() => rows().length > 0 && shown() !== before);
+  };
+  for (const element of document.querySelectorAll("input[data-uxi-widget-type='selectinput'][data-pinkslip-ref]:not([data-pinkslip-options])")) {
+    const input = element as HTMLInputElement;
+    const field = input.closest("[data-automation-id^='formField']");
+    if (field?.querySelector("[data-automation-id='selectedItemList'] [role='option']")) continue;
+    input.focus();
+    input.click();
+    if (!(await until(() => rows().length > 0))) continue;
+    for (let level = 0; level < 4 && (await back()); level += 1);
+    const tops = rows().map((row) => ({ label: name(row), branch: row.querySelector("[data-uxi-multiselectlistitem-hassidecharm='true'], .wd-icon-chevron-right-small") !== null }));
+    const options: string[] = [];
+    const drawnAll = rows().every((row) => Number(row.getAttribute("aria-setsize") || tops.length) <= tops.length);
+    if (drawnAll && tops.length <= 30) {
+      for (const top of tops) {
+        if (!top.branch) {
+          options.push(top.label);
+          continue;
+        }
+        const row = rows().find((candidate) => name(candidate) === top.label);
+        if (!row) continue;
+        const before = shown();
+        tap(row.querySelector("[data-automation-id='promptLeafNode']") ?? row);
+        if (!(await until(() => rows().length > 0 && shown() !== before))) continue;
+        for (const leaf of rows()) options.push(`${top.label} › ${name(leaf)}`);
+        await back();
+      }
+    }
+    input.setAttribute("data-pinkslip-options", JSON.stringify(options));
+    // On a phone the menu fills the screen and only its own close button shuts it.
+    const shut = document.querySelector("[role='dialog'] [data-automation-id='responsiveMonikerPrompt'] [data-automation-id='icon']");
+    if (shut) tap(shut);
+    else input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
+    input.blur();
+    await until(() => rows().length === 0, 1000);
   }
 }
 

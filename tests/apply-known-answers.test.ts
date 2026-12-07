@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { createEmptyResumeProfile, type ResumeProfile } from "../shared/resume-profile";
 import type { FormControl } from "../shared/application-form";
-import { placeOption, rangeOption, workStatusOption } from "../worker/apply/answers";
+import { answerKey, knownAnswer, nationalNumber, placeOption, rangeOption, workStatusOption } from "../worker/apply/answers";
 import { planApplication } from "../worker/apply/plan";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
@@ -146,7 +146,8 @@ describe("facts in other words (sends stopped on these, 2026-11 to 2026-12)", ()
     expect(value("s2")).toBeTruthy();
     expect(value("n1")).toBe("Lee");
     expect(value("n2")).toBe("Jordan Lee");
-    expect(plan.needs.map((need) => need.ref)).toEqual(["c1"]);
+    expect(value("c1")).toBe("Dallas");
+    expect(plan.needs).toEqual([]);
   });
 });
 
@@ -169,5 +170,56 @@ describe("a send that used to stop on these", () => {
     expect(value("p4")).toBe("US - Texas");
     expect(value("p5")).toBe("United States +1");
     expect(plan.needs.map((need) => need.ref)).toEqual(["p6"]);
+  });
+});
+
+describe("Workday's My Information page (owner's run, 2026-12-07)", () => {
+  it("keys the phone boxes apart", () => {
+    expect(answerKey("q", "Phone Number", "phone")).toBe("phone");
+    expect(answerKey("q", "Phone Extension", "text")).toStartWith("q:");
+    expect(answerKey("q", "Phone Device Type", "select")).toStartWith("q:");
+    expect(answerKey("q", "Country Phone Code", "text")).toStartWith("q:");
+  });
+
+  it("gives the national number beside a country code box", () => {
+    expect(nationalNumber("+15715268996")).toBe("5715268996");
+    expect(nationalNumber("+1 (571) 526-8996")).toBe("5715268996");
+    expect(nationalNumber("1-571-526-8996")).toBe("5715268996");
+    expect(nationalNumber("(571) 526-8996")).toBe("(571) 526-8996");
+    expect(nationalNumber("13812345678")).toBe("13812345678");
+    expect(nationalNumber("+44 20 7946 0958")).toBe("+44 20 7946 0958");
+  });
+
+  it("reads the city and state from shorthand", () => {
+    const living = (location: string) => {
+      const profile = createEmptyResumeProfile();
+      profile.contact.location = location;
+      return profile;
+    };
+    expect(knownAnswer(living("NYC"), new Map(), "city")).toBe("New York");
+    expect(knownAnswer(living("NYC"), new Map(), "state")).toBe("New York");
+    expect(knownAnswer(living("Dallas, TX"), new Map(), "city")).toBe("Dallas");
+    expect(knownAnswer(living("Texas"), new Map(), "city")).toBe("");
+    expect(knownAnswer(living(""), new Map([["location", "NYC"]]), "city")).toBe("New York");
+  });
+
+  it("fills City and State from the resume, ahead of older saved answers", async () => {
+    const { env } = await planDb();
+    const db = env.DB as unknown as { prepare(sql: string): { bind(...values: unknown[]): { run(): Promise<unknown> } } };
+    await db.prepare(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES
+      ('user-1', 'q:state', 'State', '"CA"', '2026-11-09T00:00:00Z'),
+      ('user-1', 'phone', 'Phone', '"+15715550100"', '2026-11-09T00:00:00Z')`).bind().run();
+    const plan = await planApplication(env, "user-1", { jobId: "job-1", controls: [
+      control("city", "text", "City"),
+      control("state", "select", "State", ["California", "New York", "Texas"]),
+      control("code", "combobox", "Country Phone Code"),
+      control("phone", "tel", "Phone Number"),
+      control("type", "select", "Phone Device Type", ["Home", "Mobile", "Work"]),
+    ] }, undefined);
+    const value = (ref: string) => plan.steps.find((step) => step.ref === ref)?.value;
+    expect(value("city")).toBe("Dallas");
+    expect(value("state")).toBe("Texas");
+    expect(value("phone")).toBe("5715550100");
+    expect(value("type")).toBe("Mobile");
   });
 });

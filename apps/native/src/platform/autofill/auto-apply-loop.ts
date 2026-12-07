@@ -205,7 +205,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         formShown = true;
         await learnFrom(controls);
         if (!isCurrent(expected)) return;
-        if (readsWorkday && controls.some((control) => control.kind === "select" && control.options.length === 0 && isEmpty(control))) {
+        // Workday's lists exist only while open, menus with levels included.
+        if (readsWorkday && controls.some((control) => (control.kind === "select" || control.kind === "combobox") && control.options.length === 0 && isEmpty(control))) {
           await within(browser.run(READ_DROPDOWNS_BODY), 25_000).catch(() => undefined);
           if (!isCurrent(expected)) return;
           controls = (await read()).controls;

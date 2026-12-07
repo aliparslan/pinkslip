@@ -462,6 +462,9 @@ describe("facts Pinkslip needn't ask again", () => {
       ["Home Address Line 1", "address"],
       ["Home Address Zip Code", "postal_code"],
       ["Current Role Title", "current_title"],
+      ["Home Address City", "city"],
+      ["City", "city"],
+      ["City and State", "location"],
     ];
     for (const [label, key] of expected) expect([label, answerKey("q", label, "text")]).toEqual([label, key]);
   });
@@ -470,7 +473,6 @@ describe("facts Pinkslip needn't ask again", () => {
     expect(answerKey("q", "Salary expectations in €", "text")).toStartWith("q:");
     expect(answerKey("q", "What is your expected annual salary (please provide dollar amount only)?", "text")).toStartWith("q:");
     expect(answerKey("q", "Salary expectations", "number")).toStartWith("q:");
-    expect(answerKey("q", "Home Address City", "text")).toStartWith("q:");
     expect(answerKey("q", "Home Address State", "text")).toStartWith("q:");
   });
 
