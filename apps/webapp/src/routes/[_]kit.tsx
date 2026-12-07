@@ -231,6 +231,7 @@ const applyStates: ApplyState[] = [
   { kind: "sending", company: "Acme" },
   { kind: "needsYou", questions: 1 },
   { kind: "checked" },
+  { kind: "sent", company: "Acme", date: "Dec 6" },
   { kind: "applied", date: "Dec 6" },
 ];
 
