@@ -26,6 +26,7 @@ declare const styles: {
   readonly "tray": string;
   readonly "trayBody": string;
   readonly "trayBox": string;
+  readonly "trayCount": string;
   readonly "trayItem": string;
   readonly "trayName": string;
   readonly "trayRow": string;

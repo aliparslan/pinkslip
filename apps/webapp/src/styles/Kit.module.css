@@ -24,3 +24,8 @@
   background: var(--ui-bg);
   container: joblines / inline-size;
 }
+
+/* Room for the live pill's played run, so the page holds still when it comes. */
+.pillStage {
+  min-height: calc(var(--ui-space-8) * 2);
+}

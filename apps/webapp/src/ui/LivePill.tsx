@@ -73,7 +73,7 @@ function TrayRow({ send, onOpen }: { send: LivePillSend; onOpen?: () => void }) 
         <span className={styles.trayTop}>
           <span className={styles.trayName}>{send.company}</span>
           <span className={styles.trayState} data-state={send.state}>
-            {send.count ? <><Roll value={send.count.value} /> of {send.count.of}</> : send.says}
+            {send.count ? <span className={styles.trayCount}><Roll value={send.count.value} /> of {send.count.of}</span> : send.says}
             {send.state === "done" && <CheckDraw size={14} />}
           </span>
         </span>
@@ -131,8 +131,16 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
       event.preventDefault();
       setOpen(false);
     };
+    // A press anywhere else closes it, and still does what it was for.
+    const onPress = (event: PointerEvent) => {
+      if (!node.current?.contains(event.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
   }, [open]);
   // One small hop when it has something to ask.
   useEffect(() => {
@@ -152,7 +160,9 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
     const behavior = reduced() ? "auto" : "smooth";
     // A code interrupts for a send that isn't one of them: its row wins.
     const row = waiting > 0 && (drawn?.mode !== "needs" || onStuck) ? null : box.querySelector<HTMLElement>(`[data-send="${CSS.escape(focus ?? "")}"]`);
-    if (row) box.scrollTo({ top: row.offsetTop - (box.clientHeight - row.offsetHeight) / 2, behavior });
+    // Measured from the tray itself, wherever on the page the pill sits.
+    const top = row ? row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop : 0;
+    if (row) box.scrollTo({ top: top - (box.clientHeight - row.offsetHeight) / 2, behavior });
     else if (waiting > 0) box.scrollTo({ top: 0, behavior });
   }, [open, focus, waiting]);
 
@@ -228,7 +238,7 @@ export function LivePill({ view, onOpen, onAction, onOpenSend }: {
         {/* Beside both lines, in the middle of the pill, not up on the first. */}
         {several && <span className={styles.caret} data-open={open || undefined} aria-hidden><CaretUp size={14} weight="bold" /></span>}
       </button>
-      {needs && action && <button type="button" className={styles.action} onClick={onAction ?? onOpen}>{action}</button>}
+      {needs && action && <button type="button" className={styles.action} data-pink onClick={onAction ?? onOpen}>{action}</button>}
     </div>
     {/* After its button, so Tab goes from the pill into the rows; drawn above it. */}
     {several && <div className={styles.unfold} data-open={open || undefined} inert={!open}>

@@ -1,12 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ApplySend } from "@pinkslip/core/api";
+import { liveRunStep } from "@pinkslip/core/send-facts";
 import {
   ArrowSquareOut, BookmarksSimple, Bell, BookmarkSimple, Buildings, CaretRight, CheckCircle, DotsThree, DotsThreeVertical, EyeSlash,
   MagnifyingGlass, PaperPlaneTilt, Trash, WifiSlash, X,
 } from "@phosphor-icons/react";
 import {
   Alert, AlertDialog, ApplyButton, type ApplyState, Badge, Button, ButtonLink, type ButtonVariant, Checkbox, Dialog, Disclosure, EmptyNote, Field, Fieldset, Form,
-  Heading, Icon, IconButton, type IconSize, InfoTip, Inline, Input, Menu, MenuChoice, MenuField, MenuItem, MenuSeparator,
+  Heading, Icon, IconButton, type IconSize, InfoTip, Inline, Input, LivePill, type LivePillView, Menu, MenuChoice, MenuField, MenuItem, MenuSeparator,
   MultiToggleGroup, Popover, Progress, type SavePhase, SaveStatus, SearchInput, SelectCheck, SelectInput, Separator, Sheet, Skeleton,
   Spinner, Stack, Surface, Switch, TabPanel, Tabs, Text, Textarea, type TextRole, type TextTone, toast, ToggleGroup, Tooltip,
   UNDO_TOAST_DURATION, VisuallyHidden,
@@ -15,6 +17,8 @@ import styles from "../styles/Kit.module.css";
 import { InlineFailure, PageFailure, PageLoading } from "../features/states/LoadStates";
 import { JobList } from "../features/jobs/JobList";
 import { demoJobs } from "../features/jobs/demo-jobs";
+import { pillOf } from "../features/jobs/LiveSendsPill";
+import { SPLIT_QUERY, useMediaQuery } from "../features/split/media";
 
 export const Route = createFileRoute("/_kit")({
   ssr: false,
@@ -149,6 +153,7 @@ function Kit() {
 
     <Actions />
     <ApplyToolbar />
+    <LivePills />
     <Inputs />
     <Choices />
     <Overlays />
@@ -266,6 +271,102 @@ function ApplyToolbar() {
         onPress={demo.state.kind === "applyForMe" ? demo.play : demo.state.kind === "applied" ? demo.reset : undefined}
         onApplyMyself={() => undefined} />
     </Inline>
+  </Section>;
+}
+
+/** Where a made-up send is: waiting, opening its form, so many of its nine
+ * fields filled, sending, waiting on a code, stopped on a question, sent. */
+type PillStep = "queued" | "opening" | "sending" | "code" | "asks" | "sent" | number;
+const pillNames = ["Acme", "Brex", "Coda", "Deel", "Etsy", "Figma", "Gusto", "Hims", "Intuit", "Jasper", "Kayak", "Lyft"];
+const PILL_STATUS: Record<Exclude<PillStep, number>, ApplySend["status"]> = {
+  queued: "queued", opening: "running", sending: "submitting", code: "code_needed", asks: "needs_you", sent: "submitted",
+};
+
+function pillSend(step: PillStep, index: number): ApplySend {
+  const filled = typeof step === "number" ? step : step === "asks" ? 3 : null;
+  return {
+    id: `pill-${index}`, job_id: `pill-job-${index}`, company: pillNames[index] ?? "Acme", title: null, ats: "greenhouse", url: "", dry_run: false,
+    status: typeof step === "number" ? "running" : PILL_STATUS[step], detail: null, sent: [], form_shot: false, proof_shot: false,
+    needs: step === "asks" ? [{ ref: "visa", label: "Will you need sponsorship?", kind: "text" }] : [],
+    confirmation_text: null, confirmation_url: null, progress: filled === null ? null : { filled, of: 9 }, created_at: "", finished_at: null,
+  };
+}
+
+/** The pill for made-up sends, through the words the real one uses. Domains
+ * are left out so it never fetches a logo. */
+function pillView(steps: PillStep[]): LivePillView | null {
+  const items = steps.map((step, index) => liveRunStep(pillSend(step, index)));
+  const over = steps.every((step) => step === "sent");
+  return pillOf({ run: over ? null : items, done: over ? { words: "", items } : null, domainOf: () => null, open: () => undefined })?.view ?? null;
+}
+
+const twelve = (running: number, stops: Record<number, PillStep> = {}): PillStep[] =>
+  pillNames.map((_, index) => stops[index] ?? (index < running ? "sent" : index === running ? 4 : "queued"));
+const pillStates: PillStep[][] = [
+  [4], ["asks"], ["code"], ["sent"],
+  ["sent", 4, "queued"], ["sent", "asks", 6], ["sent", "asks", "sent"], ["sent", "sent", "sent"],
+  twelve(5), twelve(5, { 1: "asks", 3: "asks" }), twelve(12, { 1: "asks", 3: "asks" }), twelve(5, { 5: "code" }),
+];
+
+/** A made-up run, send by send; the ones in `stops` stop on a question and
+ * the run goes on. Answer sends the first that waits. */
+function useDemoRun() {
+  const [steps, setSteps] = useState<PillStep[] | null>(null);
+  const timers = useRef<number[]>([]);
+  const clear = () => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  };
+  useEffect(() => clear, []);
+  const set = (index: number, step: PillStep) => setSteps((was) => was && was.map((old, at) => (at === index ? step : old)));
+  const over = steps?.every((step) => step === "sent") ?? false;
+  // Its last words stay as long as the real pill's, then it leaves.
+  useEffect(() => {
+    if (!over) return;
+    const leave = window.setTimeout(() => setSteps(null), 4000);
+    return () => window.clearTimeout(leave);
+  }, [over]);
+  const play = (count: number, stops: number[] = []) => {
+    clear();
+    let ms = 0;
+    const at = (wait: number, index: number, step: PillStep) => timers.current.push(window.setTimeout(() => set(index, step), ms += wait));
+    setSteps(Array.from({ length: count }, () => "queued"));
+    for (let index = 0; index < count; index++) {
+      at(300, index, "opening");
+      at(400, index, 3);
+      if (stops.includes(index)) { at(400, index, "asks"); continue; }
+      at(360, index, 6);
+      at(360, index, 9);
+      at(360, index, "sending");
+      at(500, index, "sent");
+    }
+  };
+  const answer = () => {
+    const index = steps?.indexOf("asks") ?? -1;
+    if (index < 0) return;
+    clear();
+    set(index, "sending");
+    timers.current.push(window.setTimeout(() => set(index, "sent"), 700));
+  };
+  return { view: steps && pillView(steps), play, answer };
+}
+
+/** As on the site, desktop only: at a phone's width the Jobs line does this. */
+function LivePills() {
+  const run = useDemoRun();
+  const desktop = useMediaQuery(SPLIT_QUERY);
+  if (!desktop) return null;
+  return <Section title="Live pill (desktop; press one with several to open its tray)">
+    {pillStates.map((steps, index) => <LivePill key={index} view={pillView(steps)}
+      onOpen={() => undefined} onAction={() => undefined} onOpenSend={() => undefined} />)}
+    <Inline gap="2" wrap>
+      <Button size="small" variant="secondary" onClick={() => run.play(1)}>Play one</Button>
+      <Button size="small" variant="secondary" onClick={() => run.play(3, [1])}>Play three, one stops</Button>
+      <Button size="small" variant="secondary" onClick={() => run.play(12, [1, 4])}>Play twelve, two stop</Button>
+    </Inline>
+    <div className={styles.pillStage}>
+      <LivePill view={run.view} onOpen={() => undefined} onAction={run.answer} onOpenSend={() => undefined} />
+    </div>
   </Section>;
 }
 

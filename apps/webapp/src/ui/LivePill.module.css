@@ -148,8 +148,14 @@
   flex: none;
   color: var(--ui-ink-3);
   font-variant-numeric: tabular-nums;
-  gap: var(--ui-space-1);
   transition: opacity 200ms ease-out;
+}
+
+/* "6 of 12" set as words: the font's own space, where a gap sat wider. */
+.count,
+.subCount,
+.trayCount {
+  white-space: pre;
 }
 
 .count[data-out] {
@@ -317,9 +323,9 @@
   white-space: nowrap;
 }
 
-.subCount {
+.subCount,
+.trayCount {
   display: inline-flex;
-  gap: var(--ui-space-1);
 }
 
 .subAsk {

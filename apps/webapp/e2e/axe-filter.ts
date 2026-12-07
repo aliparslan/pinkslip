@@ -13,13 +13,14 @@ export interface AxeViolation {
 /** Read from markup: axe's target is the shortest unique selector (often
  * `button[type="submit"]` or a label's class), which needn't name the variant. */
 const PRIMARY = /^<(?:button|a)\b[^>]*\sdata-variant=["']primary["']/;
-/** The apply button's capsule when it's pink: the same fill as the primary
- * button (ui/ApplyButton.tsx, `data-pink`). */
-const PINK_CAPSULE = /^<div\b[^>]*\sdata-pink=["']true["']/;
+/** The apply button's capsule when it's pink, and the live pill's Answer:
+ * the same fill as the primary button (ui/ApplyButton.tsx and
+ * ui/LivePill.tsx, `data-pink`). */
+const PINK_CAPSULE = /^<(?:div|button)\b[^>]*\sdata-pink=["']true["']/;
 
 /** On the pink fill: the button itself, or text whose background is it. */
 const onPink = (node: AxeViolation["nodes"][number]) =>
-  PRIMARY.test(node.html) || (node.any ?? []).some((check) => (check.relatedNodes ?? []).some((related) => PRIMARY.test(related.html) || PINK_CAPSULE.test(related.html)));
+  PRIMARY.test(node.html) || PINK_CAPSULE.test(node.html) || (node.any ?? []).some((check) => (check.relatedNodes ?? []).some((related) => PRIMARY.test(related.html) || PINK_CAPSULE.test(related.html)));
 
 /** White text on the pink primary button is the kit's own contrast (owner,
  * 2026-10-12). That one rule is ignored on those nodes. Every other rule

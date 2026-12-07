@@ -446,6 +446,15 @@ test("for an admin, several sends share the pill: a ring each, a tray, a stop th
   await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toBeFocused();
   await expect(page.locator("[data-several]")).toHaveCSS("outline-style", "solid");
   await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveCSS("outline-style", "none");
+  // A click anywhere else closes the tray; one on the tray's own rows doesn't.
+  await page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ }).click();
+  await tray.getByText("Orbit Works").hover();
+  await page.mouse.down();
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Hide/ })).toHaveAttribute("aria-expanded", "true");
+  await page.mouse.move(8, 8);
+  await page.mouse.up();
+  await page.mouse.click(8, 8);
+  await expect(page.getByRole("button", { name: /^Applying to Acme Corporation\. Show/ })).toHaveAttribute("aria-expanded", "false");
 
   // On the running job's own page it stays: it's the overview.
   await page.goto("/jobs/job-one");

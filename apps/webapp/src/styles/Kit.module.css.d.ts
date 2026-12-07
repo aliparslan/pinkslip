@@ -4,6 +4,7 @@ declare const styles: {
   readonly "control": string;
   readonly "lines": string;
   readonly "narrow": string;
+  readonly "pillStage": string;
   readonly "row": string;
 };
 
