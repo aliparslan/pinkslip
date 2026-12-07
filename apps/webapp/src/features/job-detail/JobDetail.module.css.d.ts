@@ -6,6 +6,7 @@ declare const styles: {
   readonly "bar": string;
   readonly "barStatus": string;
   readonly "body": string;
+  readonly "companyCaret": string;
   readonly "companyLink": string;
   readonly "description": string;
   readonly "fits": string;

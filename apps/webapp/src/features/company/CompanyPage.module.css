@@ -23,6 +23,10 @@
   flex: 1;
 }
 
+.tabs {
+  display: flex;
+}
+
 .buttons {
   display: flex;
   gap: var(--ui-space-2);
@@ -36,11 +40,24 @@
 /* Beside a job (Split.module.css): the header keeps the row's text edge, as
    Jobs' title does. */
 .root[data-pane] {
+  gap: 0;
   --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
 }
 
+/* The pane's toolbar line, 48 high like Jobs' and the job's. */
+.bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: var(--ui-desk-size-toolbar);
+  padding: 0 var(--ui-space-2);
+  background: var(--ui-bg);
+}
+
 .root[data-pane] > .header {
-  padding: var(--ui-space-5) var(--_edge) 0;
+  padding: var(--ui-space-1) var(--_edge) var(--ui-space-4);
 }
 
 .root[data-pane] > .list {

@@ -3,7 +3,7 @@ import { companySlug } from "@pinkslip/domain/public-jobs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CaretDown, CaretUp, CheckCircle,
+  ArrowClockwise, ArrowUUpLeft, ArrowSquareOut, CaretDown, CaretRight, CaretUp, CheckCircle,
   DotsThree, EnvelopeSimple, EyeSlash, Flag, Prohibit, Export, Sparkle, ThumbsDown, X,
 } from "@phosphor-icons/react";
 import type { Job } from "@pinkslip/core/api";
@@ -372,7 +372,11 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
           <Text role="subhead" weight="medium" tone="ink-2">
             {/* The company's own page, its other open jobs (owner, 2026-12-07). */}
             {companySlug(company)
-              ? <Link to="/companies/$slug" params={{ slug: companySlug(company) }} className={styles.companyLink}>{company}</Link>
+              ? <Link to="/companies/$slug" params={{ slug: companySlug(company) }} className={styles.companyLink}>
+                {company}
+                {/* The app's disclosure mark: the name opens a page. */}
+                <CaretRight size={11} weight="bold" className={styles.companyCaret} aria-hidden />
+              </Link>
               : company}
             {closed ? " · Closed" : ""}
           </Text>

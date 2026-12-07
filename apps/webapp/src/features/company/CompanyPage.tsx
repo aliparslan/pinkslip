@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { CalendarBlank, Plus, UsersThree } from "@phosphor-icons/react";
+import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CalendarBlank, CaretLeft, Plus, UsersThree } from "@phosphor-icons/react";
 import type { PublicCompany } from "@pinkslip/core/api";
 import { fitsYourSearch, plainText } from "@pinkslip/core/job-facts";
 import { usePreferences, useViewedJobs } from "@pinkslip/data";
-import { Button, ButtonLink, CompanyLogo, EmptyNote, Segmented, Text } from "../../ui";
+import { Button, ButtonLink, CompanyLogo, EmptyNote, IconButton, Segmented, Text } from "../../ui";
 import { JobList, type ListSection } from "../jobs/JobList";
 import type { JobRowJob } from "../jobs/JobRow";
 import { useJobActions } from "../jobs/useJobActions";
@@ -30,6 +31,7 @@ export function CompanyPage({ data, selectedId, onOrderChange }: { data: PublicC
   const viewed = useViewedJobs(access.personal);
   const name = plainText(data.company.name);
   const website = data.company.website ? `https://${hostOf(data.company.website)}` : null;
+  const leave = useLeaveCompany(data.company.slug);
 
   const { jobs, sections } = useMemo(() => {
     const fitting = profile ? data.jobs.filter((job) => fitsYourSearch(job, profile).length > 0) : [];
@@ -43,6 +45,8 @@ export function CompanyPage({ data, selectedId, onOrderChange }: { data: PublicC
   useEffect(() => onOrderChange?.(jobs.map((job) => job.id)), [jobs, onOrderChange]);
 
   return <section className={styles.root} aria-labelledby="company-title" data-pane={wide || undefined}>
+    {/* Phones get the shell's Back; beside a job the pane brings its own. */}
+    {wide && <div className={styles.bar}><IconButton icon={CaretLeft} label="Back" look="quiet" onClick={leave} /></div>}
     <header className={styles.header}>
       <div className={styles.identity}>
         <CompanyLogo name={name} domain={data.company.website} size="page" />
@@ -55,11 +59,12 @@ export function CompanyPage({ data, selectedId, onOrderChange }: { data: PublicC
         <Button size="small" icon={Plus} disabled>Follow · Soon</Button>
         {website && <ButtonLink size="small" render={(props) => <a href={website} target="_blank" rel="noopener noreferrer" {...props} />}>Careers site</ButtonLink>}
       </div>
-      <Segmented label={`${name} pages`} value={tab} onChange={setTab} options={[
+      {/* The switch keeps to its options' width, as Matter's does. */}
+      <div className={styles.tabs}><Segmented label={`${name} pages`} value={tab} onChange={setTab} options={[
         { value: "jobs", label: jobs.length ? `Jobs ${jobs.length}` : "Jobs" },
         { value: "people", label: "People · Soon" },
         { value: "events", label: "Events" },
-      ]} />
+      ]} /></div>
     </header>
 
     <div className={styles.list}>
@@ -74,6 +79,22 @@ export function CompanyPage({ data, selectedId, onOrderChange }: { data: PublicC
     </div>
     {dialog}
   </section>;
+}
+
+/** Back out of the company: to wherever the person was before they opened
+ * it, past any jobs they opened beside it, or to Jobs when they arrived here
+ * straight from a link. */
+function useLeaveCompany(slug: string) {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const entry = useRef<number | null>(null);
+  useEffect(() => { entry.current = router.history.location.state.__TSR_index; }, [router, slug]);
+  return () => {
+    const start = entry.current ?? 0;
+    const now = router.history.location.state.__TSR_index;
+    if (start > 0) router.history.go(-(now - start + 1));
+    else void navigate({ to: "/jobs" });
+  };
 }
 
 /** The pane beside a company's list before a job is picked; blank when there

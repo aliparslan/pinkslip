@@ -250,8 +250,16 @@
 
 /* The company's name opens its page: it reads as the name until pointed at. */
 .companyLink {
+  display: inline-flex;
+  align-items: center;
   color: inherit;
+  gap: var(--ui-space-1);
   text-decoration: none;
+}
+
+.companyCaret {
+  flex: none;
+  color: var(--ui-ink-3);
 }
 
 .companyLink:hover {
