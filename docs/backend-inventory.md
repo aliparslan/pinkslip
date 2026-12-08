@@ -173,6 +173,12 @@ Apply:
 - [ ] **Refine assisted apply** (owner, 2026-10-24: "we also eventually
   need to go back and really refine assisted apply"), after auto-apply's
   first slices.
+- [ ] **Oracle HCM** (8 companies, about 1,000 open jobs on Dec 8):
+  backlogged by the owner on 2026-12-08.
+- [ ] **Ashby stays assisted** (2026-12-08): a CAPTCHA blocks the server
+  send, and Pinkslip never solves one for the person. Phone fill with the
+  person there is the route; a hands-free send would need the employer's
+  own Ashby API key.
 
 Ideas (owner, 2026-10-24):
 
