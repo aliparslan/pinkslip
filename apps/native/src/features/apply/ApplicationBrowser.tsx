@@ -550,7 +550,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   stripRow: { flexDirection: "row", gap: theme.ui.space["2"] },
   flex: { flex: 1, minWidth: 0 },
   answerCard: {
-    gap: 2, paddingVertical: 10, paddingHorizontal: theme.ui.space["3"], borderRadius: theme.ui.radius.md, borderCurve: "continuous",
+    gap: 2, paddingVertical: 10, paddingHorizontal: theme.ui.space["3"], borderRadius: theme.ui.radius.card, borderCurve: "continuous",
     backgroundColor: theme.ui.color.bg, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.ui.color.separator,
   },
   forMe: { width: 108, alignItems: "center", justifyContent: "center", paddingHorizontal: theme.ui.space["1"] },
