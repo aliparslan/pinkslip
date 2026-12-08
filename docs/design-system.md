@@ -293,11 +293,10 @@ on one line share a size.
 - **Staying with Phosphor** (owner, 2026-10-14): Lucide was ruled out as
   overused. When Phosphor's glyph doesn't hold up at our sizes, we draw our
   own on its grid rather than switch packs.
-- **A selected tab is its resting icon, filled in** (owner, 2026-11-08), in
-  `ink` on the gray oval, with no pink. One drawing, two states: the outer
-  edge never changes, and what was a line inside becomes a gap
-  (`ui/tab-icons.ts`; a test holds each to Phosphor's edge). Search has no
-  inside to fill, so it stays the same line in ink. Only the count is pink.
+- **A selected tab is Phosphor's own filled icon** (owner, 2026-12-08), in
+  `ink` on the gray oval, with no pink. It replaces fills drawn by hand to
+  keep the resting outline (owner, 2026-11-08), which the owner called a bad
+  idea. Only the count is pink.
   The tabs are Today (the plain calendar), Jobs, Tracker (one bookmark, on the
   website too; owner, 2026-11-09), Search and You (the user circle), 56
   apart; the 64 × 46 oval is wider than that (owner, 2026-10-15).

@@ -11,7 +11,6 @@ import type { ComponentType } from "react";
 import Svg, { Circle, Path, Rect, type SvgProps } from "react-native-svg";
 import { View } from "react-native";
 import { StyleSheet, UnistylesRuntime, useUnistyles } from "react-native-unistyles";
-import { TAB_ICON_FILLS, type TabIconName } from "./tab-icons";
 import { themes } from "../theme/themes";
 import type { TextTone } from "./Text";
 
@@ -27,7 +26,10 @@ const components: Record<PhosphorName, PhosphorIcon> = {
   Path: PathIcon,
 };
 
-export type { IconName, TabIconName };
+/** The five tabs, by their icon in the table. */
+export type TabIconName = "today" | "jobs" | "tracker" | "search" | "you";
+
+export type { IconName };
 
 /** The line is proportional to the icon (owner, 2026-10-15, replacing one
  * 1.75pt line at any size): 1.75pt at 24, so 1.46 at 20 and 0.88 at 12. A
@@ -93,8 +95,9 @@ export function Icon({ name, size = 20, tone = "ink", color: tint, weight = "lin
   return <Glyph size={size} weight={base} color={color} {...outline((line - size * perPoint) * (256 / size))} />;
 }
 
-/** A tab's icon: the same drawing at rest and selected, filled in when
- * selected (tab-icons.ts). Drawn once per appearance, with the sheet showing
+/** A tab's icon: Phosphor's line at rest and Phosphor's own filled drawing
+ * when selected (owner, 2026-12-08, replacing fills drawn by hand to match
+ * the resting outline). Drawn once per appearance, with the sheet showing
  * the current one: they change with the page, where a color handed to the
  * icon waits for a redraw (owner, Nov 9: pale icons on the bar). */
 export function TabIcon({ name, size = 24, selected }: { name: TabIconName; size?: number; selected: boolean }) {
@@ -108,13 +111,7 @@ export function TabIcon({ name, size = 24, selected }: { name: TabIconName; size
 }
 
 function TabGlyph({ name, size, selected, ink, rest }: { name: TabIconName; size: number; selected: boolean; ink: string; rest: string }) {
-  const fill = selected ? TAB_ICON_FILLS[name] : undefined;
-  if (!fill) return <Icon name={name} size={size} color={selected ? ink : rest} />;
-  // The same outline the resting icon adds to Phosphor's regular line.
-  const edge = { strokeWidth: LINE * 256 - 16, strokeLinejoin: "round" as const };
-  return <Svg width={size} height={size} viewBox="0 0 256 256">
-    <Path d={fill.solid} fillRule="evenodd" fill={ink} stroke={ink} {...edge} />
-  </Svg>;
+  return <Icon name={name} size={size} weight={selected ? "fill" : "line"} color={selected ? ink : rest} />;
 }
 
 /** "Pinkslip does it for you" (B2, owner 2026-10-14; Paper System, Parts):
