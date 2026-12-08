@@ -203,9 +203,6 @@
   color: var(--ui-ink-3);
 }
 
-/* Under the statement at every width, so the page's pink button and the
-   window's Apply are a page apart, not one above the other (owner,
-   2026-12-08). */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -391,6 +388,30 @@
 @media (hover: hover) and (pointer: fine) {
   .footLink:hover {
     color: var(--ui-ink);
+  }
+}
+
+/* Beside the statement, their words on its last line and their right edge
+   on the column's, under Sign in (owner, 2026-12-08: beside "feels better"
+   than under; the hero is a presentation, and how it sits comes first). */
+@media (min-width: 900px) {
+  .heroCopy {
+    max-width: none;
+    align-items: last baseline;
+    column-gap: var(--ui-space-8);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .title,
+  .lede {
+    max-width: 46rem;
+    grid-column: 1;
+  }
+
+  .actions {
+    margin: 0;
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 
