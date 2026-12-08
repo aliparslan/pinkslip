@@ -10,33 +10,6 @@ export const breakpoints = {
   wide: 900,
 } as const;
 
-export const chrome = {
-  dark: {
-    tint: "#ff8cc5",
-    page: "#0e0e10",
-    ink: "#f3f3f5",
-    border: "#2b2b2e",
-  },
-  light: {
-    tint: "#c82e88",
-    page: "#fbfaf9",
-    ink: "#111114",
-    border: "#e1dfdd",
-  },
-  contrast: {
-    tint: "#ff8cc5",
-    page: "#0e0e10",
-    ink: "#f3f3f5",
-    border: "#424245",
-  },
-  lightContrast: {
-    tint: "#c82e88",
-    page: "#fbfaf9",
-    ink: "#111114",
-    border: "#c5c4c2",
-  },
-} satisfies Record<ThemeName, Record<"tint" | "page" | "ink" | "border", string>>;
-
 /** The kit's values: colours and shadows per mode, the rest shared. */
 export const ui = {
   color: {

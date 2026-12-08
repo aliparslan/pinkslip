@@ -8,10 +8,6 @@ import { join } from "node:path";
 import { oklchToNative } from "../src/oklch";
 import {
   breakpoints,
-  chromeContrast,
-  chromeContrastLight,
-  chromeDark,
-  chromeLight,
   colorScheme,
   deskDark,
   deskLight,
@@ -49,7 +45,6 @@ function cascade(dark: TokenMap, light: TokenMap, contrast: TokenMap, contrastLi
 }
 
 const uiModes = cascade(uiDark, uiLight, uiContrast, uiContrastLight);
-const chromeModes = cascade(chromeDark, chromeLight, chromeContrast, chromeContrastLight);
 const modeNames = Object.keys(uiModes) as (keyof typeof uiModes)[];
 
 const UI_PREFIX = "--ui-";
@@ -166,20 +161,9 @@ function renderUi(): string {
   ].join("\n");
 }
 
-/** The system's bars around the app (`chrome*` in tokens.ts). */
-function renderChrome(): string {
-  const names = Object.keys(chromeDark);
-  return [
-    `export const chrome = {`,
-    ...modeNames.map((mode) => `${indent(1)}${tsKey(mode)}: ${tsValue(uiValues(chromeModes[mode], names, "", oklchToNative), 1)},`),
-    `} satisfies Record<ThemeName, Record<${union(names)}, string>>;`,
-  ].join("\n");
-}
-
 function renderNative(): string {
   const sections = [
     `export const breakpoints = ${tsValue(breakpoints)} as const;`,
-    renderChrome(),
     renderUi(),
   ];
   return `/**

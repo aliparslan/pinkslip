@@ -22,11 +22,12 @@ export default function RootLayout() {
     // Navigation reads light or dark from its own theme and forces the header
     // (and its search bar) into that style, so it has to follow ours.
     const base = light ? DefaultTheme : DarkTheme;
+    const color = theme.ui.color;
     const navigationTheme = {
       ...base,
-      colors: { ...base.colors, primary: theme.chrome.tint, background: theme.chrome.page, card: theme.chrome.page, text: theme.chrome.ink, border: theme.chrome.border },
+      colors: { ...base.colors, primary: color.accent, background: color.bg, card: color.bg, text: color.ink, border: color.separator },
     };
-    return <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.chrome.page }}>
+    return <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.bg }}>
     <ThemeProvider value={navigationTheme}><AppProviders>
       <Stack screenOptions={stackOptions(theme)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

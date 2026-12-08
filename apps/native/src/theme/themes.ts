@@ -1,13 +1,11 @@
-import { chrome, ui } from "@pinkslip/tokens/native";
+import { ui } from "@pinkslip/tokens/native";
 
 /** One theme per token mode. Everything except colors and shadows is shared,
  * so components read sizes from the theme too and stay in one vocabulary.
- * `ui` is the kit's; `chrome` is the navigation bar's, read by the root
- * layout alone. */
-function theme(mode: keyof typeof chrome) {
+ * `ui` is the kit's. */
+function theme(mode: keyof typeof ui.color) {
   return {
     mode,
-    chrome: chrome[mode],
     ui: {
       color: ui.color[mode],
       shadow: ui.shadow[mode],

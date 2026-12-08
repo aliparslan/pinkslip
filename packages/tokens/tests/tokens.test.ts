@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { checkOutputs } from "../scripts/generate";
 import { oklchToNative, parseOklch } from "../src/oklch";
-import { chrome, ui } from "../src/native";
+import { ui } from "../src/native";
 import type { SpaceToken, ThemeName, UiColorToken, UiTypeRole } from "../src/types";
 
 describe("generated token files", () => {
@@ -32,7 +32,7 @@ describe("oklch conversion", () => {
 
 describe("native values", () => {
   test("every mode defines every color and shadow", () => {
-    for (const group of [ui.color, ui.shadow, chrome]) {
+    for (const group of [ui.color, ui.shadow]) {
       const dark = Object.keys(group.dark).sort();
       for (const mode of Object.keys(group) as ThemeName[]) {
         expect(Object.keys(group[mode]).sort()).toEqual(dark);

@@ -40,7 +40,6 @@ describe("native bundle boundaries", () => {
     expect(native.ui.color.dark.bg).toMatch(/^#[0-9a-f]{6}$/);
     expect(native.ui.color.dark.scrim).toMatch(/^rgba\(/);
     expect(JSON.stringify(native.ui.color)).not.toContain("oklch");
-    expect(JSON.stringify(native.chrome)).not.toContain("oklch");
     expect(JSON.stringify(native.ui.space)).not.toContain("px");
   });
 });

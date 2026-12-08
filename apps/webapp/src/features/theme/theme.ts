@@ -1,4 +1,4 @@
-import { chrome } from "@pinkslip/tokens/native";
+import { ui } from "@pinkslip/tokens/native";
 import { useEffect, useSyncExternalStore } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -8,7 +8,7 @@ const listeners = new Set<() => void>();
 
 /** The browser chrome (status bar, toolbar tint) per mode: the page colour.
  * The root route renders one `theme-color` tag per colour scheme. */
-export const chromeColor = { dark: chrome.dark.page, light: chrome.light.page } as const;
+export const chromeColor = { dark: ui.color.dark.bg, light: ui.color.light.bg } as const;
 
 function read(): ThemePreference {
   try {

@@ -207,35 +207,6 @@ export const uiContrastLight = {
 } as const;
 
 /**
- * What the system draws around the app: the navigation bar on iOS and the
- * browser's own bar on the web. Four values still come from the palette
- * `ui*` replaced, where the two differ: the bar's tint in dark, and the page
- * and the bar's border in light. They wait on the owner (asked 2026-12-08);
- * once picked, the bars read `ui*` and this goes. Modes cascade as `ui*`.
- */
-export const chromeDark = {
-  tint: "oklch(0.78 0.153 350)",
-  page: uiDark["--ui-bg"],
-  ink: uiDark["--ui-ink"],
-  border: uiDark["--ui-separator"],
-} as const;
-
-export const chromeLight = {
-  tint: uiLight["--ui-accent"],
-  page: "oklch(0.985 0.002 80)",
-  ink: uiLight["--ui-ink"],
-  border: "oklch(0.905 0.003 80)",
-} as const;
-
-export const chromeContrast = {
-  border: uiContrast["--ui-separator"],
-} as const;
-
-export const chromeContrastLight = {
-  border: "oklch(0.82 0.003 80)",
-} as const;
-
-/**
  * Type follows Apple's text styles, so it can scale with the iPhone's text
  * size. `display` is Untitled Sans Medium, `text` is Untitled Sans Regular
  * and `system` is the iOS font (tab labels). Sizes and line heights are
