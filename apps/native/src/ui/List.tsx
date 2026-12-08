@@ -3,6 +3,7 @@ import { Children, createContext, Fragment, useContext, type ReactNode } from "r
 import { Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon } from "./Icon";
+import { CARET_LINE, OPEN_ROW, useKitTrial } from "./kit-trial";
 import { RollingCount } from "./RollingCount";
 import { Text } from "./Text";
 
@@ -13,6 +14,10 @@ const LEADING = 28;
  * 50 tall, with quieter values (`ink-3`), chevrons (`ink-4`) and details
  * (Footnote), as iOS draws Settings. */
 const SettingsCard = createContext(false);
+
+/** Rows that sit on the page with no card round them (being judged,
+ * ui/kit-trial.ts): they start on the page's margin and take more room. */
+const OpenRows = createContext(false);
 
 export interface ListGroupProps {
   /** The section's name above the card. */
@@ -35,20 +40,25 @@ export interface ListGroupProps {
  * screen edges, with hairlines between rows. */
 export function ListGroup({ header, count, needsYou, footer, inset = "gutter", surface = "elevated", children }: ListGroupProps) {
   const rows = Children.toArray(children);
-  return <View style={styles.group}>
-    {header ? <View style={[styles.header, surface === "fill" && styles.headerOnEdge, styles.headerRow]}>
+  // Cards and the lines in them are being judged (ui/kit-trial.ts).
+  const look = useKitTrial("pageRows");
+  const open = look === "open";
+  return <View style={[styles.group, open && styles.openGroup]}>
+    {header ? <View style={[styles.header, (surface === "fill" || open) && styles.headerOnEdge, open && styles.openHeader, styles.headerRow]}>
       <Text role="section" tone={needsYou ? "accent" : "ink"} flex>{header}</Text>
       {count !== undefined ? <Text role="section" tone={needsYou ? "accent" : "ink"}>{String(count)}</Text> : null}
     </View> : null}
-    <View style={[styles.card, surface === "fill" && styles.fill]}>
+    <View style={[styles.card, surface === "fill" && styles.fill, open && styles.openCard]}>
       <SettingsCard.Provider value={surface === "fill"}>
-        {rows.map((row, index) => <Fragment key={index}>
-          {index > 0 ? <View style={[styles.separator, inset === "leading" ? styles.leadingInset : styles.gutter, surface === "fill" && styles.gutterEnd]} /> : null}
-          {row}
-        </Fragment>)}
+        <OpenRows.Provider value={open}>
+          {rows.map((row, index) => <Fragment key={index}>
+            {index > 0 && look === "today" ? <View style={[styles.separator, inset === "leading" ? styles.leadingInset : styles.gutter, surface === "fill" && styles.gutterEnd]} /> : null}
+            {row}
+          </Fragment>)}
+        </OpenRows.Provider>
       </SettingsCard.Provider>
     </View>
-    {footer ? <View style={styles.footer}><Text role="footnote" tone="ink-3">{footer}</Text></View> : null}
+    {footer ? <View style={open ? null : styles.footer}><Text role="footnote" tone="ink-3">{footer}</Text></View> : null}
   </View>;
 }
 
@@ -83,7 +93,9 @@ export interface ListItemProps {
 export function ListItem({ title, titleMark, detail, inline, value, leading, accessory = "none", selected = false, onPress, onToggle, trailing, destructive, headline }: ListItemProps) {
   const { theme } = useUnistyles();
   const settings = useContext(SettingsCard);
-  const row = [styles.row, leading || settings ? styles.tall : null];
+  const open = useContext(OpenRows);
+  const caret = useCaretLine();
+  const row = [styles.row, leading || settings ? styles.tall : null, open && styles.openRow];
   if (accessory === "switch") {
     return <View style={row}>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -110,20 +122,35 @@ export function ListItem({ title, titleMark, detail, inline, value, leading, acc
     {/* A value without a chevron keeps the chevron's room, so values line up
         down a card (owner, 2026-10-15). */}
     {value && !trailing && accessory === "none" ? <View style={styles.chevronRoom} /> : null}
-    {accessory === "chevron" ? <Icon name="disclosure" size={12} tone="ink-4" /> : null}
-    {accessory === "pick" ? <Icon name="pick" size={12} tone="ink-4" /> : null}
+    {accessory === "chevron" ? <Icon name="disclosure" size={12} tone="ink-4" stroke={caret} /> : null}
+    {accessory === "pick" ? <Icon name="pick" size={12} tone="ink-4" stroke={caret} /> : null}
     {accessory === "check" && selected ? <Icon name="done" size={17} tone="accent" /> : null}
     {accessory === "radio" ? <Radio selected={selected} /> : null}
   </>;
   if (!onPress) return <View style={row}>{content}</View>;
   return <Pressable accessibilityRole={accessory === "radio" ? "radio" : "button"} accessibilityState={{ selected }} onPress={onPress}
-    style={({ pressed }) => [...row, pressed && styles.pressed]}>{content}</Pressable>;
+    style={({ pressed }) => [...row, pressed && (open ? styles.openPressed : styles.pressed)]}>{content}</Pressable>;
 }
 
-/** 24pt: an empty ring, or an ink disc with a check. */
-export function Radio({ selected }: { selected: boolean }) {
-  const { theme } = useUnistyles();
-  return <View style={[styles.radio, selected ? styles.radioOn : styles.radioOff]}>
+/** A caret's line while it's being judged (ui/kit-trial.ts); the icon's own today. */
+export function useCaretLine(): number | undefined {
+  const caret = useKitTrial("caret");
+  return caret === "today" ? undefined : CARET_LINE[caret];
+}
+
+/** 24pt: an empty ring, or a pink disc with a check. How pick one differs
+ * from pick several (`multiple`) is being judged (ui/kit-trial.ts): today
+ * they're the same mark. */
+export function Radio({ selected, multiple = false }: { selected: boolean; multiple?: boolean }) {
+  const tick = useKitTrial("tick");
+  const box = multiple && (tick === "square" || tick === "both");
+  const dot = !multiple && (tick === "dot" || tick === "both");
+  if (dot) {
+    return <View style={[styles.radio, selected ? styles.radioRing : styles.radioOff]}>
+      {selected ? <View style={styles.radioDot} /> : null}
+    </View>;
+  }
+  return <View style={[styles.radio, box && styles.box, selected ? styles.radioOn : styles.radioOff]}>
     {selected ? <Icon name="done" size={12} tone="accent-ink" lit /> : null}
   </View>;
 }
@@ -206,6 +233,14 @@ const styles = StyleSheet.create((theme) => ({
   // Settings rows, and any row that leads with a tile, are 50 (B4).
   tall: { minHeight: 50 },
   pressed: { backgroundColor: theme.ui.color.fill },
+  // No card: clear, and the rows start on the page's margin.
+  openCard: { backgroundColor: "transparent", borderRadius: 0, overflow: "visible" },
+  // Room is all that groups them now, so groups stand 16 further apart.
+  openGroup: { paddingVertical: theme.ui.space["2"] },
+  // A row's own height already clears its label, so the label sits on its rows.
+  openHeader: { marginBottom: -theme.ui.space["2"] },
+  openRow: { minHeight: OPEN_ROW, paddingHorizontal: 0 },
+  openPressed: { opacity: 0.6 },
   leading: { width: LEADING, alignItems: "center" },
   chevronRoom: { width: 12 },
   text: { flex: 1, minWidth: 0 },
@@ -215,6 +250,9 @@ const styles = StyleSheet.create((theme) => ({
   // A check or switch changes a setting, so "on" is pink (docs/design-system.md).
   radioOn: { backgroundColor: theme.ui.color["accent-fill"] },
   radioOff: { borderWidth: 1.75, borderColor: theme.ui.color["ink-4"] },
+  radioRing: { borderWidth: 2.25, borderColor: theme.ui.color["accent-fill"] },
+  radioDot: { width: 11, height: 11, borderRadius: 5.5, backgroundColor: theme.ui.color["accent-fill"] },
+  box: { borderRadius: 7, borderCurve: "continuous" },
   section: {
     flexDirection: "row",
     alignItems: "center",

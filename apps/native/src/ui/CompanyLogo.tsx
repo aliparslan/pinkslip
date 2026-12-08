@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { storage } from "../platform/storage";
+import { useKitTrial } from "./kit-trial";
 import { Text } from "./Text";
 
 export interface CompanyLogoProps {
@@ -85,6 +86,8 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
   const [failed, setFailed] = useState<string | null>(null);
   const fills = useFills(uri);
   const edge = <View style={styles.outline} pointerEvents="none" />;
+  const letter = useKitTrial("letterTile");
+  const dark = !useUnistyles().rt.themeName?.startsWith("light");
   if (uri && failed !== uri && fills) {
     // Nothing white under a full square: drawn on white, its clipped edge
     // showed a white rim (owner, 2026-11-08: Chainguard, Stripe, Twilio,
@@ -100,9 +103,20 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
       {edge}
     </View>;
   }
-  return <View style={[styles.tile, color ? { backgroundColor: color } : styles.white]} accessibilityElementsHidden>
-    <Text role={size === "page" ? "title2" : size === "row" ? "body" : "footnote"} weight="medium" tone={color ? "bg" : "ink-3"}>{name.trim().charAt(0).toUpperCase()}</Text>
-    {edge}
+  // The letter tile is being judged (ui/kit-trial.ts): a white tile with a
+  // gray letter today, and a coloured tile's letter follows the theme.
+  const role = size === "page" ? "title2" : size === "row" ? "body" : "footnote";
+  const initial = name.trim().charAt(0).toUpperCase();
+  if (letter === "today") {
+    return <View style={[styles.tile, color ? { backgroundColor: color } : styles.white]} accessibilityElementsHidden>
+      <Text role={role} weight="medium" tone={color ? "bg" : "ink-3"}>{initial}</Text>
+      {edge}
+    </View>;
+  }
+  return <View style={[styles.tile, color ? { backgroundColor: color } : letter === "gray" ? styles.gray : styles.white]} accessibilityElementsHidden>
+    {/* The tile is white in both themes, so its dark letter is `ink` in light and `bg` in dark. */}
+    <Text role={role} weight="medium" tone={color ? "accent-ink" : letter === "gray" || !dark ? "ink" : "bg"}>{initial}</Text>
+    {letter === "gray" && !color ? null : edge}
   </View>;
 }
 
@@ -122,6 +136,7 @@ const styles = StyleSheet.create((theme) => ({
     },
   },
   white: { backgroundColor: theme.ui.color["logo-tile"] },
+  gray: { backgroundColor: theme.ui.color.fill },
   image: { width: "80%", height: "80%" },
   filled: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   outline: {

@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { useKitTrial } from "./kit-trial";
 import { Pressable, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { CompanyLogo, type CompanyLogoProps } from "./CompanyLogo";
@@ -75,7 +76,9 @@ export function JobRow({ title, company, facts, age, ageStrong, stage, unread: n
   // Never flattened: a link's native preview trigger needs exactly one child view.
   const swiping = useContext(SwipingContext);
   const inCard = useContext(SwipeCardContext);
-  const last = useContext(LastInSection);
+  // The line under a row is being judged (ui/kit-trial.ts).
+  const unlined = useKitTrial("feedRows") === "none";
+  const last = useContext(LastInSection) || unlined;
   // The highlight waits 150ms, as iOS lists do, and a row being swiped
   // neither highlights nor opens.
   return <Pressable collapsable={false} unstable_pressDelay={150} accessibilityRole="button" accessibilityLabel={label}
