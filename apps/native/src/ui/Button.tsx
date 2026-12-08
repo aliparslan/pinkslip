@@ -3,6 +3,7 @@ import { ActivityIndicator } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { PressableScale } from "./PressableScale";
 import { Icon, type IconName } from "./Icon";
+import { SECONDARY_FILL, useKitTrial } from "./kit-trial";
 import { Text, type TextTone } from "./Text";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "plain" | "text";
@@ -37,7 +38,9 @@ const tones: Record<ButtonVariant, TextTone> = { primary: "accent-ink", secondar
  */
 export function Button({ variant = "secondary", size = "large", icon, iconAfter, pending, disabled, fullWidth, accessibilityLabel, onPress, children }: ButtonProps) {
   const { theme } = useUnistyles();
-  styles.useVariants({ variant, size });
+  // The gray fill is being judged (ui/kit-trial.ts): the `fill` token today.
+  const gray = useKitTrial("secondaryFill");
+  styles.useVariants({ variant, size, gray: variant === "secondary" && !disabled ? gray : "today" });
   const tone: TextTone = disabled ? "ink-3" : tones[variant];
   const color = theme.ui.color[tone];
   const inactive = disabled || pending;
@@ -51,7 +54,7 @@ export function Button({ variant = "secondary", size = "large", icon, iconAfter,
   </PressableScale>;
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
   // No flexGrow: in a column it stretched the capsule down the whole screen.
   // A full-width button fills across through `full`, which stretches the press
   // area, and the capsule inside follows it.
@@ -72,6 +75,13 @@ const styles = StyleSheet.create((theme) => ({
       size: {
         large: { minHeight: theme.ui.size.button, paddingHorizontal: theme.ui.space["6"] },
         small: { minHeight: 36, paddingHorizontal: theme.ui.space["4"] },
+      },
+      // A variant, not a style laid over: one laid over the capsule lost to
+      // the variant's own colour.
+      gray: {
+        today: {},
+        "9": { backgroundColor: SECONDARY_FILL["9"][rt.themeName?.startsWith("light") ? "light" : "dark"] },
+        "12": { backgroundColor: SECONDARY_FILL["12"][rt.themeName?.startsWith("light") ? "light" : "dark"] },
       },
     },
   },

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { storage } from "../platform/storage";
+import { LOGO_EDGE, useKitTrial } from "./kit-trial";
 import { Text } from "./Text";
 
 export interface CompanyLogoProps {
@@ -82,22 +83,35 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
   styles.useVariants({ size });
   const [failed, setFailed] = useState<string | null>(null);
   const fills = useFills(uri);
+  // The edge is being judged (ui/kit-trial.ts). Its candidates draw one line
+  // over every tile, whatever is in it, where today's rule differs by tile.
+  const edge = useKitTrial("logoEdge");
+  const { rt } = useUnistyles();
+  const dark = !rt.themeName?.startsWith("light");
+  const lines = edge === "today" ? null : <>
+    <View style={[styles.outline, { borderColor: LOGO_EDGE[edge][dark ? "dark" : "light"] }]} pointerEvents="none" />
+    {dark && LOGO_EDGE[edge].darkInner
+      ? <View style={[styles.outline, styles.inner, { borderColor: LOGO_EDGE[edge].darkInner }]} pointerEvents="none" /> : null}
+  </>;
   if (uri && failed !== uri && fills) {
     // Nothing white under a full square: drawn on white, its clipped edge
     // showed a white rim (owner, 2026-11-08: Chainguard, Stripe, Twilio,
     // Crusoe). The outline sits over the image instead of around it.
     return <View style={styles.tile} accessibilityElementsHidden>
       <Image key={uri} source={{ uri }} style={styles.filled} resizeMode="cover" onError={() => setFailed(uri)} />
-      <View style={styles.outline} pointerEvents="none" />
+      {lines ?? <View style={styles.outline} pointerEvents="none" />}
     </View>;
   }
+  const white = lines ? styles.bare : styles.white;
   if (uri && failed !== uri) {
-    return <View style={[styles.tile, styles.white]} accessibilityElementsHidden>
+    return <View style={[styles.tile, white]} accessibilityElementsHidden>
       <Image key={uri} source={{ uri }} style={styles.image} resizeMode="contain" onError={() => setFailed(uri)} />
+      {lines}
     </View>;
   }
-  return <View style={[styles.tile, color ? { backgroundColor: color } : styles.white]} accessibilityElementsHidden>
+  return <View style={[styles.tile, color ? { backgroundColor: color } : white]} accessibilityElementsHidden>
     <Text role={size === "page" ? "title2" : size === "row" ? "body" : "footnote"} weight="medium" tone={color ? "bg" : "ink-3"}>{name.trim().charAt(0).toUpperCase()}</Text>
+    {lines}
   </View>;
 }
 
@@ -117,6 +131,8 @@ const styles = StyleSheet.create((theme) => ({
     },
   },
   white: { backgroundColor: theme.ui.color["logo-tile"], borderWidth: StyleSheet.hairlineWidth, borderColor: theme.ui.color["image-outline"] },
+  bare: { backgroundColor: theme.ui.color["logo-tile"] },
+  inner: { top: StyleSheet.hairlineWidth, left: StyleSheet.hairlineWidth, right: StyleSheet.hairlineWidth, bottom: StyleSheet.hairlineWidth },
   image: { width: "80%", height: "80%" },
   filled: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   outline: {

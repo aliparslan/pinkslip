@@ -16,7 +16,7 @@ export function Explainer({ lede, paragraphs }: { lede: string; paragraphs: read
   return <View style={styles.explainer}>
     <Text role="longText">{lede}</Text>
     {paragraphs.map((paragraph) => <Text key={paragraph.text} role="longText" tone="ink-2">
-      {paragraph.lead ? <Text role="longText" weight="medium">{`${paragraph.lead} `}</Text> : null}
+      {paragraph.lead ? <Text weight="medium">{`${paragraph.lead} `}</Text> : null}
       {paragraph.text}
     </Text>)}
   </View>;
