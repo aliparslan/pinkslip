@@ -26,7 +26,7 @@ const TYPES = ["feat", "fix", "docs", "refactor", "chore", "test"];
 const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\(([a-z0-9-]+)(?:,[a-z0-9-]+)*\\))?: (\\S.*)$`);
 /** Names that keep their capital at the start of a subject. A screen label
  * ("Open application opens…") is not one: reword the subject instead. */
-const NAMES = /^(?:Apple|Ashby|Claude|Cloudflare|Google|Greenhouse|Jev|Lever|Pinkslip|Safari|TestFlight|Workday|Xcode|YC)\b/;
+const NAMES = /^(?:Apple|Ashby|Claude|Cloudflare|Google|Greenhouse|Jev|Lever|Oracle|Pinkslip|Safari|TestFlight|Workday|Xcode|YC)\b/;
 const AI_TRAILER = /^co-authored-by:.*(claude|anthropic|openai|codex|copilot|cursor|gemini)/im;
 const AI_IDENTITY = /claude|anthropic|openai|codex|copilot|cursor|gemini/i;
 
