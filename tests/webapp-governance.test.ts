@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join, resolve } from "node:path";
-import { checkWebappDependencies, checkWebappSource } from "../scripts/check-webapp-governance";
+import { checkWebappDependencies, checkWebappSource, checkWebappStylesheet } from "../scripts/check-webapp-governance";
 
 const sourceRoot = resolve(import.meta.dir, "../apps/webapp/src");
 const kitFile = join(sourceRoot, "ui/Button.tsx");
@@ -45,5 +45,30 @@ describe("webapp governance", () => {
     expect(checkWebappDependencies("package.json", JSON.stringify({ devDependencies: { "@tailwindcss/vite": "1" } }))).toHaveLength(1);
     expect(checkWebappDependencies("package.json", JSON.stringify({ dependencies: { react: "1" } }))).toEqual([]);
     expect(checkWebappSource(routeFile, `import "@tailwindcss/vite";`)).toHaveLength(1);
+  });
+
+  test("a stylesheet that moves something answers Reduce Motion", () => {
+    const sheet = join(sourceRoot, "ui/Part.module.css");
+    const guard = "@media (prefers-reduced-motion: reduce) { .root { transition-property: opacity; } }";
+    // A fade moves nothing.
+    expect(checkWebappStylesheet(sheet, ".root { transition: opacity 150ms linear, color 150ms; }")).toEqual([]);
+    expect(checkWebappStylesheet(sheet, "@keyframes in { from { opacity: 0; } } .root { animation: in 200ms; }")).toEqual([]);
+    // A slide, a resize, a press and a transition of everything do.
+    for (const moving of [
+      ".root { transition: opacity 150ms, transform 150ms; }",
+      ".root { transition: width var(--ui-desk-motion-base); }",
+      ".root { transition: scale 150ms; }",
+      ".root { transition: 150ms; }",
+      ".root { transition: var(--ui-desk-motion-hover) linear; }",
+      ".root { transition-property: opacity, translate; }",
+      "@keyframes in { from { transform: translateY(8px); } } .root { animation: in 200ms; }",
+    ]) {
+      expect(checkWebappStylesheet(sheet, moving)).toHaveLength(1);
+      expect(checkWebappStylesheet(sheet, `${moving} ${guard}`)).toEqual([]);
+    }
+    // Movement that stays says why.
+    expect(checkWebappStylesheet(sheet, "/* reduced-motion: kept. A spinner standing still reads as stuck. */ @keyframes spin { to { transform: rotate(360deg); } } .root { animation: spin 1s linear infinite; }")).toEqual([]);
+    // Keyframes nothing runs, and a transition switched off, move nothing.
+    expect(checkWebappStylesheet(sheet, "@keyframes spin { to { transform: rotate(360deg); } } .root { transition: none; }")).toEqual([]);
   });
 });

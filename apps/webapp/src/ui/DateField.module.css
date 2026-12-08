@@ -68,3 +68,14 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Reduce Motion: the button changes colour under the press and stays its size. */
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition-property: background-color;
+  }
+
+  .button:active {
+    scale: none;
+  }
+}

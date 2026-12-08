@@ -374,3 +374,14 @@
     display: none;
   }
 }
+
+/* Reduce Motion: a tab changes colour under the press and stays its size. */
+@media (prefers-reduced-motion: reduce) {
+  .destination {
+    transition-property: color, background;
+  }
+
+  .destination:active {
+    transform: none;
+  }
+}

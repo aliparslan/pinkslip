@@ -138,3 +138,14 @@
     }
   }
 }
+
+/* Reduce Motion: a row that leaves fades where it is. */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition-property: opacity;
+  }
+
+  .root[data-leaving] {
+    transform: none;
+  }
+}

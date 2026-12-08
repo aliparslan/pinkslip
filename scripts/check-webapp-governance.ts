@@ -1,5 +1,5 @@
 /**
- * Governance for the React webapp. Five rules from the port plan's styling
+ * Governance for the React webapp. Six rules from the port plan's styling
  * contract are mechanical enough to enforce:
  *   1. `@base-ui/react` is imported only under `src/ui/`.
  *   2. `className` is never a string literal.
@@ -8,6 +8,9 @@
  *   5. Form controls (`<button>`, `<input>`, `<select>`, `<textarea>`) are
  *      written only under `src/ui/`; screens use the kit's (owner,
  *      2026-11-11: guards that keep the website on the kit).
+ *   6. A stylesheet that moves or resizes something has a
+ *      `prefers-reduced-motion` rule that keeps the fade and drops the
+ *      movement, or says why the movement stays (owner, 2026-12-08).
  *
  * `src/ui/` is the app's kit for the web (owner, 2026-11-13). The port's
  * `src/kit/` was merged into it and may not come back.
@@ -206,11 +209,59 @@ export function checkWebappDependencies(path: string, contents: string): string[
     .map((name) => `${relative(repoRoot, path)}: depends on ${name}; the webapp is CSS Modules plus tokens`);
 }
 
-function findSources(dir: string): string[] {
+/** Properties whose change reads as something moving or changing size. A
+ * transition that names no property changes them all. */
+const MOVES = /^(?:all|transform|translate|scale|rotate|width|height|block-size|inline-size|min-height|max-height|grid-template-[a-z]+|margin[a-z-]*|padding[a-z-]*|inset[a-z-]*|top|left|right|bottom)$/;
+const MOVES_IN_KEYFRAMES = /(?<![\w-])(?:transform|translate|scale|rotate|width|height|block-size|inline-size|min-height|max-height|grid-template-[a-z]+|margin[a-z-]*|padding[a-z-]*|inset[a-z-]*|top|left|right|bottom)\s*:/;
+const splitList = (value: string) => value.split(/,(?![^(]*\))/).map((part) => part.trim()).filter(Boolean);
+
+/** What a stylesheet moves: the properties its transitions name and the
+ * keyframes its animations run. */
+export function stylesheetMovement(source: string): string[] {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const found = new Set<string>();
+  for (const match of css.matchAll(/(?<![\w-])transition\s*:\s*([^;}]+)/g)) {
+    for (const part of splitList(match[1])) {
+      const first = part.split(/\s+/)[0];
+      if (first === "none") continue;
+      if (MOVES.test(first)) found.add(`transition of ${first}`);
+      else if (/^(?:var\(|[\d.])/.test(first)) found.add("transition of every property");
+    }
+  }
+  for (const match of css.matchAll(/transition-property\s*:\s*([^;}]+)/g)) {
+    for (const property of splitList(match[1])) if (MOVES.test(property)) found.add(`transition of ${property}`);
+  }
+  const keyframes = new Map<string, string>();
+  for (const match of css.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) {
+    let depth = 1;
+    let end = match.index + match[0].length;
+    while (depth > 0 && end < css.length) {
+      if (css[end] === "{") depth += 1;
+      else if (css[end] === "}") depth -= 1;
+      end += 1;
+    }
+    keyframes.set(match[1], css.slice(match.index + match[0].length, end));
+  }
+  for (const match of css.matchAll(/(?<![\w-])animation(?:-name)?\s*:\s*([^;}]+)/g)) {
+    for (const [name, frames] of keyframes) {
+      if (new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(match[1]) && MOVES_IN_KEYFRAMES.test(frames)) found.add(`animation ${name}`);
+    }
+  }
+  return [...found].sort();
+}
+
+export function checkWebappStylesheet(path: string, source: string): string[] {
+  const movement = stylesheetMovement(source);
+  if (movement.length === 0) return [];
+  if (/@media[^{]*prefers-reduced-motion/.test(source) || /\/\*[\s\S]*?reduced-motion: kept[\s\S]*?\*\//.test(source)) return [];
+  return [`${relative(repoRoot, path)}: moves something (${movement.join(", ")}) with no reduced-motion rule; add \`@media (prefers-reduced-motion: reduce)\` that keeps the fade and drops the movement, or say why it stays in a comment starting "reduced-motion: kept"`];
+}
+
+function findSources(dir: string, kind = /\.(ts|tsx)$/): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return findSources(path);
-    return /\.(ts|tsx)$/.test(entry.name) ? [path] : [];
+    if (entry.isDirectory()) return findSources(path, kind);
+    return kind.test(entry.name) ? [path] : [];
   });
 }
 
@@ -218,6 +269,7 @@ if (import.meta.main) {
   const failures: string[] = [];
   if (existsSync(resolve(sourceRoot, "kit"))) failures.push("apps/webapp/src/kit is retired: put the part in src/ui and import it from there");
   for (const path of findSources(sourceRoot)) failures.push(...checkWebappSource(path, readFileSync(path, "utf8")));
+  for (const path of findSources(sourceRoot, /\.css$/)) failures.push(...checkWebappStylesheet(path, readFileSync(path, "utf8")));
   for (const manifest of [join(repoRoot, "package.json"), join(repoRoot, "apps/webapp/package.json")]) {
     failures.push(...checkWebappDependencies(manifest, readFileSync(manifest, "utf8")));
   }
@@ -225,5 +277,5 @@ if (import.meta.main) {
     console.error(`Webapp governance failed:\n- ${failures.join("\n- ")}`);
     process.exit(1);
   }
-  console.log("Webapp governance passed: kit-only Base UI imports and form controls, module class names, custom-property styles, no Tailwind.");
+  console.log("Webapp governance passed: kit-only Base UI imports and form controls, module class names, custom-property styles, no Tailwind, reduced-motion rules where things move.");
 }

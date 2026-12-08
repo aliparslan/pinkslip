@@ -140,3 +140,14 @@
   inset-block-start: var(--ui-space-1);
   inset-inline-end: var(--ui-space-1);
 }
+
+/* Reduce Motion: a row that leaves fades where it is. */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition-property: opacity;
+  }
+
+  .root[data-leaving] {
+    transform: none;
+  }
+}

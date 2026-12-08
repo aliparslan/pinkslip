@@ -1,5 +1,7 @@
 /* Wears the new kit's look: the glyph in the text's own colour (ink-3 beside quiet text), after a 280ms beat so a
-   quick wait never flashes one. */
+   quick wait never flashes one.
+   reduced-motion: kept. A spinner standing still reads as stuck; the
+   system's own keeps turning under Reduce Motion. */
 .root {
   flex-shrink: 0;
   opacity: 0;

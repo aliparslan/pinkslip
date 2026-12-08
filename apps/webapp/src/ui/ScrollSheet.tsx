@@ -89,7 +89,7 @@ export function ScrollSheet({ open, onOpenChange, busy, className, children }: S
     window.clearTimeout(rest.current);
     rest.current = window.setTimeout(() => {
       if (!shown.current || node.scrollTop > CLOSED_AT) return;
-      if (busy) node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
+      if (busy) node.scrollTo({ top: node.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       else onOpenChange(false);
     }, REST_MS);
   };
