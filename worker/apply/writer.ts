@@ -1,6 +1,6 @@
 /**
  * Claude Haiku answers a whole page of an application form from the
- * applicant's facts, typed answers included (docs/answer-models-2026-12-07.md:
+ * applicant's facts, typed answers included (measured 2026-12-07:
  * 99.6% right on 16 live forms, nothing harmful). An admin's Kit switch only,
  * for now; the rules stay the fallback.
  */

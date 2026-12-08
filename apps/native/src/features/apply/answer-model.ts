@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { storage } from "../../platform/storage";
 
 /**
- * Claude Haiku answers each page instead of the rules and Jev
- * (docs/answer-models-2026-12-07.md). Off until the owner has tried it; the
+ * Claude Haiku answers each page instead of the rules and Jev. Off until the
+ * owner has tried it; the
  * server honours it for admins only. Kept on this phone.
  */
 export type Answerer = "haiku";
