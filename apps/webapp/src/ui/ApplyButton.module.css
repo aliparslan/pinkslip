@@ -78,7 +78,7 @@
   white-space: nowrap;
 }
 
-/* In a toolbar: the small Button's height and type (Matter's 30 and 13.5),
+/* In a toolbar: the small Button's height and type (30 and 13),
    sized to its words. */
 .row[data-size="small"] {
   gap: var(--ui-space-2);
@@ -90,8 +90,8 @@
 }
 
 .row[data-size="small"] :is(.main, .caret) {
-  font-size: var(--ui-type-menu-size);
-  line-height: var(--ui-type-menu-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .row[data-size="small"] .caret {
@@ -207,11 +207,11 @@
   position: absolute;
   display: inline-flex;
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-menu-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
   gap: var(--ui-space-1);
   inset-inline-end: var(--ui-space-4);
-  line-height: var(--ui-type-menu-line);
+  line-height: var(--ui-type-subhead-line);
   pointer-events: none;
   transition: opacity var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
   animation: count-in var(--ui-desk-motion-slower) var(--ui-desk-motion-settle) 160ms both;

@@ -10,8 +10,8 @@
   box-shadow: var(--ui-desk-menu-shadow);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-menu-size);
-  line-height: var(--ui-type-menu-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   pointer-events: auto;
   animation: live-pill-in var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
   transition: width var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);

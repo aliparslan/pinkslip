@@ -13,9 +13,9 @@
 .waiting {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);
-  font-size: var(--ui-type-menu-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--ui-type-menu-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .head {
@@ -157,9 +157,9 @@
   align-items: center;
   align-self: start;
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-menu-size);
+  font-size: var(--ui-type-subhead-size);
   gap: var(--ui-space-1);
-  line-height: var(--ui-type-menu-line);
+  line-height: var(--ui-type-subhead-line);
   text-decoration: none;
 }
 

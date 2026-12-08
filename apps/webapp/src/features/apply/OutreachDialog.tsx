@@ -96,8 +96,8 @@ function Composer({ jobId, threadId, thread, onClose }: { jobId: string; threadI
     <ol className={styles.steps} aria-label="Emails">
       {thread.messages.map((message) => <li key={message.id} className={styles.step} data-current={message.id === next?.id || undefined}>
         {message.status === "sent" ? <CheckCircle size={16} weight="fill" aria-hidden className={styles.done} /> : <span className={styles.dot} aria-hidden />}
-        <Text role="deskMenu" as="span" weight={message.id === next?.id ? "medium" : "regular"}>{STEP_LABELS[message.step]}</Text>
-        <Text role="deskMenu" as="span" tone="ink-3">{stepState(message)}</Text>
+        <Text role="deskMeta" as="span" weight={message.id === next?.id ? "medium" : "regular"}>{STEP_LABELS[message.step]}</Text>
+        <Text role="deskMeta" as="span" tone="ink-3">{stepState(message)}</Text>
       </li>)}
     </ol>
     {next ? <>

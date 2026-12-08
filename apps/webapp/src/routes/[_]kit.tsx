@@ -69,7 +69,7 @@ function Kit() {
     </Section>
 
     <Section title="Text">
-      {(["desk", "deskMenu", "deskMeta"] satisfies TextRole[]).map((role) =>
+      {(["desk", "deskMeta"] satisfies TextRole[]).map((role) =>
         <Text as="p" role={role} key={role}>Role {role}: early-career roles from company career pages</Text>)}
       <Separator />
       {(["ink", "ink-2", "ink-3", "accent", "good", "bad"] satisfies TextTone[]).map((tone) =>
@@ -78,7 +78,7 @@ function Kit() {
       <Text as="p" role="desk" weight="regular">Regular 400</Text>
       <Text as="p" role="desk" weight="medium">Medium 500</Text>
       <Text as="p" role="deskMeta" weight="medium" tone="ink-3">Section label role</Text>
-      <Text as="p" role="deskMenu" weight="medium" tone="ink-2">Field label role</Text>
+      <Text as="p" role="deskMeta" weight="medium" tone="ink-2">Field label role</Text>
       <div className={styles.narrow}>
         <Text as="p" role="desk" lines={1}>Truncated: Senior Staff Software Engineer, Distributed Systems Infrastructure</Text>
       </div>
@@ -107,8 +107,8 @@ function Kit() {
           <Badge key={label}>{label}</Badge>)}
       </Inline>
       <Stack gap="2">
-        <Text as="p" role="deskMenu" tone="ink-3">Stack gap 2</Text>
-        <Text as="p" role="deskMenu" tone="ink-3">Stack gap 2</Text>
+        <Text as="p" role="deskMeta" tone="ink-3">Stack gap 2</Text>
+        <Text as="p" role="deskMeta" tone="ink-3">Stack gap 2</Text>
       </Stack>
     </Section>
 
@@ -122,7 +122,7 @@ function Kit() {
                 <Icon icon={Buildings} size={20} weight="bold" />
                 <Stack gap="1">
                   <Text as="p" role="desk" weight="medium">{title}</Text>
-                  <Text as="p" role="deskMenu" tone="ink-3">{detail}</Text>
+                  <Text as="p" role="deskMeta" tone="ink-3">{detail}</Text>
                 </Stack>
               </Inline>
               <Text role="desk" as="span" tone="ink-3"><Icon icon={CaretRight} size={16} weight="bold" /></Text>
@@ -169,7 +169,7 @@ function Kit() {
           onHide: () => toast.success("Job hidden (demo)"),
         }} />
       </div>
-      <Text as="p" role="deskMenu" tone="ink-3">300 virtualized rows: /_kit-list.</Text>
+      <Text as="p" role="deskMeta" tone="ink-3">300 virtualized rows: /_kit-list.</Text>
     </Section>
 
     <Section title="Empty and failure states">
@@ -186,7 +186,7 @@ function Kit() {
         <PageFailure onRetry={() => toast.success("Retrying (demo)")} />
       </Surface>
       <Surface variant="card"><PageLoading /></Surface>
-      <Text as="p" role="deskMenu" tone="ink-3">Page-level states: open /does-not-exist (404) or /_kit-error (route error with retry).</Text>
+      <Text as="p" role="deskMeta" tone="ink-3">Page-level states: open /does-not-exist (404) or /_kit-error (route error with retry).</Text>
     </Section>
 
     <Section title="Assistive text">
@@ -439,7 +439,7 @@ function Choices() {
     <Inline gap="4" wrap>
       <Checkbox checked={current} onCheckedChange={setCurrent}>Current role</Checkbox>
       <Checkbox checked={false} onCheckedChange={() => {}} disabled>Disabled</Checkbox>
-      <Inline gap="2"><SelectCheck checked /><SelectCheck checked={false} /><Text role="deskMenu" as="span" tone="ink-3">Menu check boxes</Text></Inline>
+      <Inline gap="2"><SelectCheck checked /><SelectCheck checked={false} /><Text role="deskMeta" as="span" tone="ink-3">Menu check boxes</Text></Inline>
     </Inline>
     <Inline justify="between">
       <Text as="p" role="desk">Open to anywhere</Text>
@@ -500,7 +500,7 @@ function Overlays() {
         </Menu>
       </Inline>
     </Inline>
-    <Text as="p" role="deskMenu" id="kit-work-mode" weight="medium" tone="ink-2">Work mode</Text>
+    <Text as="p" role="deskMeta" id="kit-work-mode" weight="medium" tone="ink-2">Work mode</Text>
     <Menu label="Work modes" fitTrigger trigger={<MenuField value={modes.join(", ")} placeholder="Choose work modes" labelledBy="kit-work-mode" />}>
       {workModes.map((mode) => {
         const on = modes.includes(mode);
@@ -552,7 +552,7 @@ function Overlays() {
 function Hints() {
   const [saved, setSaved] = useState(false);
   return <Section title="Tooltips and popovers">
-    <Text as="p" role="deskMenu" tone="ink-3">Tooltips show on hover or keyboard focus with a mouse; touch skips them.</Text>
+    <Text as="p" role="deskMeta" tone="ink-3">Tooltips show on hover or keyboard focus with a mouse; touch skips them.</Text>
     <Inline gap="2">
       <Tooltip content={saved ? "Unsave job" : "Save job"}><IconButton look="quiet" icon={BookmarkSimple} label={saved ? "Unsave job" : "Save job"} on={saved} onClick={() => setSaved(!saved)} /></Tooltip>
       <Tooltip content="Hide job"><IconButton look="quiet" icon={EyeSlash} label="Hide job" /></Tooltip>
@@ -571,7 +571,7 @@ function Hints() {
       </Popover>
       <Popover align="start" trigger={<Tooltip content="Popover from an icon button"><IconButton look="quiet" icon={DotsThree} label="Popover from an icon button" /></Tooltip>}>
         <Stack gap="2">
-          <Text as="p" role="deskMenu">Popovers can hold controls.</Text>
+          <Text as="p" role="deskMeta">Popovers can hold controls.</Text>
           <Button variant="primary" size="compact">Do it</Button>
         </Stack>
       </Popover>
@@ -590,7 +590,7 @@ function Feedback() {
       <Button variant="secondary" size="compact" onClick={() => toast.show({ message: "Saving…", dedupeKey: "kit-save" })}>Deduped</Button>
     </Inline>
     <Stack gap="2">
-      <Text as="p" role="deskMenu" tone="ink-3">Onboarding steps</Text>
+      <Text as="p" role="deskMeta" tone="ink-3">Onboarding steps</Text>
       <Progress label="Setup progress" variant="steps" value={step} max={4} valueText={`Step ${step} of 4`} />
       <Inline gap="2">
         <Button size="compact" variant="secondary" onClick={() => setStep(Math.max(1, step - 1))}>Back</Button>
@@ -598,7 +598,7 @@ function Feedback() {
       </Inline>
     </Stack>
     <Stack gap="2">
-      <Text as="p" role="deskMenu" tone="ink-3">Usage meter</Text>
+      <Text as="p" role="deskMeta" tone="ink-3">Usage meter</Text>
       <Progress label="Tailoring credits used" value={7} max={20} valueText="7 of 20 used" />
     </Stack>
   </Section>;

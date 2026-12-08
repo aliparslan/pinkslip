@@ -71,12 +71,6 @@
   line-height: var(--ui-type-body-line);
 }
 
-.root[data-role="deskMenu"] {
-  font-size: var(--ui-type-menu-size);
-  letter-spacing: normal;
-  line-height: var(--ui-type-menu-line);
-}
-
 .root[data-role="deskMeta"] {
   font-size: var(--ui-type-subhead-size);
   letter-spacing: normal;

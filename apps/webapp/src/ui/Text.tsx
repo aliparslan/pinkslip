@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import styles from "./Text.module.css";
 
-/** The app kit's text roles (`uiType`), without the tab label's, and three
- * from the desktop scale (`uiDesk` type): `desk` 14 for a form's words,
- * `deskMenu` 13.5 for a field's label, `deskMeta` 13 for a line under one. */
-export type TextRole = "largeTitle" | "title1" | "title2" | "section" | "body" | "longText" | "subhead" | "footnote" | "desk" | "deskMenu" | "deskMeta";
+/** The touch sizes of `uiType`'s roles, without the tab label's, and two
+ * desktop sizes: `desk` 14 for a form's words, `deskMeta` 13 for a field's
+ * label and a line under one. */
+export type TextRole = "largeTitle" | "title1" | "title2" | "section" | "body" | "longText" | "subhead" | "footnote" | "desk" | "deskMeta";
 /** `ink-4` is missing on purpose: it's for strokes and disabled marks, never text. */
 export type TextTone = "ink" | "ink-2" | "ink-3" | "accent" | "accent-ink" | "good" | "bad" | "bg";
 

@@ -1,5 +1,5 @@
 /* Menus at Matter's desktop metrics: a 244 sheet on the raised colour, 32
-   high rows at 13.5, icon and
+   high rows at 13, icon and
    key at 16 and 12. The half-steps are 7 = 6 + 1, 5 = 4 + 1 and 9 = 8 + 1. */
 .positioner {
   z-index: var(--ui-desk-layer-menu);
@@ -63,9 +63,9 @@
   padding: 0 var(--_item-pad);
   border-radius: var(--ui-desk-radius-item);
   cursor: default;
-  font-size: var(--ui-type-menu-size);
+  font-size: var(--ui-type-subhead-size);
   gap: var(--_item-pad);
-  line-height: var(--ui-type-menu-line);
+  line-height: var(--ui-type-subhead-line);
   outline: 0;
   user-select: none;
 }

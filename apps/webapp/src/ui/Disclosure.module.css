@@ -15,9 +15,9 @@
   background: transparent;
   color: var(--ui-ink-2);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-menu-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-type-menu-line);
+  line-height: var(--ui-type-subhead-line);
   cursor: pointer;
   transition: color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }

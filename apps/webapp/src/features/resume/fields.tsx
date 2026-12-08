@@ -61,7 +61,7 @@ export function DateRange({ start, end, onChange, currentLabel }: {
 
 export function Bullets({ label, items, placeholder, onChange }: { label: string; items: string[]; placeholder: string; onChange: (items: string[]) => void }) {
   return <Stack gap="2">
-    <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
+    <Text as="p" role="deskMeta" weight="medium" tone="ink-2">{label}</Text>
     {items.map((item, index) => <div key={index} className={styles.removable}>
       <Textarea aria-label={`${label} ${index + 1}`} value={item} placeholder={placeholder} rows={2}
         onChange={(event) => onChange(items.map((current, at) => (at === index ? event.target.value : current)))} />

@@ -1,8 +1,8 @@
 .period {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);
-  font-size: var(--ui-type-menu-size);
-  line-height: var(--ui-type-menu-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .groups {

@@ -48,7 +48,7 @@ function Rows({ rows }: { rows: Row[] }) {
         <Icon icon={row.icon} size={20} />
         <span className={styles.copy}>
           <Text role="desk" as="span" weight="medium" id={`${id}-${index}-label`}>{row.label}</Text>
-          {row.detail && <Text role="deskMenu" as="span" tone="ink-3" lines={1} id={`${id}-${index}-detail`}>{row.detail}</Text>}
+          {row.detail && <Text role="deskMeta" as="span" tone="ink-3" lines={1} id={`${id}-${index}-detail`}>{row.detail}</Text>}
         </span>
         <span className={styles.chevron}><Icon icon={CaretRight} size={16} weight="bold" /></span>
       </Link>

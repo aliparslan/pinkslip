@@ -87,8 +87,8 @@
     flex: none;
     height: var(--ui-desk-size-control);
     padding: 0 var(--ui-desk-space-10) 0 var(--ui-space-3);
-    font-size: var(--ui-type-menu-size);
-    line-height: var(--ui-type-menu-line);
+    font-size: var(--ui-type-subhead-size);
+    line-height: var(--ui-type-subhead-line);
   }
 
   .clear {

@@ -379,7 +379,7 @@ function Overview({ title, profile, open, add, onImported, onCleared, api }: {
     <Dialog open={pending !== null} onOpenChange={(next) => { if (!next) setPending(null); }} title="Use this resume?"
       subtitle={pending ? importSummary(pending.result.profile) || "Contact details" : undefined}>
       {pending && <Stack gap="4">
-        <Text as="p" role="deskMenu" tone="ink-2">Imported sections replace yours. Contact details fill in where the PDF has them.</Text>
+        <Text as="p" role="deskMeta" tone="ink-2">Imported sections replace yours. Contact details fill in where the PDF has them.</Text>
         {(pending.result.warnings.length > 0 || (pending.result.assessment?.reviewPaths.length ?? 0) > 0) && <Alert tone="warning" title="Worth a look after importing">
           <ul className={styles.review}>
             {pending.result.warnings.map((warning) => <li key={warning}>{warning}</li>)}

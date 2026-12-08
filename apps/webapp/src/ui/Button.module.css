@@ -21,14 +21,14 @@
 }
 
 /* Small is Matter's `.btn`: 30 high,
-   padding 0 12, radius 8, 13.5 medium; it presses to 0.96 and fades to 45%
+   padding 0 12, radius 8, 13 medium; it presses to 0.96 and fades to 45%
    when disabled. */
 .root[data-size="small"] {
   min-height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
-  font-size: var(--ui-type-menu-size);
-  line-height: var(--ui-type-menu-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   transition:
     background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
     transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);

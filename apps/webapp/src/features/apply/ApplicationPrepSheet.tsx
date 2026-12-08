@@ -97,20 +97,20 @@ function PrepField({ field, disabled, onSave }: { field: PreparedApplicationFiel
   const label = field.label;
 
   if (field.type === "file") {
-    return <Stack gap="1"><Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text><Text as="p" role="deskMenu" tone="ink-3">{field.answer ?? "Add in the form"}</Text></Stack>;
+    return <Stack gap="1"><Text as="p" role="deskMeta" weight="medium" tone="ink-2">{label}</Text><Text as="p" role="deskMeta" tone="ink-3">{field.answer ?? "Add in the form"}</Text></Stack>;
   }
   if (field.type === "select" || field.type === "boolean" || field.type === "multiselect") {
     const options = field.options.map((option) => ({ value: option.label, label: option.label }));
     if (field.type === "multiselect") {
       return <Stack gap="2">
-        <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
+        <Text as="p" role="deskMeta" weight="medium" tone="ink-2">{label}</Text>
         <MultiToggleGroup label={label} options={options} value={Array.isArray(field.answer) ? field.answer : []} min={0}
           onValueChange={(next) => onSave(next.length > 0 ? next : null)} />
       </Stack>;
     }
     if (usesChips(field)) {
       return <Stack gap="2">
-        <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
+        <Text as="p" role="deskMeta" weight="medium" tone="ink-2">{label}</Text>
         <ToggleGroup label={label} options={options} value={current || undefined} onValueChange={(next) => onSave(next)} onClear={() => onSave(null)} />
       </Stack>;
     }

@@ -240,9 +240,7 @@ export const uiType = {
   body: { face: "text", touch: { size: 17, line: 22, tracking: 0 }, desk: { size: 14, line: 20 } },
   /** A posting's text, read at length. */
   longText: { face: "text", touch: { size: 17, line: 24, tracking: 0 }, desk: { size: 16, line: 26 } },
-  /** Menu items, text buttons, bylines. */
-  menu: { face: "text", desk: { size: 13.5, line: 18 } },
-  /** A row's second line, meta, hints. */
+  /** Menu items, text buttons, bylines, a row's second line, meta, hints. */
   subhead: { face: "text", touch: { size: 15, line: 20, tracking: 0 }, desk: { size: 13, line: 18 } },
   /** Small print: a tooltip, a toast's second line. */
   footnote: { face: "text", touch: { size: 13, line: 18, tracking: 0 }, desk: { size: 12, line: 16 } },
@@ -261,7 +259,7 @@ export const deskTypeAliases = {
   base: { role: "body", density: "desk" },
   heading: { role: "title1", density: "desk" },
   lead: { role: "lead", density: "desk" },
-  menu: { role: "menu", density: "desk" },
+  menu: { role: "subhead", density: "desk" },
   meta: { role: "subhead", density: "desk" },
   title: { role: "headline", density: "desk" },
   displayCompact: { role: "display", density: "touch" },

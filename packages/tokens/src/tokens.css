@@ -41,8 +41,6 @@
     --ui-type-touch-long-text-size: 1.0625rem;
     --ui-type-touch-long-text-line: 1.5rem;
     --ui-type-touch-long-text-tracking: 0;
-    --ui-type-menu-size: 0.8438rem;
-    --ui-type-menu-line: 1.125rem;
     --ui-type-subhead-size: 0.8125rem;
     --ui-type-subhead-line: 1.125rem;
     --ui-type-touch-subhead-size: 0.9375rem;
@@ -61,7 +59,7 @@
     --ui-desk-type-heading-line: 2rem;
     --ui-desk-type-lead-size: 1.25rem;
     --ui-desk-type-lead-line: 1.625rem;
-    --ui-desk-type-menu-size: 0.8438rem;
+    --ui-desk-type-menu-size: 0.8125rem;
     --ui-desk-type-menu-line: 1.125rem;
     --ui-desk-type-meta-size: 0.8125rem;
     --ui-desk-type-meta-line: 1.125rem;

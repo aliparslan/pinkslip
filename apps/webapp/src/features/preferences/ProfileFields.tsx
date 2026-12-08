@@ -29,7 +29,7 @@ const authorizations: { id: WorkAuthorization; label: string }[] = [
 /** A labelled group of chips; the label names the group for assistive tech. */
 function ChipField({ label, children }: { label: string; children: React.ReactNode }) {
   return <Stack gap="2">
-    <Text as="p" role="deskMenu" weight="medium" tone="ink-2">{label}</Text>
+    <Text as="p" role="deskMeta" weight="medium" tone="ink-2">{label}</Text>
     {children}
   </Stack>;
 }
@@ -61,7 +61,7 @@ export function WorkFields({ profile, onChange }: ProfileFieldProps) {
       </SelectInput>
     </Field>
     <Stack gap="2">
-      <Text as="p" role="deskMenu" id={workModeLabel} weight="medium" tone="ink-2">Work mode</Text>
+      <Text as="p" role="deskMeta" id={workModeLabel} weight="medium" tone="ink-2">Work mode</Text>
       <Menu label="Work modes" fitTrigger trigger={<MenuField placeholder="Choose work modes" value={summary} labelledBy={workModeLabel} />}>
         {workModes.map((mode) => {
           const on = profile.work_modes.includes(mode.id);
