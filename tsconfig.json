@@ -32,7 +32,6 @@
   "exclude": [
     "node_modules",
     "dist",
-    "frontend",
     "tests/native-api-client.test.ts",
     "tests/resume-export.test.ts",
     "tests/salary-format.test.ts",
