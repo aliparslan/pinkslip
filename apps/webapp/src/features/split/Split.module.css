@@ -56,8 +56,8 @@
     position: absolute;
     z-index: var(--ui-desk-layer-sticky-over);
     inset-block: 0;
-    inset-inline-start: calc(var(--list-width, var(--ui-desk-size-list-pane)) - var(--ui-desk-space-2) * 2);
-    width: calc(var(--ui-desk-space-2) * 4 + 1px);
+    inset-inline-start: calc(var(--list-width, var(--ui-desk-size-list-pane)) - var(--ui-space-0-5) * 2);
+    width: calc(var(--ui-space-0-5) * 4 + 1px);
     cursor: col-resize;
     outline: 0;
     touch-action: none;
@@ -66,7 +66,7 @@
   .divider::before {
     position: absolute;
     inset-block: 0;
-    inset-inline: calc(var(--ui-desk-space-2) * 2) auto;
+    inset-inline: calc(var(--ui-space-0-5) * 2) auto;
     width: 1px;
     background: var(--ui-separator);
     content: "";

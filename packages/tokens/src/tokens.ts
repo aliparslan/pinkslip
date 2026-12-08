@@ -271,6 +271,20 @@ export const deskTypeAliases = {
 /** The 4pt grid. Rhythm: 4–8 inside an item, 12–16 in a group, 24–32 between sections. */
 export const uiSpace = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } as const;
 
+/**
+ * The same scale's half steps, for a computer's tighter parts: a step is 4,
+ * so `1.5` is 6. The website reads them as `--ui-space-1-5`; the app's
+ * parts stay on the grid above.
+ */
+export const uiSpaceHalf = { "0.5": 2, "1.5": 6, "2.5": 10, "3.5": 14, "4.5": 18 } as const;
+
+/**
+ * The half steps' names from when they were a scale of their own, kept only
+ * while stylesheets another session has open still read them (2026-12-08).
+ * Emitted as `--ui-desk-space-<name>`; delete this with its last reader.
+ */
+export const deskSpaceAliases = { 2: "0.5", 6: "1.5", 10: "2.5", 14: "3.5", 18: "4.5" } as const;
+
 /** Logos and small controls, cards and grouped lists, the ticket and sheets, capsules. */
 export const uiRadius = { sm: 8, md: 12, lg: 16, full: 999 } as const;
 
@@ -330,8 +344,6 @@ export const deskSize = {
   screenBar: 56,
 } as const;
 
-/** Matter's half steps between the app's 4pt grid. */
-export const deskSpace = { 2: 2, 6: 6, 10: 10, 14: 14, 18: 18 } as const;
 
 /** Keys, menu items, controls, rows, cards and menus, panels. */
 export const deskRadius = { key: 4, item: 6, control: 7, row: 8, card: 10, panel: 14 } as const;

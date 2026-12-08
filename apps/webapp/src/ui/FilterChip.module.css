@@ -77,7 +77,7 @@
     overflow-x: auto;
     margin-inline: calc(-1 * var(--ui-size-gutter));
     padding-inline: var(--ui-size-gutter);
-    gap: var(--ui-desk-space-6);
+    gap: var(--ui-space-1-5);
     /* 40: the gutter (16) and 24 of chip, so a cut chip visibly fades. */
     mask-image: linear-gradient(to right, var(--ui-ink) calc(100% - var(--ui-space-10)), transparent);
     scrollbar-width: none;
@@ -86,7 +86,7 @@
   .chip {
     flex: none;
     height: var(--ui-desk-size-control);
-    padding: 0 var(--ui-desk-space-10) 0 var(--ui-space-3);
+    padding: 0 var(--ui-space-2-5) 0 var(--ui-space-3);
     font-size: var(--ui-type-subhead-size);
     line-height: var(--ui-type-subhead-line);
   }

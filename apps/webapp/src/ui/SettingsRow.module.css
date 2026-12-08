@@ -15,13 +15,13 @@
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  padding: calc(var(--ui-desk-space-2) * 6.5) calc(var(--ui-desk-space-2) * 8);
+  padding: calc(var(--ui-space-0-5) * 6.5) calc(var(--ui-space-0-5) * 8);
   border: 0;
   background: transparent;
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-body-size);
-  gap: var(--ui-desk-space-14);
+  gap: var(--ui-space-3-5);
   line-height: var(--ui-type-body-line);
   text-align: start;
   text-decoration: none;
@@ -29,7 +29,7 @@
 
 /* A stacked row's label sits alone above its control. */
 .body[data-layout="stack"] {
-  padding-block-end: var(--ui-desk-space-6);
+  padding-block-end: var(--ui-space-1-5);
 }
 
 .copy {
@@ -56,12 +56,12 @@
   min-width: 0;
   flex: none;
   align-items: center;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
 }
 
 /* A field beside its label takes up to 240; a narrow phone gives it the row. */
 .control[data-field] {
-  flex: 0 1 calc(var(--ui-desk-space-18) * 13);
+  flex: 0 1 calc(var(--ui-space-4-5) * 13);
 }
 
 .control[data-field] > * {
@@ -70,12 +70,12 @@
 }
 
 .stack {
-  padding: 0 calc(var(--ui-desk-space-2) * 8) calc(var(--ui-desk-space-2) * 6.5);
+  padding: 0 calc(var(--ui-space-0-5) * 8) calc(var(--ui-space-0-5) * 6.5);
 }
 
 .error {
   margin: 0;
-  padding: 0 calc(var(--ui-desk-space-2) * 8) calc(var(--ui-desk-space-2) * 6.5);
+  padding: 0 calc(var(--ui-space-0-5) * 8) calc(var(--ui-space-0-5) * 6.5);
   color: var(--ui-bad);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);

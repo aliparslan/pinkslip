@@ -18,7 +18,7 @@
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
   line-height: var(--ui-type-subhead-line);
   transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle), scale var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
   white-space: nowrap;

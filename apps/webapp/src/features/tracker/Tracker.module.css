@@ -34,7 +34,7 @@
 .picks {
   display: flex;
   align-items: center;
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 .picked {
@@ -98,7 +98,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: var(--ui-desk-space-10);
+  gap: var(--ui-space-2-5);
   --_logo: var(--ui-space-6);
 }
 
@@ -167,7 +167,7 @@
 .stage {
   display: inline-flex;
   align-items: center;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
 }
 
 /* A header's resize handle along its end edge: a hairline that shows on
@@ -179,15 +179,15 @@
   /* Inside its own header and clear of its last 6: the next header's sort
      button reaches 6 back over this one (SortButton.module.css), and the
      next header is drawn over this one. */
-  inset-inline-end: var(--ui-desk-space-6);
-  width: calc(var(--ui-desk-space-6) * 2);
+  inset-inline-end: var(--ui-space-1-5);
+  width: calc(var(--ui-space-1-5) * 2);
   cursor: col-resize;
   touch-action: none;
 }
 
 .resizer::after {
   position: absolute;
-  inset-block: var(--ui-desk-space-6);
+  inset-block: var(--ui-space-1-5);
   inset-inline-end: 0;
   width: 2px;
   border-radius: var(--ui-radius-full);

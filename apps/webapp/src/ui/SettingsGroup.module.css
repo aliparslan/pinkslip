@@ -1,7 +1,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-desk-space-10);
+  gap: var(--ui-space-2-5);
 }
 
 .head {

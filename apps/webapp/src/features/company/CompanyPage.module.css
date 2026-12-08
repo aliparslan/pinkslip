@@ -41,7 +41,7 @@
    Jobs' title does. */
 .root[data-pane] {
   gap: 0;
-  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
+  --_edge: calc(var(--ui-space-3) + var(--ui-space-3-5));
 }
 
 /* The pane's toolbar line, 48 high like Jobs' and the job's. */

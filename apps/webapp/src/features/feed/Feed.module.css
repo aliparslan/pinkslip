@@ -41,7 +41,7 @@
   /* Where a row's logo starts: rows are inset 12 and padded 14 (ui/JobRow),
      so the title, chips and section labels share that edge (owner,
      2026-12-05: "Jobs" sat 10 left of the logos). */
-  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
+  --_edge: calc(var(--ui-space-3) + var(--ui-space-3-5));
 }
 
 .root[data-pane] > .bar {
@@ -51,7 +51,7 @@
   height: var(--ui-desk-size-toolbar);
   padding: 0 var(--ui-space-2) 0 var(--_edge);
   background: var(--ui-bg);
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 /* The list's title, Matter's "Queue": 15 at weight 500 (the Text role is the

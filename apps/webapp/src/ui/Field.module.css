@@ -10,7 +10,7 @@
 
 .label {
   display: block;
-  margin-block-end: var(--ui-desk-space-6);
+  margin-block-end: var(--ui-space-1-5);
   color: var(--ui-ink-2);
   font-size: var(--ui-type-subhead-size);
   font-weight: 500;
@@ -26,7 +26,7 @@
 
 /* Inline under the control; the control's red edge already flags it. */
 .error {
-  margin-block-start: var(--ui-desk-space-6);
+  margin-block-start: var(--ui-space-1-5);
   color: var(--ui-bad);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
@@ -73,7 +73,7 @@
   display: block;
   /* three rows of the 32-high control */
   min-height: calc(var(--ui-desk-size-nav-row) * 3);
-  padding: var(--ui-desk-space-6) var(--ui-space-3);
+  padding: var(--ui-space-1-5) var(--ui-space-3);
   resize: vertical;
 }
 

@@ -32,9 +32,9 @@
    the page's 14, on the gray fill with a small radius. */
 .root[data-look="compact"] {
   height: var(--ui-desk-size-control);
-  padding: 0 var(--ui-desk-space-10);
+  padding: 0 var(--ui-space-2-5);
   border-radius: var(--ui-desk-radius-control);
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
 }
 
 .root[data-look="compact"] .input {

@@ -21,7 +21,7 @@
   flex-direction: column;
   border-inline-end: 0.5px solid var(--ui-separator);
   container: landinglist / inline-size;
-  --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
+  --_edge: calc(var(--ui-space-3) + var(--ui-space-3-5));
 }
 
 .bar {
@@ -48,9 +48,9 @@
 
 .chip {
   display: inline-flex;
-  height: calc(var(--ui-desk-size-control) - var(--ui-desk-space-2) * 2);
+  height: calc(var(--ui-desk-size-control) - var(--ui-space-0-5) * 2);
   align-items: center;
-  padding: 0 var(--ui-desk-space-10);
+  padding: 0 var(--ui-space-2-5);
   border: 0.5px solid var(--ui-separator);
   border-radius: var(--ui-radius-full);
   color: var(--ui-ink-2);
@@ -83,8 +83,8 @@
   height: var(--ui-desk-size-job-row);
   align-items: center;
   margin: 0 var(--ui-space-3);
-  padding: 0 var(--ui-desk-space-14);
-  gap: var(--ui-desk-space-10);
+  padding: 0 var(--ui-space-3-5);
+  gap: var(--ui-space-2-5);
 }
 
 .logo {
@@ -145,7 +145,7 @@
   margin: 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-type-body-size);
-  line-height: calc(var(--ui-type-body-line) + var(--ui-desk-space-2));
+  line-height: calc(var(--ui-type-body-line) + var(--ui-space-0-5));
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
 }

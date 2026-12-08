@@ -252,12 +252,12 @@
 
     min-height: calc(var(--_logo) + 2 * var(--ui-space-2));
     align-items: center;
-    margin: 0 var(--ui-space-3) calc(var(--ui-desk-space-2) / 2);
-    padding: 0 var(--ui-desk-space-14);
+    margin: 0 var(--ui-space-3) calc(var(--ui-space-0-5) / 2);
+    padding: 0 var(--ui-space-3-5);
     border-radius: var(--ui-desk-radius-row);
     background: transparent;
     font-size: var(--ui-type-headline-size);
-    gap: var(--ui-desk-space-14);
+    gap: var(--ui-space-3-5);
     line-height: var(--ui-type-headline-line);
     transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   }

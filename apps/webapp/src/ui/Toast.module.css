@@ -5,7 +5,7 @@
   position: fixed;
   inset-inline: var(--ui-size-gutter);
   /* Clears the phone tab bar (58) and 12 more: 4 x 14 is 56, plus 12. */
-  inset-block-end: calc(var(--ui-desk-space-14) * 4 + var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(var(--ui-space-3-5) * 4 + var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
   z-index: var(--ui-desk-layer-toast);
   width: min(calc(100% - 2 * var(--ui-size-gutter)), 560px);
   margin-inline: auto;
@@ -24,7 +24,7 @@
   align-items: center;
   /* Padding 9 10 9 16, gap 14: the chip is tighter at the end, where its
      action sits. 9 is 8 and half of 2. */
-  padding: calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-desk-space-10) calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2) var(--ui-space-4);
+  padding: calc(var(--ui-space-2) + var(--ui-space-0-5) / 2) var(--ui-space-2-5) calc(var(--ui-space-2) + var(--ui-space-0-5) / 2) var(--ui-space-4);
   margin-inline: auto;
   border-radius: var(--ui-desk-radius-card);
   /* The page's own colours, as a menu: light in light mode (owner,
@@ -34,7 +34,7 @@
   color: var(--ui-ink);
   font-size: var(--ui-type-body-size);
   font-weight: 500;
-  gap: var(--ui-desk-space-14);
+  gap: var(--ui-space-3-5);
   line-height: var(--ui-type-body-line);
   transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
   /* In 220ms; the leaving state below is quicker. */
@@ -45,12 +45,12 @@
 
 .toast[data-starting-style] {
   opacity: 0;
-  transform: translateY(calc(var(--_offset-y) + var(--ui-desk-space-6)));
+  transform: translateY(calc(var(--_offset-y) + var(--ui-space-1-5)));
 }
 
 .toast[data-ending-style] {
   opacity: 0;
-  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--_offset-y) + var(--ui-desk-space-6)));
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--_offset-y) + var(--ui-space-1-5)));
   transition-duration: var(--ui-desk-motion-toast-out);
 }
 
@@ -89,7 +89,7 @@
 /* The action: 80% until it's pointed at; padding 2 8 and radius 6. */
 .action,
 .close {
-  padding: var(--ui-desk-space-2) var(--ui-space-2);
+  padding: var(--ui-space-0-5) var(--ui-space-2);
   border: 0;
   border-radius: var(--ui-desk-radius-item);
   background: transparent;

@@ -9,7 +9,7 @@
   min-height: var(--ui-desk-size-tooltip);
   align-items: center;
   /* 5 above and below: 4 and half of 2. */
-  padding: calc(var(--ui-space-1) + var(--ui-desk-space-2) / 2) var(--ui-space-2);
+  padding: calc(var(--ui-space-1) + var(--ui-space-0-5) / 2) var(--ui-space-2);
   border-radius: var(--ui-desk-radius-item);
   background: var(--ui-desk-tip);
   box-shadow: var(--ui-desk-tip-shadow);
@@ -17,7 +17,7 @@
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-footnote-size);
   font-weight: 500;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
   line-height: var(--ui-type-footnote-line);
   transform-origin: var(--transform-origin);
   transition:

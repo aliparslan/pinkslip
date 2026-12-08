@@ -60,7 +60,7 @@
 }
 
 .chip {
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
   height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-3);
   border: 1px solid var(--ui-outline);

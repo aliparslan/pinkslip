@@ -12,9 +12,9 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
   margin: 0;
-  padding: 0 var(--ui-desk-space-10);
+  padding: 0 var(--ui-space-2-5);
   list-style: none;
 }
 
@@ -23,7 +23,7 @@
   align-items: center;
   gap: var(--ui-space-2);
   height: var(--ui-desk-size-nav-row);
-  padding: 0 var(--ui-desk-space-10);
+  padding: 0 var(--ui-space-2-5);
   border-radius: var(--ui-desk-radius-row);
   color: var(--ui-ink-2);
   font-size: var(--ui-type-body-size);
@@ -63,7 +63,7 @@
 
   .menu {
     display: block;
-    margin-block-end: var(--ui-desk-space-18);
+    margin-block-end: var(--ui-space-4-5);
   }
 
   .toolbar {
@@ -106,7 +106,7 @@
 
   .list {
     flex-flow: column nowrap;
-    padding: 0 var(--ui-desk-space-10);
+    padding: 0 var(--ui-space-2-5);
   }
 
   .page {
@@ -114,7 +114,7 @@
     max-width: var(--ui-desk-size-reading-column);
     box-sizing: border-box;
     margin-inline: auto;
-    padding: calc(var(--ui-desk-space-18) * 2) var(--ui-desk-space-18);
+    padding: calc(var(--ui-space-4-5) * 2) var(--ui-space-4-5);
   }
 
   .page[data-wide] {

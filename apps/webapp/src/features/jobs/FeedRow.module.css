@@ -34,7 +34,7 @@
     inset-block: 0;
     display: flex;
     align-items: center;
-    gap: var(--ui-desk-space-2);
+    gap: var(--ui-space-0-5);
   }
 }
 
@@ -42,12 +42,12 @@
    its 12 inset, 1 short of the gap under it. */
 @container joblines (max-width: 559px) {
   .root[data-density="two"] > .accessory {
-    inset-block: 0 calc(var(--ui-desk-space-2) / 2);
+    inset-block: 0 calc(var(--ui-space-0-5) / 2);
     inset-inline-end: var(--ui-space-3);
     display: flex;
     align-items: center;
     padding-inline: var(--ui-space-1);
-    gap: var(--ui-desk-space-2);
+    gap: var(--ui-space-0-5);
   }
 }
 

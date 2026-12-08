@@ -4,13 +4,13 @@
    the card's right side wherever the card was wide (owner, 2026-12-05). */
 .signIn {
   display: grid;
-  padding: var(--ui-space-5) calc(var(--ui-desk-space-2) * 8) var(--ui-space-6);
+  padding: var(--ui-space-5) calc(var(--ui-space-0-5) * 8) var(--ui-space-6);
   gap: var(--ui-space-4);
 }
 
 .intro {
   display: grid;
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 .title {

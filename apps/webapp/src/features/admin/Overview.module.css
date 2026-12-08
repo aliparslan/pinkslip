@@ -10,7 +10,7 @@
   align-items: start;
   padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-10);
   gap: var(--ui-space-8) var(--ui-space-10);
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 16), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-space-4-5) * 16), 1fr));
 }
 
 .group {

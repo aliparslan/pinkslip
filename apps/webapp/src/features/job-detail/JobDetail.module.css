@@ -211,7 +211,7 @@
      window's edge and sat over Apply (owner, 2026-12-05). */
   padding: 0 var(--ui-size-gutter) 0 var(--ui-space-2);
   background: var(--ui-bg);
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 /* Holds the apply button so a dialog can grow out of it. */

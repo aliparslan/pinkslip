@@ -5,7 +5,7 @@
 }
 
 .search {
-  width: calc(var(--ui-desk-space-18) * 13);
+  width: calc(var(--ui-space-4-5) * 13);
   min-width: 0;
   flex-shrink: 1;
   margin-inline-start: var(--ui-space-1);
@@ -153,7 +153,7 @@
   margin: 0;
   padding: 0;
   gap: var(--ui-space-3);
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 16), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-space-4-5) * 16), 1fr));
   list-style: none;
 }
 
@@ -170,6 +170,6 @@
   margin: 0 calc(-1 * var(--ui-space-2));
   padding: 0;
   gap: 0 var(--ui-space-3);
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-desk-space-18) * 12), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-space-4-5) * 12), 1fr));
   list-style: none;
 }

@@ -15,7 +15,7 @@ import {
   deskMotion,
   deskRadius,
   deskSize,
-  deskSpace,
+  deskSpaceAliases,
   deskTypeAliases,
   uiContrast,
   uiContrastLight,
@@ -26,6 +26,7 @@ import {
   uiRadius,
   uiSize,
   uiSpace,
+  uiSpaceHalf,
   uiType,
 } from "../src/tokens";
 
@@ -74,6 +75,7 @@ function uiScalars(): TokenMap {
     Object.assign(map, typeScalars(`--ui-desk-type-${kebab(name)}`, { size, line }));
   }
   for (const [step, points] of Object.entries(uiSpace)) map[`--ui-space-${step}`] = `${points}px`;
+  for (const [step, points] of Object.entries(uiSpaceHalf)) map[`--ui-space-${step.replace(".", "-")}`] = `${points}px`;
   for (const [name, points] of Object.entries(uiRadius)) map[`--ui-radius-${name}`] = `${points}px`;
   for (const [name, points] of Object.entries(uiSize)) map[`--ui-size-${kebab(name)}`] = `${points}px`;
   return map;
@@ -101,7 +103,7 @@ function nativeType(): NativeValue {
 function deskScalars(): TokenMap {
   const map: TokenMap = {};
   for (const [name, points] of Object.entries(deskSize)) map[`--ui-desk-size-${kebab(name)}`] = `${points}px`;
-  for (const [step, points] of Object.entries(deskSpace)) map[`--ui-desk-space-${step}`] = `${points}px`;
+  for (const [name, step] of Object.entries(deskSpaceAliases)) map[`--ui-desk-space-${name}`] = `${uiSpaceHalf[step]}px`;
   for (const [name, points] of Object.entries(deskRadius)) map[`--ui-desk-radius-${kebab(name)}`] = `${points}px`;
   for (const [name, order] of Object.entries(deskLayer)) map[`--ui-desk-layer-${kebab(name)}`] = `${order}`;
   for (const [name, value] of Object.entries(deskMotion)) {

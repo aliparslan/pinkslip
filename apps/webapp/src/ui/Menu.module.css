@@ -7,9 +7,9 @@
 }
 
 .popup {
-  --_pad-block: calc(var(--ui-desk-space-6) + var(--ui-desk-space-2) / 2);
-  --_pad-inline: calc(var(--ui-space-1) + var(--ui-desk-space-2) / 2);
-  --_item-pad: calc(var(--ui-space-2) + var(--ui-desk-space-2) / 2);
+  --_pad-block: calc(var(--ui-space-1-5) + var(--ui-space-0-5) / 2);
+  --_pad-inline: calc(var(--ui-space-1) + var(--ui-space-0-5) / 2);
+  --_item-pad: calc(var(--ui-space-2) + var(--ui-space-0-5) / 2);
 
   display: flex;
   min-width: var(--ui-desk-size-menu);
@@ -119,6 +119,6 @@
 /* A rule between groups: 1px with 6 above and below, inset 9. */
 .separator {
   height: 1px;
-  margin: var(--ui-desk-space-6) var(--_item-pad);
+  margin: var(--ui-space-1-5) var(--_item-pad);
   background: var(--ui-separator);
 }

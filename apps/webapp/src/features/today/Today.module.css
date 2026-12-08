@@ -37,7 +37,7 @@
   height: var(--ui-desk-size-toolbar);
   padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
   background: var(--ui-bg);
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 .root[data-pane] > .bar > h1 {

@@ -3,9 +3,9 @@
   display: inline-flex;
   height: var(--ui-desk-size-control);
   align-items: center;
-  padding: 0 var(--ui-desk-space-6);
+  padding: 0 var(--ui-space-1-5);
   /* Lines the words up with the cells below them. */
-  margin-inline-start: calc(-1 * var(--ui-desk-space-6));
+  margin-inline-start: calc(-1 * var(--ui-space-1-5));
   border: 0;
   border-radius: var(--ui-desk-radius-control);
   background: transparent;
@@ -22,7 +22,7 @@
 
 /* Numbers: the overhang on the right instead. */
 .root[data-align="end"] {
-  margin-inline: 0 calc(-1 * var(--ui-desk-space-6));
+  margin-inline: 0 calc(-1 * var(--ui-space-1-5));
 }
 
 .root[data-sorted] {

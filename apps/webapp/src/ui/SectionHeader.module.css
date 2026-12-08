@@ -50,7 +50,7 @@
    (the rows' 12 inset plus their 14 padding). */
 @container joblines (max-width: 559px) {
   .root {
-    padding: var(--ui-space-4) calc(var(--ui-space-3) + var(--ui-desk-space-14)) var(--ui-desk-space-6);
+    padding: var(--ui-space-4) calc(var(--ui-space-3) + var(--ui-space-3-5)) var(--ui-space-1-5);
   }
 
   .root[data-first] {

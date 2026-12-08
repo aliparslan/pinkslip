@@ -2,7 +2,7 @@
    box. Tones map to ink-2 and --ui-bad; the title is Medium ink, the rest 13.
    Success and warning read as ink-2, so only a failure is red. */
 .root {
-  padding: var(--ui-desk-space-6) 0;
+  padding: var(--ui-space-1-5) 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
@@ -16,7 +16,7 @@
 }
 
 .root[data-size="compact"] {
-  padding: var(--ui-desk-space-2) 0;
+  padding: var(--ui-space-0-5) 0;
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
   font-weight: 500;
@@ -38,7 +38,7 @@
 
 .copy {
   display: grid;
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
   min-width: 0;
 }
 

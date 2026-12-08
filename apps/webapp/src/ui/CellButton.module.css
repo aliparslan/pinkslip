@@ -3,15 +3,15 @@
   display: inline-flex;
   max-width: 100%;
   align-items: center;
-  margin-inline-start: calc(var(--ui-desk-space-6) * -1);
-  padding: var(--ui-desk-space-2) var(--ui-desk-space-6);
+  margin-inline-start: calc(var(--ui-space-1-5) * -1);
+  padding: var(--ui-space-0-5) var(--ui-space-1-5);
   border: 0;
   border-radius: var(--ui-desk-radius-item);
   background: transparent;
   color: inherit;
   cursor: pointer;
   font: inherit;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
   transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 

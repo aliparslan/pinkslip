@@ -79,7 +79,7 @@
   margin-inline: calc(50% - var(--_panes) / 2);
   gap: var(--_gap);
 
-  --_gap: var(--ui-desk-space-6);
+  --_gap: var(--ui-space-1-5);
   /* As wide as the window less its gaps, up to the page's column and a
      margin either side: wider, and the panes are mostly empty. */
   --_panes: min(calc(100vw - var(--_gap) * 2), calc(var(--_width) + var(--ui-space-10) * 2));
@@ -252,7 +252,7 @@
    lines (owner, 2026-12-05). */
 .who {
   font-weight: 500;
-  gap: var(--ui-desk-space-10);
+  gap: var(--ui-space-2-5);
   --_logo: var(--ui-space-6);
 }
 
@@ -378,8 +378,8 @@
 }
 
 .alertIcon {
-  width: calc(var(--ui-space-10) - var(--ui-desk-space-2));
-  height: calc(var(--ui-space-10) - var(--ui-desk-space-2));
+  width: calc(var(--ui-space-10) - var(--ui-space-0-5));
+  height: calc(var(--ui-space-10) - var(--ui-space-0-5));
   flex: none;
   border-radius: var(--ui-desk-radius-card);
 }

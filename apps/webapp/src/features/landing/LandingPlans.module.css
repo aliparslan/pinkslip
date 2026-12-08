@@ -33,7 +33,7 @@
   align-content: start;
   /* No rule above each (owner, 2026-12-05): the icon and the space
      between them are enough. */
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 .itemIcon {

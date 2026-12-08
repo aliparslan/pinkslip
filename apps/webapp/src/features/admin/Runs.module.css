@@ -96,7 +96,7 @@
 .health {
   display: inline-flex;
   align-items: center;
-  gap: var(--ui-desk-space-6);
+  gap: var(--ui-space-1-5);
 }
 
 .dot {
@@ -158,7 +158,7 @@
 .facts > div {
   display: grid;
   gap: var(--ui-space-3);
-  grid-template-columns: calc(var(--ui-desk-space-18) * 5) minmax(0, 1fr);
+  grid-template-columns: calc(var(--ui-space-4-5) * 5) minmax(0, 1fr);
 }
 
 .facts dt {
@@ -196,7 +196,7 @@
 
 .issueList > li {
   display: grid;
-  gap: var(--ui-desk-space-2);
+  gap: var(--ui-space-0-5);
 }
 
 .issueName {

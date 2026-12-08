@@ -3,7 +3,7 @@
     width: 100%;
     max-width: var(--ui-desk-size-reading-column);
     box-sizing: border-box;
-    padding: calc(var(--ui-desk-space-18) * 2) var(--ui-desk-space-18);
+    padding: calc(var(--ui-space-4-5) * 2) var(--ui-space-4-5);
     margin-inline: auto;
   }
 }

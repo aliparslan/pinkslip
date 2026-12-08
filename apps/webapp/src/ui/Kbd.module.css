@@ -3,16 +3,16 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: calc(var(--ui-desk-space-2) * 2);
+  gap: calc(var(--ui-space-0-5) * 2);
 }
 
 .cap {
   display: inline-flex;
-  min-width: calc(var(--ui-desk-space-10) * 2);
-  height: calc(var(--ui-desk-space-10) * 2);
+  min-width: calc(var(--ui-space-2-5) * 2);
+  height: calc(var(--ui-space-2-5) * 2);
   align-items: center;
   justify-content: center;
-  padding: 0 calc(var(--ui-desk-space-2) * 2.5);
+  padding: 0 calc(var(--ui-space-0-5) * 2.5);
   border-radius: var(--ui-desk-radius-key);
   background: var(--ui-desk-hover);
   box-shadow: var(--ui-desk-hairline-shadow);

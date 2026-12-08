@@ -73,7 +73,7 @@
 }
 
 .empty {
-  padding: calc(var(--ui-desk-space-18) * 4) var(--ui-size-gutter);
+  padding: calc(var(--ui-space-4-5) * 4) var(--ui-size-gutter);
 }
 
 @container (width < 720px) {
