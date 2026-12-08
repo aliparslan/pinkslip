@@ -307,13 +307,16 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     const sameName = (value: string) => norm(value).replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ").replace(/^\s*the\s+/, "").replace(/\s+/g, " ").trim();
     const searchBox = () => document.querySelector<HTMLInputElement>("[data-automation-id='responsiveMonikerPrompt'] input[data-automation-id='searchBox']") ?? input;
     /** Types the answer into the menu's own search box and presses Enter, then
-     * keeps only a row of the same name: "The" and punctuation aside, or
-     * without a campus the resume adds. A near name stays the person's. Workday
+     * keeps only a row of the same name: "The" and punctuation aside, without a
+     * campus the resume adds, or that name's "- Main Campus" (University of
+     * Virginia). A branch campus or a near name stays the person's. Workday
      * takes a lone result by itself on Enter, so a wrong one is removed again.
      * Returns the row to press, or the name Workday already took. */
     const search = async (answer: string): Promise<Element | string | undefined> => {
       const base = answer.split(/\s+[-–—]\s+|,\s*|\s+\(/)[0]!.trim();
       const names = new Set([answer, base].map(sameName));
+      const exact = (label: string) => names.has(sameName(label));
+      const main = (label: string) => names.has(sameName(label).replace(/ main campus$/, ""));
       for (const term of new Set([answer, base, base.replace(/^the\s+/i, "")])) {
         if (rows().length === 0) {
           input.focus();
@@ -330,14 +333,14 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
         if (chosen().length > had) {
           const item = [...(field?.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']") ?? [])].at(-1);
           const label = (item?.querySelector("[data-automation-id='promptOption']")?.getAttribute("data-automation-label") ?? item?.textContent ?? "").trim();
-          if (names.has(sameName(label))) return label;
+          if (main(label)) return label;
           const remove = item?.querySelector("[data-automation-id='DELETE_charm']");
           if (!remove) return undefined;
           tap(remove);
           await until(() => chosen().length === had, 1500);
           continue;
         }
-        const hit = rows().find((row) => names.has(sameName(name(row))));
+        const hit = rows().find((row) => exact(name(row))) ?? rows().find((row) => main(name(row)));
         if (hit) return hit;
       }
       const box = searchBox();

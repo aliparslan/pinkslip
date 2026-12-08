@@ -380,6 +380,21 @@ test("removes the lone result Workday takes on Enter when it's another campus", 
   expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Ohio State University"], open: 0, typed: "" });
 });
 
+test("picks the school's main campus from a list that only has campuses", async ({ page }) => {
+  const result = await fillSchool(page, ["University of Virginia's College at Wise", "University of Virginia - Main Campus"], "University of Virginia");
+  expect(result).toEqual({ outcome: "filled", chosen: ["University of Virginia - Main Campus"], searches: ["University of Virginia"], open: 0, typed: "" });
+});
+
+test("keeps a lone main campus Workday takes on Enter, written without spaces", async ({ page }) => {
+  const result = await fillSchool(page, ["University of Virginia-Main Campus", "Virginia Tech"], "University of Virginia");
+  expect(result).toMatchObject({ outcome: "filled", chosen: ["University of Virginia-Main Campus"], open: 0 });
+});
+
+test("takes the school's own name over its main campus", async ({ page }) => {
+  const result = await fillSchool(page, ["Ohio State University - Main Campus", "Ohio State University"], "Ohio State University");
+  expect(result).toMatchObject({ outcome: "filled", chosen: ["Ohio State University"] });
+});
+
 test("leaves a search with only near names to the person, emptied and closed", async ({ page }) => {
   const result = await fillSchool(page, ["Columbus State Community College", "Columbus College of Art and Design"], "Columbus College");
   expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Columbus College"], open: 0, typed: "" });
