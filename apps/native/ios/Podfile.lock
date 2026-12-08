@@ -213,6 +213,8 @@ PODS:
     - ExpoModulesCore
   - ExpoLinking (57.0.12):
     - ExpoModulesCore
+  - ExpoLocalAuthentication (57.0.3):
+    - ExpoModulesCore
   - ExpoLogBox (57.0.4):
     - React-Core
   - ExpoModulesCore (57.0.21):
@@ -2622,6 +2624,7 @@ DEPENDENCIES:
   - "ExpoHaptics (from `../../../node_modules/.bun/expo-haptics@57.0.3+b2864a0bdc6dca62/node_modules/expo-haptics/ios`)"
   - "ExpoKeepAwake (from `../../../node_modules/.bun/expo-keep-awake@57.0.2+ae12effd4c3e7989/node_modules/expo-keep-awake/ios`)"
   - "ExpoLinking (from `../../../node_modules/.bun/expo-linking@57.0.12+b2864a0bdc6dca62/node_modules/expo-linking/ios`)"
+  - "ExpoLocalAuthentication (from `../../../node_modules/.bun/expo-local-authentication@57.0.3+b2864a0bdc6dca62/node_modules/expo-local-authentication/ios`)"
   - "ExpoLogBox (from `../../../node_modules/.bun/@expo+log-box@57.0.4+24c323656af5a4da/node_modules/@expo/log-box`)"
   - "ExpoModulesCore (from `../../../node_modules/.bun/expo-modules-core@57.0.21+ae094d3d5324e5c6/node_modules/expo-modules-core/ExpoModulesCore.podspec`)"
   - "ExpoModulesJSI (from `../../../node_modules/.bun/expo-modules-jsi@57.1.1+51dd493e756a3a11/node_modules/expo-modules-jsi/apple`)"
@@ -2782,6 +2785,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/.bun/expo-keep-awake@57.0.2+ae12effd4c3e7989/node_modules/expo-keep-awake/ios"
   ExpoLinking:
     :path: "../../../node_modules/.bun/expo-linking@57.0.12+b2864a0bdc6dca62/node_modules/expo-linking/ios"
+  ExpoLocalAuthentication:
+    :path: "../../../node_modules/.bun/expo-local-authentication@57.0.3+b2864a0bdc6dca62/node_modules/expo-local-authentication/ios"
   ExpoLogBox:
     :path: "../../../node_modules/.bun/@expo+log-box@57.0.4+24c323656af5a4da/node_modules/@expo/log-box"
   ExpoModulesCore:
@@ -3014,6 +3019,7 @@ SPEC CHECKSUMS:
   ExpoHaptics: 32efd02d88953d30a5c2ff796c0fce692e7bcd2e
   ExpoKeepAwake: 72af0b3be3615e59bc819d26061ff4e06b155ee0
   ExpoLinking: d6e69c2972e62a9c439e021d0ece176d301d0574
+  ExpoLocalAuthentication: 1e4aef156a3a1f953f8278b8d8309f6118919640
   ExpoLogBox: 80957303325cd4439137765c90a87d7f22aaf2ff
   ExpoModulesCore: 26d22791d68c601f85879824ec81dd0668dc6b75
   ExpoModulesJSI: 383849017851b1ebacbd78cfaa32b18b6152585e

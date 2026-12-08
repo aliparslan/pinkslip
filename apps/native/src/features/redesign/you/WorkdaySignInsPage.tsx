@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { unlockPasswords } from "../../../platform/face-id";
 import { forgetWorkdaySignIn, keepWorkdayPassword, workdaySignIns, type WorkdaySignIn } from "../../../platform/autofill/workday-account";
 import { CompanyLogo, EmptyState, Icon, ListGroup, ListItem, Menu, toast, useCopy } from "../../../ui";
 import { logoUri } from "../../jobs/CompanyLogo";
@@ -17,12 +18,14 @@ export interface WorkdaySignInsViewProps {
   signIns: readonly WorkdaySignIn[] | undefined;
   onRemove: (signIn: WorkdaySignIn) => Promise<void>;
   onKeepPassword: (signIn: WorkdaySignIn, password: string) => Promise<void>;
+  /** Face ID before a password is copied. */
+  onUnlock: (reason: string) => Promise<boolean>;
 }
 
 /** Workday sign-ins kept on this iPhone: a row per site, whose menu copies
  * the email or password or removes it. A site whose password they type
  * themselves has no Copy password. */
-export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword }: WorkdaySignInsViewProps) {
+export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword, onUnlock }: WorkdaySignInsViewProps) {
   const title = "Workday sign-ins";
   if (!signIns) return <YouPage title={title}>{null}</YouPage>;
   if (signIns.length === 0) {
@@ -32,12 +35,12 @@ export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword }: Workda
   }
   return <YouPage title={title}>
     <ListGroup surface="fill" inset="leading" footer="Kept on this iPhone only.">
-      {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} onRemove={onRemove} onKeepPassword={onKeepPassword} />)}
+      {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} onRemove={onRemove} onKeepPassword={onKeepPassword} onUnlock={onUnlock} />)}
     </ListGroup>
   </YouPage>;
 }
 
-function SignInRow({ signIn, onRemove, onKeepPassword }: { signIn: WorkdaySignIn } & Pick<WorkdaySignInsViewProps, "onRemove" | "onKeepPassword">) {
+function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: WorkdaySignIn } & Pick<WorkdaySignInsViewProps, "onRemove" | "onKeepPassword" | "onUnlock">) {
   const name = signInName(signIn);
   const email = useCopy(signIn.email);
   const password = useCopy(signIn.password);
@@ -55,7 +58,11 @@ function SignInRow({ signIn, onRemove, onKeepPassword }: { signIn: WorkdaySignIn
   const menu = <Menu title="" items={[
     { id: "email", title: "Copy email", onSelect: () => { email.copy(); toast.success("Email copied"); } },
     signIn.password
-      ? { id: "password", title: "Copy password", onSelect: () => { password.copy(); toast.success("Password copied"); } }
+      ? { id: "password", title: "Copy password", onSelect: () => void onUnlock(`Copy your ${name} password`).then((open) => {
+        if (!open) return;
+        password.copy();
+        toast.success("Password copied");
+      }) }
       : { id: "add", title: "Add password", onSelect: addPassword },
     { id: "remove", title: "Remove", destructive: true, onSelect: remove },
   ]}>
@@ -92,7 +99,7 @@ export function WorkdaySignInsPage() {
   }} onKeepPassword={async (signIn, password) => {
     await keepWorkdayPassword(signIn.host, password);
     reload();
-  }} />;
+  }} onUnlock={unlockPasswords} />;
 }
 
 const styles = StyleSheet.create((theme) => ({

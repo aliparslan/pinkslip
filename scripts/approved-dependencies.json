@@ -29,6 +29,7 @@
     "expo-glass-effect": "",
     "expo-haptics": "",
     "expo-linking": "",
+    "expo-local-authentication": "Face ID before a kept Workday password is copied (owner, 2026-12-08)",
     "expo-notifications": "",
     "expo-router": "",
     "expo-secure-store": "",

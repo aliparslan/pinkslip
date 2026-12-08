@@ -59,6 +59,8 @@
 	<string>Pinkslip adds your interviews to your calendar.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Pinkslip adds your interviews to your calendar.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID guards the Workday passwords Pinkslip keeps.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Pinkslip doesn't use your reminders.</string>
 	<key>NSRemindersUsageDescription</key>
