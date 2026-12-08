@@ -52,7 +52,9 @@ export function NeedsSheet({ job, needs, dryRun, pending, onSend, onDontSend }: 
   onDontSend?: () => void;
 }) {
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<NeedAnswers>({});
+  // A written answer Pinkslip drafted opens filled in, for the person to read.
+  const [answers, setAnswers] = useState<NeedAnswers>(() =>
+    Object.fromEntries(needs.flatMap((need) => (need.ref && need.draft ? [[need.ref, need.draft]] : []))));
   // Next slides the questions left, Back right, whichever question it is.
   const go = (by: 1 | -1) => setStep(step + by);
   const need = needs[step];
@@ -69,6 +71,7 @@ export function NeedsSheet({ job, needs, dryRun, pending, onSend, onDontSend }: 
       <Text weight="medium">{need.label}</Text>
     </View>
     <NeedInput key={ref} need={need} value={value} onChange={set} />
+    <DraftNote need={need} value={value} />
     <View style={styles.answer}>
       <View style={styles.actions}>
         {step > 0 ? <SheetBack onPress={() => go(-1)} /> : null}
@@ -121,7 +124,10 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
   const questions = waiting.questions;
   const [step, setStep] = useState(() => Math.max(0, questions.findIndex((question) => question.answer === null)));
   const [answers, setAnswers] = useState<NeedAnswers>(() =>
-    Object.fromEntries(questions.flatMap((question) => (question.answer === null ? [] : [[question.id, question.answer]]))));
+    Object.fromEntries(questions.flatMap((question) => {
+      const given = question.answer ?? question.draft;
+      return given === undefined || given === null ? [] : [[question.id, given]];
+    })));
   const go = (by: 1 | -1) => setStep(step + by);
   const question = questions[step];
   if (!question) return null;
@@ -129,7 +135,7 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
   const answered = Array.isArray(value) ? value.length > 0 : Boolean(value?.trim());
   const last = step === questions.length - 1;
   const several = waiting.sends.length > 1;
-  const need: SendNeed = { ref: question.id, label: question.label, kind: question.kind, options: question.options };
+  const need: SendNeed = { ref: question.id, label: question.label, kind: question.kind, options: question.options, draft: question.draft };
   const set = (next: string | string[]) => setAnswers((current) => ({ ...current, [question.id]: next }));
   const line = [questions.length > 1 ? `${step + 1} of ${questions.length}` : null, several ? companyNames(question.companies) : null].filter(Boolean).join(" · ");
   return <SheetStep id={`waiting-${step}`} grabber={false}>
@@ -139,6 +145,7 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
       <Text weight="medium">{question.label}</Text>
     </View>
     <NeedInput key={question.id} need={need} value={value} onChange={set} />
+    <DraftNote need={need} value={value} />
     <View style={styles.actions}>
       {step > 0 ? <SheetBack onPress={() => go(-1)} /> : null}
       <View style={styles.flex}>
@@ -154,6 +161,12 @@ export function WaitingSheet({ waiting, pending, onKeep, onSendAll }: {
       </View>
     </View>
   </SheetStep>;
+}
+
+/** Says a written answer is Pinkslip's draft while it still reads as one. */
+function DraftNote({ need, value }: { need: SendNeed; value: string | string[] | undefined }) {
+  if (!need.draft || value !== need.draft) return null;
+  return <Text role="footnote" tone="ink-3">Pinkslip's draft. Read it before you send.</Text>;
 }
 
 /** The answer's control: a field, the kit's Choice rows, or a search over a

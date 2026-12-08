@@ -3,7 +3,9 @@ import {
   type AutoApplyMode,
   type AutoApplyPause,
   type AutoApplySettings,
+  type WrittenMode,
 } from "../../shared/apply-asks";
+import { flagOpenFor } from "../feature-flags";
 import { SENDABLE_ATS, type ApplySend } from "../../shared/auto-apply";
 import { specificRoleSpecialties, type SearchProfile } from "../../shared/search-profile";
 import type { JobListing } from "../adapters/types";
@@ -51,13 +53,21 @@ export class AskError extends Error {
 }
 
 export async function loadAutoApplySettings(env: Env, userId: string, now = new Date()): Promise<AutoApplySettings> {
-  const [row, { plan }] = await Promise.all([
-    env.DB.prepare("SELECT mode, paused_until FROM auto_apply_settings WHERE user_id = ?")
-      .bind(userId).first<{ mode: AutoApplyMode; paused_until: string | null }>(),
+  const [row, { plan }, canWrite] = await Promise.all([
+    env.DB.prepare("SELECT mode, paused_until, written FROM auto_apply_settings WHERE user_id = ?")
+      .bind(userId).first<{ mode: AutoApplyMode; paused_until: string | null; written: WrittenMode | null }>(),
     currentPlan(env, userId, now),
+    flagOpenFor(env, userId, "WRITTEN_ANSWERS"),
   ]);
   const paused = row?.paused_until && row.paused_until > now.toISOString() ? row.paused_until : null;
-  return { mode: row?.mode ?? "ask", paused_until: paused, paused_indefinitely: paused === FOREVER, can_automate: plan === "pro" };
+  return {
+    mode: row?.mode ?? "ask",
+    paused_until: paused,
+    paused_indefinitely: paused === FOREVER,
+    can_automate: plan === "pro",
+    written: canWrite ? row?.written ?? "off" : "off",
+    can_write: canWrite,
+  };
 }
 
 /**
@@ -68,12 +78,14 @@ export async function loadAutoApplySettings(env: Env, userId: string, now = new 
 export async function saveAutoApplySettings(
   env: Env,
   userId: string,
-  input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null },
+  input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode },
   now = new Date(),
 ): Promise<AutoApplySettings> {
   const current = await loadAutoApplySettings(env, userId, now);
   if (input.mode === "auto" && !current.can_automate) throw new AskError("Apply for me is part of Pro.", 403, "pro_only");
+  if (input.written !== undefined && input.written !== "off" && !current.can_write) throw new AskError("Not found", 404, "not_found");
   const mode = input.mode ?? current.mode;
+  const written = input.written ?? current.written;
   const pausedUntil = input.pause === undefined
     ? current.paused_until
     : input.pause === null
@@ -82,9 +94,10 @@ export async function saveAutoApplySettings(
         ? FOREVER
         : new Date(now.getTime() + (input.pause === "week" ? 7 : 1) * DAY_MS).toISOString();
   await env.DB.prepare(
-    `INSERT INTO auto_apply_settings (user_id, mode, paused_until, updated_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT(user_id) DO UPDATE SET mode = excluded.mode, paused_until = excluded.paused_until, updated_at = excluded.updated_at`
-  ).bind(userId, mode, pausedUntil, now.toISOString()).run();
+    `INSERT INTO auto_apply_settings (user_id, mode, paused_until, written, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET mode = excluded.mode, paused_until = excluded.paused_until,
+       written = excluded.written, updated_at = excluded.updated_at`
+  ).bind(userId, mode, pausedUntil, written, now.toISOString()).run();
   if (pausedUntil || mode !== "auto") await stopQueuedAutomaticSends(env, userId, now);
   return loadAutoApplySettings(env, userId, now);
 }

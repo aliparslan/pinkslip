@@ -112,7 +112,10 @@ export interface FillStep {
 export interface ApplyPlan {
   steps: FillStep[];
   /** Questions with no confident answer; the user answers these once. */
-  needs: Array<Pick<FormControl, "ref" | "label" | "kind" | "options" | "required">>;
+  needs: Array<Pick<FormControl, "ref" | "label" | "kind" | "options" | "required"> & {
+    /** Pinkslip's draft of a written answer, for the person to read and send. */
+    draft?: string;
+  }>;
   /** Answers Jev inferred, kept visible so a wrong guess can be caught. */
   inferred: Array<{ ref: string; label: string; answer: string; confidence: number }>;
   /** Workday sections with fewer entries than the resume has jobs or

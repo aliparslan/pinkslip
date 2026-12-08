@@ -1,4 +1,4 @@
-import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings } from "@pinkslip/core/api";
+import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/core/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./keys";
 import { useApi } from "./provider";
@@ -9,12 +9,12 @@ export function useAutoApplySettings(enabled = true) {
   return useQuery({ queryKey: queryKeys.personal.autoApplySettings(), queryFn: () => api.apply.autoApplySettings(), enabled });
 }
 
-/** Changes the mode, pauses, or resumes (`pause: null`). */
+/** Changes the mode or written answers, pauses, or resumes (`pause: null`). */
 export function useSaveAutoApplySettings() {
   const api = useApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null }) => api.apply.saveAutoApplySettings(input),
+    mutationFn: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode }) => api.apply.saveAutoApplySettings(input),
     onSuccess: (settings: AutoApplySettings) => queryClient.setQueryData(queryKeys.personal.autoApplySettings(), settings),
   });
 }

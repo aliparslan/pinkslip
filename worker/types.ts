@@ -101,6 +101,8 @@ export interface Env {
   /** Server sends: Pinkslip's own browser applies (worker/apply/sends.ts).
    * "on", "admin", or unset. */
   AUTO_APPLY_SEND?: string;
+  /** Written answers drafted from the resume and the job: "on", "admin", or unset. */
+  WRITTEN_ANSWERS?: string;
   /** "hold" stops a send whose form shows something other than what Pinkslip
    * put in it, after one more fill. Anything else only records it. */
   AUTO_APPLY_READBACK?: string;

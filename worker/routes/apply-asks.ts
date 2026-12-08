@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { AUTO_APPLY_MODES, AUTO_APPLY_PAUSES, type AutoApplyMode, type AutoApplyPause } from "../../shared/apply-asks";
+import { AUTO_APPLY_MODES, AUTO_APPLY_PAUSES, WRITTEN_MODES, type AutoApplyMode, type AutoApplyPause, type WrittenMode } from "../../shared/apply-asks";
 import { AskError, answerAsk, loadAutoApplySettings, saveAutoApplySettings } from "../apply/asks";
 import { SendError } from "../apply/sends";
 import { requireFlag } from "../feature-flags";
@@ -22,9 +22,10 @@ asks.onError((error, c) => {
 
 asks.get("/settings", async (c) => c.json(await loadAutoApplySettings(c.env, c.get("userId"))));
 
-/** `{ mode?: "ask" | "auto" | "off", pause?: "day" | "week" | "until_resumed" | null }`; null resumes. */
+/** `{ mode?: "ask" | "auto" | "off", pause?: "day" | "week" | "until_resumed" | null,
+ * written?: "off" | "draft" | "send" }`; a null pause resumes. */
 asks.put("/settings", async (c) => {
-  const body = await c.req.json<{ mode?: unknown; pause?: unknown }>().catch(() => null);
+  const body = await c.req.json<{ mode?: unknown; pause?: unknown; written?: unknown }>().catch(() => null);
   if (!body) return c.json({ error: "Invalid settings", code: "invalid_request" }, 400);
   if (body.mode !== undefined && !(AUTO_APPLY_MODES as readonly unknown[]).includes(body.mode)) {
     return c.json({ error: "Unknown mode", code: "invalid_request" }, 400);
@@ -32,8 +33,12 @@ asks.put("/settings", async (c) => {
   if (body.pause !== undefined && body.pause !== null && !(AUTO_APPLY_PAUSES as readonly unknown[]).includes(body.pause)) {
     return c.json({ error: "Unknown pause", code: "invalid_request" }, 400);
   }
+  if (body.written !== undefined && !(WRITTEN_MODES as readonly unknown[]).includes(body.written)) {
+    return c.json({ error: "Unknown written answers setting", code: "invalid_request" }, 400);
+  }
   return c.json(await saveAutoApplySettings(c.env, c.get("userId"), {
     ...(body.mode !== undefined ? { mode: body.mode as AutoApplyMode } : {}),
+    ...(body.written !== undefined ? { written: body.written as WrittenMode } : {}),
     ...(body.pause !== undefined ? { pause: body.pause as AutoApplyPause | null } : {}),
   }));
 });

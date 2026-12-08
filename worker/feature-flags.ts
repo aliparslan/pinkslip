@@ -2,7 +2,7 @@ import { createMiddleware } from "hono/factory";
 import { isAdminUser } from "./auth";
 import type { Env, Variables } from "./types";
 
-export type FeatureFlag = "OUTREACH" | "AUTO_APPLY" | "AUTO_APPLY_SEND" | "SUPPORT";
+export type FeatureFlag = "OUTREACH" | "AUTO_APPLY" | "AUTO_APPLY_SEND" | "SUPPORT" | "WRITTEN_ANSWERS";
 
 /** A flag set to "on" opens a feature to every signed-in user, "admin" to
  * admins and the people granted it; anything else keeps it off. */
@@ -31,4 +31,17 @@ export function requireFlag(flag: FeatureFlag) {
     }
     await next();
   });
+}
+
+/** Whether a flag is open to this account away from a request: a send or a
+ * page's plan. "admin" means an admin or someone granted it. */
+export async function flagOpenFor(env: Env, userId: string, flag: FeatureFlag): Promise<boolean> {
+  const mode = env[flag]?.trim().toLowerCase();
+  if (mode === "on") return true;
+  if (mode !== "admin") return false;
+  const row = await env.DB.prepare(
+    `SELECT (SELECT role FROM users WHERE id = ?) AS role,
+            EXISTS (SELECT 1 FROM feature_grants WHERE user_id = ? AND flag = ?) AS granted`
+  ).bind(userId, userId, flag).first<{ role: string | null; granted: number }>();
+  return row?.role === "admin" || Boolean(row?.granted);
 }

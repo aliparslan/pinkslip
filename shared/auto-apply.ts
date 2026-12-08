@@ -38,6 +38,8 @@ export interface SendNeed {
   kind: string;
   options?: string[];
   required?: boolean;
+  /** Pinkslip's draft of a written answer: the sheet opens with it filled in. */
+  draft?: string;
 }
 
 /** The resume a send uploads (`/apply/resume`). */
@@ -96,6 +98,8 @@ export interface WaitingQuestion {
   companies: string[];
   /** Given already and kept until Send all. */
   answer: string | string[] | null;
+  /** Pinkslip's draft of a written answer: the step opens with it. */
+  draft?: string;
 }
 
 /** Still going: queued, in the browser, or waiting for the emailed code. */

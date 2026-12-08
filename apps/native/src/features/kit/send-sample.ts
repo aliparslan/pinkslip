@@ -10,10 +10,14 @@ const SCHOOLS = [
   "UCLA", "University of Michigan", "University of Texas at Austin", "University of Washington", "UIUC", "Yale University",
 ];
 
-/** Three questions a send stopped on: a sentence to write, a visa question
- * Pinkslip never guesses, and a school from a long list. */
+/** Three questions a send stopped on: a sentence Pinkslip drafted (written
+ * answers on Draft), a visa question Pinkslip never guesses, and a school
+ * from a long list. */
 export const NEEDS_SAMPLE: SendNeed[] = [
-  { ref: "why", label: "Why do you want to work at Stripe?", kind: "textarea", options: [], required: true },
+  {
+    ref: "why", label: "Why do you want to work at Stripe?", kind: "textarea", options: [], required: true,
+    draft: "The team builds APIs that move money, which is close to work I've done. At Coinbase I built a Go service that flags mismatched balances between two internal systems, and at Root I cut a claims endpoint's p95 latency from 900 ms to 180 ms. I'd like to keep doing that at Stripe's scale.",
+  },
   { ref: "visa", label: "Will you need Stripe to sponsor a visa, now or later?", kind: "radio", options: ["Yes", "No"], required: true },
   { ref: "school", label: "School", kind: "combobox", options: SCHOOLS, required: true },
 ];

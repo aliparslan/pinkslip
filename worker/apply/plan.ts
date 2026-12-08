@@ -13,6 +13,7 @@ import type {
   FormControl,
   FormControlKind,
 } from "../../shared/application-form";
+import { isAnswered } from "../../shared/application-form";
 import {
   answerKey,
   citizenshipOption,
@@ -40,6 +41,8 @@ import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../jev";
 import { preferredWorkAuthorization, savedAnswers } from "./prepare";
 import { writeAnswers, type WriterClient, type WrittenValue } from "./writer";
+import { asksAboutAiUse } from "./drafter";
+import { draftPage } from "./written";
 
 const BARE_AGREEMENT = /^(i )?(agree|accept|consent|understand|confirm|acknowledge)\.?$|^yes\.?$/i;
 // "Your sex" or a bare "Sex" is the gender question (Asana's "Please identify
@@ -371,6 +374,8 @@ export async function planApplication(
      * (an admin's Kit switch); the rules take what it leaves blank, and the
      * whole page if the call fails. */
     writer?: WriterClient;
+    /** Stands in for Claude drafting written answers, in tests. */
+    drafter?: WriterClient;
   },
   ai: JevRunner | undefined = env.AI as unknown as JevRunner | undefined,
   now = new Date(),
@@ -432,9 +437,25 @@ export async function planApplication(
     || workdayEntryAnswer(control, profile.data) !== undefined
     || workdaySkills(control, profile.data) !== undefined
     || signatureDate(control, signing, now) !== null;
-  let costUsd = 0;
+  // Written answers the person turned on: drafted before anything else
+  // guesses, from what saved answers and rules left empty.
+  const drafts = await draftPage(env, {
+    userId,
+    jobId: input.jobId,
+    job: job ?? null,
+    profile: profile.data,
+    controls: input.controls,
+    open: pending.filter((control) => !isAnswered(prepared.get(control.ref)?.answer ?? null)),
+    answered,
+    watching: Boolean(input.guessRequired),
+    now,
+    client: input.drafter,
+  });
+  let costUsd = drafts.costUsd;
+  if (drafts.costUsd > 0) await recordAiSpend(env.DB, now, drafts.costUsd).catch(() => undefined);
+  const drafted = (control: FormControl) => drafts.fill.has(control.ref) || drafts.propose.has(control.ref);
   let written: Map<string, WrittenValue> | null = null;
-  const toWrite = pending.filter((control) => !ruled(control));
+  const toWrite = pending.filter((control) => !ruled(control) && !drafted(control));
   if (input.writer && toWrite.length > 0 && !(await aiBudgetStatus(env, now)).exhausted) {
     try {
       const result = await writeAnswers(input.writer, writerFacts(facts(), profile.data, now), toWrite);
@@ -464,6 +485,28 @@ export async function planApplication(
     if (fromEntry !== undefined) {
       if (fromEntry) steps.push({ ref: control.ref, kind: control.kind, value: control.kind === "checkbox" ? "checked" : asValue(control, fromEntry) });
       else if (fromEntry === "" && control.kind !== "checkbox") need(control);
+      continue;
+    }
+    const draft = drafts.fill.get(control.ref);
+    if (draft) {
+      steps.push({ ref: control.ref, kind: control.kind, value: draft });
+      // Shown like a guess, so the person reads it before they submit.
+      inferred.push({ ref: control.ref, label: control.label, answer: draft, confidence: 1 });
+      continue;
+    }
+    const proposed = drafts.propose.get(control.ref);
+    if (proposed) {
+      if (control.required) needs.push({ ref: control.ref, label: control.label, kind: control.kind, options: control.options, required: true, draft: proposed });
+      continue;
+    }
+    // "Did you use AI?" with written answers on: yes once a draft went in,
+    // otherwise the person's to answer. Never a saved "No" from another form.
+    if (drafts.on && control.kind !== "checkbox" && asksAboutAiUse(control.label)) {
+      const yes = drafts.aiUsed && (CHOICE_KINDS.has(control.kind) && control.options.length > 0
+        ? control.options.find((option) => /^yes\b/i.test(option.trim()))
+        : "Yes");
+      if (yes) steps.push({ ref: control.ref, kind: control.kind, value: asValue(control, yes) });
+      else need(control);
       continue;
     }
     // What the writer leaves blank goes on to the rules.

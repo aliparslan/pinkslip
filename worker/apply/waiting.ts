@@ -132,7 +132,8 @@ export function groupQuestions(sends: Array<{ id: string; company: string; needs
   for (const send of sends) {
     for (const need of send.needs) {
       if (!answerable(need)) continue;
-      const key = `${normalizeQuestion(need.label)}#${shape(need)}`;
+      // A draft was written for one job, so its question stays that job's.
+      const key = `${normalizeQuestion(need.label)}#${shape(need)}${need.draft ? `#${send.id}` : ""}`;
       const member = { sendId: send.id, company: send.company, need };
       const group = groups.get(key);
       if (group) group.members.push(member);
@@ -175,6 +176,7 @@ export function waitingView(rows: WaitingRow[]): WaitingSends | null {
         options: asked.need.options ?? [],
         companies,
         answer: byId.get(asked.sendId)?.answers[asked.need.ref] ?? null,
+        ...(asked.need.draft ? { draft: asked.need.draft } : {}),
       };
     }),
     until: new Date(Math.min(...rows.map((row) => Date.parse(row.finished_at))) + WAIT_MS).toISOString(),

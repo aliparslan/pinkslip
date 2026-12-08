@@ -1,8 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { Hono } from "hono";
 import { isAdminUser, requireAuthenticated } from "../auth";
 import { captureForm, captureMenu, parseMenuSnapshot } from "../apply/form-capture";
-import { openRouterWriter } from "../apply/writer";
+import { writerClient } from "../apply/written";
 import { requireFlag } from "../feature-flags";
 import { resolveJobId } from "../job-identity";
 import { ApplyError, prepareApplication, saveApplicationAnswers } from "../apply/prepare";
@@ -108,10 +107,7 @@ apply.post("/plan", async (c) => {
   // Claude answering the page: an admin's Kit switch while it's tried out,
   // through Anthropic when there's a key, otherwise OpenRouter.
   const asked = admin && body?.answerer === "haiku";
-  const writer = !asked ? undefined
-    : c.env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: c.env.ANTHROPIC_API_KEY, timeout: 20_000, maxRetries: 0 })
-      : c.env.OPENROUTER_API_KEY ? openRouterWriter(c.env.OPENROUTER_API_KEY)
-        : undefined;
+  const writer = asked ? writerClient(c.env) : undefined;
   return c.json(await planApplication(c.env, c.get("userId"), { jobId, controls, guessRequired: true, writer }));
 });
 

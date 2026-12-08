@@ -156,6 +156,10 @@ AUTO_APPLY_SUBMIT = "admin"
 # and Ashby applications (worker/apply/sends.ts). Admins only until the
 # owner's own test applications have gone through (Decisions: Auto-apply #6).
 AUTO_APPLY_SEND = "admin"
+# Written answers (worker/apply/drafter.ts): the setting in Apply for me
+# that drafts "Why this company?" and the like. Admins and the people granted
+# it until the owner has read real drafts (2026-12-08).
+WRITTEN_ANSWERS = "admin"
 # Reading every filled answer back before Submit (worker/apply/read-back.ts).
 # Empty: a send records what the form showed in place of its answer, and goes
 # on as before. "hold" fills those once more and stops the send if the form

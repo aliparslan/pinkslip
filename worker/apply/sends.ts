@@ -442,13 +442,17 @@ function progressWriter(db: D1Database, sendId: string, now: () => Date): FillPr
 }
 
 /** What the app needs to ask each question again and send. */
-const needsOf = (controls: FormControl[]): SendNeed[] => controls.map((control) => ({
-  ref: control.ref,
-  label: control.label.slice(0, 300),
-  kind: control.kind,
-  options: control.options.slice(0, 200).map((option) => option.slice(0, 200)),
-  required: control.required,
-}));
+const needsOf = (controls: FormControl[], drafts: ReadonlyMap<string, string>): SendNeed[] => controls.map((control) => {
+  const draft = drafts.get(control.ref);
+  return {
+    ref: control.ref,
+    label: control.label.slice(0, 300),
+    kind: control.kind,
+    options: control.options.slice(0, 200).map((option) => option.slice(0, 200)),
+    required: control.required,
+    ...(draft ? { draft: draft.slice(0, 4000) } : {}),
+  };
+});
 
 /**
  * The browser part of a send. Safe to run again: a send that already ended
@@ -512,7 +516,7 @@ export async function runSend(env: Env, sendId: string, deps: SendDeps = default
     const formShot = await saveShot(env, row, page, "form");
     if (filled.open.length > 0 || filled.errors.length > 0 || misread.length > 0) {
       const needs = [
-        ...needsOf(filled.open),
+        ...needsOf(filled.open, new Map(plan.needs.flatMap((need) => (need.draft ? [[need.ref, need.draft] as const] : [])))),
         ...filled.errors.map((error) => ({ label: error.slice(0, 300), kind: "error" })),
         ...misread.map((entry) => ({ label: `${entry.label}: the form shows "${entry.shown}", not "${entry.wanted}"`.slice(0, 300), kind: "error" })),
       ];

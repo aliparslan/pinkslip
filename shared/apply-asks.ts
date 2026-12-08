@@ -6,6 +6,11 @@
 export const AUTO_APPLY_MODES = ["ask", "auto", "off"] as const;
 export type AutoApplyMode = (typeof AUTO_APPLY_MODES)[number];
 
+/** Written answers (owner, 2026-12-08): off, drafted for the person to read
+ * first, or drafted and sent unread when Pinkslip applies by itself. */
+export const WRITTEN_MODES = ["off", "draft", "send"] as const;
+export type WrittenMode = (typeof WRITTEN_MODES)[number];
+
 export const AUTO_APPLY_PAUSES = ["day", "week", "until_resumed"] as const;
 export type AutoApplyPause = (typeof AUTO_APPLY_PAUSES)[number];
 
@@ -17,6 +22,9 @@ export interface AutoApplySettings {
   paused_indefinitely: boolean;
   /** Apply for me is Pro. */
   can_automate: boolean;
+  written: WrittenMode;
+  /** Written answers are open to this account (the WRITTEN_ANSWERS flag). */
+  can_write: boolean;
 }
 
 /** The push's two buttons: Apply starts the send, Not this one dismisses the job. */

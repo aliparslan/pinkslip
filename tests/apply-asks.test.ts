@@ -288,7 +288,26 @@ describe("Apply for me", () => {
   it("is Pro", async () => {
     const { env } = setup();
     await expect(saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW)).rejects.toMatchObject({ code: "pro_only" });
-    expect(await loadAutoApplySettings(env, "owner", NOW)).toEqual({ mode: "ask", paused_until: null, paused_indefinitely: false, can_automate: false });
+    expect(await loadAutoApplySettings(env, "owner", NOW)).toEqual({
+      mode: "ask", paused_until: null, paused_indefinitely: false, can_automate: false, written: "off", can_write: false,
+    });
+  });
+
+  it("keeps written answers off while the flag is closed", async () => {
+    const { env } = setup();
+    await expect(saveAutoApplySettings(env, "owner", { written: "draft" }, NOW)).rejects.toMatchObject({ code: "not_found" });
+    expect((await saveAutoApplySettings(env, "owner", { written: "off" }, NOW)).written).toBe("off");
+  });
+
+  it("opens written answers to admins and the people granted them", async () => {
+    const { env, sqlite, person } = setup({ WRITTEN_ANSWERS: "admin" });
+    expect(await saveAutoApplySettings(env, "owner", { written: "send" }, NOW)).toMatchObject({ written: "send", can_write: true });
+    person("tester");
+    await expect(saveAutoApplySettings(env, "tester", { written: "draft" }, NOW)).rejects.toMatchObject({ code: "not_found" });
+    sqlite.run("INSERT INTO feature_grants (user_id, flag, created_at) VALUES ('tester', 'WRITTEN_ANSWERS', ?)", [NOW.toISOString()]);
+    expect(await saveAutoApplySettings(env, "tester", { written: "draft" }, NOW)).toMatchObject({ written: "draft", can_write: true });
+    // Closing the flag turns it off without touching what was saved.
+    expect((await loadAutoApplySettings({ ...env, WRITTEN_ANSWERS: "" } as Env, "tester", NOW)).written).toBe("off");
   });
 
   it("leaves a refused send to the normal alert", async () => {

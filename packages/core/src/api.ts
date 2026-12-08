@@ -34,8 +34,8 @@ import type {
 } from "@pinkslip/domain/recruiter-review";
 import type { SavedApplicationAnswer } from "@pinkslip/domain/application-answers";
 import type { ApplyResumeInfo, ApplySend, WaitingSends } from "@pinkslip/domain/auto-apply";
-import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings } from "@pinkslip/domain/apply-asks";
-export type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings } from "@pinkslip/domain/apply-asks";
+import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
+export type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
 export { APPLY_ASK_CATEGORY } from "@pinkslip/domain/apply-asks";
 export type { ApplyResumeInfo, ApplySend, ApplySendStatus, SendNeed, SentAnswer, WaitingQuestion, WaitingSends } from "@pinkslip/domain/auto-apply";
 export { SEND_IN_PROGRESS } from "@pinkslip/domain/auto-apply";
@@ -1061,7 +1061,7 @@ function createEndpoints(context: ClientContext) {
     /** How a strong match is handled as it posts: Ask me, Apply for me, or off, and Pause. */
     autoApplySettings: () => request<AutoApplySettings>("/apply/settings"),
     /** `pause: null` resumes. */
-    saveAutoApplySettings: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null }) =>
+    saveAutoApplySettings: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode }) =>
       request<AutoApplySettings>("/apply/settings", { method: "PUT", body: JSON.stringify(input) }),
     /** The "Apply for you?" push's buttons. */
     answerAsk: (jobId: string, action: ApplyAskAction) =>

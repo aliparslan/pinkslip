@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getAdapter } from "../ats";
+import { ensureJobDescription } from "../job-description";
 import {
   buildCandidateEvidence,
   RESUME_COMPILER_VERSION,
@@ -329,26 +329,6 @@ async function loadJobForTailor(
     )
     .bind(jobId)
     .first<JobForTailor>();
-}
-
-async function ensureJobDescription(
-  db: D1Database,
-  job: JobForTailor
-): Promise<string | null> {
-  if (job.description) return job.description;
-  const adapter = getAdapter((job.source_type ?? job.ats_type) as never);
-  if (!adapter) return null;
-
-  const content = await adapter.fetchJobContent(job.ats_slug, job.external_id, job.url);
-  if (!content.description) return null;
-
-  await db.prepare(
-    `UPDATE jobs
-     SET description = ?, salary = COALESCE(?, salary)
-     WHERE id = ?`
-  ).bind(content.description, content.salary, job.id).run();
-
-  return content.description;
 }
 
 tailor.get("/tailor/usage", async (c) => {
