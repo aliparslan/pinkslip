@@ -280,14 +280,16 @@ test("picks a Workday dropdown's option, and closes it when none fits", async ({
   expect(await page.locator("ul[id^=list]").count()).toBe(0);
 });
 
-test("leaves Workday's Terms box, menus and date boxes to the person", async ({ page }) => {
+test("ticks Workday's Terms box, and types nothing into its menus", async ({ page }) => {
   await openWorkday(page);
   const { controls } = await readWorkday(page);
-  const steps = controls.filter((control) => ["checkbox", "combobox", "date"].includes(control.kind))
+  const terms = controls.find((control) => /terms and conditions/i.test(control.label))!;
+  const steps = controls.filter((control) => ["checkbox", "combobox"].includes(control.kind))
     .map((control) => ({ ref: control.ref, kind: control.kind, value: "checked", pick: control.kind === "combobox" }));
   const { outcomes } = await fill(page, { steps, resume: null });
-  expect(new Set(Object.values(outcomes))).toEqual(new Set(["no_match"]));
-  expect(await page.locator("#termsAndConditions--acceptTermsAndAgreements").isChecked()).toBe(false);
+  expect(outcomes[terms.ref]).toBe("filled");
+  expect(new Set(Object.entries(outcomes).filter(([ref]) => ref !== terms.ref).map(([, outcome]) => outcome))).toEqual(new Set(["no_match"]));
+  expect(await page.locator("#termsAndConditions--acceptTermsAndAgreements").isChecked()).toBe(true);
   expect(await page.locator("#skills--skills").inputValue()).toBe("");
 });
 

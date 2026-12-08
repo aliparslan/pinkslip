@@ -117,3 +117,7 @@ export interface ApplyPlan {
    * then reads and plans the page again. */
   entries?: Array<{ section: "Work Experience" | "Education" | "Websites"; count: number }>;
 }
+
+/** A voluntary self-identification question (EEO): optional, answered once
+ * by the person and kept for the next form. */
+export const SELF_IDENTIFICATION = /hispanic|latin[oxa]|transgender|\bgender\b|\brace\b|racial|ethnic|veteran|disabilit/i;

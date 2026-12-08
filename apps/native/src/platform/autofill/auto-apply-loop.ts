@@ -1,5 +1,5 @@
 import type { ApiClient } from "@pinkslip/core/api";
-import type { ApplyPlan, FillStep, FormControl } from "@pinkslip/domain/application-form";
+import { SELF_IDENTIFICATION, type ApplyPlan, type FillStep, type FormControl } from "@pinkslip/domain/application-form";
 import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, NEXT_PAGE_BODY, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
 import { isSignInProvider, isWorkdayUrl, workdayHost } from "./workday";
 
@@ -131,7 +131,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     /** On a plain http page, where what's typed can be read on its way.
      * Nothing is filled there, on its own or from Fill again. */
     let unprotected = false;
-    // The Terms box and Submit stay the person's on Workday; Save and
+    // Submit stays the person's on Workday; Save and
     // Continue is pressed once a page has nothing left for them (owner,
     // 2026-12-07: not moving through the pages was the biggest flaw).
     const autoSubmit = options.autoSubmit && !isWorkdayUrl(options.url);
@@ -462,6 +462,11 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         controls = after.controls;
         step = after.step ?? step;
         passRefs = new Set(controls.map((control) => control.ref));
+        // Optional, so never asked for, but what the person picks for these
+        // is kept: next time the form answers them.
+        for (const control of controls) {
+          if (SELF_IDENTIFICATION.test(control.label) && isEmpty(control) && !watched.has(control.ref)) watched.set(control.ref, "");
+        }
         const open = controls.filter((control) => control.required && isEmpty(control));
         await progress(tally(controls));
         tell({

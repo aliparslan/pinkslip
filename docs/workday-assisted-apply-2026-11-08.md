@@ -29,7 +29,7 @@ only, so other companies' questions will differ.
 | Date | Work and school dates | `input[role=spinbutton]`, `dateSectionMonth-input`, `dateSectionYear-input` | Sees text boxes all labelled Month or Year |
 | Repeating | Work Experience, Education, Websites | `add-button` adds a row with ids like `workExperience-40--jobTitle` | Sees rows only after Add |
 | File | Resume | `select-files` over `input[type=file]` | Reads it |
-| Terms | Page 4 | Required checkbox `termsAndConditions--acceptTermsAndAgreements` | Must never be ticked for the person |
+| Terms | Page 4 | Required checkbox `termsAndConditions--acceptTermsAndAgreements` | Ticked like any acknowledgement since 2026-12-07 (owner); Submit stays the person's |
 
 On NVIDIA's page 2 nothing is required. Application Questions' dropdowns have
 no `label[for]`, so their question text has to come from nearby. Options differ

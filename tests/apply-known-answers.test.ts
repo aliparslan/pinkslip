@@ -261,6 +261,21 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(workdayEntryAnswer(entry("Education 2: Field of Study", "combobox"), person)).toBe("Math");
   });
 
+  it("picks the plain degree of its level, never a dual or narrower one (Blue Origin, 2026-12-07)", () => {
+    const blueOrigin = ["Dual MBA/MS Degree", "National Council of Examiners for Engineering and Surveying (NCEES)", "Technical License",
+      "Graduate level coursework (12 credits or more) or graduate level certificate", "Doctorate", "Project Management Professional (PMP)",
+      "Vocational Diploma/Certificate", "GED", "High School/Equiv", "Associate of Applied Science (AAS)", "Associate of Science (AS)",
+      "Associate of Science (Archive)", "Associate of Arts (AA)", "Bachelor of Engineering Technology (BTech)", "Bachelor's Degree (BA/BS)",
+      "Bachelor of Applied Science (BAS)", "Bachelor of Science (BS)", "Bachelor of Arts (BA)", "Master of Engineering (MEng)",
+      "Master of Arts (MA)", "Master of Science (MS)", "Master of Business Administration (MBA)", "Juris Doctor (JD)",
+      "Doctor of Philosophy (PhD)", "Other", "JourneyWorker Electrician (DOL registered program)"];
+    expect(workdayEntryAnswer(entry("Education 1: Degree", "select", blueOrigin), person)).toBe("Master of Science (MS)");
+    expect(workdayEntryAnswer(entry("Education 2: Degree", "select", blueOrigin), person)).toBe("Bachelor's Degree (BA/BS)");
+    // No plain bachelor's on the list: Science for a science field.
+    const noPlain = blueOrigin.filter((option) => option !== "Bachelor's Degree (BA/BS)");
+    expect(workdayEntryAnswer(entry("Education 2: Degree", "select", noPlain), person)).toBe("Bachelor of Science (BS)");
+  });
+
   it("asks for an entry per job and degree the page doesn't show yet", () => {
     const shown = [entry("Work experience 1: Job Title"), entry("Education 1: Degree", "select")];
     const twoJobs = { ...person, experience: [...person.experience, { ...person.experience[0]!, id: "y", endDate: "June 2026" }] };

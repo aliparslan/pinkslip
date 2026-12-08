@@ -61,15 +61,34 @@ export function workdayEntryAnswer(control: FormControl, profile: ResumeProfile)
   if (!degree) return "";
   const { school, credential } = degree;
   if (/^school|university|institution/i.test(field)) return school.institution.trim();
-  if (/^degree/i.test(field)) {
-    const pattern = DEGREE_OPTION[credential?.degreeType ?? ""];
-    return (pattern && control.options.find((option) => pattern.test(option))) ?? "";
-  }
+  if (/^degree/i.test(field)) return degreeOption(control.options, credential) ?? "";
   if (/field of study|major|discipline/i.test(field)) return credential?.fieldsOfStudy[0]?.trim() ?? "";
   if (/gpa|overall result|grade/i.test(field)) return school.gpa?.trim() ?? "";
   if (/first year|^from|start/i.test(field)) return year(school.startDate);
   if (/last year|^to\b|end|graduat/i.test(field)) return year(school.endDate);
   return "";
+}
+
+/** A narrower degree than the resume's level says: two at once, a technology
+ * or applied variant, coursework, an archived option (Blue Origin's list
+ * starts with "Dual MBA/MS Degree", 2026-12-07). */
+const NARROW_DEGREE = /dual|\/|\bjoint\b|technolog|applied|coursework|archive|business admin|\bmba\b|engineering\b/i;
+const SCIENCE_FIELD = /scien|engineer|math|statist|physic|chemi|biolog|comput|data|informat|technolog|econom/i;
+
+/** The option for a degree of the resume's level: the plain one for that
+ * level ("Bachelor's Degree (BA/BS)"), then "of Science" or "of Arts" by the
+ * field of study, then any of the level that isn't narrower. */
+function degreeOption(options: string[], credential: Degree["credential"]): string | undefined {
+  const level = credential?.degreeType ?? "";
+  const pattern = DEGREE_OPTION[level];
+  if (!pattern) return undefined;
+  const ofLevel = options.filter((option) => pattern.test(option));
+  const plain = ofLevel.filter((option) => !NARROW_DEGREE.test(option.replace(/\((ba|bs|ma|ms)\/(ba|bs|ma|ms)\)/i, "")));
+  const general = plain.find((option) => /^(bachelor|master)'?s?\b(?! of)/i.test(option.trim()));
+  if (general) return general;
+  const science = (credential?.fieldsOfStudy ?? []).some((name) => SCIENCE_FIELD.test(name)) || (credential?.fieldsOfStudy ?? []).length === 0;
+  const kind = plain.find((option) => (science ? /of science|\b(b|m)\.?s\b/i : /of arts|\b(b|m)\.?a\b/i).test(option));
+  return kind ?? plain[0] ?? ofLevel[0];
 }
 
 /** Workday asks one degree per Education entry, so a school with a master's

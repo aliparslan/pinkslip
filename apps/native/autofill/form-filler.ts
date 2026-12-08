@@ -353,11 +353,10 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     return wanted.every(has) ? "filled" : "no_match";
   };
 
-  /** On Workday, agreeing to terms is the person's own, at sign-up and on
-   * page 4. */
-  const leftToThePerson = (element: Element) =>
-    /termsAndConditions/i.test(element.id)
-    || element.getAttribute("data-automation-id") === "createAccountCheckbox";
+  /** Workday's sign-up "I agree" is ticked by the account step, never here.
+   * The terms box on its Voluntary Disclosures page is filled like any
+   * acknowledgement (owner, 2026-12-07); Submit stays the person's. */
+  const leftToThePerson = (element: Element) => element.getAttribute("data-automation-id") === "createAccountCheckbox";
 
   const fillStep = async (step: FillStep): Promise<FillOutcome> => {
     const element = find(step.ref);

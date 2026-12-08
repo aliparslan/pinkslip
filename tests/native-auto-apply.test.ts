@@ -82,6 +82,22 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
 }
 
 describe("native application session", () => {
+  test("keeps a self-identification answer the person picks, though it's optional (Blue Origin, 2026-12-07)", async () => {
+    const veteran: FormControl = { ref: "vet", kind: "select", label: "Please select the veteran status which most accurately describes your status.",
+      required: false, options: ["I am not a Veteran", "I do not wish to Self-Identify"], searchable: false, value: null };
+    const twitter: FormControl = { ref: "tw", kind: "text", label: "Twitter", required: false, options: [], searchable: false, value: null };
+    const flow = harness({ controls: [email(), veteran, twitter] });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready to submit"));
+      flow.setControls([{ ...email(), value: "avery@example.com" }, { ...veteran, value: "I am not a Veteran" }, { ...twitter, value: "@avery" }]);
+      await until(() => flow.learned.length > 0);
+      const kept = (flow.learned[0] as { controls: FormControl[] }).controls;
+      expect(kept.map((control) => control.ref)).toEqual(["vet"]);
+    } finally { flow.close(); }
+    await flow.result;
+  });
+
   test("counts what's required and what's answered, not an optional box left empty", async () => {
     const extension: FormControl = { ref: "ext", kind: "text", label: "Phone Extension", required: false, options: [], searchable: false, value: null };
     const flow = harness({ controls: [email(), extension] });
