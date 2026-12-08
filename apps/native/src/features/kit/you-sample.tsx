@@ -12,7 +12,7 @@ import { HiddenCompaniesView, type HiddenCompany } from "../redesign/you/HiddenC
 import { PlanFreeView, PlanProView } from "../redesign/you/PlanPage";
 import { SupportSheet } from "../redesign/you/SupportSheet";
 import { WorkdaySignInsView } from "../redesign/you/WorkdaySignInsPage";
-import { unlockPasswords } from "../../platform/face-id";
+import { faceIdReady, unlockPasswords } from "../../platform/face-id";
 import type { WorkdaySignIn } from "../../platform/autofill/workday-account";
 import { YouView, type YouDestination } from "../redesign/you/YouScreen";
 
@@ -67,7 +67,7 @@ export function SampleWorkdaySignInsPage() {
   }} onKeepPassword={async (signIn, password) => {
     await wait(300);
     setSignIns((current) => current.map((item) => item.host === signIn.host ? { ...item, password } : item));
-  }} onUnlock={unlockPasswords} />;
+  }} onUnlock={unlockPasswords} faceId={faceIdReady()} />;
 }
 
 /** Alerts B with everything on: Once a day at a time, and Application

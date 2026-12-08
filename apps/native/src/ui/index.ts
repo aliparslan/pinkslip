@@ -46,3 +46,4 @@ export { ApplyButton, type ApplyButtonProps, type ApplyState } from "./ApplyButt
 export { Menu, type MenuItem } from "./Menu";
 export { PressableScale, usePressScale, type PressableScaleProps } from "./PressableScale";
 export { usePullToRefresh } from "./usePullToRefresh";
+export { Explainer, type ExplainerParagraph } from "./Explainer";

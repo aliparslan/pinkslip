@@ -2,9 +2,9 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { unlockPasswords } from "../../../platform/face-id";
+import { faceIdReady, unlockPasswords } from "../../../platform/face-id";
 import { forgetWorkdaySignIn, keepWorkdayPassword, workdaySignIns, type WorkdaySignIn } from "../../../platform/autofill/workday-account";
-import { CompanyLogo, EmptyState, Icon, ListGroup, ListItem, Menu, toast, useCopy } from "../../../ui";
+import { Button, CompanyLogo, EmptyState, Explainer, Icon, ListGroup, ListItem, Menu, PageBarButton, SheetHeader, SheetModal, SheetScroll, SheetStep, toast, useCopy, useSheet } from "../../../ui";
 import { logoUri } from "../../jobs/CompanyLogo";
 import { YouPage } from "./Page";
 
@@ -20,20 +20,27 @@ export interface WorkdaySignInsViewProps {
   onKeepPassword: (signIn: WorkdaySignIn, password: string) => Promise<void>;
   /** Face ID before a password is copied. */
   onUnlock: (reason: string) => Promise<boolean>;
+  /** The help says Face ID guards a copy only on a build that has it. */
+  faceId: boolean;
 }
 
 /** Workday sign-ins kept on this iPhone: a row per site, whose menu copies
  * the email or password or removes it. A site whose password they type
  * themselves has no Copy password. */
-export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword, onUnlock }: WorkdaySignInsViewProps) {
+export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword, onUnlock, faceId }: WorkdaySignInsViewProps) {
   const title = "Workday sign-ins";
-  if (!signIns) return <YouPage title={title}>{null}</YouPage>;
+  const [helping, setHelping] = useState(false);
+  const help = <PageBarButton icon="question" label="How sign-ins work" onPress={() => setHelping(true)} />;
+  const sheet = <SignInsHelp open={helping} onClosed={() => setHelping(false)} faceId={faceId} />;
+  if (!signIns) return <YouPage title={title} action={help}>{sheet}</YouPage>;
   if (signIns.length === 0) {
-    return <YouPage title={title}>
+    return <YouPage title={title} action={help}>
+      {sheet}
       <EmptyState title="No sign-ins" message="Workday accounts Pinkslip makes, and passwords you keep, show up here." />
     </YouPage>;
   }
-  return <YouPage title={title}>
+  return <YouPage title={title} action={help}>
+    {sheet}
     <ListGroup surface="fill" inset="leading" footer="Kept on this iPhone only.">
       {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} onRemove={onRemove} onKeepPassword={onKeepPassword} onUnlock={onUnlock} />)}
     </ListGroup>
@@ -78,6 +85,28 @@ function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: Wor
     detail={signIn.email} trailing={menu} />;
 }
 
+/** How sign-ins work and why they're safe, from the ? on the page. Every
+ * line is checked against the code: passwords sit in the Keychain on this
+ * device only, and the form reader never reads a password box (2026-12-08). */
+function SignInsHelp({ open, onClosed, faceId }: { open: boolean; onClosed: () => void; faceId: boolean }) {
+  return <SheetModal open={open} onClosed={onClosed}><SignInsHelpStep faceId={faceId} /></SheetModal>;
+}
+
+function SignInsHelpStep({ faceId }: { faceId: boolean }) {
+  const sheet = useSheet();
+  return <SheetStep id="help">
+    <SheetHeader title="How sign-ins work" />
+    <SheetScroll style={styles.help}>
+      <Explainer lede="Most Workday sites want an account before you can apply. Pinkslip makes one the first time, then signs you in every time after." paragraphs={[
+        { lead: "The password.", text: "A long, random one made on this iPhone, used with your resume's email." },
+        { lead: "Why it's safe.", text: `Passwords stay in this iPhone's Keychain. They're never sent to Pinkslip or synced to iCloud. Each one is used on its own site only${faceId ? ", and copying one asks for Face ID" : ""}.` },
+        { lead: "Needs a password.", text: "A row with a warning has none kept yet. Add one from its menu." },
+      ]} />
+    </SheetScroll>
+    <Button fullWidth onPress={sheet.close}>Got it</Button>
+  </SheetStep>;
+}
+
 /** The sign-ins on this phone, read again each time the page or You shows. */
 export function useWorkdaySignIns() {
   const [signIns, setSignIns] = useState<WorkdaySignIn[] | undefined>(undefined);
@@ -99,10 +128,12 @@ export function WorkdaySignInsPage() {
   }} onKeepPassword={async (signIn, password) => {
     await keepWorkdayPassword(signIn.host, password);
     reload();
-  }} onUnlock={unlockPasswords} />;
+  }} onUnlock={unlockPasswords} faceId={faceIdReady()} />;
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // Its own height until the words outgrow the sheet, then it scrolls.
+  help: { flexGrow: 0, flexShrink: 1 },
   // A thumb-sized target around the dots.
   more: { minWidth: theme.ui.size.iconButton, minHeight: theme.ui.size.iconButton, alignItems: "flex-end", justifyContent: "center" },
 }));

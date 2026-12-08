@@ -25,6 +25,8 @@ export const ICONS = {
   close: "X",
   more: "DotsThree",
   info: "Info",
+  /** How a page works: Workday sign-ins' help. */
+  question: "Question",
   caution: "Warning",
   /** The website's name for Tracker: the same idea, the same icon. */
   library: "BookmarksSimple",
