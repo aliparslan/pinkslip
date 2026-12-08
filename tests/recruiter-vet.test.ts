@@ -307,9 +307,11 @@ describe("telling a startup from a large company", () => {
       VALUES ('f1', 'zephyr', 'https://www.linkedin.com/in/dana-whitfield', 'Dana Whitfield', 'Co-Founder & CEO at Zephyr', 'Co-Founder & CEO',
         'Zephyr', 'other', 'current employer', 'dana.whitfield@zephyr.example', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z')`);
     const search = async () => [profileResult("dana-whitfield", "Dana Whitfield", "Co-Founder & CEO", "Zephyr")];
-    expect(await vetCompany(db, "zephyr", search)).toEqual({ listed: 0, held: 1, checks: 0 });
+    // The dates are given: a candidate is vetted again only when sourcing ran
+    // after the last vet, and the real clock passed this ran_at on 2026-12-08.
+    expect(await vetCompany(db, "zephyr", search, new Date("2026-12-07T12:00:00Z"))).toEqual({ listed: 0, held: 1, checks: 0 });
     sqlite.run("UPDATE recruiter_sourcing SET headcount = 40, ran_at = '2026-12-08T00:00:00Z'");
-    expect(await vetCompany(db, "zephyr", search)).toEqual({ listed: 1, held: 0, checks: 1 });
+    expect(await vetCompany(db, "zephyr", search, new Date("2026-12-08T12:00:00Z"))).toEqual({ listed: 1, held: 0, checks: 1 });
     expect(sqlite.query("SELECT job FROM recruiter_candidates WHERE id = 'f1'").get()).toEqual({ job: "founder" });
   });
 });
