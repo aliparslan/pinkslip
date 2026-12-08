@@ -11,8 +11,8 @@ const SOURCE_URL =
 const API_URL =
   "https://example.wd5.myworkdayjobs.com/wday/cxs/example/ExternalCareerSite/jobs";
 
-function response(json: unknown, ok = true, status = 200) {
-  return { ok, status, json: async () => json };
+function response(json: unknown, ok = true, status = 200, headers: Record<string, string> = {}) {
+  return { ok, status, headers: new Headers(headers), json: async () => json };
 }
 
 const US_COUNTRY_FACET = [{
@@ -218,6 +218,24 @@ describe("WorkdayAdapter", () => {
 
     expect(jobs.map((job) => job.title)).toEqual(["Software Engineer"]);
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("names Pinkslip in every request", async () => {
+    const fetchMock = mock().mockResolvedValueOnce(response({ total: 0, jobPostings: [] }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    await adapter.fetchJobs(SOURCE_URL);
+
+    expect(fetchMock.mock.calls[0][1].headers["user-agent"]).toBe("Pinkslip/1.0 (+https://pinkslip.work)");
+  });
+
+  it("tells a Cloudflare challenge from a rate limit", async () => {
+    globalThis.fetch = mock()
+      .mockResolvedValueOnce(response(null, false, 429, { "cf-mitigated": "challenge" })) as unknown as typeof fetch;
+    await expect(adapter.fetchJobs(SOURCE_URL)).rejects.toThrow("Workday API 429 (Cloudflare challenge)");
+
+    globalThis.fetch = mock().mockResolvedValueOnce(response(null, false, 429)) as unknown as typeof fetch;
+    await expect(adapter.fetchJobs(SOURCE_URL)).rejects.toThrow(/^Workday API 429$/);
   });
 
   it("fails the poll plainly when the page stays incomplete", async () => {

@@ -3,6 +3,17 @@ import { extractSalaryFromHtml } from "./salary";
 import { isUsJobLocation } from "../us-jobs";
 import { fetchWithTimeout } from "../http";
 
+/** Workday's Cloudflare front turns away a request that names no client.
+ * Asked from a Worker on 2026-12-07, the wd3 boards (AVEVA, Barclays, Samsung)
+ * answered a bare request with a 429 challenge and this one with their jobs. */
+const REQUEST_HEADERS = {
+  accept: "application/json",
+  "user-agent": "Pinkslip/1.0 (+https://pinkslip.work)",
+};
+/** The header Cloudflare sets when the 429 is its bot challenge and not a
+ * rate limit: slowing down doesn't lift it. */
+const CHALLENGE_HEADER = "cf-mitigated";
+
 const PAGE_SIZE = 20;
 const PAGE_CONCURRENCY = 6;
 const WORKDAY_RESULT_CAP = 2000;
@@ -231,7 +242,7 @@ async function readPage(
 ): Promise<WorkdayJobsResponse> {
   const response = await fetchWithTimeout(workdayApiUrl(source, "/jobs"), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { ...REQUEST_HEADERS, "content-type": "application/json" },
     body: JSON.stringify({
       appliedFacets,
       limit: PAGE_SIZE,
@@ -241,7 +252,8 @@ async function readPage(
   });
 
   if (!response.ok) {
-    throw new Error(`Workday API ${response.status}`);
+    const challenged = response.headers.get(CHALLENGE_HEADER) === "challenge";
+    throw new Error(`Workday API ${response.status}${challenged ? " (Cloudflare challenge)" : ""}`);
   }
 
   const data = await response.json() as WorkdayJobsResponse;
@@ -384,7 +396,7 @@ export class WorkdayAdapter implements ATSAdapter {
   ): Promise<JobContent> {
     const source = parseWorkdaySource(slug);
     const path = detailPath(source, jobUrl, externalId);
-    const response = await fetchWithTimeout(workdayApiUrl(source, path));
+    const response = await fetchWithTimeout(workdayApiUrl(source, path), { headers: REQUEST_HEADERS });
     if (!response.ok) return { description: null, salary: null };
 
     const data = await response.json() as WorkdayJobDetail;
