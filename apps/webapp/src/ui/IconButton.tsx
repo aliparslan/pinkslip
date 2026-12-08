@@ -1,4 +1,4 @@
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { DotsThree, DotsThreeVertical, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from "react";
 import styles from "./IconButton.module.css";
 
@@ -18,13 +18,17 @@ export interface IconButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const glyphSize = (look: IconButtonLook) => (look === "filled" ? 20 : 16);
-const glyphWeight = (look: IconButtonLook, on: boolean) => (on ? "fill" : look === "filled" ? "bold" : "regular");
+/** Glyphs made of dots, not strokes. At the regular weight a dot is thinner
+ * than its neighbours' strokes look, so these are always drawn bold. */
+const DOTS: ReadonlySet<PhosphorIcon> = new Set([DotsThree, DotsThreeVertical]);
+const glyphWeight = (glyph: PhosphorIcon, look: IconButtonLook, on: boolean) =>
+  (on ? "fill" : look === "filled" || DOTS.has(glyph) ? "bold" : "regular");
 
 /** `IconButton` from the app's kit (apps/native/src/ui/IconButton.tsx): a
  * round button with one icon. Menus pass their own props through it. */
 export function IconButton({ icon: Glyph, label, look = "filled", size = "default", on = false, ref, ...rest }: IconButtonProps) {
   return <button ref={ref} type="button" className={styles.root} data-look={look} data-size={size} aria-label={label} {...rest}>
-    <Glyph size={glyphSize(look)} weight={glyphWeight(look, on)} aria-hidden />
+    <Glyph size={glyphSize(look)} weight={glyphWeight(Glyph, look, on)} aria-hidden />
   </button>;
 }
 
@@ -40,6 +44,6 @@ export interface IconLinkProps extends Pick<AnchorHTMLAttributes<HTMLAnchorEleme
  * full ink, as primary navigation is. */
 export function IconLink({ icon: Glyph, label, look = "quiet", ref, ...rest }: IconLinkProps) {
   return <a ref={ref} className={styles.root} data-look={look} data-link aria-label={label} {...rest}>
-    <Glyph size={glyphSize(look)} weight={glyphWeight(look, false)} aria-hidden />
+    <Glyph size={glyphSize(look)} weight={glyphWeight(Glyph, look, false)} aria-hidden />
   </a>;
 }

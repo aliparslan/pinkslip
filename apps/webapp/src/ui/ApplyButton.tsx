@@ -81,13 +81,17 @@ function filledShare(state: ApplyState): number | null {
   }
 }
 
-function icon(state: ApplyState) {
-  if (WORKING.has(state.kind)) return <BotMark size={20} />;
+/** An icon is 20 in the app's 50-high button and 16 in a toolbar's 30, the
+ * small Button's own icon size, so Save and Apply sit as one row. */
+const glyphSize = (size: "large" | "small") => (size === "small" ? 16 : 20);
+
+function icon(state: ApplyState, glyph: number) {
+  if (WORKING.has(state.kind)) return <BotMark size={glyph} />;
   switch (state.kind) {
-    case "apply": return isPink(state) ? <ArrowSquareOut size={20} aria-hidden /> : null;
-    case "didntSend": return <ArrowClockwise size={20} aria-hidden />;
-    case "sent": return <Clock size={20} aria-hidden />;
-    case "applied": return <Check size={20} aria-hidden className={styles.good} />;
+    case "apply": return isPink(state) ? <ArrowSquareOut size={glyph} aria-hidden /> : null;
+    case "didntSend": return <ArrowClockwise size={glyph} aria-hidden />;
+    case "sent": return <Clock size={glyph} aria-hidden />;
+    case "applied": return <Check size={glyph} aria-hidden className={styles.good} />;
     default: return null;
   }
 }
@@ -114,14 +118,14 @@ function movingWords(state: ApplyState): { id: string; drawn: string; spoken: st
 }
 
 /** The moving button's icon, and an id that changes only when the icon does. */
-function movingIcon(state: ApplyState, drawCheck: boolean): { id: string; node: ReactNode } {
+function movingIcon(state: ApplyState, drawCheck: boolean, glyph: number): { id: string; node: ReactNode } {
   if (WORKING.has(state.kind)) {
     const mood: BotMood = state.kind === "sending" ? "send" : state.kind === "applying" ? "work" : "rest";
     const blink = state.kind === "applying" ? Math.ceil(state.filled / 2) : 0;
-    return { id: "bot", node: <BotFace size={20} mood={mood} blink={blink} /> };
+    return { id: "bot", node: <BotFace size={glyph} mood={mood} blink={blink} /> };
   }
-  if (state.kind === "applied") return { id: "check", node: drawCheck ? <CheckDraw size={20} /> : icon(state) };
-  return { id: state.kind, node: icon(state) };
+  if (state.kind === "applied") return { id: "check", node: drawCheck ? <CheckDraw size={glyph} /> : icon(state, glyph) };
+  return { id: state.kind, node: icon(state, glyph) };
 }
 
 /** Eases the capsule from the width it had to the width its new words need. */
@@ -168,7 +172,9 @@ export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCh
   if (state.kind === "applying") counted.current = { filled: state.filled, of: state.of };
   const save = onSave && <Button size={size} icon={BookmarkSimple} iconFilled={saved} aria-pressed={saved}
     aria-label={saved ? "Saved. Remove from saved jobs" : "Save job"} onClick={onSave}>{saved ? "Saved" : "Save"}</Button>;
-  const shown = moving ? movingIcon(state, arrived.current !== "applied") : null;
+  const glyph = glyphSize(size);
+  const shown = moving ? movingIcon(state, arrived.current !== "applied", glyph) : null;
+  const still = shown ? null : icon(state, glyph);
   return <div className={styles.row} data-size={size} data-moving={moving || undefined} data-pending={pending || undefined} aria-busy={pending || undefined}>
     {moving
       ? save && <span className={styles.saveSlot} data-out={!hasSave(state) || undefined} inert={!hasSave(state)}><span className={styles.saveClip}>{save}</span></span>
@@ -181,7 +187,8 @@ export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCh
         : share !== null && <span className={styles.fill} aria-hidden />}
       <button type="button" className={styles.main} disabled={!live} aria-describedby={describedBy} onClick={live ? onPress : undefined}
         aria-label={moving && said.spoken !== said.drawn ? said.spoken : undefined}>
-        {shown ? <Swap id={shown.id}>{shown.node && <span className={styles.icon}>{shown.node}</span>}</Swap> : icon(state)}
+        {shown ? <Swap id={shown.id}>{shown.node && <span className={styles.icon}>{shown.node}</span>}</Swap>
+          : still && <span className={styles.icon}>{still}</span>}
         {moving ? <Swap id={said.id}><span className={styles.label}>{said.drawn}</span></Swap>
           : <span className={styles.label}>{label}</span>}
       </button>

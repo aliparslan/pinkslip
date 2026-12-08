@@ -64,7 +64,6 @@
   min-width: 0;
   flex: 1;
   padding: 0 var(--ui-space-4);
-  gap: var(--ui-space-2);
 }
 
 .main:disabled {
@@ -199,8 +198,11 @@
   opacity: 1;
 }
 
+/* The icon carries the space to its words, so a state with no icon has
+   the same room on both sides. */
 .icon {
   display: grid;
+  margin-inline-end: var(--ui-space-2);
 }
 
 .count {
