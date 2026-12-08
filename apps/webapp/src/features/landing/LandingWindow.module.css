@@ -20,6 +20,7 @@
   min-height: 0;
   flex-direction: column;
   border-inline-end: 0.5px solid var(--ui-separator);
+  container: landinglist / inline-size;
   --_edge: calc(var(--ui-space-3) + var(--ui-desk-space-14));
 }
 
@@ -55,6 +56,18 @@
   color: var(--ui-ink-2);
   font-size: var(--ui-type-subhead-size);
   gap: var(--ui-space-1);
+}
+
+/* From 560 the rows are the Jobs list's one-line rows, whose logo sits on
+   the 16 margin; the title and chips move to that edge with them. */
+@container landinglist (min-width: 560px) {
+  .bar {
+    padding-inline: var(--ui-space-4);
+  }
+
+  .chips {
+    padding-inline: var(--ui-space-4);
+  }
 }
 
 .rows {

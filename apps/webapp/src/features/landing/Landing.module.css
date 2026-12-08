@@ -390,9 +390,10 @@
 }
 
 @media (min-width: 900px) {
+  /* The buttons' words sit on the statement's last line. */
   .heroCopy {
     max-width: none;
-    align-items: end;
+    align-items: last baseline;
     column-gap: var(--ui-space-8);
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -421,7 +422,9 @@
   }
 }
 
-@media (max-width: 56.249rem) {
+/* The page links stay until a phone's width, where the bar has no room
+   for them beside the mark and Sign in. */
+@media (max-width: 40rem) {
   .pages {
     display: none;
   }
@@ -429,7 +432,9 @@
   .nav {
     margin-inline-start: auto;
   }
+}
 
+@media (max-width: 56.249rem) {
 
   .questions {
     grid-template-columns: minmax(0, 1fr);

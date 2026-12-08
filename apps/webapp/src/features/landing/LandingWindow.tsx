@@ -43,10 +43,6 @@ const SYSTEMS: Record<string, { type: CompanySourceType; name: string }> = {
   "workable.com": { type: "workable", name: "Workable" },
 };
 
-function sourceLabel(host: string): string {
-  return SYSTEMS[host]?.name ?? host;
-}
-
 /** The app's stub ("Posted Oct 9 · via Greenhouse"), or the company's own
  * site when the posting lives there. */
 function stub(job: PublicJobSummary, host: string | null, timeZone: string | undefined): string {
@@ -82,6 +78,9 @@ export function LandingWindow() {
   const { jobs: fresh, loading } = useFreshJobs();
   const jobs = fresh.slice(0, SHOWN);
   const [openId, setOpenId] = useState<string | null>(null);
+  // Below this the window is the list alone (LandingWindow.module.css), and
+  // a row with nothing open beside it isn't the open one.
+  const alone = useMediaQuery("(max-width: 56.249rem)");
   // It opens on the job that shows the product best: pay listed, a real
   // posted date, a title short enough to fit its row.
   // It opens near the top, on a job that shows the product best: pay
@@ -119,7 +118,7 @@ export function LandingWindow() {
               pay={formatRowSalary(job.salary)}
               age={compactJobAge(job)}
               ageLabel={jobTimingLabel(job)}
-              selected={open?.id === job.id}
+              selected={!alone && open?.id === job.id}
               render={(row) => <Link to="/jobs/$jobId" params={{ jobId: job.id }} {...row}
                 onMouseEnter={() => setOpenId(job.id)} onFocus={() => setOpenId(job.id)} />}
             />)}
@@ -157,14 +156,14 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
   const rows = useMemo(() => {
     // The app's facts the posting gives (Level and Experience from the feed's
     // match fact; a public job has no visa reading), with the team ahead of
-    // them and the site that holds the posting last. Pay shows either way.
+    // them. Pay shows either way. The site that holds the posting is the
+    // stub's to say, once.
     const facts = ticketRows(job).flat().filter((fact) => fact.value !== "Not listed" || fact.label === "Pay");
     const team = job.department ? [{ label: "Team", value: plainText(job.department) }] : [];
-    const site = host ? [{ label: "Posting on", value: sourceLabel(host) }] : [];
-    const all = [...team, ...facts, ...site];
+    const all = [...team, ...facts];
     const per = wide && all.length > 4 ? 3 : 2;
     return Array.from({ length: Math.ceil(all.length / per) }, (_, index) => all.slice(index * per, index * per + per));
-  }, [job, host, wide]);
+  }, [job, wide]);
   const zone = useRenderTimeZone();
   const text = detail.data?.description ? openingText(detail.data.description) : "";
   const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "")}…` : text;
