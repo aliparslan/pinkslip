@@ -63,6 +63,9 @@ export function SampleWorkdaySignInsPage() {
   return <WorkdaySignInsView signIns={signIns} onRemove={async (signIn) => {
     await wait(300);
     setSignIns((current) => current.filter((item) => item.host !== signIn.host));
+  }} onKeepPassword={async (signIn, password) => {
+    await wait(300);
+    setSignIns((current) => current.map((item) => item.host === signIn.host ? { ...item, password } : item));
   }} />;
 }
 

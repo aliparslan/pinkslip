@@ -46,6 +46,15 @@ export async function forgetWorkdaySignIn(host: string) {
   await index(host, false);
 }
 
+/** Keeps the password they typed in You for a site, so Pinkslip signs them
+ * in with it next time. */
+export async function keepWorkdayPassword(host: string, password: string) {
+  const account = await read(host);
+  if (!account) throw new Error("No sign-in for this site");
+  const { declined: _declined, ...rest } = account;
+  await SecureStore.setItemAsync(key(host), JSON.stringify({ ...rest, password, theirs: !account.created || account.theirs }), options);
+}
+
 /** Hands-free Workday accounts: the resume's email, a password made on the
  * phone and kept in its Keychain, and the verification link forwarded mail
  * brings. A password they type themselves is kept only once they say so. */

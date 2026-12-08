@@ -57,6 +57,8 @@ export type ListAccessory = "chevron" | "pick" | "check" | "radio" | "switch" | 
 
 export interface ListItemProps {
   title: string;
+  /** A small mark right after the title: a sign-in that needs setting up. */
+  titleMark?: ReactNode;
   /** A second, quieter line under the title, or beside it with `inline`. */
   detail?: string;
   inline?: boolean;
@@ -78,7 +80,7 @@ export interface ListItemProps {
 }
 
 /** A list row: at least 44pt, title on the left, value and accessory on the right. */
-export function ListItem({ title, detail, inline, value, leading, accessory = "none", selected = false, onPress, onToggle, trailing, destructive, headline }: ListItemProps) {
+export function ListItem({ title, titleMark, detail, inline, value, leading, accessory = "none", selected = false, onPress, onToggle, trailing, destructive, headline }: ListItemProps) {
   const { theme } = useUnistyles();
   const settings = useContext(SettingsCard);
   const row = [styles.row, leading || settings ? styles.tall : null];
@@ -96,7 +98,10 @@ export function ListItem({ title, detail, inline, value, leading, accessory = "n
   const content = <>
     {leading ? <View style={styles.leading}>{leading}</View> : null}
     <View style={[styles.text, inline && styles.inline]}>
-      <Text weight={(accessory === "radio" && !settings) || headline ? "medium" : "regular"} tone={destructive ? "bad" : "ink"}>{title}</Text>
+      {titleMark ? <View style={styles.titleRow}>
+        <Text weight={(accessory === "radio" && !settings) || headline ? "medium" : "regular"} tone={destructive ? "bad" : "ink"} lines={1}>{title}</Text>
+        {titleMark}
+      </View> : <Text weight={(accessory === "radio" && !settings) || headline ? "medium" : "regular"} tone={destructive ? "bad" : "ink"}>{title}</Text>}
       {detail ? <Text role={settings && !headline ? "footnote" : "subhead"} tone={headline ? "ink-2" : "ink-3"} lines={headline ? 1 : undefined}>{detail}</Text> : null}
     </View>
     {/* A long value (a resume's file name) gives way before the title does. */}
@@ -170,6 +175,7 @@ export function SectionHeader({ title, count, needsYou, leading, onPress, first,
 }
 
 const styles = StyleSheet.create((theme) => ({
+  titleRow: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["1"] + 2 },
   // A menu's host has no baseline to line up with.
   sectionLabelCentered: { alignItems: "center" },
   sectionMenu: { flex: 1, alignItems: "flex-start" },
