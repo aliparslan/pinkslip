@@ -6,7 +6,7 @@ import { answerKey, resumeKeyForLabel } from "../worker/apply/answers";
 import { currentlyStudyingAnswer } from "../worker/apply/plan";
 import { answerWithJev, acceptedJevAnswer } from "../worker/apply/jev-answers";
 import type { JevRunner } from "../worker/jev";
-import type { WriterClient } from "../worker/apply/writer";
+import { openRouterWriter, writeAnswers, type WriterClient } from "../worker/apply/writer";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -659,5 +659,24 @@ describe("where they heard, as menus name it (2026-12-07)", () => {
       (await planApplication(env, "user-1", { jobId: null, controls: heard(options), guessRequired: true }, fakeJev({}))).steps[0]?.value;
     expect(await pick(["Adobe Source › Adobe.com", "Job Board › Indeed", "Job Board › LinkedIn", "Social Media › LinkedIn"])).toBe("Job Board › LinkedIn");
     expect(await pick(["Award Announcement", "LinkedIn - Company Post", "LinkedIn - Job Posting", "Other"])).toBe("LinkedIn - Job Posting");
+  });
+});
+
+describe("Claude through OpenRouter", () => {
+  it("asks for Haiku with a strict schema and reads the answers back", async () => {
+    let sent: { model: string; provider: unknown; response_format: { type: string }; messages: Array<{ role: string }> } | null = null;
+    const send = (async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body));
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify({ answers: [{ ref: "a", value: "Yes", values: [] }] }) }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 1000, completion_tokens: 100 },
+      });
+    }) as unknown as typeof fetch;
+    const result = await writeAnswers(openRouterWriter("key", send), "facts", [control("a", "select", "Over 18?", { options: ["Yes", "No"] })]);
+    expect(result.answers.get("a")).toBe("Yes");
+    expect(sent!.model).toBe("anthropic/claude-haiku-5.5");
+    expect(sent!.provider).toEqual({ data_collection: "deny" });
+    expect(sent!.response_format.type).toBe("json_schema");
+    expect(sent!.messages.map((message) => message.role)).toEqual(["system", "user"]);
   });
 });

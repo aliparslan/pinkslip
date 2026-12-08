@@ -114,6 +114,8 @@ export interface Env {
   AUTO_APPLY_JEV_REQUIRED?: string;
   /** Claude answering application forms (an admin's Kit switch). */
   ANTHROPIC_API_KEY?: string;
+  /** The same through OpenRouter, while there's no Anthropic key. */
+  OPENROUTER_API_KEY?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */
   BROWSER?: Fetcher;
   /** The send Workflow (worker/apply/send-workflow.ts). */

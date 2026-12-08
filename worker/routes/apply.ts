@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { Hono } from "hono";
 import { isAdminUser, requireAuthenticated } from "../auth";
 import { captureForm } from "../apply/form-capture";
+import { openRouterWriter } from "../apply/writer";
 import { requireFlag } from "../feature-flags";
 import { resolveJobId } from "../job-identity";
 import { ApplyError, prepareApplication, saveApplicationAnswers } from "../apply/prepare";
@@ -104,10 +105,13 @@ apply.post("/plan", async (c) => {
       console.error("Keeping a form failed:", error instanceof Error ? error.message : String(error)));
   }
   // The person looks the form over before submitting, so Jev may guess.
-  // Claude answering the page: an admin's Kit switch while it's tried out.
-  const writer = admin && body?.answerer === "haiku" && c.env.ANTHROPIC_API_KEY
-    ? new Anthropic({ apiKey: c.env.ANTHROPIC_API_KEY, timeout: 20_000, maxRetries: 0 })
-    : undefined;
+  // Claude answering the page: an admin's Kit switch while it's tried out,
+  // through Anthropic when there's a key, otherwise OpenRouter.
+  const asked = admin && body?.answerer === "haiku";
+  const writer = !asked ? undefined
+    : c.env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: c.env.ANTHROPIC_API_KEY, timeout: 20_000, maxRetries: 0 })
+      : c.env.OPENROUTER_API_KEY ? openRouterWriter(c.env.OPENROUTER_API_KEY)
+        : undefined;
   return c.json(await planApplication(c.env, c.get("userId"), { jobId, controls, guessRequired: true, writer }));
 });
 

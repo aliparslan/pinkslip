@@ -102,3 +102,37 @@ export async function writeAnswers(
   }
   return { answers, costUsd };
 }
+
+/** The same Haiku call through OpenRouter, for trying it out without an
+ * Anthropic account (owner, 2026-12-07). Only providers that keep no data. */
+export function openRouterWriter(apiKey: string, send: typeof fetch = fetch): WriterClient {
+  return {
+    messages: {
+      async create(params) {
+        const response = await send("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}`, "x-title": "Pinkslip" },
+          body: JSON.stringify({
+            model: `anthropic/${params.model.replace(/-(\d+)-(\d+)$/, "-$1.$2")}`,
+            max_tokens: params.max_tokens,
+            provider: { data_collection: "deny" },
+            response_format: { type: "json_schema", json_schema: { name: "answers", strict: true, schema: params.output_config.format.schema } },
+            messages: [{ role: "system", content: params.system }, ...params.messages],
+          }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!response.ok) throw new Error(`OpenRouter ${response.status}: ${(await response.text()).slice(0, 200)}`);
+        const body = await response.json() as {
+          choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
+          usage?: { prompt_tokens?: number; completion_tokens?: number };
+        };
+        const choice = body.choices?.[0];
+        return {
+          content: [{ type: "text", text: choice?.message?.content ?? "" }],
+          stop_reason: choice?.finish_reason === "stop" ? "end_turn" : (choice?.finish_reason ?? null),
+          usage: { input_tokens: body.usage?.prompt_tokens ?? 0, output_tokens: body.usage?.completion_tokens ?? 0 },
+        };
+      },
+    },
+  };
+}
