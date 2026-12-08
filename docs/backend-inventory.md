@@ -179,12 +179,13 @@ Apply:
   send, and Pinkslip never solves one for the person. Phone fill with the
   person there is the route; a hands-free send would need the employer's
   own Ashby API key.
-- [ ] **Written answers, opt-in** (owner, 2026-12-08): a setting the person
-  turns on, knowing the risks, that drafts short written answers ("Why this
-  company?", a few sentences about a project) from the resume and the job.
-  Today the writer leaves every essay and "why" question for the person
-  (`worker/apply/writer.ts`), and essays are the main thing that stops
-  Apply for me finishing a form.
+- [ ] **Written answers, opt-in** (owner, 2026-12-08): built behind
+  WRITTEN_ANSWERS = "admin" (`worker/apply/drafter.ts`, `written.ts`). Auto-apply
+  has Off / Drafts I read / Draft and send; Haiku drafts from the resume, the
+  job description and the person's own answers; nothing for employers that
+  ask for no AI. Left: migration 0138 on production, a deploy, a real run on
+  a form, then the owner opens it to everyone. Haiku vs Sonnet in
+  `docs/written-answers-bakeoff-2026-12-08.md`.
 - [ ] **Tailoring returns** (owner, 2026-12-08): built and metered, hidden in
   both apps since the App Store release (`tailoringShown = false`).
 
