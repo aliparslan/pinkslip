@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { capturedForm, formCapturePrefix } from "../worker/apply/form-capture";
+import { capturedForm, formCapturePrefix, parseMenuSnapshot } from "../worker/apply/form-capture";
 import type { FormControl } from "../shared/application-form";
 
 const control = (ref: string, value: FormControl["value"], extra: Partial<FormControl> = {}): FormControl => ({
@@ -24,5 +24,14 @@ describe("keeping a page for answer tests", () => {
 
   it("files under the person's apply folder, which account deletion clears", () => {
     expect(formCapturePrefix("u1")).toBe("apply/u1/forms/");
+  });
+});
+
+describe("a Workday menu kept as markup", () => {
+  it("takes only a Workday site, and cuts long markup", () => {
+    expect(parseMenuSnapshot({ host: "evil.example.com", label: "School", field: "<div/>" })).toBeNull();
+    const kept = parseMenuSnapshot({ host: "blueorigin.wd5.myworkdayjobs.com", label: "Education 1: School or University", closed: "<div/>", field: "x".repeat(300_000), popup: "<ul/>", rows: "3" });
+    expect(kept).toMatchObject({ host: "blueorigin.wd5.myworkdayjobs.com", label: "Education 1: School or University", popup: "<ul/>", rows: 3 });
+    expect(kept!.field.length).toBe(200_000);
   });
 });

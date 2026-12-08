@@ -4,7 +4,7 @@
 // made here, by Bun. `--check` fails when the generated file is stale.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { addWorkdayEntries, formStep, readDropdowns, readForm, submittedPage, waitForForm } from "../autofill/form-reader";
+import { addWorkdayEntries, formStep, readDropdowns, readForm, snapshotWorkdayMenu, submittedPage, waitForForm } from "../autofill/form-reader";
 import { fillForm, nextWorkdayPage, submitForm } from "../autofill/form-filler";
 import { workdayAccount } from "../autofill/workday-account";
 
@@ -24,6 +24,9 @@ export const READ_WORKDAY_FORM_BODY = ${JSON.stringify(readBody(true))};
 
 /** Learns the options of dropdowns that list them only while open. */
 export const READ_DROPDOWNS_BODY = ${JSON.stringify(`await (${readDropdowns})(); return "";`)};
+
+/** \`snapshotWorkdayMenu(ref)\`: a menu Pinkslip couldn't fill, as markup. */
+export const SNAPSHOT_MENU_FUNCTION = ${JSON.stringify(snapshotWorkdayMenu.toString())};
 
 /** \`addWorkdayEntries(entries)\`: one entry per job and degree on the resume. */
 export const ADD_ENTRIES_FUNCTION = ${JSON.stringify(addWorkdayEntries.toString())};

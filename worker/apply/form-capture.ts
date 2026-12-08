@@ -36,3 +36,30 @@ export async function captureForm(bucket: R2Bucket, userId: string, jobId: strin
     httpMetadata: { contentType: "application/json" },
   });
 }
+
+/** A Workday menu Pinkslip couldn't fill, as markup, closed and open. */
+export interface MenuSnapshot {
+  host: string;
+  label: string;
+  closed: string;
+  field: string;
+  popup: string;
+  rows: number;
+}
+
+const MAX_MARKUP = 200_000;
+
+export function parseMenuSnapshot(body: unknown): MenuSnapshot | null {
+  if (!body || typeof body !== "object") return null;
+  const value = body as Record<string, unknown>;
+  const text = (key: string, max: number) => typeof value[key] === "string" ? (value[key] as string).slice(0, max) : "";
+  const host = text("host", 100);
+  if (!/^[a-z0-9.-]+\.myworkdayjobs\.com$/.test(host)) return null;
+  return { host, label: text("label", 300), closed: text("closed", MAX_MARKUP), field: text("field", MAX_MARKUP), popup: text("popup", MAX_MARKUP), rows: Number(value.rows) || 0 };
+}
+
+export async function captureMenu(bucket: R2Bucket, userId: string, snapshot: MenuSnapshot, now = new Date()) {
+  await bucket.put(`apply/${userId}/menus/${now.toISOString()}-${crypto.randomUUID().slice(0, 8)}.json`, JSON.stringify({ at: now.toISOString(), ...snapshot }), {
+    httpMetadata: { contentType: "application/json" },
+  });
+}

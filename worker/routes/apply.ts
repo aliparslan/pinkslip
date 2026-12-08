@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { Hono } from "hono";
 import { isAdminUser, requireAuthenticated } from "../auth";
-import { captureForm } from "../apply/form-capture";
+import { captureForm, captureMenu, parseMenuSnapshot } from "../apply/form-capture";
 import { openRouterWriter } from "../apply/writer";
 import { requireFlag } from "../feature-flags";
 import { resolveJobId } from "../job-identity";
@@ -142,6 +142,17 @@ apply.post("/report", async (c) => {
     counts,
     failed: Array.isArray(body.failed) ? body.failed.slice(0, 30).map((item) => String(item).slice(0, 240)) : [],
   }));
+  return c.body(null, 204);
+});
+
+/** An admin's Workday menu that couldn't be filled, kept as markup to build
+ * against. Anyone else's is dropped. */
+apply.post("/menu", async (c) => {
+  const snapshot = parseMenuSnapshot(await c.req.json().catch(() => null));
+  if (!snapshot) return c.json({ error: "Invalid menu", code: "invalid_request" }, 400);
+  if (c.env.RESUME_BUCKET && await isAdminUser(c.env.DB, c.get("userId"), c.get("sessionState"))) {
+    await captureMenu(c.env.RESUME_BUCKET, c.get("userId"), snapshot);
+  }
   return c.body(null, 204);
 });
 

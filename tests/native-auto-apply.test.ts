@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createApiClient } from "../packages/core/src/api";
 import type { ApplyPlan, FormControl } from "../shared/application-form";
 import { runAutoApply, type ApplicationBrowserSession, type FillProgress } from "../apps/native/src/platform/autofill/auto-apply-loop";
-import { NEXT_PAGE_BODY, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
+import { NEXT_PAGE_BODY, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SNAPSHOT_MENU_FUNCTION, SUBMIT_FORM_BODY } from "../apps/native/src/platform/autofill/scripts.generated";
 import { assistedStartUrl, makePassword, workdayHost } from "../apps/native/src/platform/autofill/workday";
 
 const email = (): FormControl => ({ ref: "email", kind: "email", label: "Email", required: true, options: [], searchable: false, value: null });
@@ -17,7 +17,7 @@ async function until(condition: () => boolean) {
   }
 }
 
-function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean } = {}) {
+function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean; outcomes?: Record<string, string> } = {}) {
   let events: Parameters<ApplicationBrowserSession["open"]>[1];
   let controls = options.controls ?? (options.delayed ? [] : [email()]);
   let step = options.step ?? null;
@@ -34,11 +34,14 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
   const statuses: string[] = [];
   const progress: Array<FillProgress | null> = [];
   const learned: unknown[] = [];
+  const menus: Array<{ host: string; label: string; popup: string }> = [];
+  let snapshots = 0;
   const countdowns: number[] = [];
   const api = createApiClient({ baseUrl: "https://pinkslip.test/api/v2", fetch: (async (input, init) => {
     const path = String(input);
     if (path.endsWith("/apply/plan")) { plans += 1; return Response.json(await (options.planning?.() ?? Promise.resolve(plan))); }
     if (path.endsWith("/apply/learn")) learned.push(JSON.parse(String(init?.body)));
+    if (path.endsWith("/apply/menu")) menus.push(JSON.parse(String(init?.body)));
     return Response.json({});
   }) as typeof fetch });
   const browser: ApplicationBrowserSession = {
@@ -51,6 +54,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
       if (body === READ_WORKDAY_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step }); }
       if (body === READ_DROPDOWNS_BODY) { peeks += 1; return ""; }
       if (body === NEXT_PAGE_BODY) { nexts += 1; return "pressed"; }
+      if (body.includes(SNAPSHOT_MENU_FUNCTION)) { snapshots += 1; return JSON.stringify({ found: true, closed: "<div/>", field: "<div/>", popup: "<ul role=listbox></ul>", rows: 0 }); }
       if (body === SUBMIT_FORM_BODY) {
         submits += 1;
         submitted = submitStatus === "submitted";
@@ -58,13 +62,14 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
       }
       fills += 1;
       controls = controls.map((control) => body.includes(`"ref":"${control.ref}"`) ? { ...control, value: "avery@example.com" } : control);
-      return JSON.stringify({ outcomes: { email: "filled" } });
+      return JSON.stringify({ outcomes: options.outcomes ?? { email: "filled" } });
     },
   };
   const result = runAutoApply(api, browser, { jobId: "job-1", url: options.url ?? "https://jobs.test/1", autoSubmit: options.autoSubmit ?? false, workdayPages: options.workdayPages,
     onSubmitted: () => { submittedCalls += 1; } }, async () => null);
   return {
-    result, statuses, learned, progress, countdowns,
+    result, statuses, learned, progress, countdowns, menus,
+    get snapshots() { return snapshots; },
     load: (url = "https://jobs.test/1") => events.onLoaded(url),
     navigating: () => events.onNavigating(),
     refill: () => events.onRefill(),
@@ -97,6 +102,19 @@ describe("native application session", () => {
     } finally { flow.close(); }
     await flow.result;
   });
+
+  test("keeps a Workday menu it couldn't fill as markup, once (Blue Origin's School, 2026-12-07)", async () => {
+    const school = (n: number): FormControl => ({ ref: `s${n}`, kind: "combobox", label: `Education ${n}: School or University`, required: true, options: [], searchable: true, value: null });
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 2 of 4", controls: [school(1), school(2)], outcomes: { s1: "no_match", s2: "no_match" },
+      planning: async () => ({ steps: [1, 2].map((n) => ({ ref: `s${n}`, kind: "combobox" as const, value: "University of Virginia", pick: true })), needs: [], inferred: [] }) });
+    try {
+      flow.load();
+      await until(() => flow.menus.length > 0 && flow.statuses.includes("Next page…"));
+      expect(flow.snapshots).toBe(1);
+      expect(flow.menus).toEqual([expect.objectContaining({ host: "nvidia.wd5.myworkdayjobs.com", label: "Education 1: School or University", popup: "<ul role=listbox></ul>" })]);
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
 
   test("counts what's required and what's answered, not an optional box left empty", async () => {
     const extension: FormControl = { ref: "ext", kind: "text", label: "Phone Extension", required: false, options: [], searchable: false, value: null };

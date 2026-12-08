@@ -1006,6 +1006,9 @@ function createEndpoints(context: ClientContext) {
     /** Workday's "verify your email" link for a site, once forwarded mail brought it. */
     workdayVerify: (host: string) =>
       request<{ link: string | null }>(`/apply/workday-verify?host=${encodeURIComponent(host)}`),
+    /** A Workday menu that couldn't be filled, as markup; kept for admins. */
+    menu: (snapshot: { host: string; label: string; closed: string; field: string; popup: string; rows: number }) =>
+      request<void>("/apply/menu", { method: "POST", body: JSON.stringify(snapshot) }),
     learn: (controls: FormControl[]) =>
       request<{ saved: number }>("/apply/learn", {
         method: "POST",

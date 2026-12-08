@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SUBMIT_FORM_BODY } from "../src/platform/autofill/scripts.generated";
+import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SNAPSHOT_MENU_FUNCTION, SUBMIT_FORM_BODY } from "../src/platform/autofill/scripts.generated";
 import { SUBMIT_BUTTON } from "../src/platform/autofill/submit-button";
 import { PLACE_MATCH_CASES } from "../../../shared/place-match-cases";
 
@@ -291,6 +291,18 @@ test("ticks Workday's Terms box, and types nothing into its menus", async ({ pag
   expect(new Set(Object.entries(outcomes).filter(([ref]) => ref !== terms.ref).map(([, outcome]) => outcome))).toEqual(new Set(["no_match"]));
   expect(await page.locator("#termsAndConditions--acceptTermsAndAgreements").isChecked()).toBe(true);
   expect(await page.locator("#skills--skills").inputValue()).toBe("");
+});
+
+test("keeps a Workday search menu that lists nothing as markup, without what was typed", async ({ page }) => {
+  await openWorkday(page);
+  const { controls } = await readWorkday(page);
+  const skills = controls.find((control) => control.label === "Skills")!;
+  await page.evaluate(() => document.getElementById("skills--skills")!.setAttribute("value", "typed by the person"));
+  const shot = JSON.parse(await page.evaluate(`(async () => await (${SNAPSHOT_MENU_FUNCTION})(${JSON.stringify(skills.ref)}))()`) as string);
+  expect(shot).toMatchObject({ found: true, rows: 0 });
+  expect(shot.closed).toContain('id="skills--skills"');
+  expect(shot.closed).not.toContain("typed by the person");
+  expect(await page.evaluate(() => document.activeElement?.id ?? "")).not.toBe("skills--skills");
 });
 
 test("reads nothing on Workday's sign-in, and never ticks its sign-up box", async ({ page }) => {

@@ -1,6 +1,6 @@
 import type { ApiClient } from "@pinkslip/core/api";
 import { SELF_IDENTIFICATION, type ApplyPlan, type FillStep, type FormControl } from "@pinkslip/domain/application-form";
-import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, NEXT_PAGE_BODY, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
+import { ADD_ENTRIES_FUNCTION, FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, NEXT_PAGE_BODY, SNAPSHOT_MENU_FUNCTION, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "./scripts.generated";
 import { isSignInProvider, isWorkdayUrl, workdayHost } from "./workday";
 
 /** Seconds the person has to cancel before Submit is pressed for them. */
@@ -135,6 +135,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     // Continue is pressed once a page has nothing left for them (owner,
     // 2026-12-07: not moving through the pages was the biggest flaw).
     const autoSubmit = options.autoSubmit && !isWorkdayUrl(options.url);
+    /** Workday menus already kept as markup, by label, once each per run. */
+    const snapped = new Set<string>();
     /** Workday pages Save and Continue was pressed on, once each. */
     const advanced = new Set<string>();
     const moreToCome = () => {
@@ -455,6 +457,23 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         filled = await fill(plan.steps, resume, expected);
         if (!isCurrent(expected)) return;
         fillMs = Date.now() - started;
+        // A Workday menu that didn't fill is kept as markup to build against
+        // (Blue Origin's School search, 2026-12-07); only an admin's is kept.
+        if (readsWorkday) {
+          for (const [ref, outcome] of Object.entries(filled.outcomes)) {
+            const control = byRef.get(ref);
+            const label = control?.label.replace(/\d+/, "#") ?? "";
+            if (outcome === "filled" || control?.kind !== "combobox" || snapped.has(label)) continue;
+            snapped.add(label);
+            const raw = await within(browser.run(`return await (${SNAPSHOT_MENU_FUNCTION})(${JSON.stringify(ref)});`), 8_000).catch(() => "");
+            if (!isCurrent(expected)) return;
+            const shot = (() => { try { return JSON.parse(raw) as { found?: boolean; closed?: string; field?: string; popup?: string; rows?: number }; } catch { return null; } })();
+            if (shot?.found) {
+              void api.apply.menu({ host, label: control.label, closed: shot.closed ?? "", field: shot.field ?? "", popup: shot.popup ?? "", rows: shot.rows ?? 0 })
+                .catch(() => undefined);
+            }
+          }
+        }
         phase = "reread";
         const before = new Map(controls.map((control) => [control.ref, control]));
         const after = await read();

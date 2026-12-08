@@ -574,6 +574,38 @@ export async function addWorkdayEntries(entries: Array<{ section: string; count:
  * "current step 2 of 5" on most sites; where it says nothing (CrowdStrike,
  * 2026-12-07) the page's heading stands in. The bottom button says Save and
  * Continue until the last page, where it says Submit: " · last" marks it. */
+/** The markup of a Workday menu Pinkslip couldn't fill, closed and then
+ * open, so it can be built against (Blue Origin's School search,
+ * 2026-12-07). Values and long lists are cut: twenty rows show the shape. */
+export async function snapshotWorkdayMenu(ref: string): Promise<string> {
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const input = document.querySelector(`[data-pinkslip-ref="${ref}"]`) as HTMLElement | null;
+  if (!input) return JSON.stringify({ found: false });
+  const field = input.closest("[data-automation-id^='formField']") ?? input.parentElement?.parentElement ?? input;
+  const clean = (element: Element | null) => {
+    if (!element) return "";
+    const copy = element.cloneNode(true) as Element;
+    for (const box of copy.querySelectorAll("input, textarea")) box.removeAttribute("value");
+    const rows = [...copy.querySelectorAll("[role='option']")];
+    for (const row of rows.slice(20)) row.remove();
+    return copy.outerHTML.slice(0, 200_000);
+  };
+  const closed = clean(field);
+  const rows = () => document.querySelector("[data-automation-id='activeListContainer']")?.querySelectorAll("[role='option']").length ?? 0;
+  input.focus();
+  input.click();
+  for (let waited = 0; waited < 2000 && rows() === 0; waited += 100) await wait(100);
+  const list = document.querySelector("[data-automation-id='activeListContainer']");
+  const popup = list?.closest("[role='dialog'], [data-automation-id='responsiveMonikerPrompt'], [data-automation-widget='wd-popup']")
+    ?? document.querySelector("[role='dialog']") ?? list;
+  const opened = { field: clean(field), popup: clean(popup ?? null), rows: rows() };
+  const shut = document.querySelector("[role='dialog'] [data-automation-id='responsiveMonikerPrompt'] [data-automation-id='icon']") as HTMLElement | null;
+  if (shut) shut.click();
+  else (document.activeElement ?? input).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
+  input.blur();
+  return JSON.stringify({ found: true, closed, ...opened });
+}
+
 export function formStep(): string | null {
   const text = (element: Element | null) => (element?.textContent ?? "").replace(/\s+/g, " ").trim();
   const where = text(document.querySelector("[data-automation-id='progressBarActiveStep']"))

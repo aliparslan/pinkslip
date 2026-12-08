@@ -37,12 +37,16 @@ export const SAMPLE_WORKDAY = `<!doctype html><html><head><meta name="viewport" 
 const app = document.getElementById("app");
 const text = (id, label, required) => '<label for="' + id + '">' + label + (required ? '*' : '') + '</label><input type="text" id="' + id + '"' + (required ? ' aria-required="true"' : '') + '>';
 const pick = (id, label, options) => '<div><div class="ask" id="' + id + '-ask">' + label + '*</div><button class="pick" type="button" id="' + id + '" aria-haspopup="listbox" aria-label="' + label + ' Select One Required" data-options="' + options + '">Select One</button></div>';
+// A search menu that lists nothing until something's typed, as Blue
+// Origin's School does; optional here, so the sample still moves on.
+const search = (id, label) => '<label for="' + id + '">' + label + '</label><div><ul data-automation-id="selectedItemList" role="listbox"></ul><input type="text" id="' + id + '" data-automation-id="searchBox" data-uxi-widget-type="selectinput" placeholder="Search"></div>';
 const PAGES = [
   ["My Information", text("legalName--firstName", "First Name", true) + text("legalName--lastName", "Last Name", true)
     + text("address--addressLine1", "Address Line 1", true) + text("address--city", "City", true)
     + text("phoneNumber--phoneNumber", "Phone Number", true) + text("phoneNumber--extension", "Phone Extension", false)
     + pick("source--source", "How Did You Hear About Us?", "LinkedIn|Indeed|Company Website")],
   ["My Experience", text("workExperience-1--jobTitle", "Job Title", true) + text("workExperience-1--companyName", "Company", true)
+    + search("education-1--schoolName", "School or University")
     + text("linkedin--linkedin", "LinkedIn", false) + text("twitter--twitter", "Twitter", false)],
   ["Application Questions", pick("primaryQuestionnaire--authorized", "Are you legally authorized to work in the United States?", "Yes|No")
     + pick("primaryQuestionnaire--noncompete", "Are you subject to a non-compete agreement?", "Yes|No")],

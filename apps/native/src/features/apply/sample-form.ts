@@ -60,6 +60,7 @@ const ANSWERS: [RegExp, string][] = [
   [/^city$/i, "Columbus"],
   [/job title/i, "Software Engineer"],
   [/^company$/i, "Root Insurance"],
+  [/school or university/i, "The Ohio State University"],
   [/legally authorized/i, "Yes"],
   [/extension|twitter/i, ""],
   [/first name/i, "Jordan"],
@@ -102,6 +103,7 @@ export const sampleApplyApi = {
       cost_usd: 0,
     }),
     report: async () => undefined,
+    menu: async () => undefined,
     learn: async () => ({ saved: 0 }),
   },
 } as unknown as Pick<ApiClient, "apply">;
