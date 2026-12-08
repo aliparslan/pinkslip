@@ -305,6 +305,86 @@ test("keeps a Workday search menu that lists nothing as markup, without what was
   expect(await page.evaluate(() => document.activeElement?.id ?? "")).not.toBe("skills--skills");
 });
 
+/** Blue Origin's School on a phone (captured 2026-12-08): the field opens a
+ * full-screen menu that lists "No Items." until its own search box is
+ * searched with Enter, and Workday takes a lone result by itself. The
+ * schools listed come from the page's hash. */
+const SCHOOL_PAGE = `<!doctype html><html><body>
+<div data-automation-id="formField-school"><label for="education-20--school"><span>School or University<abbr aria-hidden="true">*</abbr></span></label>
+<div><div data-automation-id="multiSelectContainer" data-uxi-widget-type="multiselect"><div data-automation-id="multiselectInputContainer">
+<div data-automation-hiddensearch="true" data-automation-id="monikerSearchBox"><input placeholder="Search" aria-required="true" autocomplete="off" data-uxi-widget-type="selectinput" id="education-20--school" data-automation-id="searchBox"></div>
+<div><ul role="listbox" data-automation-id="selectedItemList"></ul></div></div></div></div></div>
+<script>
+const SCHOOLS = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const input = document.getElementById("education-20--school");
+const selected = document.querySelector("[data-automation-id=selectedItemList]");
+window.searches = [];
+let dialog = null;
+const close = () => { dialog?.remove(); dialog = null; };
+const choose = (label) => {
+  selected.innerHTML = '<li role="presentation"><div role="option" data-automation-id="selectedItem"><div data-automation-id="DELETE_charm" role="presentation"><span></span></div><p data-automation-id="promptOption" data-automation-label="' + label + '">' + label + '</p></div></li>';
+  selected.querySelector("[data-automation-id=DELETE_charm]").addEventListener("click", () => { selected.innerHTML = ""; });
+  close();
+};
+const list = (labels) => {
+  const container = dialog.querySelector("[data-automation-id=activeListContainer]");
+  container.innerHTML = (labels.length ? labels : ["No Items."]).map((label) => '<div role="option" data-automation-id="menuItem"><div data-automation-id="promptLeafNode"><div data-automation-id="promptOption" data-automation-label="' + label + '">' + label + '</div></div></div>').join("");
+  if (labels.length) container.querySelectorAll("[data-automation-id=promptLeafNode]").forEach((leaf) => leaf.addEventListener("click", () => choose(leaf.textContent)));
+};
+input.addEventListener("click", () => {
+  if (dialog) return;
+  dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  dialog.innerHTML = '<div data-automation-id="responsiveMonikerPrompt"><div data-automation-id="icon" tabindex="0">Close</div><div data-automation-id="monikerSearchBoxFullscreen"><input data-automation-id="searchBox" data-uxi-widget-type="selectinput" placeholder="Search"></div><div data-automation-id="activeListContainer" role="listbox"></div></div>';
+  document.body.append(dialog);
+  dialog.querySelector("[data-automation-id=icon]").addEventListener("click", close);
+  const box = dialog.querySelector("input");
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    window.searches.push(box.value);
+    const words = box.value.toLowerCase().split(/\\s+/).filter(Boolean);
+    const found = SCHOOLS.filter((name) => words.every((word) => name.toLowerCase().includes(word)));
+    setTimeout(() => (found.length === 1 ? choose(found[0]) : list(found)), 150);
+  });
+  list([]);
+});
+</script></body></html>`;
+
+const fillSchool = async (page: Page, schools: string[], school: string) => {
+  await page.route("https://blueorigin.wd5.myworkdayjobs.com/**", (route) => route.fulfill({ contentType: "text/html", body: SCHOOL_PAGE }));
+  await page.goto(`https://blueorigin.wd5.myworkdayjobs.com/site/job/x/y/apply#${encodeURIComponent(JSON.stringify(schools))}`);
+  const { controls } = await readWorkday(page);
+  const control = controls.find((candidate) => candidate.label === "School or University")!;
+  const { outcomes } = await fill(page, { steps: [{ ref: control.ref, kind: control.kind, value: school }], resume: null });
+  return {
+    outcome: outcomes[control.ref],
+    chosen: await page.locator("[data-automation-id=selectedItemList] [role=option]").allTextContents(),
+    searches: await page.evaluate("window.searches") as string[],
+    open: await page.locator("[role=dialog]").count(),
+    typed: await page.locator("#education-20--school").inputValue(),
+  };
+};
+
+test("searches a Workday menu that lists nothing, and picks the same school, not a campus", async ({ page }) => {
+  const result = await fillSchool(page, ["Ohio State University", "Ohio State University - Lima", "Ohio University", "Ohio Wesleyan University"], "The Ohio State University");
+  expect(result).toEqual({ outcome: "filled", chosen: ["Ohio State University"], searches: ["The Ohio State University", "Ohio State University"], open: 0, typed: "" });
+});
+
+test("keeps the lone result Workday takes on Enter when it's the school", async ({ page }) => {
+  const result = await fillSchool(page, ["Ohio State University", "Kent State University"], "Ohio State University");
+  expect(result).toMatchObject({ outcome: "filled", chosen: ["Ohio State University"], open: 0 });
+});
+
+test("removes the lone result Workday takes on Enter when it's another campus", async ({ page }) => {
+  const result = await fillSchool(page, ["Ohio State University - Lima", "Ohio University"], "Ohio State University");
+  expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Ohio State University"], open: 0, typed: "" });
+});
+
+test("leaves a search with only near names to the person, emptied and closed", async ({ page }) => {
+  const result = await fillSchool(page, ["Columbus State Community College", "Columbus College of Art and Design"], "Columbus College");
+  expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Columbus College"], open: 0, typed: "" });
+});
+
 test("reads nothing on Workday's sign-in, and never ticks its sign-up box", async ({ page }) => {
   const signUp = `<!doctype html><html><body>
     <div data-automation-id="progressBarActiveStep">current step 1 of 6</div>

@@ -302,6 +302,48 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       tap(button);
       return until(() => rows().length > 0 && shown() !== before);
     };
+    /** A list showing only "No Items." lists nothing until it's searched (Blue Origin's School). */
+    const unsearched = () => rows().every((row) => /^no items\.?$/i.test(name(row)));
+    const sameName = (value: string) => norm(value).replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ").replace(/^\s*the\s+/, "").replace(/\s+/g, " ").trim();
+    const searchBox = () => document.querySelector<HTMLInputElement>("[data-automation-id='responsiveMonikerPrompt'] input[data-automation-id='searchBox']") ?? input;
+    /** Types the answer into the menu's own search box and presses Enter, then
+     * keeps only a row of the same name: "The" and punctuation aside, or
+     * without a campus the resume adds. A near name stays the person's. Workday
+     * takes a lone result by itself on Enter, so a wrong one is removed again.
+     * Returns the row to press, or the name Workday already took. */
+    const search = async (answer: string): Promise<Element | string | undefined> => {
+      const base = answer.split(/\s+[-–—]\s+|,\s*|\s+\(/)[0]!.trim();
+      const names = new Set([answer, base].map(sameName));
+      for (const term of new Set([answer, base, base.replace(/^the\s+/i, "")])) {
+        if (rows().length === 0) {
+          input.focus();
+          input.click();
+          if (!(await until(() => rows().length > 0))) break;
+        }
+        const box = searchBox();
+        const before = shown();
+        const had = chosen().length;
+        box.focus();
+        setValue(box, term, false);
+        for (const type of ["keydown", "keyup"]) box.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, bubbles: true, cancelable: true }));
+        await until(() => chosen().length > had || (shown() !== before && !unsearched()), 4000);
+        if (chosen().length > had) {
+          const item = [...(field?.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']") ?? [])].at(-1);
+          const label = (item?.querySelector("[data-automation-id='promptOption']")?.getAttribute("data-automation-label") ?? item?.textContent ?? "").trim();
+          if (names.has(sameName(label))) return label;
+          const remove = item?.querySelector("[data-automation-id='DELETE_charm']");
+          if (!remove) return undefined;
+          tap(remove);
+          await until(() => chosen().length === had, 1500);
+          continue;
+        }
+        const hit = rows().find((row) => names.has(sameName(name(row))));
+        if (hit) return hit;
+      }
+      const box = searchBox();
+      if (box.value) setValue(box, "", false);
+      return undefined;
+    };
     const close = async () => {
       // On a phone the menu fills the screen and only its own close button shuts it.
       const shut = document.querySelector("[role='dialog'] [data-automation-id='responsiveMonikerPrompt'] [data-automation-id='icon']");
@@ -319,7 +361,14 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       const path = value.split(" › ");
       for (const [index, part] of path.entries()) {
         let row = rows().find((candidate) => norm(name(candidate)) === norm(part));
-        if (!row && path.length === 1) {
+        if (!row && path.length === 1 && unsearched()) {
+          const found = await search(part);
+          if (typeof found === "string") {
+            picked.set(value, found);
+            break;
+          }
+          row = found;
+        } else if (!row && path.length === 1) {
           // A long list draws only the rows in view and its search box is
           // hidden on a phone, so scroll it through (249 phone codes).
           const list = document.querySelector("[data-automation-id='activeListContainer']") as HTMLElement | null;

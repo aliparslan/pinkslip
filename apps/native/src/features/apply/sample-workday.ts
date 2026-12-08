@@ -31,14 +31,19 @@ export const SAMPLE_WORKDAY = `<!doctype html><html><head><meta name="viewport" 
   button.go { margin-top: 24px; width: 100%; padding: 14px; font: 600 16px -apple-system, Helvetica, Arial, sans-serif; color: #fff; background: #0875e1; border: 0; border-radius: 6px; }
   ul[role=listbox] { position: fixed; left: 16px; right: 16px; top: 30%; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #999; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
   li[role=option] { padding: 12px 14px; }
+  ul[data-automation-id=selectedItemList] { position: static; border: 0; box-shadow: none; padding: 0; }
+  div[role=dialog] { position: fixed; inset: 0; background: #fff; padding: 16px; }
+  [data-automation-id=icon] { font-size: 15px; color: #0875e1; margin-bottom: 12px; } [data-automation-id=menuItem] { padding: 12px 0; border-bottom: 1px solid #eee; }
   .error { color: #b00020; font-size: 13px; margin-top: 12px; } .loading { color: #666; margin-top: 40px; text-align: center; }
 </style></head><body><main id="app"></main>
 <script>
 const app = document.getElementById("app");
 const text = (id, label, required) => '<label for="' + id + '">' + label + (required ? '*' : '') + '</label><input type="text" id="' + id + '"' + (required ? ' aria-required="true"' : '') + '>';
 const pick = (id, label, options) => '<div><div class="ask" id="' + id + '-ask">' + label + '*</div><button class="pick" type="button" id="' + id + '" aria-haspopup="listbox" aria-label="' + label + ' Select One Required" data-options="' + options + '">Select One</button></div>';
-// A search menu that lists nothing until something's typed, as Blue
-// Origin's School does; optional here, so the sample still moves on.
+// A search menu that lists nothing until its own search box is searched
+// with Enter, as Blue Origin's School does on a phone; a lone result is
+// taken at once. Optional here, so the sample still moves on.
+const SCHOOLS = ["Ohio State University", "Ohio State University - Lima", "Ohio University", "Ohio Wesleyan University"];
 const search = (id, label) => '<label for="' + id + '">' + label + '</label><div><ul data-automation-id="selectedItemList" role="listbox"></ul><input type="text" id="' + id + '" data-automation-id="searchBox" data-uxi-widget-type="selectinput" placeholder="Search"></div>';
 const PAGES = [
   ["My Information", text("legalName--firstName", "First Name", true) + text("legalName--lastName", "Last Name", true)
@@ -80,6 +85,29 @@ const show = (index) => {
     });
     list.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
     document.body.append(list); button.setAttribute("aria-controls", list.id); list.focus();
+  }));
+  app.querySelectorAll("input[data-uxi-widget-type=selectinput]").forEach((input) => input.addEventListener("click", () => {
+    if (document.querySelector("div[role=dialog]")) return;
+    const selected = input.parentElement.querySelector("[data-automation-id=selectedItemList]");
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.innerHTML = '<div data-automation-id="responsiveMonikerPrompt"><div data-automation-id="icon">Close</div><input type="text" data-automation-id="searchBox" data-uxi-widget-type="selectinput" placeholder="Search"><div data-automation-id="activeListContainer" role="listbox"></div></div>';
+    document.body.append(dialog);
+    const choose = (name) => { selected.innerHTML = '<li role="option">' + name + '</li>'; dialog.remove(); };
+    const list = (names) => {
+      const container = dialog.querySelector("[data-automation-id=activeListContainer]");
+      container.innerHTML = (names.length ? names : ["No Items."]).map((name) => '<div role="option" data-automation-id="menuItem"><div data-automation-id="promptLeafNode"><div data-automation-id="promptOption" data-automation-label="' + name + '">' + name + '</div></div></div>').join("");
+      if (names.length) container.querySelectorAll("[data-automation-id=promptLeafNode]").forEach((leaf) => leaf.addEventListener("click", () => choose(leaf.textContent)));
+    };
+    dialog.querySelector("[data-automation-id=icon]").addEventListener("click", () => dialog.remove());
+    const box = dialog.querySelector("input");
+    box.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      const words = box.value.toLowerCase().split(" ").filter(Boolean);
+      const found = SCHOOLS.filter((name) => words.every((word) => name.toLowerCase().includes(word)));
+      setTimeout(() => (found.length === 1 ? choose(found[0]) : list(found)), 600);
+    });
+    list([]);
   }));
   app.querySelector("[data-automation-id=pageFooterNextButton]").addEventListener("click", () => {
     const empty = [...app.querySelectorAll("[aria-required=true]")].filter((input) => !input.value)
