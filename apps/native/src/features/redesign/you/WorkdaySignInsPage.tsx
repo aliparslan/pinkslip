@@ -4,7 +4,7 @@ import { Alert, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { faceIdReady, unlockPasswords } from "../../../platform/face-id";
 import { forgetWorkdaySignIn, keepWorkdayPassword, workdaySignIns, type WorkdaySignIn } from "../../../platform/autofill/workday-account";
-import { Button, CompanyLogo, EmptyState, Explainer, Icon, ListGroup, ListItem, Menu, PageBarButton, SheetHeader, SheetModal, SheetScroll, SheetStep, toast, useCopy, useSheet } from "../../../ui";
+import { Button, CompanyLogo, EmptyState, Explainer, GlyphMenu, Icon, ListGroup, ListItem, PageBarButton, SheetHeader, SheetModal, SheetScroll, SheetStep, toast, useCopy, useSheet } from "../../../ui";
 import { logoUri } from "../../jobs/CompanyLogo";
 import { YouPage } from "./Page";
 
@@ -62,25 +62,24 @@ function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: Wor
       void onKeepPassword(signIn, typed).then(() => toast.success("Password saved"), () => toast.error("Couldn't save it. Try again."));
     } },
   ], "secure-text");
-  const menu = <Menu title="" items={[
-    { id: "email", title: "Copy email", onSelect: () => { email.copy(); toast.success("Email copied"); } },
+  const menu = <GlyphMenu items={[
+    { id: "email", title: "Copy email", glyph: "email", onSelect: () => { email.copy(); toast.success("Email copied"); } },
     signIn.password
-      ? { id: "password", title: "Copy password", onSelect: () => void onUnlock(`Copy your ${name} password`).then((open) => {
+      ? { id: "password", title: "Copy password", glyph: "password", onSelect: () => void onUnlock(`Copy your ${name} password`).then((open) => {
         if (!open) return;
         password.copy();
         toast.success("Password copied");
       }) }
-      : { id: "add", title: "Add password", onSelect: addPassword },
-    { id: "remove", title: "Remove", destructive: true, onSelect: remove },
-  ]}>
+      : { id: "add", title: "Add password", glyph: "password", onSelect: addPassword },
+  ]} last={[{ id: "remove", title: "Remove", glyph: "delete", destructive: true, onSelect: remove }]}>
     <View style={styles.more} accessibilityRole="button" accessibilityLabel={`${name} sign-in actions`}>
       <Icon name="more" size={20} tone="ink-2" />
     </View>
-  </Menu>;
+  </GlyphMenu>;
   // The menu opens from the dots, so the row it acts on stays in view.
   // No password kept: Pinkslip can't sign in on its own until one's added.
   const needsSetup = !signIn.password;
-  return <ListItem leading={<CompanyLogo name={name} uri={logoUri(signIn.domain)} />} title={name}
+  return <ListItem leading={<CompanyLogo name={name} uri={logoUri(signIn.domain)} size="stack" />} title={name}
     titleMark={needsSetup ? <View accessible accessibilityLabel="Needs a password"><Icon name="caution" size={15} tone="accent" /></View> : undefined}
     detail={signIn.email} trailing={menu} />;
 }

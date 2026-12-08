@@ -19,7 +19,7 @@ export const menuIconsAvailable = Updates.runtimeVersion !== BUILD_WITHOUT_ICONS
 export type MenuGlyph =
   | "save" | "saved" | "applied" | "undo" | "read" | "unread" | "hide" | "block"
   | "email" | "tailor" | "company" | "report" | "move" | "remove" | "date" | "open" | "share" | "bot"
-  | "preview";
+  | "preview" | "password" | "delete";
 
 /** The asset catalog name for a menu icon. */
 export const menuAsset = (glyph: MenuGlyph) => `menu-${glyph}`;
@@ -28,6 +28,8 @@ export const menuAsset = (glyph: MenuGlyph) => `menu-${glyph}`;
  * symbol until they're replaced. */
 const LATER_GLYPHS: Partial<Record<MenuGlyph, { since: number[]; symbol: string }>> = {
   preview: { since: [1, 3, 9], symbol: "eye" },
+  password: { since: [1, 4, 4], symbol: "lock" },
+  delete: { since: [1, 4, 4], symbol: "trash" },
 };
 
 const runtimeParts = (Updates.runtimeVersion ?? "").split(".").map(Number);
