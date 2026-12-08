@@ -37,7 +37,7 @@ interface PageRead { submitted: boolean; controls: FormControl[]; step?: string 
 type FillOutcome = "filled" | "missing" | "no_match" | "failed";
 interface FillReport { outcomes: Record<string, FillOutcome> }
 /** Workday's account pages as autofill/workday-account.ts reads them. */
-interface AccountPage { page: "create" | "signIn" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean }
+interface AccountPage { page: "create" | "signIn" | "choose" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean }
 interface SubmitReport { status: "submitted" | "captcha" | "invalid" | "no_button" | "code" | "unknown"; errors: string[]; url: string }
 
 export type AutoApplyResult = "submitted" | "closed";
@@ -156,7 +156,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     const accounts = readsWorkday ? options.workdayAccount : undefined;
     const tenant = workdayHost(options.url);
     /** Each account step once per page load. */
-    let accountSteps = { revision: -1, filled: false, pressed: false };
+    let accountSteps = { revision: -1, filled: false, pressed: false, chose: false };
     let toCreateTried = false;
     /** Filled into Create Account; kept as made once Workday moves on. */
     let offered: SavedWorkdayAccount | null = null;
@@ -184,7 +184,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       if (!accounts || !tenant) return false;
       let at = await accountRun({ do: "look" });
       if (!isCurrent(expected)) return true;
-      if (accountSteps.revision !== revision) accountSteps = { revision, filled: false, pressed: false };
+      if (accountSteps.revision !== revision) accountSteps = { revision, filled: false, pressed: false, chose: false };
       // Workday took the account once Create Account is gone without a complaint.
       if (creating && at.page !== "create") {
         await accounts.save(tenant, { ...creating, created: true });
@@ -205,6 +205,15 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       if (at.page === "verify") return verify(expected);
       const saved = await accounts.get(tenant);
       if (!isCurrent(expected)) return true;
+
+      // Google, LinkedIn or email (NVIDIA): email leads to Workday's own
+      // forms. An account of their own may be Google's, so that's theirs.
+      if (at.page === "choose") {
+        if (saved?.theirs || accountSteps.chose) { await say("Sign in to start filling"); return true; }
+        accountSteps.chose = true;
+        at = await accountRun({ do: "withEmail" });
+        if (!isCurrent(expected) || (at.page !== "signIn" && at.page !== "create")) return true;
+      }
 
       if (at.page === "signIn") {
         if (saved?.created) {

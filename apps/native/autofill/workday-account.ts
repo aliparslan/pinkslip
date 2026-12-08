@@ -14,13 +14,16 @@ export type AccountRequest =
   /** Create Account, pressed only once the box is ticked. */
   | { do: "create" }
   | { do: "signIn" }
+  /** NVIDIA's first page offers Google, LinkedIn or email: email. */
+  | { do: "withEmail" }
   /** From Sign In to Create Account, and back. */
   | { do: "toCreate" }
   | { do: "toSignIn" };
 
 export interface AccountPage {
-  /** `verify`: Workday asks the person to confirm their email first. */
-  page: "create" | "signIn" | "verify" | "none";
+  /** `verify`: Workday asks the person to confirm their email first.
+   * `choose`: a sign-in with Google, LinkedIn or email (NVIDIA). */
+  page: "create" | "signIn" | "choose" | "verify" | "none";
   agreed: boolean;
   /** The email box already holds this (lowercased). */
   email: string;
@@ -38,6 +41,7 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
   const page = (): AccountPage["page"] => {
     if (shown(byId("createAccountSubmitButton")) || shown(byId("verifyPassword"))) return "create";
     if (shown(byId("signInSubmitButton"))) return "signIn";
+    if (shown(byId("SignInWithEmailButton"))) return "choose";
     const text = (document.querySelector("main") ?? document.body).innerText.slice(0, 4000);
     if (/verif(y|ication)|activat|confirm/i.test(text) && /e-?mail/i.test(text) && !document.querySelector("form input:not([type=hidden])")) return "verify";
     return "none";
@@ -111,6 +115,13 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
       return look(agreed() && await press("createAccountSubmitButton"));
     case "signIn":
       return look(await press("signInSubmitButton"));
+    case "withEmail": {
+      const button = byId("SignInWithEmailButton");
+      if (!shown(button)) return look();
+      button.click();
+      await wait(1500);
+      return look(true);
+    }
     case "toCreate":
     case "toSignIn": {
       const link = byId(request.do === "toCreate" ? "createAccountLink" : "signInLink");

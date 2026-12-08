@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SNAPSHOT_MENU_FUNCTION, SUBMIT_FORM_BODY } from "../src/platform/autofill/scripts.generated";
+import { FILL_FORM_FUNCTION, READ_DROPDOWNS_BODY, READ_FORM_BODY, READ_WORKDAY_FORM_BODY, SNAPSHOT_MENU_FUNCTION, SUBMIT_FORM_BODY, WORKDAY_ACCOUNT_FUNCTION } from "../src/platform/autofill/scripts.generated";
 import { SUBMIT_BUTTON } from "../src/platform/autofill/submit-button";
 import { PLACE_MATCH_CASES } from "../../../shared/place-match-cases";
 
@@ -422,6 +422,34 @@ test("leaves Skills to the person when Workday lists none of them", async ({ pag
 test("leaves a search with only near names to the person, emptied and closed", async ({ page }) => {
   const result = await fillSearch(page, ["Columbus State Community College", "Columbus College of Art and Design"], "Columbus College");
   expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Columbus College"], open: 0, typed: "" });
+});
+
+/** NVIDIA's first page, as it was on 2026-12-08: Google, LinkedIn, or email,
+ * which draws Workday's own Sign In form in its place. */
+const NVIDIA_SIGN_IN = `<!doctype html><html><body><main><div data-automation-id="applyFlowPage"><div data-automation-id="signInContent">
+<h2>Sign In</h2>
+<button data-automation-id="GoogleSignInButton">Sign in with Google</button>
+<button data-automation-id="LinkedInSignInButton">Sign in with LinkedIn</button>
+<div class="css-1s1r74k"><button data-automation-id="SignInWithEmailButton" font-size="14" height="40">Sign in with email</button></div>
+</div></div></main>
+<script>
+window.google = 0;
+document.querySelector("[data-automation-id=GoogleSignInButton]").addEventListener("click", () => { window.google += 1; });
+document.querySelector("[data-automation-id=SignInWithEmailButton]").addEventListener("click", () => {
+  document.querySelector("[data-automation-id=signInContent]").innerHTML = '<form data-automation-id="signInFormo"><div data-automation-id="formField-email"><label>Email Address*</label><input type="text" data-automation-id="email"></div>'
+    + '<div data-automation-id="formField-password"><label>Password*</label><input type="password" data-automation-id="password"></div>'
+    + '<div data-automation-id="noCaptchaWrapper"><div><div aria-label="Submit" role="button" tabindex="0" data-automation-id="click_filter"></div><button type="submit" data-automation-id="signInSubmitButton" tabindex="-2" aria-hidden="true">Sign In</button></div></div>'
+    + '<button type="button" data-automation-id="createAccountLink">Create Account</button></form>';
+});
+</script></body></html>`;
+
+test("takes Sign in with email on NVIDIA's first page, never Google", async ({ page }) => {
+  await page.route("https://nvidia.wd5.myworkdayjobs.com/**", (route) => route.fulfill({ contentType: "text/html", body: NVIDIA_SIGN_IN }));
+  await page.goto("https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/x/y/apply/applyManually");
+  const account = (request: object) => page.evaluate(`(${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)})`) as Promise<{ page: string; pressed: boolean }>;
+  expect(await account({ do: "look" })).toMatchObject({ page: "choose" });
+  expect(await account({ do: "withEmail" })).toMatchObject({ page: "signIn", pressed: true });
+  expect(await page.evaluate("window.google")).toBe(0);
 });
 
 test("reads nothing on Workday's sign-in, and never ticks its sign-up box", async ({ page }) => {

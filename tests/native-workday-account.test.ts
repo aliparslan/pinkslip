@@ -17,7 +17,7 @@ async function until(condition: () => boolean) {
   }
 }
 
-type Page = "create" | "signIn" | "none";
+type Page = "create" | "signIn" | "choose" | "none";
 /** `stuckBox`: a box Pinkslip's tap doesn't tick, so it waits for the person. */
 function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean; stuckBox?: boolean } = {}) {
   let page: Page = start;
@@ -39,6 +39,7 @@ function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { e
       requests.push(request);
       switch (request.do) {
         case "fill": email = String(request.email); return look();
+        case "withEmail": if (page === "choose") page = "signIn"; return look(true);
         case "agree": if (!options.stuckBox) agreed = true; return look();
         case "toCreate": page = "create"; error = ""; return look(true);
         case "toSignIn": page = "signIn"; error = ""; return look(true);
@@ -95,6 +96,31 @@ describe("hands-free Workday accounts", () => {
       expect(again.requests.some((request) => request.do === "toCreate")).toBe(false);
     } finally { again.close(); }
     await again.result;
+  }, 20_000);
+
+  test("takes email over Google and LinkedIn, then makes the account (NVIDIA, 2026-12-08)", async () => {
+    const store = new Map<string, SavedWorkdayAccount>();
+    const flow = site("choose", store);
+    try {
+      flow.load();
+      await until(() => store.get(HOST)?.created === true);
+      const order = flow.requests.map((request) => request.do);
+      expect(order.indexOf("withEmail")).toBeLessThan(order.indexOf("toCreate"));
+      expect(order.filter((step) => step === "withEmail")).toHaveLength(1);
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
+
+  test("leaves Google, LinkedIn or email to the person when the account is their own", async () => {
+    const store = new Map<string, SavedWorkdayAccount>([[HOST, { email: "avery@example.com", password: "", created: false, theirs: true, savedAt: "2026-12-08T00:00:00Z" }]]);
+    const flow = site("choose", store);
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Sign in to start filling"));
+      await new Promise((resolve) => setTimeout(resolve, 2_300));
+      expect(flow.requests.some((request) => request.do !== "look")).toBe(false);
+    } finally { flow.close(); }
+    await flow.result;
   }, 20_000);
 
   test("an email Workday already knows is theirs from then on", async () => {
