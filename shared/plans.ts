@@ -1,5 +1,4 @@
-/** Free and Pro (owner, 2026-10-24; docs/backend-inventory-2026-10-16.md,
- * Plans and billing, and docs/pricing-costs-2026-10-24.md). Everything that
+/** Free and Pro (owner, 2026-10-24). Everything that
  * keeps a search organized is free; Pro lifts the weekly allowances. */
 
 export type PlanName = "free" | "pro";

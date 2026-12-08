@@ -18,7 +18,7 @@ import { misreads, type Misread } from "./read-back";
  * banner, read the form, upload the resume first and let the site fill what
  * it reads from it, fill everything else from the plan, check what's still
  * empty, then submit. The same reader, filler and submit as assisted apply on
- * the phone (docs/auto-apply-phase0-2026-10-24.md has what phase 0 found).
+ * the phone.
  */
 
 /** The page as the engine needs it; worker/apply/browser.ts drives a real one. */

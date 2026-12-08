@@ -248,8 +248,7 @@
     overflow-y: auto;
     padding: 0 0 var(--ui-space-6);
     border-block-start: 0;
-    /* Matter's rail is its own darker shade, so no hairline at its edge
-       (docs/web-matter-audit-2026-11-30.md, "The frame"). */
+    /* Matter's rail is its own darker shade, so no hairline at its edge. */
     border-inline-end: 0;
     background: var(--ui-desk-rail);
     backdrop-filter: none;

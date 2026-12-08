@@ -98,7 +98,7 @@ test("a follow-up reminder link opens the recruiter email; They replied stops fo
   expect(writes.some((write) => write.path === "/outreach/threads/t1/replied")).toBe(true);
 });
 
-// Task 2, part A (docs/web-people-and-tasks-2026-11-12.md): Apply for me from
+// Task 2, part A: Apply for me from
 // the job pane, ported from the app's send flow. The sends API is mocked;
 // nothing here reaches a real form.
 

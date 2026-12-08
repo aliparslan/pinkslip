@@ -1,5 +1,5 @@
-/* Wears the new kit's look (Matter's dialog, docs/web-matter-audit-2026-11-30.md,
-   "Menus, palette, tooltips, toasts"): a raised card, radius 14, the palette's
+/* Wears the new kit's look (Matter's dialog): a raised card, radius 14, the
+   palette's
    ring and shadow, over a scrim; in 200ms on the enter curve from 0.97 and
    out a little quicker. Dialogs are centred cards that become bottom sheets
    at 640px and below; sheets are bottom sheets at every width. Base UI's

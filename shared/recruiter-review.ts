@@ -6,7 +6,7 @@ export type ActualRole = (typeof ACTUAL_ROLES)[number];
 
 export type RecruiterKind = "early_career" | "technical" | "recruiter" | "coordinator" | "intern" | "other";
 
-/* Recruiter types (owner, 2026-10-24; docs/recruiter-types-2026-10-19.md):
+/* Recruiter types (owner, 2026-10-24):
  * three short questions, pre-filled from the title so labelling is mostly a
  * confirm, plus a mark for agency or contract. They decide who's listed on
  * People and who comes first; People shows the recruiter's own title. */

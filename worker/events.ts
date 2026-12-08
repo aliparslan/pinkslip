@@ -1,5 +1,5 @@
-// Company events (docs/backend-inventory-2026-10-16.md, step 7; Decisions:
-// Following and events): info sessions and fairs added in Admin from a pasted
+// Company events (Decisions: Following and events): info sessions and fairs
+// added in Admin from a pasted
 // link. Shown on the company's page for everyone, in Today's Coming up at a
 // company you've saved or applied to (following is parked until outreach and
 // auto-apply; owner, 2026-10-19) or when you asked to be reminded, and gone

@@ -21,7 +21,7 @@ const STEPS = [
  * "Everything you need, with tools for each step" (owner, 2026-12-04): each
  * step is its sentence and the part of Pinkslip that does it, shown as the
  * product itself, on panes of one shape and two surfaces (Rex's way, picked
- * over a numbered document; docs/web-landing-research-2026-12-04.md). The
+ * over a numbered document). The
  * companies and jobs are today's real ones; the applications, the sent
  * record and the reminders are made up (owner, 2026-12-04: no "Example"
  * tags, that's a given).

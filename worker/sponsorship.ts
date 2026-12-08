@@ -6,8 +6,7 @@
  * False removes the job from the feed of someone who needs sponsorship, so a
  * wrong false costs a person a job they could have had. Anything conditional
  * ("for some roles", "transfers only", "may be available") therefore stays
- * null. Scored against hand labels with `scripts/benchmarks/job_facts.ts`
- * (docs/job-facts-eval-2026-11-10.md).
+ * null. Scored against hand labels with `scripts/benchmarks/job_facts.ts`.
  */
 
 /**

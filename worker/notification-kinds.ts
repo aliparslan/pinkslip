@@ -1,5 +1,5 @@
-// Every kind of notification Pinkslip sends or will send
-// (docs/backend-inventory-2026-10-16.md §1 and Decisions: Notifications).
+// Every kind of notification Pinkslip sends or will send (Decisions:
+// Notifications).
 // Settings exist for every kind from the start; `live` marks the ones that
 // send today, and only those are offered to the apps.
 

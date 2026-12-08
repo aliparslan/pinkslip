@@ -1,5 +1,5 @@
 /**
- * Pay by place (owner, 2026-10-19; docs/pay-by-place-2026-10-19.md): a
+ * Pay by place (owner, 2026-10-19): a
  * posting can list a pay range per zone or place. Each is kept with the
  * places it covers, beside the job's one `salary` string, which stays as it
  * is for builds already on phones.

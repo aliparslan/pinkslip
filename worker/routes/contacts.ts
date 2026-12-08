@@ -4,8 +4,8 @@ import { importContacts, MAX_IMPORT_ROWS, parseContactCsv, removeContactEmail, u
 import { outreachTestRecipient } from "../outreach/contacts";
 import type { Env, Variables } from "../types";
 
-/** Admin's contact list for outreach (docs/backend-inventory-2026-10-16.md,
- * step 8): who's on People, imports, taking someone off, and removal
+/** Admin's contact list for outreach: who's on People, imports, taking
+ * someone off, and removal
  * requests. Sourced recruiters are listed by labelling them in Admin →
  * Recruiters. */
 const contacts = new Hono<{ Bindings: Env; Variables: Variables }>();

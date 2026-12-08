@@ -9,7 +9,7 @@ export interface SettingsPageProps {
 }
 
 /**
- * A settings page's frame (docs/web-matter-audit-2026-11-30.md, Settings): the
+ * A settings page's frame: the
  * title at 24/32 medium, then its groups 24 apart. The column's width is the
  * layout's; on a phone the same frame sits in You with the screen's margins.
  */

@@ -20,7 +20,7 @@ import { BrokenLink, ErrorPage } from "./JobPage";
  * Events (owner, 2026-10-15, Paper "Approved": E1 to E3): a company's
  * events as Coming up's rows (E1), and an event as a page with its own
  * ticket (E2): Remind me and Sign up pinned, Sign up opening their page.
- * Admin adds them from a pasted link (docs/backend-inventory, step 7).
+ * Admin adds them from a pasted link.
  */
 export const EVENT_SAMPLE: EventView[] = [
   {

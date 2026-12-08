@@ -6,8 +6,8 @@ import { API_URL } from "./config";
 import { storage } from "./storage";
 
 /**
- * JavaScript errors go to the API's errors table (Decisions: Admin #1 in
- * docs/backend-inventory-2026-10-16.md). Native crashes don't come here:
+ * JavaScript errors go to the API's errors table (Decisions: Admin #1).
+ * Native crashes don't come here:
  * TestFlight and Xcode's Organizer already collect them.
  *
  * Development builds only report to a local Worker (EXPO_PUBLIC_API_URL), so

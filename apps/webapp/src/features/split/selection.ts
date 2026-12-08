@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 /**
- * Several jobs picked in the Jobs list (task 2, part B of
- * docs/web-people-and-tasks-2026-11-12.md). The open job is always one of
+ * Several jobs picked in the Jobs list. The open job is always one of
  * them; Shift with the arrows or J and K reaches down or up from it as in
  * Mail, and a modified click adds or drops a row. With one job, nothing is
  * picked and the page is as it was.

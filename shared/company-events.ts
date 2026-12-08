@@ -1,6 +1,6 @@
 /**
- * A company's event as the apps get it (docs/backend-inventory-2026-10-16.md,
- * Decisions: Following and events): an info session or fair, added in Admin.
+ * A company's event as the apps get it (Decisions: Following and events): an
+ * info session or fair, added in Admin.
  * Times are instants; each person sees them in their own time zone.
  */
 export interface CompanyEvent {

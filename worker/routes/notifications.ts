@@ -8,8 +8,8 @@ import {
 import type { Env, Variables } from "../types";
 
 /**
- * Settings per kind and the phone's time zone (docs/backend-inventory-
- * 2026-10-16.md, step 2). Only kinds that send today are listed, so an app
+ * Settings per kind and the phone's time zone. Only kinds that send today
+ * are listed, so an app
  * shows a switch only once its notification exists.
  */
 const notifications = new Hono<{ Bindings: Env; Variables: Variables }>();

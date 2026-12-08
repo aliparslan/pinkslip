@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkApprovedDependencies, checkAxeExclude, checkCommit, commitWarnings, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions } from "../scripts/check-repo-rules";
+import { checkApprovedDependencies, checkAxeExclude, checkCommit, checkDatedNote, commitWarnings, checkKitFile, checkManifest, checkSalaryWriter, checkServerFunctions } from "../scripts/check-repo-rules";
 
 const commit = (subject: string, extra: Partial<{ body: string; author: string; parents: number }> = {}) =>
   checkCommit({ sha: "abcdef1234", subject, body: "", author: "owner <owner@example.com>", parents: 1, ...extra });
@@ -79,5 +79,17 @@ describe("axe on the primary button", () => {
     const old = `.exclude('button[data-variant="primary"]').exclude('a[data-variant="primary"]')`;
     expect(checkAxeExclude("apps/webapp/e2e/kit.pw.ts", old)[0]).toContain("axe-scan.ts");
     expect(checkAxeExclude("apps/webapp/e2e/axe-scan.ts", old)).toEqual([]);
+  });
+});
+
+describe("dated notes", () => {
+  // Built in two halves so this file doesn't cite one itself.
+  const note = "docs/" + "poll-failures-2026-11-14.md";
+  it("rejects a comment that points at one, outside docs and migrations", () => {
+    expect(checkDatedNote("worker/poll-schedule.ts", `// read from it instead (${note}).`)[0]).toContain("say the reason in the comment");
+    expect(checkDatedNote("wrangler.toml", `# on since Dec 6 (${note})`)).toHaveLength(1);
+    expect(checkDatedNote("migrations/0130_enable.sql", `-- (${note})`)).toEqual([]);
+    expect(checkDatedNote("docs/todo.md", `See ${note}.`)).toEqual([]);
+    expect(checkDatedNote("worker/email/rules.ts", "// See docs/email-tracking.md.")).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 /* Wears the new kit's look (src/ui/Text's display roles at Matter's desktop
-   scale, docs/web-matter-audit-2026-11-30.md): the page title is 24/32
+   scale): the page title is 24/32
    Medium, a section 15. Every variant is Medium in the display face, so
    headings lead by size, not weight. */
 .root {

@@ -3,7 +3,7 @@ import { websiteDomain } from "./mail-domain";
 
 /* A second opinion on a company's address format from its public GitHub
  * commits: engineers commit under their work address, which shows the
- * format for real (docs/recruiter-emails-2026-10-19.md). Only the format is
+ * format for real. Only the format is
  * kept. GitHub's terms forbid using its data for unsolicited email, so the
  * addresses themselves are never stored or written to. */
 

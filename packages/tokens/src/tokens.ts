@@ -397,8 +397,8 @@ export const uiDark = {
 
 export const uiLight = {
   // One page color everywhere, Mist (owner, 2026-10-15, after trying White,
-  // Snow, Cloud, Apple gray and Paper on the phone;
-  // docs/surfaces-research-2026-10-15.md). Rows sit on it; white is for what
+  // Snow, Cloud, Apple gray and Paper on the phone). Rows sit on it; white is
+  // for what
   // is grouped or floats: settings cards, sheets, the tab bar, toasts.
   "--ui-bg": "oklch(0.979 0.001 285)",
   "--ui-bg-grouped": "oklch(1 0 0)",
@@ -407,7 +407,7 @@ export const uiLight = {
   "--ui-ink": "oklch(0.18 0.006 285)",
   "--ui-ink-2": "oklch(0.4 0.006 285)",
   // 0.51, not 0.53, so captions clear 4.5:1 on the gray fill, the pink tint
-  // and paper too (owner, 2026-10-15; docs/design-audit-2026-10-15.md).
+  // and paper too (owner, 2026-10-15).
   "--ui-ink-3": "oklch(0.51 0.006 285)",
   "--ui-ink-4": "oklch(0.78 0.004 285)",
   // 14%, not 10: the hairlines between settings rows and list rows were
@@ -521,7 +521,7 @@ export const uiSize = {
 
 /**
  * The website's desktop scale (owner, 2026-11-30: copy Matter's web app,
- * measured in docs/web-matter-audit-2026-11-30.md). The app's sizes above
+ * as measured that day). The app's sizes above
  * are an iPhone's; a computer reads a step smaller and denser. Web only:
  * emitted as `--ui-desk-*`, never to native. Type sizes and lines are in
  * points (CSS pixels), written out in rem like the app's.

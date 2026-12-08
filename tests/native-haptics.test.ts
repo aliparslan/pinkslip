@@ -3,8 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** Every buzz goes through `src/platform/haptics.ts`, so the rule in
- * docs/design-system.md ("Haptics") has one place to hold
- * (docs/haptics-rule-2026-11-08.md). */
+ * docs/design-system.md ("Haptics") has one place to hold. */
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);

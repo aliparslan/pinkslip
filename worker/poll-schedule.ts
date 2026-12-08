@@ -17,7 +17,7 @@ export const SOURCE_POLL_INTERVAL_MS: Record<PollTier, number> = {
  * began answering nearly all of them with 429. Paced one page at a time, YC
  * lets about 64 through an hour (2026-11-27), so six hours was never met;
  * twelve is what it can carry. YC startups post rarely, and the ones with
- * their own board are read from it instead (docs/poll-failures-2026-11-14.md).
+ * their own board are read from it instead.
  */
 export const YC_SOURCE_TYPE = "yc";
 export const YC_POLL_INTERVAL_MS = 12 * 60 * 60 * 1000;

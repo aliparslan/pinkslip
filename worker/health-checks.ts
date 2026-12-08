@@ -1,5 +1,5 @@
 // A check every 15 minutes that the feed loads, sign-in works and a push goes
-// out (docs/backend-inventory-2026-10-16.md, Decisions: Admin #2). A failure
+// out (Decisions: Admin #2). A failure
 // alerts the owner: by push, and by email too when push is what broke.
 
 import { notifyAdmins } from "./admin-alerts";

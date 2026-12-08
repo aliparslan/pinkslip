@@ -1,5 +1,5 @@
 // The every-minute tick's notification work, and the sweep that notices
-// saved jobs closing (docs/backend-inventory-2026-10-16.md, step 2).
+// saved jobs closing.
 
 import { deliverPendingNotifications } from "./notification-delivery";
 import { notifyActivity, recordActivity } from "./activity";

@@ -9,7 +9,7 @@ export interface SegmentedProps<T extends string> {
 }
 
 /**
- * A two- or three-way switch, after Matter's (docs/web-matter-audit-2026-11-30.md):
+ * A two- or three-way switch, after Matter's:
  * a faint track with the chosen option raised on the page colour, 26 high,
  * Footnote Medium. Hover only brightens the words.
  */

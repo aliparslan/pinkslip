@@ -64,8 +64,8 @@ export function isEvergreenPosting(
 }
 
 /**
- * The moment the owner turned real posted dates on (decided 2026-11-10; see
- * docs/age-filter-eval-2026-11-09.md). Null turns them off.
+ * The moment the owner turned real posted dates on (decided 2026-11-10). Null
+ * turns them off.
  *
  * Greenhouse postings carry the date they were first published instead of
  * their last edit, so old roles stop passing as new. And a job the 30-day rule

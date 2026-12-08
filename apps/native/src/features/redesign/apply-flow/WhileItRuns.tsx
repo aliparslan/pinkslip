@@ -49,7 +49,7 @@ export interface LiveQueue {
  * Queue's solid bot, what it's doing and how far, and, once sends can pause, a
  * round pause. How far is a thin line under the words: color stays small and
  * on top of the glass, since a wide fill either covered it or went muddy over
- * the rows behind (owner, 2026-11-08, docs/live-bar-progress-2026-11-08.md).
+ * the rows behind (owner, 2026-11-08).
  * Tapping it opens the queue. Its place is the tab bar's `above` slot.
  */
 export function LiveBar({ state, queue, onAction, onDismiss, onPause, onStop, onOpenJob }: {

@@ -36,8 +36,8 @@ const STAGE_GLYPHS = new Map<Application["stage"], MenuGlyph>(MOVE_TO.map((targe
 ]));
 
 /**
- * Tracker as a table for the weekly tidy (docs/web-people-and-tasks-2026-11-12.md,
- * task 4): every application with when it last moved, newest first, a stage
+ * Tracker as a table for the weekly tidy: every application with when it
+ * last moved, newest first, a stage
  * filter in the URL, and picks to move or remove several at once. No charts,
  * goals or streaks.
  */

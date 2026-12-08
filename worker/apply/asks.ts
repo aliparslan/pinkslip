@@ -245,7 +245,7 @@ async function notYetHandled(db: D1Database, userId: string, jobs: JobFacts[]): 
 /**
  * Sends it (Apply for me, on Pro) or asks (Ask me). False when it left the job
  * to the normal alert. Only Greenhouse sends on its own: no Ashby send has yet
- * shown a confirmation (docs/background-apply-2026-12-06.md), so an Ashby match
+ * shown a confirmation, so an Ashby match
  * is asked about instead.
  */
 async function actOnStrongMatch(env: Env, person: Person, job: JobFacts, now: Date, deps: AskDeps): Promise<boolean> {

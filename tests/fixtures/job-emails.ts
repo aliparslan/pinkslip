@@ -3,9 +3,9 @@ import type { EmailContent } from "../../worker/email/rules";
 
 /**
  * Real-shaped job emails for measuring detection (Decisions: Email tracking
- * #1). Written to read the way each service's mail reads, not copied from
- * anyone's inbox, and not written to suit the rules: the measurement in
- * docs/email-detection-2026-10-18.md started from the rules as they were.
+ * #1). Written to read the way each service's mail reads, not copied from anyone's inbox, and not written
+ * to suit the rules: the first measurement (2026-10-18) started from the
+ * rules as they were.
  *
  * `open`: whether the header check should open it. `stage`: the step it
  * reports, null for mail that reports none. `date`: the interview time or

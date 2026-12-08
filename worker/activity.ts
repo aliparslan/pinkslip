@@ -1,4 +1,4 @@
-// The Activity stream and Today (docs/backend-inventory-2026-10-16.md, step 3).
+// The Activity stream and Today.
 //
 // Activity is what happened: a stage moved (you, an email, later auto-apply),
 // an email needs a choice, a date was set, a follow-up came due, a reply, a

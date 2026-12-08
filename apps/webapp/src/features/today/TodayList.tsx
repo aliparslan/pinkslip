@@ -42,7 +42,7 @@ function TodayRow({ item, selected, last }: { item: TodayItem; selected: boolean
 }
 
 /**
- * Today (owner, 2026-11-30; docs/web-people-and-tasks-2026-11-12.md, task 3):
+ * Today (owner, 2026-11-30):
  * what needs you, what changed and what's coming up, as the app's Today
  * lays them out, in the list pane with the toolbar's one title. A row opens
  * beside the list. Opening Today marks it seen on every device.

@@ -236,8 +236,8 @@
   }
 }
 
-/* The narrow list beside a job, after Matter's rows (owner, 2026-11-30;
-   docs/web-matter-audit-2026-11-30.md) at its desktop scale: inset 12 with
+/* The narrow list beside a job, after Matter's rows (owner, 2026-11-30) at
+   its desktop scale: inset 12 with
    a 1 gap under each, so the open row and a hovered neighbour never touch;
    radius 8; padding and gap 14; the title (15/20) over company, place and
    pay (13/18) beside a logo the height of both lines, 54 high.

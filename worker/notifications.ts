@@ -1,4 +1,4 @@
-// The notifications foundation (docs/backend-inventory-2026-10-16.md, step 2):
+// The notifications foundation:
 // settings per kind, the person's time zone, the log that also schedules
 // timed sends, the daily cap on passive pushes, and delivery on the
 // every-minute tick. New-job alerts keep their own matcher and candidate

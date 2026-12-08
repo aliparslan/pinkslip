@@ -11,7 +11,7 @@ export interface PickBoxProps {
 }
 
 /**
- * Matter's pick box (docs/web-matter-audit-2026-11-30.md): a 15 box with a
+ * Matter's pick box: a 15 box with a
  * 1.5 edge and radius 4 in a 30 target, for picking rows together. It sits
  * in a row that opens on click, so its own click stays its own.
  */

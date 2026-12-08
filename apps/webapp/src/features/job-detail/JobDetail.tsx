@@ -235,8 +235,7 @@ function JobView({ job, from, full, ownCopy, pendingDescription, onRetryDescript
     }, () => toast.error("Couldn't hide this company. Try again."));
   };
 
-  // Keys, one per decision (owner, 2026-11-13; task 1 of
-  // docs/web-people-and-tasks-2026-11-12.md): J and K or the arrows step
+  // Keys, one per decision (owner, 2026-11-13): J and K or the arrows step
   // through the list beside the job, as in mail and feed readers; S saves;
   // H hides and moves on; Enter applies; Escape closes the job. Read through
   // a ref so the listener isn't remade on every render.

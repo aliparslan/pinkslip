@@ -18,7 +18,7 @@ import { concludeAskCheck } from "./ask-checks";
 import { WAIT_MS, answersBySend, canAnswerInSheet, parseNeeds, tellWaiting, waitingRows } from "./waiting";
 
 /**
- * Auto-apply's server sends (step 10, phase 1; docs/auto-apply-phase1-2026-10-24.md).
+ * Auto-apply's server sends (step 10, phase 1).
  * `queueSend` checks the job and the person, reserves the allowance and
  * starts the Workflow (send-workflow.ts), which runs `runSend` and, when
  * Greenhouse emails a code, `enterSendCode`. Everything a send put on the

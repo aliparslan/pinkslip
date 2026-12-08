@@ -5,8 +5,8 @@ import type { WaitingSends } from "./auto-apply";
 import type { OutreachThread } from "./outreach";
 
 /**
- * Today in one request (GET /today; docs/backend-inventory-2026-10-16.md,
- * Decisions: Activity stream and Today #3). The server applies Today's rules
+ * Today in one request (GET /today; Decisions: Activity stream and Today
+ * #3). The server applies Today's rules
  * and sends the records each row is about; the apps word and lay out rows.
  */
 export type TodayEntry =

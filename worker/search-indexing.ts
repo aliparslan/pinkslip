@@ -6,7 +6,7 @@ import { listPublicJobs } from "./routes/public-jobs";
 /**
  * Tells Google's Indexing API when a public job page opens and when it goes
  * away, so Google fetches job pages within hours instead of finding them in the
- * sitemap weeks later (docs/search-indexing-2026-11-11.md). Off until the
+ * sitemap weeks later. Off until the
  * GOOGLE_INDEXING_KEY secret holds a service account that is an Owner of the
  * Search Console property.
  */

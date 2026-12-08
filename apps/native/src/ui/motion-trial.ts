@@ -2,14 +2,13 @@ import { useSyncExternalStore } from "react";
 import { storage } from "../platform/storage";
 
 /**
- * The Nov 8 motion fixes (Paper "Motion fixes before 1.4.0 · Nov 8",
- * docs/motion-fixes-2026-11-08.md), each beside what it replaces. The
+ * The Nov 8 motion fixes (Paper "Motion fixes before 1.4.0 · Nov 8"), each
+ * beside what it replaces. The
  * proposal is on, and Kit → Motion fixes switches any one back to today's,
  * kept on this phone, so each can be felt both ways before the old one goes.
- * Some are the first signature moments (Paper "Signature moments · Nov 8",
- * docs/signature-moments-2026-11-08.md), built the same way, and the last few
- * are lists changing under you, picked in Kit on Nov 8
- * (docs/next-five-round-2026-11-08.md).
+ * Some are the first signature moments (Paper "Signature moments · Nov 8"),
+ * built the same way, and the last few
+ * are lists changing under you, picked in Kit on Nov 8.
  */
 export type MotionTrial = "undo" | "wheel" | "trackerLoad" | "pdfSettle"
   | "zoom" | "stampBar" | "stampOffer" | "trackerMove" | "jobsArrive" | "todayZoom"

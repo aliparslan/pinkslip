@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-// The Jobs list in the app kit's look (`src/ui`; task 1, step 1 of
-// docs/web-people-and-tasks-2026-11-12.md), on the /_kit-list fixtures. The
+// The Jobs list in the app kit's look (`src/ui`), on the /_kit-list fixtures. The
 // clock is held at local noon so the dated headings and ages don't move.
 
 const NOON = new Date(2026, 10, 13, 12, 0, 0);

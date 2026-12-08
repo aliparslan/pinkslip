@@ -32,7 +32,7 @@ function remember(width: number | null) {
 
 /**
  * The divider between Jobs' list and the job: Matter's 1px rule that is also
- * the resize handle (docs/web-matter-audit-2026-11-30.md). Drag it, or step it
+ * the resize handle. Drag it, or step it
  * with the arrow keys; double-click puts it back to 380. It sets `--list-width`
  * on the split's root, which the grid reads (Split.module.css), and keeps the
  * width in localStorage.

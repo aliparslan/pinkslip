@@ -52,7 +52,7 @@
 }
 
 /* With a mouse the actions fade in over the row's end while it's hovered or
-   focused (Matter's `.actions`, docs/web-matter-audit-2026-11-30.md), so no
+   focused (Matter's `.actions`), so no
    row keeps empty room for them. They sit on the row's own tint over the
    page colour, with a 28 fade on their left that hides the title's end
    cleanly. Keyboard mode (features/keys/keyboard-mode.ts) keeps them away. */

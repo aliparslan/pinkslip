@@ -1,6 +1,5 @@
-// Reminders from an application's date (docs/backend-inventory-2026-10-16.md,
-// step 4; Decisions: Application dates and gaps #1 to #5), in the person's own
-// time zone:
+// Reminders from an application's date (Decisions: Application dates and
+// gaps #1 to #5), in the person's own time zone:
 //
 // - N5 interview: the evening before at 6 pm, and an hour before when the time
 //   is known (time-sensitive); with only a day, 8 am that morning.

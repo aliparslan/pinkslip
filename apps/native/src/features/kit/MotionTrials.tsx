@@ -8,7 +8,7 @@ export function JudgedTrials() {
   </ListGroup>;
 }
 
-/** Dev-only: the Nov 8 fixes (docs/motion-fixes-2026-11-08.md), on since then. */
+/** Dev-only: the Nov 8 fixes, on since then. */
 export function EarlierTrials() {
   return <ListGroup header="On since Nov 8" footer="Switch one off to see what the app did before. Kept on this phone. Reduce Motion keeps them still.">
     {MOTION_TRIALS.filter((trial) => !offUntilOn(trial.id)).map((trial) => <TrialRow key={trial.id} {...trial} />)}

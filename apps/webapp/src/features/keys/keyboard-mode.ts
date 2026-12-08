@@ -1,5 +1,5 @@
 /**
- * Keyboard mode, Matter's `kbd-nav` (docs/web-matter-audit-2026-11-30.md):
+ * Keyboard mode, Matter's `kbd-nav`:
  * stepping through the list with J, K or the arrows puts `data-list-keys` on
  * the page, so the open row takes the brighter "keys" fill, hover is ignored
  * and the row's actions stay hidden. Moving the mouse ends it. CSS reads

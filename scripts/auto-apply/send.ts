@@ -1,6 +1,6 @@
 /**
  * The owner's way to use auto-apply's server sends before the app has
- * screens for them (docs/auto-apply-phase1-2026-10-24.md). It runs wrangler
+ * screens for them. It runs wrangler
  * against production, so it needs the deployed Worker and migration 0103.
  *
  *   bun scripts/auto-apply/send.ts resume ~/Documents/resume.pdf   once, and when it changes

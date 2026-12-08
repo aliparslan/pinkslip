@@ -77,7 +77,7 @@ function swipeGlyph(icon: IconName): { name: IconName; weight: "line" | "fill"; 
 
 /**
  * Swipe actions after iOS Mail (owner, 2026-10-24, approved in Kit → Swipes;
- * docs/swipe-frame-analysis-2026-10-24.md; replacing S4's circles). The actions are pills sized to
+ * replacing S4's circles). The actions are pills sized to
  * their icon and label, each in a fixed slot at the screen's edge, growing
  * in as the row uncovers it, so nothing slides in cut off. Once they're all
  * out they stay put; past that, the outer one (the one a full swipe runs)

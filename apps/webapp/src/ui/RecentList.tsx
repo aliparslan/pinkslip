@@ -10,7 +10,7 @@ export interface RecentListProps {
 }
 
 /**
- * Matter's recent searches (docs/web-matter-audit-2026-11-30.md): quiet 32
+ * Matter's recent searches: quiet 32
  * rows with a clock, and a small X at the end that shows on hover or focus
  * to take one off the list.
  */

@@ -12,7 +12,7 @@ import styles from "./Landing.module.css";
 
 /*
  * The page for someone arriving signed out (owner, 2026-12-04, after the
- * Dec 3 round read as gimmicky; docs/web-landing-references-2026-12-04.md):
+ * Dec 3 round read as gimmicky):
  * one plain statement, then the product itself. A floating capsule bar
  * (airbnb.tech), a small two-tone headline (Rex), today's real jobs in the
  * desktop site's own panes, framed over a soft pink glow (Zed, Notion),

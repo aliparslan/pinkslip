@@ -1,6 +1,6 @@
 /**
  * Sends the app's unexpected JavaScript errors to the API's errors table
- * (`POST /errors`; docs/backend-inventory-2026-10-16.md, Decisions: Admin #1).
+ * (`POST /errors`; Decisions: Admin #1).
  * Each kind goes once per launch, ten at most, and a report that can't be
  * sent is dropped: reporting must never become a second failure.
  */

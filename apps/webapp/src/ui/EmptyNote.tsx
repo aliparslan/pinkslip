@@ -17,8 +17,8 @@ export interface EmptyNoteProps {
 }
 
 /**
- * An empty list's note, Matter's (docs/web-matter-audit-2026-11-30.md, "Inbox,
- * empty"): on a 45fr / auto / 55fr grid so it rests a little above the
+ * An empty list's note, Matter's: on a 45fr / auto / 55fr grid so it rests a
+ * little above the
  * middle of its pane; a small tile with the icon, the title, the words.
  * Pages that didn't load or don't exist use it too.
  */

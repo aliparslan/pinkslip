@@ -53,7 +53,7 @@ export class GreenhouseAdapter implements ATSAdapter {
 
   /** Whether postings carry `first_published` rather than the last edit:
    * 72% of postings that looked under 30 days old by their last edit were
-   * first published earlier (docs/age-filter-eval-2026-11-09.md). */
+   * first published earlier. */
   constructor(private readonly firstPublished = REAL_POSTED_DATES_FROM !== null) {}
 
   async fetchJobs(slug: string): Promise<JobListing[]> {

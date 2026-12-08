@@ -1,5 +1,5 @@
-// Our own error reporting, without an outside service
-// (docs/backend-inventory-2026-10-16.md, Decisions: Admin #1). Each error is
+// Our own error reporting, without an outside service (Decisions: Admin #1).
+// Each error is
 // one row per kind and place with a count, so a fault that fires a thousand
 // times is still one row, and a new row is what pages an admin.
 

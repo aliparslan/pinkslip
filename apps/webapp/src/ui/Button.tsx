@@ -31,7 +31,7 @@ export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement
  * ink-2; `text` a tappable word in ink, inside a line of text. A disabled
  * button turns gray, never faded pink. `danger` is red words on the gray, for
  * an action that can't be taken back. Large is Apple's 50; small is a
- * toolbar's, Matter's 30 (docs/web-matter-audit-2026-11-30.md); compact is
+ * toolbar's, Matter's 30; compact is
  * 26, to sit in a row of 30-high controls.
  */
 export function Button({ variant = "secondary", size = "large", icon: Glyph, iconAfter, iconFilled, fullWidth, pending, type = "button", ref, onClick, children, ...rest }: ButtonProps) {

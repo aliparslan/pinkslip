@@ -13,6 +13,7 @@
  *             so a new one is a choice with a reason, not a reflex
  *   pay       one salary extractor, and pay files use formatPayRange
  *   axe       e2e does not exclude the whole primary button from axe
+ *   notes     no comment cites a dated note (docs/<name>-<date>.md)
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -153,6 +154,17 @@ export function checkAxeExclude(path: string, source: string): string[] {
   return [];
 }
 
+const DATED_NOTE = /docs\/[A-Za-z0-9._-]+-20\d\d-\d\d-\d\d\.md/;
+
+/** A dated note records one investigation and gets deleted when it's done; a
+ * comment that points at one is left pointing at nothing. Docs may cite each
+ * other, and an applied migration keeps the comment it shipped with. */
+export function checkDatedNote(path: string, source: string): string[] {
+  if (path.startsWith("docs/") || path.startsWith("migrations/") || path.endsWith(".md")) return [];
+  const hit = DATED_NOTE.exec(source);
+  return hit ? [`${path}: cites ${hit[0]}; say the reason in the comment itself, since dated notes get deleted (a doc that stays has no date in its name)`] : [];
+}
+
 function files(dir: string, pattern: RegExp): string[] {
   let entries;
   try {
@@ -196,6 +208,14 @@ function main() {
     for (const file of files(join(root, dir), source)) errors.push(...checkSalaryWriter(rel(file), readFileSync(file, "utf8")));
   }
   for (const file of files(join(root, "apps/webapp/e2e"), /\.(ts|tsx)$/)) errors.push(...checkAxeExclude(rel(file), readFileSync(file, "utf8")));
+  const citing = (() => {
+    try {
+      return execFileSync("git", ["grep", "-lIE", "docs/[A-Za-z0-9._-]+-20[0-9]{2}-[0-9]{2}-[0-9]{2}\\.md", "--", ".", ":!docs", ":!migrations", ":!*.md"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+    } catch {
+      return []; // git grep exits 1 when nothing matches
+    }
+  })();
+  for (const file of citing) errors.push(...checkDatedNote(file, readFileSync(join(root, file), "utf8")));
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
