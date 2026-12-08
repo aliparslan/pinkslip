@@ -14,6 +14,7 @@ import { autoApply, type ApplicationBrowserSession, type AutoApplyResult, type F
 import { runAutoApply } from "../../platform/autofill/auto-apply-loop";
 import { SUBMIT_BUTTON } from "../../platform/autofill/submit-button";
 import { SAMPLE_ANSWERS, SAMPLE_FORM, SAMPLE_RESUME, sampleApplyApi } from "./sample-form";
+import { SAMPLE_WORKDAY, SAMPLE_WORKDAY_URL, sampleWorkdayAccounts } from "./sample-workday";
 
 export interface ApplicationRequest {
   jobId: string;
@@ -301,7 +302,8 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
       setCountingTo(what ?? "submit");
       setCountdown(seconds);
     }),
-    setProgress: async (next) => setProgress((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next),
+    // Applied is the last word: nothing said after it takes its place.
+    setProgress: async (next) => setProgress((current) => current?.phase === "applied" || JSON.stringify(current) === JSON.stringify(next) ? current : next),
   }), []);
 
   useEffect(() => {
@@ -313,7 +315,9 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
     setAsking(false);
     endCountdown(false);
     const options = { ...request, onSubmitted: () => { if (active) submittedCallback.current(); } };
-    const run = request.sample ? runAutoApply(sampleApplyApi, session, options, async () => SAMPLE_RESUME) : autoApply(api, session, options);
+    const run = request.sample
+      ? runAutoApply(sampleApplyApi, session, { ...options, ...(request.workdayPages ? { workdayAccount: sampleWorkdayAccounts() } : {}) }, async () => SAMPLE_RESUME)
+      : autoApply(api, session, options);
     void run.then((result) => {
       if (active) closeCallback.current(result);
     }, () => {
@@ -390,6 +394,10 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
     : asking ? <FillBar title="Did that go through?">
       <BarButton label="I applied" pink onPress={() => { setAsking(false); onConfirmApplied?.(); finish(); }} />
     </FillBar>
+    : progress?.phase === "busy" ? <FillBar title={progress.title}>
+      <View style={styles.spinner}><ActivityIndicator color={theme.ui.color["ink-2"]} /></View>
+      <BarButton label="Done" onPress={finish} />
+    </FillBar>
     : progress?.phase === "filling" ? <FillBar title="Filling the form" detail={`${progress.done} of ${progress.of}`}>
       <View style={styles.spinner}><ActivityIndicator color={theme.ui.color["ink-2"]} /></View>
       <BarButton label="Done" onPress={finish} />
@@ -431,7 +439,7 @@ export function ApplicationBrowser({ request, onClose, onSubmitted, onConfirmApp
         </GlyphMenu>
       </View>
       <View style={styles.track}><Animated.View style={[styles.line, line]} /></View>
-      {url ? <WebView ref={web} source={request?.local ? { html: SAMPLE_FORM, baseUrl: url } : { uri: url }} style={styles.web} onMessage={onMessage}
+      {url ? <WebView ref={web} source={request?.local ? { html: url === SAMPLE_WORKDAY_URL ? SAMPLE_WORKDAY : SAMPLE_FORM, baseUrl: url } : { uri: url }} style={styles.web} onMessage={onMessage}
         injectedJavaScript={WATCH_PAGE} contentInset={{ bottom: 88 }} onLayout={(event) => setWebTop(event.nativeEvent.layout.y)}
         onLoadStart={() => { events.current?.onNavigating(); cancelScripts("The page changed"); setProgress(null); setFocused(null); setAnswered(new Set()); }}
         onLoadProgress={(event) => { loading.value = withTiming(event.nativeEvent.progress, { duration: 150 }); }}

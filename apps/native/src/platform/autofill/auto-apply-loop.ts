@@ -19,13 +19,15 @@ export interface ApplicationBrowserSession {
   /** The same moments as numbers, for the fill bar (Paper "2 · The in-app
    * browser and fill bar"): how far filling has got, then the form as it
    * stands, which fields Pinkslip filled and which still need you. */
-  setProgress?(progress: FillProgress): Promise<void>;
+  setProgress?(progress: FillProgress | null): Promise<void>;
 }
 
 /** A required field still empty: what the arrows and the answers strip (2.3) work with. */
 export interface FormBlank { ref: string; label: string; kind: FormControl["kind"] }
 
 export type FillProgress =
+  /** Working on its own: reading a page, signing in, moving on. */
+  | { phase: "busy"; title: string }
   | { phase: "filling"; done: number; of: number }
   /** `next`: a page of a multi-page application with more after it. */
   | { phase: "form"; filled: number; total: number; open: string[]; byPinkslip: string[]; blanks: FormBlank[]; next?: boolean }
@@ -163,7 +165,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let accountSaid = "";
     const accountRun = async (request: Record<string, unknown>) =>
       JSON.parse(await within(browser.run(`return JSON.stringify(await (${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)}));`), 20_000)) as AccountPage;
-    const say = async (text: string) => { if (text !== accountSaid) { accountSaid = text; await browser.setStatus(text); } };
+    const say = async (text: string, busy = false) => { if (text !== accountSaid) { accountSaid = text; await note(text, busy); } };
 
     const verify = async (expected: number) => {
       await say("Open Workday's email to verify your account");
@@ -196,7 +198,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         const kept = await accounts.get(tenant);
         if (email && !kept?.created && !kept?.theirs) { await theirs(email); tell({ stage: "account", step: "theirs" }); }
       }
-      if (at.page === "none") { accountSaid = ""; return false; }
+      // Off Sign In or Create Account: what's next is read, not "Signing in…".
+      if (at.page === "none") { if (accountSaid) { accountSaid = ""; await note("Reading…", true); } return false; }
       if (at.page === "verify") return verify(expected);
       const saved = await accounts.get(tenant);
       if (!isCurrent(expected)) return true;
@@ -205,7 +208,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         if (saved?.created) {
           if (accountSteps.pressed) { if (at.error) await say("Sign in by hand"); return true; }
           accountSteps.pressed = true;
-          await say("Signing in…");
+          await say("Signing in…", true);
           await accountRun({ do: "fill", email: saved.email, password: saved.password });
           if (!isCurrent(expected)) return true;
           await accountRun({ do: "signIn" });
@@ -262,17 +265,25 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       if (accountSteps.pressed || !offered) return true;
       accountSteps.pressed = true;
       creating = offered;
-      await say("Making your account…");
+      await say("Making your account…", true);
       at = await accountRun({ do: "create" });
       if (!at.pressed) { creating = null; accountSteps.pressed = false; }
       tell({ stage: "account", step: "create" });
       return true;
     };
 
-    const progress = (update: FillProgress) => browser.setProgress?.(update).catch(() => undefined);
+    const progress = (update: FillProgress | null) => browser.setProgress?.(update).catch(() => undefined);
+    /** Says something in place of the last page's tally, with a spinner while
+     * Pinkslip works on its own. */
+    async function note(text: string, busy = false) {
+      await progress(busy ? { phase: "busy", title: text } : null);
+      await browser.setStatus(text);
+    }
+    // Counted: what's required and what holds an answer. An optional box
+    // left empty (Phone Extension, Twitter) isn't a question to answer.
     const tally = (controls: FormControl[]): FillProgress => ({
       phase: "form",
-      total: controls.length,
+      total: controls.filter((control) => control.required || !isEmpty(control)).length,
       filled: controls.filter((control) => !isEmpty(control)).length,
       open: controls.filter((control) => control.required && isEmpty(control)).map((control) => control.ref),
       byPinkslip: controls.filter((control) => byPinkslip.has(control.ref) && !isEmpty(control)).map((control) => control.ref),
@@ -339,11 +350,13 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
             const { submitted: done, controls, step: showing } = await read();
             if (!running && isCurrent(expected)) {
               if (done) { tell({ stage: "submitted", by: "user" }); await applied(expected); }
-              else if (controls.length > 0 && ((showing && showing !== step)
-                || (passRefs.size > 0 && !controls.some((control) => passRefs.has(control.ref))))) {
+              else if ((showing && showing !== step) || (formShown && controls.length === 0)
+                || (passRefs.size > 0 && !controls.some((control) => passRefs.has(control.ref)))) {
                 const seen = `${showing}|${controls.map((control) => control.ref).join(",")}`;
-                if (seen !== settling) settling = seen;
-                else {
+                // Gone from the page the tally was for, Workday's loading
+                // screen included: say so while the new page settles.
+                if (seen !== settling) { settling = seen; await note("Reading…", true); }
+                else if (controls.length > 0 || (showing && showing !== step) || !readsWorkday) {
                   settling = "";
                   watched = new Map(); learned.clear(); byPinkslip = new Set();
                   await pass();
@@ -367,8 +380,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     };
     const pass = async () => {
       if (closed || !loaded || submitted) return;
-      if (signingIn) { await browser.setStatus("Sign in to start filling").catch(() => undefined); return; }
-      if (unprotected) { await browser.setStatus("This page isn't secure. Fill it by hand.").catch(() => undefined); return; }
+      if (signingIn) { await note("Sign in to start filling").catch(() => undefined); return; }
+      if (unprotected) { await note("This page isn't secure. Fill it by hand.").catch(() => undefined); return; }
       if (running) { again = true; return; }
       running = true;
       const expected = revision;
@@ -380,13 +393,21 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         if (await account(expected)) return;
         phase = "read";
         accountSaid = "";
-        await browser.setStatus("Reading…");
+        await note("Reading…", true);
         const first = await read();
         if (!isCurrent(expected)) return;
         if (first.submitted) { tell({ stage: "submitted", by: "user" }); await applied(expected); return; }
         step = first.step ?? step;
         let controls = first.controls;
-        if (controls.length === 0) { tell({ stage: "empty" }); await browser.setStatus(readsWorkday ? "Sign in to start filling" : "Open the application form to fill it"); return; }
+        // A Workday page with nothing to answer is its Review page.
+        if (controls.length === 0) {
+          formShown = false;
+          passRefs = new Set();
+          tell({ stage: "empty" });
+          await note(readsWorkday && step ? (moreToCome() ? "Check the page, then Save and Continue" : "Check your application, then Submit")
+            : readsWorkday ? "Sign in to start filling" : "Open the application form to fill it");
+          return;
+        }
         formShown = true;
         await learnFrom(controls);
         if (!isCurrent(expected)) return;
@@ -399,7 +420,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         }
         phase = "plan";
         shownOpen = -1;
-        await browser.setStatus("Filling…");
+        await note("Filling…", true);
         const answering = options.answerer ? { answerer: options.answerer } : {};
         let plan: ApplyPlan = await within(api.apply.plan(options.jobId, controls, answering), 30_000);
         if (!isCurrent(expected)) return;
@@ -454,33 +475,39 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
           advanced.add(step);
           if (browser.confirmSubmit && !(await browser.confirmSubmit(SUBMIT_COUNTDOWN_SECONDS, "next"))) { await showOpen(0); return; }
           if (!isCurrent(expected)) return;
-          await browser.setStatus("Next page…");
+          await note("Next page…", true);
           const pressed = await within(browser.run(NEXT_PAGE_BODY), 10_000);
           tell({ stage: "next_page", pressed });
           if (pressed !== "pressed") { await showOpen(0); return; }
-          // Still here after a moment: Workday wants something on this page.
-          await new Promise((resolve) => setTimeout(resolve, 4_000));
-          if (!isCurrent(expected)) return;
-          const now = await read();
-          if (isCurrent(expected) && now.step === step && !now.submitted) { shownOpen = 0; await browser.setStatus("Check the page, then Save and Continue"); }
+          // Gone as Workday loads the next page; still here after a few
+          // seconds, Workday wants something on this one.
+          for (let waited = 0; waited < 4_000; waited += 500) {
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            if (!isCurrent(expected)) return;
+            const now = await read().catch(() => null);
+            if (!isCurrent(expected)) return;
+            if (!now || now.submitted || now.step !== step || now.controls.length === 0) { await note("Reading…", true); return; }
+          }
+          shownOpen = 0;
+          await note("Check the page, then Save and Continue");
           return;
         }
         if (open.length > 0 || !autoSubmit) { await showOpen(open.length); return; }
         // A moment to look before it goes (owner, 2026-12-06); Cancel leaves Submit to them.
         if (browser.confirmSubmit && !(await browser.confirmSubmit(SUBMIT_COUNTDOWN_SECONDS))) { await showOpen(0); return; }
         if (!isCurrent(expected)) return;
-        await browser.setStatus("Submitting…");
+        await note("Submitting…", true);
         const report = JSON.parse(await within(browser.run(SUBMIT_FORM_BODY), 30_000)) as SubmitReport;
         if (!isCurrent(expected)) return;
         if (report.status === "submitted") { tell({ stage: "submitted", by: "app" }); await applied(expected); }
-        else if (report.status === "captcha") await browser.setStatus("Finish the check, then submit");
-        else if (report.status === "invalid") await browser.setStatus(`${report.errors.length || "Some"} fields need you`);
-        else if (report.status === "code") await browser.setStatus("Enter the code they emailed you");
-        else await browser.setStatus("Check the form, then submit");
+        else if (report.status === "captcha") await note("Finish the check, then submit");
+        else if (report.status === "invalid") await note(`${report.errors.length || "Some"} fields need you`);
+        else if (report.status === "code") await note("Enter the code they emailed you");
+        else await note("Check the form, then submit");
       } catch (error) {
         if (!isCurrent(expected)) return;
         tell({ stage: "error", phase, fill_ms: fillMs, outcomes: filled?.outcomes ?? {}, failed: [message(error)] });
-        await browser.setStatus("Fill by hand, or tap Fill").catch(() => undefined);
+        await note("Fill by hand, or tap Fill").catch(() => undefined);
       } finally {
         running = false;
         if (again) { again = false; if (!closed) void pass(); }

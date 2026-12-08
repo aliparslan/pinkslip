@@ -6,6 +6,7 @@ import { Button, GlyphMenu, goToTab, ListGroup, ListItem, SheetModal, SheetStep,
 import { openSignIn } from "../account/sign-in-request";
 import { ApplicationBrowser, type ApplicationRequest } from "../apply/ApplicationBrowser";
 import { LIVE_FORM_URL, SAMPLE_FORM_URL } from "../apply/sample-form";
+import { SAMPLE_WORKDAY_URL } from "../apply/sample-workday";
 import { replayOnboarding } from "../onboarding/launch";
 import { DidYouApply } from "../redesign/ApplySheets";
 import { showPostingsArriving } from "../redesign/arrival-demo";
@@ -47,6 +48,8 @@ export function KitScreens() {
         <ListItem title="What Pinkslip sent" accessory="chevron" onPress={() => router.push("/you/kit-sent")} />
         <ListItem title="Send states, sheets and toasts" accessory="chevron" onPress={() => router.push("/you/kit-sends")} />
         <ListItem title="In-app browser, a sample form" accessory="chevron" onPress={() => setBrowsing(sampleRequest)} />
+        <ListItem title="In-app browser, a sample Workday" accessory="chevron"
+          onPress={() => setBrowsing({ jobId: "sample", url: SAMPLE_WORKDAY_URL, autoSubmit: false, workdayPages: true, company: "Acme", sample: true, local: true })} />
         <ListItem title="In-app browser, a live Greenhouse form" accessory="chevron"
           onPress={() => setBrowsing({ jobId: "sample", url: LIVE_FORM_URL, autoSubmit: false, company: "Stripe", sample: true })} />
         <ListItem title="Apply's sheet, then the browser" accessory="chevron" onPress={() => setPreparing(true)} />

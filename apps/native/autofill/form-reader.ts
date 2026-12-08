@@ -608,8 +608,11 @@ export function submittedPage(): boolean {
  * show inputs before React attaches, and anything filled before then is wiped;
  * plain HTML forms (Lever) never attach, so they go ahead after two seconds.
  * A confirmation, or a loaded page that shows no form for three seconds,
- * isn't waited on. */
+ * isn't waited on. Once per document: Workday swaps its pages in place, and
+ * waiting on every read held each page at "Reading…" for ten seconds. */
 export async function waitForForm(submitted: () => boolean): Promise<void> {
+  const page = window as unknown as { pinkslipFormReady?: boolean };
+  if (page.pinkslipFormReady) return;
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   for (let attempt = 0; attempt < 40; attempt += 1) {
     const input = document.querySelector("input:not([type=hidden]), textarea, select");
@@ -619,6 +622,7 @@ export async function waitForForm(submitted: () => boolean): Promise<void> {
     await wait(250);
   }
   await wait(300);
+  page.pinkslipFormReady = true;
 }
 
 export interface PageRead {

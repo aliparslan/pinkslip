@@ -32,7 +32,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
   let cleaned = false;
   let submitStatus = "submitted";
   const statuses: string[] = [];
-  const progress: FillProgress[] = [];
+  const progress: Array<FillProgress | null> = [];
   const learned: unknown[] = [];
   const countdowns: number[] = [];
   const api = createApiClient({ baseUrl: "https://pinkslip.test/api/v2", fetch: (async (input, init) => {
@@ -57,7 +57,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
         return JSON.stringify({ status: submitStatus, errors: [], url: "https://jobs.test/confirmation" });
       }
       fills += 1;
-      controls = controls.map((control) => ({ ...control, value: "avery@example.com" }));
+      controls = controls.map((control) => body.includes(`"ref":"${control.ref}"`) ? { ...control, value: "avery@example.com" } : control);
       return JSON.stringify({ outcomes: { email: "filled" } });
     },
   };
@@ -73,7 +73,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
     manualSubmit: () => { submitted = true; controls = []; },
     correctEmail: () => { controls = [{ ...email(), value: "corrected@example.com" }]; },
     setSubmitStatus: (status: string) => { submitStatus = status; },
-    showStep: (next: string) => { step = next; controls = [email()]; },
+    showStep: (next: string, shown: FormControl[] = [email()]) => { step = next; controls = shown; },
     setControls: (next: FormControl[]) => { controls = next; },
     get peeks() { return peeks; },
     get fills() { return fills; }, get plans() { return plans; }, get reads() { return reads; }, get nexts() { return nexts; },
@@ -82,13 +82,60 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
 }
 
 describe("native application session", () => {
+  test("counts what's required and what's answered, not an optional box left empty", async () => {
+    const extension: FormControl = { ref: "ext", kind: "text", label: "Phone Extension", required: false, options: [], searchable: false, value: null };
+    const flow = harness({ controls: [email(), extension] });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready to submit"));
+      expect(flow.progress.find((update) => update?.phase === "form")).toMatchObject({ filled: 1, total: 1 });
+    } finally { flow.close(); }
+    await flow.result;
+  });
+
+  test("a new Workday page takes the last page's tally down at once and reads", async () => {
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 3", countdown: [false] });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready for the next page"));
+      const firstTally = flow.progress.length;
+      // The person pressed Save and Continue themselves.
+      flow.showStep("current step 2 of 3");
+      await until(() => flow.progress.length > firstTally);
+      expect(flow.progress[firstTally]).toEqual({ phase: "busy", title: "Reading…" });
+    } finally { flow.close(); }
+    await flow.result;
+  });
+
+  test("Workday's loading screen and a Review page with no questions aren't counted", async () => {
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 2", countdown: [false] });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Ready for the next page"));
+      const firstTally = flow.progress.length;
+      // The person pressed Save and Continue; Workday shows only its spinner.
+      flow.showStep(null as unknown as string, []);
+      await until(() => flow.progress.length > firstTally);
+      expect(flow.progress[firstTally]).toEqual({ phase: "busy", title: "Reading…" });
+      flow.showStep("current step 2 of 2", []);
+      await until(() => flow.statuses.includes("Check your application, then Submit"));
+      expect(flow.progress.at(-1)).toBeNull();
+      expect(flow.progress.slice(firstTally).some((update) => update?.phase === "form")).toBe(false);
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
+
   test("reports the fill bar's numbers: filling, then the form with what Pinkslip filled", async () => {
     const flow = harness();
     try {
       flow.load();
       await until(() => flow.statuses.includes("Ready to submit"));
-      expect(flow.progress[0]).toEqual({ phase: "filling", done: 0, of: 1 });
-      expect(flow.progress.find((update) => update.phase === "form")).toEqual({ phase: "form", filled: 1, total: 1, open: [], byPinkslip: ["email"], blanks: [] });
+      expect(flow.progress.slice(0, 3)).toEqual([
+        { phase: "busy", title: "Reading…" },
+        { phase: "busy", title: "Filling…" },
+        { phase: "filling", done: 0, of: 1 },
+      ]);
+      expect(flow.progress.find((update) => update?.phase === "form")).toEqual({ phase: "form", filled: 1, total: 1, open: [], byPinkslip: ["email"], blanks: [] });
     } finally { flow.close(); }
     await flow.result;
   });
@@ -128,7 +175,7 @@ describe("native application session", () => {
     try {
       flow.load();
       await until(() => flow.nexts === 1);
-      expect(flow.progress.filter((update) => update.phase === "form").at(-1)).toMatchObject({ next: true });
+      expect(flow.progress.filter((update) => update?.phase === "form").at(-1)).toMatchObject({ next: true });
       flow.setControls([{ ...email(), ref: "p9" }]);
       await until(() => flow.plans === 2);
       flow.showStep("Review · last");
