@@ -602,19 +602,6 @@ export function prepareJobsForMatching(
   }));
 }
 
-export async function matchListingsForUser(
-  db: D1Database,
-  userId: string,
-  jobs: JobMatchInput[]
-) {
-  const state = await loadUserPreferenceState(db, userId);
-  const matches = prepareJobsForMatching(jobs).map(({ jobId, listing, evergreen, features }) =>
-    evaluateJobForProfile(jobId, listing, features, state.search_profile, evergreen === true)
-  );
-  await storeMatches(db, userId, matches);
-  return matches;
-}
-
 async function matchJobsForProfiles(
   db: D1Database,
   jobs: JobMatchInput[],

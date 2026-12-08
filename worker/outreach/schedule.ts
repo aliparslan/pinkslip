@@ -1,10 +1,9 @@
-import { DEFAULT_TIME_ZONE, localParts, validTimeZone, zonedTime } from "../local-time";
+import { localParts, validTimeZone, zonedTime } from "../local-time";
 
 /** Business days after the previous email: the first follow-up after three,
  * the second about a week after that. */
 export const FOLLOW_UP_BUSINESS_DAYS = [3, 5] as const;
 export const FOLLOW_UP_LOCAL_HOUR = 9;
-export const DEFAULT_OUTREACH_TIME_ZONE = DEFAULT_TIME_ZONE;
 export { validTimeZone };
 
 /** "2,5" → [2, 5]. Lets a tester see follow-ups come due in minutes instead of days. */

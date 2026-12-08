@@ -156,8 +156,6 @@ export const CAREER_STAGE_OPTIONS = [
 
 export type CareerStage = (typeof CAREER_STAGE_OPTIONS)[number]["id"];
 
-/** @deprecated Use CAREER_STAGE_OPTIONS. Kept while older clients roll forward. */
-export const EXPERIENCE_OPTIONS = CAREER_STAGE_OPTIONS;
 /** @deprecated Use CareerStage. Kept while older clients roll forward. */
 export type ExperienceLevel = CareerStage;
 export type StretchTolerance = "strict" | "balanced" | "ambitious";
@@ -416,28 +414,6 @@ export function profileRoleKeywords(profile: SearchProfile): string[] {
     ...ROLE_OPTIONS.filter((option) => selected.has(option.id)).flatMap((option) => [...option.keywords]),
     ...profile.custom_titles,
   ];
-}
-
-export function profileDepartmentKeywords(profile: SearchProfile): string[] {
-  const selected = new Set(profile.roles);
-  return [...new Set(ROLE_OPTIONS.filter((option) => selected.has(option.id)).flatMap((option) => [...option.departments]))];
-}
-
-export function profileLocationAliases(profile: SearchProfile): string[] {
-  const selected = new Set(profile.location_ids);
-  return [
-    ...(profile.work_modes.includes("remote") ? ["remote"] : []),
-    ...LOCATION_OPTIONS.filter((option) => selected.has(option.id)).flatMap((option) => [...option.aliases]),
-    ...profile.custom_locations.map((location) => location.toLowerCase()),
-  ];
-}
-
-export function profileExperienceRange(profile: SearchProfile) {
-  const levels = CAREER_STAGE_OPTIONS.filter((option) => profile.target_levels.includes(option.id));
-  return {
-    minYears: levels.length > 0 ? Math.min(...levels.map((level) => level.minYears)) : 0,
-    maxYears: levels.length > 0 ? Math.max(...levels.map((level) => level.maxYears)) : profile.years_experience,
-  };
 }
 
 /**

@@ -95,12 +95,6 @@ export function matchesSourceStatus(company: Company, status: SourceStatus): boo
   return true;
 }
 
-/** Name or ATS slug contains the query. */
-export function matchesCompanyQuery(company: Company, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  return needle === "" || company.name.toLowerCase().includes(needle) || company.ats_slug.toLowerCase().includes(needle);
-}
-
 const ratio = (value: number) => `${Math.round(value * 1000) / 10}%`;
 
 export type MetricRow = [label: string, value: string | number];

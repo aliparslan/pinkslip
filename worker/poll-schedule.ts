@@ -45,10 +45,6 @@ export const YC_RATE_LIMIT_PAUSE_MS = 10 * 60 * 1000;
 
 const YC_PAUSE_LOOKBACK_MS = 3 * YC_RATE_LIMIT_PAUSE_MS;
 
-export function sourcePollIntervalMs(tier: PollTier, sourceType: string): number {
-  return sourceType === YC_SOURCE_TYPE ? YC_POLL_INTERVAL_MS : SOURCE_POLL_INTERVAL_MS[tier];
-}
-
 export function isYcRefusal(sourceType: string, error: string | null): boolean {
   return sourceType === YC_SOURCE_TYPE && error === YC_RATE_LIMITED_ERROR;
 }

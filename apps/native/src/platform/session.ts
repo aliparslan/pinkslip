@@ -37,7 +37,3 @@ export async function initializeSession(): Promise<ApiClient> {
   return controller.initialize();
 }
 
-/** Forgets the session (after account deletion) and starts a new guest. */
-export async function resetSession(): Promise<void> {
-  await controller.reset();
-}

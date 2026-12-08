@@ -286,15 +286,6 @@ async function requestBlobFor(context: ClientContext, path: string, timeoutMs = 
 type JobMutationListener = (job: Job) => void;
 const jobMutationListeners = new Set<JobMutationListener>();
 
-/** Lets each app keep its own caches coherent with successful saved/applied
- * mutations, without this client depending on any UI state library. */
-export function onJobMutation(listener: JobMutationListener): () => void {
-  jobMutationListeners.add(listener);
-  return () => {
-    jobMutationListeners.delete(listener);
-  };
-}
-
 function publishJobMutation(job: Job): void {
   for (const listener of jobMutationListeners) listener(job);
 }

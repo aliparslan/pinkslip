@@ -17,11 +17,6 @@ export function isOffline(error: unknown): boolean {
   return error instanceof TypeError && /network/i.test(error.message);
 }
 
-/** Pinkslip answered, but with its own trouble (a 5xx). */
-export function isDown(error: unknown): boolean {
-  return error instanceof ApiError && error.status >= 500 && error.code !== "network_unavailable";
-}
-
 /** While offline, try again every few seconds, so a screen with no button
  * loads by itself once the connection is back. */
 export function useRetryWhileOffline(offline: boolean, retry: () => void, every = 5000) {

@@ -2,8 +2,6 @@ import type { ApiClient, MeResponse } from "@pinkslip/core/api";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 
-export const appleSignInAvailable = () => AppleAuthentication.isAvailableAsync();
-
 /** Thrown when the person closes the Apple sheet: not an error to show. */
 export class AppleSignInCanceled extends Error {}
 

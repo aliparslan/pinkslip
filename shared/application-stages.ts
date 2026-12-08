@@ -19,17 +19,6 @@ export type ApplicationStage = (typeof APPLICATION_STAGES)[number];
 /** Endings close an application; the rest move forward in order. */
 export const ENDING_APPLICATION_STAGES: readonly ApplicationStage[] = ["rejected", "withdrawn", "ghosted"];
 
-export const APPLICATION_STAGE_LABELS: Record<ApplicationStage, string> = {
-  saved: "Saved",
-  applied: "Applied",
-  assessment: "Assessment",
-  interview: "Interview",
-  offer: "Offer",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-  ghosted: "Ghosted",
-};
-
 export type ApplicationEventSource = "user" | "email" | "auto_apply";
 
 export const APPLICATION_NOTES_MAX_LENGTH = 10_000;
