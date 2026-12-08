@@ -21,8 +21,9 @@
 }
 
 /* Small is Matter's `.btn`: 30 high,
-   padding 0 12, radius 8, 13 medium; it presses to 0.96 and fades to 45%
-   when disabled. */
+   padding 0 12, radius 8, 13 medium; it presses to 0.96. Disabled, it is
+   the large button's gray with ink-3 words (owner, 2026-12-08, a trial:
+   faded to 45% the words read 1.8 to 1). */
 .root[data-size="small"] {
   min-height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-3);
@@ -51,7 +52,6 @@
   transform: scale(var(--ui-desk-motion-press-scale));
 }
 
-.root:where([data-size="small"], [data-size="compact"]):disabled:not([data-variant="text"]),
 .root[data-pending] {
   background: var(--ui-fill);
   color: var(--ui-ink);
