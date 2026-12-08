@@ -103,6 +103,9 @@ export interface FillStep {
   pick?: boolean;
   /** The pick is a place: match the city, not a prefix of it. */
   place?: boolean;
+  /** Workday's Skills: each value is searched, taken by its exact name or
+   * with a note in brackets, and the field counts as filled once one is. */
+  skills?: boolean;
 }
 
 /** What the server worked out for a page: how to fill it, and what it couldn't. */

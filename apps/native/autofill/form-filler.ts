@@ -278,7 +278,7 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
   /** Workday's menu, flat or with levels ("Job Board › LinkedIn"). A row
    * with a chevron opens the next level, and rows answer only a full press,
    * not a click. */
-  const workdayMenu = async (input: HTMLInputElement, wanted: string[]): Promise<FillOutcome> => {
+  const workdayMenu = async (input: HTMLInputElement, wanted: string[], skills = false): Promise<FillOutcome> => {
     const fire = (target: Element, type: string) => target.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { bubbles: true, cancelable: true, composed: true, view: window, button: 0, buttons: 1 }));
     const tap = (target: Element) => {
       for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) fire(target, type);
@@ -309,14 +309,17 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
     /** Types the answer into the menu's own search box and presses Enter, then
      * keeps only a row of the same name: "The" and punctuation aside, without a
      * campus the resume adds, or that name's "- Main Campus" (University of
-     * Virginia). A branch campus or a near name stays the person's. Workday
-     * takes a lone result by itself on Enter, so a wrong one is removed again.
+     * Virginia), and a skill with a note in brackets ("JavaScript (Programming
+     * Language)") or ".js" ("React.js"). A branch campus or a near name stays
+     * the person's. Workday takes a lone result by itself on Enter, so a wrong
+     * one is removed again.
      * Returns the row to press, or the name Workday already took. */
     const search = async (answer: string): Promise<Element | string | undefined> => {
       const base = answer.split(/\s+[-–—]\s+|,\s*|\s+\(/)[0]!.trim();
       const names = new Set([answer, base].map(sameName));
       const exact = (label: string) => names.has(sameName(label));
       const main = (label: string) => names.has(sameName(label).replace(/ main campus$/, ""));
+      const noted = (label: string) => skills && names.has(sameName(label.replace(/\s*\([^)]*\)\s*$/, "").replace(/\.js$/i, "")));
       for (const term of new Set([answer, base, base.replace(/^the\s+/i, "")])) {
         if (rows().length === 0) {
           input.focus();
@@ -333,14 +336,14 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
         if (chosen().length > had) {
           const item = [...(field?.querySelectorAll("[data-automation-id='selectedItemList'] [role='option']") ?? [])].at(-1);
           const label = (item?.querySelector("[data-automation-id='promptOption']")?.getAttribute("data-automation-label") ?? item?.textContent ?? "").trim();
-          if (main(label)) return label;
+          if (main(label) || noted(label)) return label;
           const remove = item?.querySelector("[data-automation-id='DELETE_charm']");
           if (!remove) return undefined;
           tap(remove);
           await until(() => chosen().length === had, 1500);
           continue;
         }
-        const hit = rows().find((row) => exact(name(row))) ?? rows().find((row) => main(name(row)));
+        const hit = [exact, main, noted].map((test) => rows().find((row) => test(name(row)))).find(Boolean);
         if (hit) return hit;
       }
       const box = searchBox();
@@ -364,7 +367,7 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       const path = value.split(" › ");
       for (const [index, part] of path.entries()) {
         let row = rows().find((candidate) => norm(name(candidate)) === norm(part));
-        if (!row && path.length === 1 && unsearched()) {
+        if (!row && path.length === 1 && (skills || unsearched())) {
           const found = await search(part);
           if (typeof found === "string") {
             picked.set(value, found);
@@ -402,7 +405,8 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       await close();
     }
     if (rows().length > 0) await close();
-    return wanted.every(has) ? "filled" : "no_match";
+    // Workday's skills list doesn't hold every resume's names.
+    return (skills ? wanted.some(has) : wanted.every(has)) ? "filled" : "no_match";
   };
 
   /** Workday's sign-up "I agree" is ticked by the account step, never here.
@@ -441,7 +445,7 @@ export async function fillForm(request: FillRequest): Promise<FillReport> {
       }
       case "combobox": {
         const input = element as HTMLInputElement;
-        if (input.getAttribute("data-uxi-widget-type") === "selectinput") return workdayMenu(input, wanted);
+        if (input.getAttribute("data-uxi-widget-type") === "selectinput") return workdayMenu(input, wanted, Boolean(step.skills));
         const select = reactSelect(input);
         if (select?.props?.options?.length && !step.pick) {
           let any = false;

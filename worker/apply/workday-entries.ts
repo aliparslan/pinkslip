@@ -112,6 +112,18 @@ function websites(profile: ResumeProfile): string[] {
     .map((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`));
 }
 
+const SKILLS = /^(type to add |add |your )?skills$/i;
+/** Each skill is a search on the phone, and one Workday doesn't list waits it out. */
+const MAX_SKILLS = 12;
+
+/** The resume's skills for Workday's Skills search, in the resume's order,
+ * and undefined for any other field. */
+export function workdaySkills(control: FormControl, profile: ResumeProfile): string[] | undefined {
+  if (control.kind !== "combobox" || !control.searchable || !SKILLS.test(control.label.trim())) return undefined;
+  const skills = profile.skills.flatMap((group) => group.items.split(/[,;|•\n]/)).map((skill) => skill.trim()).filter(Boolean);
+  return skills.filter((skill, index) => skills.findIndex((other) => other.toLowerCase() === skill.toLowerCase()) === index).slice(0, MAX_SKILLS);
+}
+
 /** Most entries Pinkslip adds to one section. */
 const MAX_ENTRIES = 6;
 

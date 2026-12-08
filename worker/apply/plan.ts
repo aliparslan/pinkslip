@@ -1,4 +1,4 @@
-import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer } from "./workday-entries";
+import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer, workdaySkills } from "./workday-entries";
 import { getUserProfile } from "../account";
 import { aiBudgetStatus } from "../ai-budget";
 import type { Env } from "../types";
@@ -433,9 +433,10 @@ export async function planApplication(
     job: job ?? null,
   });
 
-  // Files, Workday's job and degree rows and a signing date stay with the rules.
+  // Files, Workday's job and degree rows, its Skills and a signing date stay with the rules.
   const ruled = (control: FormControl) => control.kind === "file"
     || workdayEntryAnswer(control, profile.data) !== undefined
+    || workdaySkills(control, profile.data) !== undefined
     || signatureDate(control, signing, now) !== null;
   let costUsd = 0;
   let written: Map<string, WrittenValue> | null = null;
@@ -459,6 +460,12 @@ export async function planApplication(
     control.kind === "checkboxes" && !Array.isArray(value) ? [value] : value;
 
   for (const control of pending) {
+    const skills = workdaySkills(control, profile.data);
+    if (skills !== undefined) {
+      if (skills.length > 0) steps.push({ ref: control.ref, kind: control.kind, value: skills, skills: true });
+      else need(control);
+      continue;
+    }
     const fromEntry = workdayEntryAnswer(control, profile.data);
     if (fromEntry !== undefined) {
       if (fromEntry) steps.push({ ref: control.ref, kind: control.kind, value: control.kind === "checkbox" ? "checked" : asValue(control, fromEntry) });

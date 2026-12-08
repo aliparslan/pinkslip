@@ -310,20 +310,24 @@ test("keeps a Workday search menu that lists nothing as markup, without what was
  * searched with Enter, and Workday takes a lone result by itself. The
  * schools listed come from the page's hash. */
 const SCHOOL_PAGE = `<!doctype html><html><body>
-<div data-automation-id="formField-school"><label for="education-20--school"><span>School or University<abbr aria-hidden="true">*</abbr></span></label>
+<div data-automation-id="formField-school"><label for="education-20--school"><span id="label">School or University</span><abbr aria-hidden="true">*</abbr></label>
 <div><div data-automation-id="multiSelectContainer" data-uxi-widget-type="multiselect"><div data-automation-id="multiselectInputContainer">
 <div data-automation-hiddensearch="true" data-automation-id="monikerSearchBox"><input placeholder="Search" aria-required="true" autocomplete="off" data-uxi-widget-type="selectinput" id="education-20--school" data-automation-id="searchBox"></div>
 <div><ul role="listbox" data-automation-id="selectedItemList"></ul></div></div></div></div></div>
 <script>
-const SCHOOLS = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const { items: SCHOOLS, label } = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+if (label) document.getElementById("label").textContent = label;
 const input = document.getElementById("education-20--school");
 const selected = document.querySelector("[data-automation-id=selectedItemList]");
 window.searches = [];
 let dialog = null;
 const close = () => { dialog?.remove(); dialog = null; };
 const choose = (label) => {
-  selected.innerHTML = '<li role="presentation"><div role="option" data-automation-id="selectedItem"><div data-automation-id="DELETE_charm" role="presentation"><span></span></div><p data-automation-id="promptOption" data-automation-label="' + label + '">' + label + '</p></div></li>';
-  selected.querySelector("[data-automation-id=DELETE_charm]").addEventListener("click", () => { selected.innerHTML = ""; });
+  const item = document.createElement("li");
+  item.setAttribute("role", "presentation");
+  item.innerHTML = '<div role="option" data-automation-id="selectedItem"><div data-automation-id="DELETE_charm" role="presentation"><span></span></div><p data-automation-id="promptOption" data-automation-label="' + label + '">' + label + '</p></div>';
+  item.querySelector("[data-automation-id=DELETE_charm]").addEventListener("click", () => item.remove());
+  selected.append(item);
   close();
 };
 const list = (labels) => {
@@ -350,12 +354,14 @@ input.addEventListener("click", () => {
 });
 </script></body></html>`;
 
-const fillSchool = async (page: Page, schools: string[], school: string) => {
+/** Workday's search menu as Blue Origin draws it: School, or Skills. */
+const fillSearch = async (page: Page, items: string[], value: string | string[], label = "School or University") => {
   await page.route("https://blueorigin.wd5.myworkdayjobs.com/**", (route) => route.fulfill({ contentType: "text/html", body: SCHOOL_PAGE }));
-  await page.goto(`https://blueorigin.wd5.myworkdayjobs.com/site/job/x/y/apply#${encodeURIComponent(JSON.stringify(schools))}`);
+  await page.goto(`https://blueorigin.wd5.myworkdayjobs.com/site/job/x/y/apply#${encodeURIComponent(JSON.stringify({ items, label }))}`);
   const { controls } = await readWorkday(page);
-  const control = controls.find((candidate) => candidate.label === "School or University")!;
-  const { outcomes } = await fill(page, { steps: [{ ref: control.ref, kind: control.kind, value: school }], resume: null });
+  const control = controls.find((candidate) => candidate.label === label)!;
+  const skills = Array.isArray(value) ? { skills: true } : {};
+  const { outcomes } = await fill(page, { steps: [{ ref: control.ref, kind: control.kind, value, ...skills }], resume: null });
   return {
     outcome: outcomes[control.ref],
     chosen: await page.locator("[data-automation-id=selectedItemList] [role=option]").allTextContents(),
@@ -366,37 +372,55 @@ const fillSchool = async (page: Page, schools: string[], school: string) => {
 };
 
 test("searches a Workday menu that lists nothing, and picks the same school, not a campus", async ({ page }) => {
-  const result = await fillSchool(page, ["Ohio State University", "Ohio State University - Lima", "Ohio University", "Ohio Wesleyan University"], "The Ohio State University");
+  const result = await fillSearch(page, ["Ohio State University", "Ohio State University - Lima", "Ohio University", "Ohio Wesleyan University"], "The Ohio State University");
   expect(result).toEqual({ outcome: "filled", chosen: ["Ohio State University"], searches: ["The Ohio State University", "Ohio State University"], open: 0, typed: "" });
 });
 
 test("keeps the lone result Workday takes on Enter when it's the school", async ({ page }) => {
-  const result = await fillSchool(page, ["Ohio State University", "Kent State University"], "Ohio State University");
+  const result = await fillSearch(page, ["Ohio State University", "Kent State University"], "Ohio State University");
   expect(result).toMatchObject({ outcome: "filled", chosen: ["Ohio State University"], open: 0 });
 });
 
 test("removes the lone result Workday takes on Enter when it's another campus", async ({ page }) => {
-  const result = await fillSchool(page, ["Ohio State University - Lima", "Ohio University"], "Ohio State University");
+  const result = await fillSearch(page, ["Ohio State University - Lima", "Ohio University"], "Ohio State University");
   expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Ohio State University"], open: 0, typed: "" });
 });
 
 test("picks the school's main campus from a list that only has campuses", async ({ page }) => {
-  const result = await fillSchool(page, ["University of Virginia's College at Wise", "University of Virginia - Main Campus"], "University of Virginia");
+  const result = await fillSearch(page, ["University of Virginia's College at Wise", "University of Virginia - Main Campus"], "University of Virginia");
   expect(result).toEqual({ outcome: "filled", chosen: ["University of Virginia - Main Campus"], searches: ["University of Virginia"], open: 0, typed: "" });
 });
 
 test("keeps a lone main campus Workday takes on Enter, written without spaces", async ({ page }) => {
-  const result = await fillSchool(page, ["University of Virginia-Main Campus", "Virginia Tech"], "University of Virginia");
+  const result = await fillSearch(page, ["University of Virginia-Main Campus", "Virginia Tech"], "University of Virginia");
   expect(result).toMatchObject({ outcome: "filled", chosen: ["University of Virginia-Main Campus"], open: 0 });
 });
 
 test("takes the school's own name over its main campus", async ({ page }) => {
-  const result = await fillSchool(page, ["Ohio State University - Main Campus", "Ohio State University"], "Ohio State University");
+  const result = await fillSearch(page, ["Ohio State University - Main Campus", "Ohio State University"], "Ohio State University");
   expect(result).toMatchObject({ outcome: "filled", chosen: ["Ohio State University"] });
 });
 
+const SKILLS = ["JavaScript (Programming Language)", "JavaScript Frameworks", "Python (Programming Language)", "Django", "React.js", "React Native", "Git", "GitHub"];
+
+test("adds each skill Workday lists by its name or with a note, and skips the rest", async ({ page }) => {
+  const result = await fillSearch(page, SKILLS, ["JavaScript", "Python", "React", "Git", "Haskell"], "Type to Add Skills");
+  expect(result).toEqual({
+    outcome: "filled",
+    chosen: ["JavaScript (Programming Language)", "Python (Programming Language)", "React.js", "Git"],
+    searches: ["JavaScript", "Python", "React", "Git", "Haskell"],
+    open: 0,
+    typed: "",
+  });
+});
+
+test("leaves Skills to the person when Workday lists none of them", async ({ page }) => {
+  const result = await fillSearch(page, SKILLS, ["Haskell", "Go"], "Type to Add Skills");
+  expect(result).toMatchObject({ outcome: "no_match", chosen: [], open: 0, typed: "" });
+});
+
 test("leaves a search with only near names to the person, emptied and closed", async ({ page }) => {
-  const result = await fillSchool(page, ["Columbus State Community College", "Columbus College of Art and Design"], "Columbus College");
+  const result = await fillSearch(page, ["Columbus State Community College", "Columbus College of Art and Design"], "Columbus College");
   expect(result).toEqual({ outcome: "no_match", chosen: [], searches: ["Columbus College"], open: 0, typed: "" });
 });
 

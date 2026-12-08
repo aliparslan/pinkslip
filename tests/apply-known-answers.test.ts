@@ -3,7 +3,7 @@ import { createEmptyResumeProfile, type ResumeProfile } from "../shared/resume-p
 import type { FormControl } from "../shared/application-form";
 import { answerKey, knownAnswer, nationalNumber, placeOption, rangeOption, workStatusOption } from "../worker/apply/answers";
 import { planApplication } from "../worker/apply/plan";
-import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer } from "../worker/apply/workday-entries";
+import { linkedinUrl, workdayEntriesWanted, workdayEntryAnswer, workdaySkills } from "../worker/apply/workday-entries";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -296,6 +296,19 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
     expect(workdayEntryAnswer(entry("Websites 1: URL"), linked)).toBe("https://alip.dev");
     expect(workdayEntryAnswer(entry("Websites 2: URL"), linked)).toBe("https://www.linkedin.com/in/someone");
     expect(workdayEntryAnswer(entry("Websites 3: URL"), linked)).toBe("");
+  });
+
+  it("gives Workday's Skills search the resume's skills, once each and at most twelve", () => {
+    const skills = { ...control("s", "combobox", "Type to Add Skills"), searchable: true };
+    const skilled = { ...person, skills: [
+      { category: "Languages", items: "Python, TypeScript; C++" },
+      { category: "Tools", items: "React • python | Docker, Git, AWS, SQL, Figma, Linux, Go, Rust, Swift" },
+    ] };
+    expect(workdaySkills(skills, skilled)).toEqual(["Python", "TypeScript", "C++", "React", "Docker", "Git", "AWS", "SQL", "Figma", "Linux", "Go", "Rust"]);
+    expect(workdaySkills(skills, person)).toEqual([]);
+    // A list of choices or another question isn't the search.
+    expect(workdaySkills(control("s", "combobox", "Type to Add Skills"), skilled)).toBeUndefined();
+    expect(workdaySkills({ ...control("s", "combobox", "Which skills apply?"), searchable: true }, skilled)).toBeUndefined();
   });
 
   it("writes LinkedIn as Workday accepts it", () => {
