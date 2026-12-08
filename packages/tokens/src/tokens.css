@@ -152,6 +152,16 @@
     --ui-desk-radius-row: 8px;
     --ui-desk-radius-card: 10px;
     --ui-desk-radius-panel: 14px;
+    --ui-desk-layer-sticky: 2;
+    --ui-desk-layer-sticky-over: 3;
+    --ui-desk-layer-pane: 10;
+    --ui-desk-layer-bar: 20;
+    --ui-desk-layer-dock: 40;
+    --ui-desk-layer-dialog: 50;
+    --ui-desk-layer-menu: 60;
+    --ui-desk-layer-tooltip: 70;
+    --ui-desk-layer-toast: 75;
+    --ui-desk-layer-palette: 80;
     --ui-desk-motion-hover: 150ms;
     --ui-desk-motion-press: 150ms;
     --ui-desk-motion-press-scale: 0.96;

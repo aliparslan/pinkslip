@@ -144,7 +144,7 @@
    this is the only bar along the bottom, clear of the home indicator. */
 .bar {
   position: sticky;
-  z-index: 2;
+  z-index: var(--ui-desk-layer-sticky);
   bottom: 0;
   display: flex;
   flex-direction: column;
@@ -201,7 +201,7 @@
    reading column. */
 .toolbar {
   position: sticky;
-  z-index: 2;
+  z-index: var(--ui-desk-layer-sticky);
   top: 0;
   display: flex;
   height: var(--ui-desk-size-toolbar);

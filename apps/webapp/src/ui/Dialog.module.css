@@ -7,7 +7,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--ui-desk-layer-dialog);
   min-height: 100dvh;
   background: var(--ui-scrim);
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
@@ -38,7 +38,7 @@
 .viewport {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--ui-desk-layer-dialog);
   display: flex;
   align-items: center;
   justify-content: center;

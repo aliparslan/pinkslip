@@ -1,7 +1,7 @@
 /* Matter's tooltip: a
    26 high chip, 12 at weight 500, on its own dark colour in both themes. */
 .positioner {
-  z-index: 70;
+  z-index: var(--ui-desk-layer-tooltip);
 }
 
 .popup {

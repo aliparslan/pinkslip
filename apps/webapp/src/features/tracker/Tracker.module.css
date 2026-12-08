@@ -9,7 +9,7 @@
 
 .bar {
   position: sticky;
-  z-index: 3;
+  z-index: var(--ui-desk-layer-sticky-over);
   top: 0;
   display: flex;
   height: var(--ui-desk-size-toolbar);

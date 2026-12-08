@@ -31,7 +31,7 @@
 /* Beside the list the toolbar keeps to the top of the pane, with no rule. */
 .root[data-pane] > .toolbar {
   position: sticky;
-  z-index: 2;
+  z-index: var(--ui-desk-layer-sticky);
   top: 0;
   background: var(--ui-bg);
 }

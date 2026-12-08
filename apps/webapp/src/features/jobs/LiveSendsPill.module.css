@@ -2,7 +2,7 @@
    bars and below dialogs and toasts. */
 .dock {
   position: fixed;
-  z-index: 40;
+  z-index: var(--ui-desk-layer-dock);
   display: flex;
   justify-content: center;
   padding-inline: var(--ui-space-5);

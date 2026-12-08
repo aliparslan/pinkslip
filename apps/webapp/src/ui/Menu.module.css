@@ -2,7 +2,7 @@
    high rows at 13.5, icon and
    key at 16 and 12. The half-steps are 7 = 6 + 1, 5 = 4 + 1 and 9 = 8 + 1. */
 .positioner {
-  z-index: 60;
+  z-index: var(--ui-desk-layer-menu);
   outline: 0;
 }
 

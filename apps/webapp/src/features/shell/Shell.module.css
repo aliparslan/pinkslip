@@ -36,7 +36,7 @@
 .screenNav {
   position: sticky;
   inset-block-start: 0;
-  z-index: 20;
+  z-index: var(--ui-desk-layer-bar);
   display: grid;
   grid-template-columns: var(--ui-desk-size-toolbar) minmax(0, 1fr) var(--ui-desk-size-toolbar);
   align-items: center;
@@ -108,7 +108,7 @@
   position: fixed;
   inset-block-start: var(--ui-space-2);
   inset-inline-start: var(--ui-space-2);
-  z-index: 60;
+  z-index: var(--ui-desk-layer-menu);
   padding: var(--ui-space-2) var(--ui-space-3);
   border-radius: var(--ui-desk-radius-card);
   background: var(--ui-bg-elev);
@@ -124,7 +124,7 @@
 .navigation {
   position: fixed;
   inset: auto 0 0;
-  z-index: 20;
+  z-index: var(--ui-desk-layer-bar);
   border-block-start: 1px solid var(--ui-separator);
   background: color-mix(in oklch, var(--ui-bg) 94%, transparent);
   backdrop-filter: blur(20px);

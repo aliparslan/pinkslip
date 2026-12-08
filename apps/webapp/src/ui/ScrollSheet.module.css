@@ -2,7 +2,7 @@
    between an empty screen (closed) and the sheet at the bottom (open). */
 .scroller {
   position: fixed;
-  z-index: 50;
+  z-index: var(--ui-desk-layer-dialog);
   overflow: hidden auto;
   inset: 0;
   overscroll-behavior: contain;

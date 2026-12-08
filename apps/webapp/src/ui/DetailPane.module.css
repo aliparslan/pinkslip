@@ -4,7 +4,7 @@
    raised as a menu is. */
 .root {
   position: fixed;
-  z-index: 10;
+  z-index: var(--ui-desk-layer-pane);
   inset-block: 0;
   inset-inline-end: 0;
   display: flex;

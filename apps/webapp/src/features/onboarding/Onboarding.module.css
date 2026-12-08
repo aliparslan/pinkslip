@@ -9,7 +9,7 @@
 .header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 20;
+  z-index: var(--ui-desk-layer-bar);
   display: grid;
   gap: var(--ui-space-3);
   padding: calc(env(safe-area-inset-top, 0px) + var(--ui-space-3)) var(--ui-size-gutter) var(--ui-space-3);

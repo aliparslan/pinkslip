@@ -10,6 +10,7 @@ import {
   breakpoints,
   colorScheme,
   deskDark,
+  deskLayer,
   deskLight,
   deskMotion,
   deskRadius,
@@ -86,6 +87,7 @@ function deskScalars(): TokenMap {
   for (const [name, points] of Object.entries(deskSize)) map[`--ui-desk-size-${kebab(name)}`] = `${points}px`;
   for (const [step, points] of Object.entries(deskSpace)) map[`--ui-desk-space-${step}`] = `${points}px`;
   for (const [name, points] of Object.entries(deskRadius)) map[`--ui-desk-radius-${kebab(name)}`] = `${points}px`;
+  for (const [name, order] of Object.entries(deskLayer)) map[`--ui-desk-layer-${kebab(name)}`] = `${order}`;
   for (const [name, value] of Object.entries(deskMotion)) {
     map[`--ui-desk-motion-${kebab(name)}`] = Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : name === "pressScale" ? `${value}` : `${value}ms`;
   }

@@ -60,7 +60,7 @@
    (`.main`), so nothing moves under it. */
 .header {
   position: fixed;
-  z-index: 20;
+  z-index: var(--ui-desk-layer-bar);
   inset: 0 0 auto;
   padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-4);
   /* intentional: page colour fading out under the capsule, so what scrolls

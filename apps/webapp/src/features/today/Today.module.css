@@ -32,7 +32,7 @@
 
 .root[data-pane] > .bar {
   position: sticky;
-  z-index: 2;
+  z-index: var(--ui-desk-layer-sticky);
   top: 0;
   height: var(--ui-desk-size-toolbar);
   padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);

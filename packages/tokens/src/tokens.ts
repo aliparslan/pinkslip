@@ -323,6 +323,30 @@ export const deskSpace = { 2: 2, 6: 6, 10: 10, 14: 14, 18: 18 } as const;
 /** Keys, menu items, controls, rows, cards and menus, panels. */
 export const deskRadius = { key: 4, item: 6, control: 7, row: 8, card: 10, panel: 14 } as const;
 
+/**
+ * The website's stacking order, from a screen's own sticky bar up to the
+ * command palette. Inside a part, -1, 0 and 1 order its own pieces and stay
+ * as numbers.
+ */
+export const deskLayer = {
+  /** A screen's sticky bar over its rows. */
+  sticky: 2,
+  /** What sits over a sticky bar in the same pane. */
+  stickyOver: 3,
+  /** The detail pane beside a list. */
+  pane: 10,
+  /** The shell's bars: the screen bar, the tab bar, a page's fixed header. */
+  bar: 20,
+  /** The live sends pill, docked over the page and its bars. */
+  dock: 40,
+  dialog: 50,
+  /** Menus and popovers. */
+  menu: 60,
+  tooltip: 70,
+  toast: 75,
+  palette: 80,
+} as const;
+
 /** Matter's timings, in milliseconds, and its two curves. */
 export const deskMotion = {
   hover: 150,

@@ -54,7 +54,7 @@
 
   .divider {
     position: absolute;
-    z-index: 3;
+    z-index: var(--ui-desk-layer-sticky-over);
     inset-block: 0;
     inset-inline-start: calc(var(--list-width, var(--ui-desk-size-list-pane)) - var(--ui-desk-space-2) * 2);
     width: calc(var(--ui-desk-space-2) * 4 + 1px);
