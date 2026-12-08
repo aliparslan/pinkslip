@@ -9,7 +9,7 @@ import { isEligibleJobListing } from "@worker/job-scope";
 const SOURCE_URL =
   "https://example.wd5.myworkdayjobs.com/en-US/ExternalCareerSite";
 const API_URL =
-  "https://example.wd5.myworkdayjobs.com/wday/cxs/example/ExternalCareerSite/jobs";
+  "https://wd5.myworkdaysite.com/wday/cxs/example/ExternalCareerSite/jobs";
 
 function response(json: unknown, ok = true, status = 200, headers: Record<string, string> = {}) {
   return { ok, status, headers: new Headers(headers), json: async () => json };
@@ -220,6 +220,15 @@ describe("WorkdayAdapter", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it("keeps one address for a board with no data center in its hostname", async () => {
+    const fetchMock = mock().mockResolvedValueOnce(response({ total: 0, jobPostings: [] }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    await adapter.fetchJobs("https://example.myworkdayjobs.com/Careers");
+
+    expect(fetchMock.mock.calls[0][0]).toBe("https://example.myworkdayjobs.com/wday/cxs/example/Careers/jobs");
+  });
+
   it("names Pinkslip in every request", async () => {
     const fetchMock = mock().mockResolvedValueOnce(response({ total: 0, jobPostings: [] }));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -366,7 +375,7 @@ describe("WorkdayAdapter", () => {
 
   it("fetches detail content and structured metadata", async () => {
     const detailUrl =
-      "https://example.wd5.myworkdayjobs.com/wday/cxs/example/ExternalCareerSite/job/Austin/Software-Engineer_R123";
+      "https://wd5.myworkdaysite.com/wday/cxs/example/ExternalCareerSite/job/Austin/Software-Engineer_R123";
     const fetchMock = mock().mockResolvedValue(response({
       jobPostingInfo: {
         jobDescription: "<p>Expected pay is $120,000 - $160,000 annually.</p>",

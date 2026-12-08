@@ -3,9 +3,8 @@ import { extractSalaryFromHtml } from "./salary";
 import { isUsJobLocation } from "../us-jobs";
 import { fetchWithTimeout } from "../http";
 
-/** Workday's Cloudflare front turns away a request that names no client.
- * Asked from a Worker on 2026-12-07, the wd3 boards (AVEVA, Barclays, Samsung)
- * answered a bare request with a 429 challenge and this one with their jobs. */
+/** Says who is asking. At the board's own address the wd3 boards challenged
+ * an unnamed request from a Worker far more often than this one (2026-12-07). */
 const REQUEST_HEADERS = {
   accept: "application/json",
   "user-agent": "Pinkslip/1.0 (+https://pinkslip.work)",
@@ -33,6 +32,8 @@ const MAX_BROKEN_POSTINGS = 3;
 
 interface WorkdaySource {
   origin: string;
+  /** Where the job reads go. See `apiOrigin`. */
+  apiOrigin: string;
   tenant: string;
   site: string;
   locale: string | null;
@@ -81,6 +82,22 @@ function localeSegment(value: string) {
   return /^[a-z]{2}-[A-Z]{2}$/.test(value);
 }
 
+/**
+ * Workday serves every board at a second address, `wdN.myworkdaysite.com`, and
+ * the job reads go there. On 2026-12-01 its Cloudflare front began answering
+ * Workers at the board's own address with a 429 bot challenge: always on wd1,
+ * wd5 and wd103, about one request in ten on wd3. Asked from a Worker on
+ * 2026-12-07, the second address answered for all 46 boards, and for four of
+ * them 48 pages six at a time. Links a person opens stay on the board's own
+ * address. A board with no data center in its hostname keeps one address.
+ */
+function apiOrigin(url: URL) {
+  const dataCenter = url.hostname.split(".")[1];
+  return dataCenter && /^wd\d+$/.test(dataCenter)
+    ? `https://${dataCenter}.myworkdaysite.com`
+    : url.origin;
+}
+
 export function parseWorkdaySource(value: string): WorkdaySource {
   let url: URL;
   try {
@@ -108,6 +125,7 @@ export function parseWorkdaySource(value: string): WorkdaySource {
 
   return {
     origin: url.origin,
+    apiOrigin: apiOrigin(url),
     tenant,
     site,
     locale,
@@ -206,7 +224,7 @@ function usFacet(response: WorkdayJobsResponse) {
 }
 
 function workdayApiUrl(source: WorkdaySource, suffix: string) {
-  return `${source.origin}/wday/cxs/${encodeURIComponent(source.tenant)}/${encodeURIComponent(source.site)}${suffix}`;
+  return `${source.apiOrigin}/wday/cxs/${encodeURIComponent(source.tenant)}/${encodeURIComponent(source.site)}${suffix}`;
 }
 
 function isWholePosting(posting: Partial<WorkdayPosting> | null | undefined): boolean {
