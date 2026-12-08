@@ -32,18 +32,6 @@
   }
 }
 
-/* A phone: the calls to action at 40 high and 15, not the app's 50 and 17
-   (owner, 2026-12-04: "the buttons ... feel SO big"). */
-@media (max-width: 40rem) {
-  .actions > a,
-  .bandRow > a {
-    min-height: var(--ui-space-10);
-    padding-inline: var(--ui-space-5);
-    font-size: var(--ui-type-headline-size);
-    line-height: var(--ui-type-headline-line);
-  }
-}
-
 :where(:root[data-leaving]) .page {
   visibility: hidden;
 }
@@ -84,7 +72,10 @@
   box-sizing: border-box;
   align-items: center;
   margin-inline: auto;
-  padding: 0 var(--ui-space-2) 0 var(--ui-space-3);
+  /* Sign in's words end 16 in, and the mark's front slip starts 16 in.
+     From 1216 wide that is the edge the headline, the buttons and the
+     window keep. */
+  padding: 0 var(--ui-space-1) 0 var(--ui-space-3);
   border-radius: var(--ui-radius-full);
   background: color-mix(in oklch, var(--ui-desk-raised) 88%, transparent);
   box-shadow:
@@ -98,7 +89,9 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  padding: var(--ui-space-1) var(--ui-space-3) var(--ui-space-1) var(--ui-space-1);
+  /* No padding on the left: the mark's drawing has its own margin, and this
+     puts the front slip's edge on the headline's. */
+  padding: var(--ui-space-1) var(--ui-space-3) var(--ui-space-1) 0;
   border-radius: var(--ui-radius-full);
   color: var(--ui-ink);
   gap: var(--ui-space-2);
@@ -112,12 +105,16 @@
   line-height: var(--ui-type-headline-line);
 }
 
+/* A solid mark carries more ink than words do, so it sits one step under
+   the links to read level with them (owner, 2026-12-08). The margin makes
+   its gap to Sign in the gap between the page links. */
 .iconLink {
   display: grid;
   width: var(--ui-desk-size-control);
   height: var(--ui-desk-size-control);
+  margin-inline-end: var(--ui-space-1);
   border-radius: var(--ui-radius-full);
-  color: var(--ui-ink-2);
+  color: var(--ui-ink-3);
   place-items: center;
 }
 
@@ -154,13 +151,17 @@
   text-decoration: none;
 }
 
+/* Sign in is the bar's one action, so it takes the mark's ink at the other
+   end; the two pages between them stay a step quieter (owner, 2026-12-08). */
+.account {
+  color: var(--ui-ink);
+}
 
 @media (hover: hover) and (pointer: fine) {
   .link:hover {
     background: var(--ui-desk-hover);
     color: var(--ui-ink);
   }
-
 }
 
 .brand:focus-visible,
@@ -174,7 +175,8 @@
 .hero {
   display: grid;
   padding-block: calc(var(--ui-space-10) * 1.5) calc(var(--ui-space-10) * 2);
-  gap: var(--ui-space-10);
+  /* Two beats: the statement with its buttons, then the window. */
+  gap: calc(var(--ui-space-10) * 1.5);
 }
 
 .heroCopy {
@@ -201,6 +203,9 @@
   color: var(--ui-ink-3);
 }
 
+/* Under the statement at every width, so the page's pink button and the
+   window's Apply are a page apart, not one above the other (owner,
+   2026-12-08). */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -386,28 +391,6 @@
 @media (hover: hover) and (pointer: fine) {
   .footLink:hover {
     color: var(--ui-ink);
-  }
-}
-
-@media (min-width: 900px) {
-  /* The buttons' words sit on the statement's last line. */
-  .heroCopy {
-    max-width: none;
-    align-items: last baseline;
-    column-gap: var(--ui-space-8);
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .title,
-  .lede {
-    max-width: 46rem;
-    grid-column: 1;
-  }
-
-  .actions {
-    margin: 0;
-    grid-column: 2;
-    grid-row: 1 / span 2;
   }
 }
 

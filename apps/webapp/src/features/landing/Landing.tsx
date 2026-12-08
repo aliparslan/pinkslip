@@ -70,9 +70,9 @@ function Bar() {
         {/* One way to the app in view: the hero's button (owner, Nov 30:
             Browse jobs first, the App Store second). */}
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.iconLink} aria-label="Pinkslip on GitHub">
-          <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden><path d={siGithub.path} fill="currentColor" /></svg>
+          <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden><path d={siGithub.path} fill="currentColor" /></svg>
         </a>
-        <Link to="/settings/account" className={styles.link}>Sign in</Link>
+        <Link to="/settings/account" className={`${styles.link} ${styles.account}`}>Sign in</Link>
       </nav>
     </div>
   </header>;
@@ -92,8 +92,8 @@ export function Landing() {
           <h1 id="landing-title" className={styles.title}>Everything for your next job.</h1>
           <p className={styles.lede}>Real jobs from companies’ own career pages, and the tools to apply, track and follow up.</p>
           <div className={styles.actions}>
-            <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
-            <ButtonLink variant="secondary" icon={AppleMark} render={(props) => <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...props} />}>Get the iPhone app</ButtonLink>
+            <ButtonLink variant="primary" size="medium" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+            <ButtonLink variant="secondary" size="medium" icon={AppleMark} render={(props) => <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...props} />}>Get the iPhone app</ButtonLink>
           </div>
         </div>
         <LandingWindow />
@@ -127,7 +127,7 @@ export function Landing() {
       <section className={styles.band} aria-labelledby="landing-closing">
         <div className={styles.bandRow}>
           <h2 id="landing-closing" className={styles.bandTitle}>Start with the jobs. <span className={styles.bandRest}>No account needed.</span></h2>
-          <ButtonLink variant="primary" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
+          <ButtonLink variant="primary" size="medium" render={(props) => <Link to="/jobs" {...props} />}>Browse jobs</ButtonLink>
         </div>
       </section>
     </main>
