@@ -117,7 +117,7 @@ export function Landing() {
           {FAQ.map((item) => <details key={item.question} className={styles.item}>
             <summary className={styles.question}>
               <span>{item.question}</span>
-              <CaretDown size={16} className={styles.caret} aria-hidden />
+              <CaretDown size={16} weight="bold" className={styles.caret} aria-hidden />
             </summary>
             <p className={styles.answer}>{item.answer}</p>
           </details>)}

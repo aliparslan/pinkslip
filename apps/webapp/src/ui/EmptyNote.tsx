@@ -25,7 +25,7 @@ export interface EmptyNoteProps {
 export function EmptyNote({ icon: Glyph, title, message, level = 2, alert, children }: EmptyNoteProps) {
   return <div className={styles.root} data-page={level === 1 || undefined}>
     <div className={styles.note} role={alert ? "alert" : undefined}>
-      {Glyph && <span className={styles.tile}><Glyph size={18} aria-hidden /></span>}
+      {Glyph && <span className={styles.tile}><Glyph size={18} weight="bold" aria-hidden /></span>}
       <Text as={level === 1 ? "h1" : "h2"} role="subhead" weight="medium">{title}</Text>
       {message && <Text as="p" role="subhead" tone="ink-2">{message}</Text>}
       {children && <div className={styles.actions}>{children}</div>}

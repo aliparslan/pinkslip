@@ -11,7 +11,11 @@ export interface IconProps {
   label?: string;
 }
 
-/** Phosphor icon in `currentColor`, so it follows the surrounding text tone. */
+/** Phosphor icon in `currentColor`, so it follows the surrounding text tone.
+ * Beside words an icon takes their weight (owner, 2026-12-08): `bold` beside
+ * medium words, `regular` beside regular ones; `fill` says the thing is on.
+ * The marks a control draws for itself (carets, chevrons, ticks, crosses,
+ * dots) are `bold` whatever is beside them. */
 export function Icon({ icon: Glyph, size = 16, weight = "regular", label }: IconProps) {
   return label
     ? <Glyph size={size} weight={weight} role="img" aria-label={label} />

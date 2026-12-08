@@ -82,16 +82,17 @@ function filledShare(state: ApplyState): number | null {
 }
 
 /** An icon is 20 in the app's 50-high button and 16 in a toolbar's 30, the
- * small Button's own icon size, so Save and Apply sit as one row. */
+ * small Button's own icon size, so Save and Apply sit as one row. Every one
+ * is bold, as the words beside it are medium. */
 const glyphSize = (size: "large" | "small") => (size === "small" ? 16 : 20);
 
 function icon(state: ApplyState, glyph: number) {
-  if (WORKING.has(state.kind)) return <BotMark size={glyph} />;
+  if (WORKING.has(state.kind)) return <BotMark size={glyph} weight="bold" />;
   switch (state.kind) {
-    case "apply": return isPink(state) ? <ArrowSquareOut size={glyph} aria-hidden /> : null;
-    case "didntSend": return <ArrowClockwise size={glyph} aria-hidden />;
-    case "sent": return <Clock size={glyph} aria-hidden />;
-    case "applied": return <Check size={glyph} aria-hidden className={styles.good} />;
+    case "apply": return isPink(state) ? <ArrowSquareOut size={glyph} weight="bold" aria-hidden /> : null;
+    case "didntSend": return <ArrowClockwise size={glyph} weight="bold" aria-hidden />;
+    case "sent": return <Clock size={glyph} weight="bold" aria-hidden />;
+    case "applied": return <Check size={glyph} weight="bold" aria-hidden className={styles.good} />;
     default: return null;
   }
 }
@@ -122,7 +123,7 @@ function movingIcon(state: ApplyState, drawCheck: boolean, glyph: number): { id:
   if (WORKING.has(state.kind)) {
     const mood: BotMood = state.kind === "sending" ? "send" : state.kind === "applying" ? "work" : "rest";
     const blink = state.kind === "applying" ? Math.ceil(state.filled / 2) : 0;
-    return { id: "bot", node: <BotFace size={glyph} mood={mood} blink={blink} /> };
+    return { id: "bot", node: <BotFace size={glyph} weight="bold" mood={mood} blink={blink} /> };
   }
   if (state.kind === "applied") return { id: "check", node: drawCheck ? <CheckDraw size={glyph} /> : icon(state, glyph) };
   return { id: state.kind, node: icon(state, glyph) };
@@ -199,7 +200,7 @@ export function ApplyButton({ state, saved, onSave, onPress, onApplyMyself, onCh
       {caret && <>
         <span className={styles.divider} aria-hidden />
         <Menu align="end" label="Ways to apply" trigger={<button type="button" className={styles.caret} aria-label="More ways to apply">
-          <CaretDown size={16} aria-hidden />
+          <CaretDown size={16} weight="bold" aria-hidden />
         </button>}>
           <MenuItem icon={BotGlyph} onSelect={() => onPress?.()}>Apply for me</MenuItem>
           {onCheckFirst && <MenuItem icon={Eye} onSelect={onCheckFirst}>Check first</MenuItem>}

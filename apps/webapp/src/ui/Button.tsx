@@ -37,7 +37,7 @@ export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement
 export function Button({ variant = "secondary", size = "large", icon: Glyph, iconAfter, iconFilled, fullWidth, pending, type = "button", ref, onClick, children, ...rest }: ButtonProps) {
   const glyphSize = size === "large" ? 20 : size === "compact" ? 14 : 16;
   const glyph = pending ? <Spinner size={glyphSize} />
-    : Glyph ? <Glyph size={glyphSize} weight={iconFilled ? "fill" : "regular"} aria-hidden /> : null;
+    : Glyph ? <Glyph size={glyphSize} weight={iconFilled ? "fill" : "bold"} aria-hidden /> : null;
   return <button ref={ref} type={type} className={styles.root} data-variant={variant} data-size={size} data-full={fullWidth || undefined}
     data-pending={pending || undefined} aria-busy={pending || undefined} aria-disabled={pending || undefined}
     onClick={pending ? (event) => event.preventDefault() : onClick} {...rest}>

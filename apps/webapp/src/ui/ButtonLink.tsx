@@ -24,7 +24,7 @@ export interface ButtonLinkProps {
 /** `Button`'s look on a link: where it goes is a page, not an action, so it
  * has to be an anchor (opens in a new tab, can be copied, is read as a link). */
 export function ButtonLink({ variant = "secondary", size = "large", icon: Glyph, iconAfter, children, render }: ButtonLinkProps) {
-  const glyph = Glyph ? <Glyph size={size === "large" ? 20 : 16} aria-hidden /> : null;
+  const glyph = Glyph ? <Glyph size={size === "large" ? 20 : 16} weight="bold" aria-hidden /> : null;
   return render({
     className: `${buttonStyles.root} ${styles.root}`,
     "data-variant": variant,

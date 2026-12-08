@@ -96,7 +96,7 @@ export function Ticket({ rows, stub, torn = false, stamp, head }: TicketProps) {
         <dt className={styles.label}>{fact.label}</dt>
         <dd className={styles.value}>
           <span>{fact.value}</span>
-          {fact.matched && <CheckCircle size={16} className={styles.matched} role="img" aria-label="Matches your search" />}
+          {fact.matched && <CheckCircle size={16} weight="bold" className={styles.matched} role="img" aria-label="Matches your search" />}
         </dd>
         {fact.detail && <dd className={styles.detailItem}>
           {fact.onPress

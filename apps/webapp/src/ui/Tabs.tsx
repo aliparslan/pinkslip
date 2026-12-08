@@ -34,7 +34,7 @@ export function Tabs<Value extends string>({ label, tabs, value, onValueChange, 
         const Glyph = tab.icon;
         return <BaseTabs.Tab key={tab.value} value={tab.value} className={styles.tab}
           render={tab.render} nativeButton={tab.render ? false : undefined}>
-          {Glyph && <Glyph size={17} weight={tab.value === value ? "fill" : "regular"} aria-hidden focusable="false" />}
+          {Glyph && <Glyph size={17} weight={tab.value === value ? "fill" : "bold"} aria-hidden focusable="false" />}
           <span>{tab.label}</span>
           {tab.count !== undefined && <small className={styles.count}>{tab.count}</small>}
         </BaseTabs.Tab>;

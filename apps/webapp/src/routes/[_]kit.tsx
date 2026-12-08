@@ -95,6 +95,11 @@ function Kit() {
         <Icon icon={BookmarkSimple} size={20} weight="fill" label="Saved" />
         <Text role="desk" as="span" tone="accent"><Icon icon={MagnifyingGlass} size={18} weight="bold" /></Text>
       </Inline>
+      {/* An icon takes the weight of the words beside it. */}
+      <Inline gap="6" wrap>
+        <Inline gap="2"><Icon icon={Bell} size={16} /><Text role="deskMeta" as="span">Regular beside regular words</Text></Inline>
+        <Inline gap="2"><Icon icon={Bell} size={16} weight="bold" /><Text role="deskMeta" as="span" weight="medium">Bold beside medium words</Text></Inline>
+      </Inline>
     </Section>
 
     <Section title="Layout">

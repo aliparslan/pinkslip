@@ -46,7 +46,7 @@ export function CheckFirstDialog({ send: listed, company, title, open, onOpenCha
   return <Dialog open={open} onOpenChange={onOpenChange} size="lg" from={from} title="Ready to send" subtitle={`${company} · ${title}`}>
     {drafted.length > 0 && <section className={styles.group} aria-labelledby="drafted-title">
       <h3 className={styles.groupHead} id="drafted-title">
-        <BotMark size={16} />
+        <BotMark size={16} weight="bold" />
         <span className={styles.groupName}>Drafted by Pinkslip</span>
         <span className={styles.groupCount}>{drafted.length}</span>
       </h3>
@@ -60,7 +60,7 @@ export function CheckFirstDialog({ send: listed, company, title, open, onOpenCha
     {/* The kit's disclosure draws its own hairline above it. */}
     {mine.length > 0 && <section className={styles.fold} aria-label="From your profile">
       <Disclosure defaultOpen={drafted.length === 0} summary={<span className={styles.groupHead}>
-        <UserCircle size={16} aria-hidden />
+        <UserCircle size={16} weight="bold" aria-hidden />
         <span className={styles.groupName}>From your profile</span>
         <span className={styles.groupCount}>{mine.length}</span>
       </span>}>

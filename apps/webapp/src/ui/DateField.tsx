@@ -50,7 +50,7 @@ export function DateField({ value, onChange, time = false, month = false, look =
   return <span className={styles.root} data-look={look}>
     <button ref={ref} type="button" className={styles.button} data-empty={value ? undefined : ""}
       aria-label={value ? `${label}: ${written(value, time, month)}` : label} onClick={open}>
-      <CalendarBlank size={16} aria-hidden />
+      <CalendarBlank size={16} weight={look === "quiet" ? "regular" : "bold"} aria-hidden />
       <span>{value ? written(value, time, month) : placeholder}</span>
     </button>
     <input ref={input} className={styles.input} type={time ? "datetime-local" : month ? "month" : "date"}

@@ -45,7 +45,7 @@ function Rows({ rows }: { rows: Row[] }) {
     <li>
       <Link to={row.to} className={styles.row} aria-labelledby={`${id}-${index}-label`}
         aria-describedby={row.detail ? `${id}-${index}-detail` : undefined}>
-        <Icon icon={row.icon} size={20} />
+        <Icon icon={row.icon} size={20} weight="bold" />
         <span className={styles.copy}>
           <Text role="desk" as="span" weight="medium" id={`${id}-${index}-label`}>{row.label}</Text>
           {row.detail && <Text role="deskMeta" as="span" tone="ink-3" lines={1} id={`${id}-${index}-detail`}>{row.detail}</Text>}
@@ -95,7 +95,7 @@ export function You() {
       <Group label="Materials"><Rows rows={materials} /></Group>
       <Group label="App">
         <li className={styles.row} data-static>
-          <Icon icon={CircleHalf} size={20} />
+          <Icon icon={CircleHalf} size={20} weight="bold" />
           <span className={styles.copy}><Text role="desk" as="span" weight="medium">Appearance</Text></span>
           <span className={styles.select}>
             <SelectInput aria-label="Appearance" value={theme} onChange={(event) => setThemePreference(event.target.value as ThemePreference)}>

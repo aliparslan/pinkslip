@@ -19,7 +19,7 @@ export function LandingMore({ headingId }: { headingId: string }) {
     <h2 id={headingId} className={styles.heading}>And the rest of the search? <span className={styles.rest}>Pinkslip handles it too.</span></h2>
     <ul className={styles.items}>
       {MORE.map((item) => <li key={item.name}>
-        <span className={styles.itemIcon} aria-hidden><item.icon size={16} /></span>
+        <span className={styles.itemIcon} aria-hidden><item.icon size={16} weight="bold" /></span>
         <span className={styles.itemName}>{item.name}</span>
         <span className={styles.itemLine}>{item.line}</span>
       </li>)}
