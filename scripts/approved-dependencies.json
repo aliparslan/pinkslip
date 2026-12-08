@@ -86,6 +86,7 @@
     "wrangler": ""
   },
   "package.json": {
+    "@anthropic-ai/sdk": "The Worker's Claude call that answers application forms (worker/apply/writer.ts).",
     "@cloudflare/puppeteer": "",
     "@cloudflare/workers-types": "",
     "@types/bun": "",

@@ -19,7 +19,7 @@ const ABOUT_KEYS = new Set([
 ]);
 
 /** Asked the same way everywhere, so one saved answer serves every form. */
-const YES_NO_KEYS = new Set(["work_authorization", "sponsorship", "relocation", "over_18"]);
+const YES_NO_KEYS = new Set(["work_authorization", "sponsorship", "relocation", "over_18", "non_compete"]);
 
 const YES_NO_TOPICS = [/sponsor/i, /authori[sz]|eligible to work|right to work/i, /relocat/i];
 /** Sponsorship matches only "Will/Do you require sponsorship…", which reads
@@ -53,7 +53,8 @@ const SYSTEM_KEYS: Record<string, string> = {
 };
 
 const LABEL_KEYS: Array<[RegExp, string]> = [
-  [/^(legal |full )?name\b/i, "full_name"],
+  // "Name Pronunciation" is how to say it, not the name again.
+  [/^(legal |full )?name\b(?!\s*(pronunciation|pronounce))/i, "full_name"],
   [/^(legal |preferred )?(full name|first (and|&) last name)\b/i, "full_name"],
   [/preferred (first )?name/i, "preferred_name"],
   [/full legal name|legal full name/i, "full_name"],
@@ -81,7 +82,10 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   // "Home Address City" and "…State" are other facts, asked on their own.
   [/\baddress line 1\b|^(street|home|mailing|residential) address\b(?!\s*(city|state|country|line 2))/i, "address"],
   [/\bnotice period\b/i, "notice_period"],
-  [/earliest.*start|start date|available to start|when can you start|how soon (can|are|could|would) you( be)?( able to)? start|start-date/i, "start_date"],
+  // Asked once and kept: no rule can know it (Expedia and eBay, 2026-12-07).
+  [/non.?compet/i, "non_compete"],
+  // "Start date month" and "…year" belong to a job on the resume.
+  [/earliest.*start|start date(?!\s*(month|year|day)\b)|available to start|when can you start|how soon (can|are|could|would) you( be)?( able to)? start|start-date/i, "start_date"],
   // Only a box for words: the saved answer reads "160000 a year" (validCommonAnswer).
   [/^salary\b|\bsalary\b.{0,40}(expect|requirement|desire|range|target)|\b(desired|expected|target(ing)?)\b.{0,30}\b(salary|compensation|pay)\b/i, "salary"],
   [/how did you (first )?(hear|find|learn)|where did you (first )?(hear|find|learn)|hear about|learn(ed)? about (this|the|us)|brought you to/i, "how_heard"],
@@ -94,7 +98,7 @@ const LABEL_KEYS: Array<[RegExp, string]> = [
   [/^degree|degree (type|level)|highest (level of )?education/i, "degree"],
   [/major|discipline|field of study|area of study/i, "discipline"],
   // A box for the city alone gets "Dallas", not "Dallas, TX".
-  [/^(current |home )?city\b(?!.*\b(state|country|province|region)\b)|\baddress city$/i, "city"],
+  [/^(current |home )?city\b(?!.*\b(state|country|province|region)\b)|\baddress city\b/i, "city"],
   [/where are you (currently )?(located|based)|current (location|city)|^location\b|^city\b.*\b(state|country)\b|city.*(live|reside)/i, "location"],
 ];
 
@@ -135,11 +139,12 @@ export function storageKey(field: ApplicationField, stored: ApplicationAnswerVal
 /** The resume fact a question asks for, judged by its wording alone, so a
  * long dropdown of schools or countries can be matched against the resume. */
 export function resumeKeyForLabel(label: string): string | null {
-  const cleaned = label.replace(/^\(optional\)\s*/i, "").trim();
+  const cleaned = label.replace(/^\(optional\)\s*/i, "").replace(/\s*\(required\)\s*$/i, "").trim();
   if (/^country\b|country of residence|which country|country\/region|\bcountry\b.*\b(reside|live|located|based)\b/i.test(cleaned)) return "country";
-  if (/^state\b|\b(state|province)\b.*\b(reside|live|located|based)\b|state of residence/i.test(cleaned)) return "state";
+  if (/^state\b|\b(state|province)\b.*\b(reside|live|located|based)\b|state of residence|\baddress state\b/i.test(cleaned)) return "state";
   const match = LABEL_KEYS.find(([pattern]) => pattern.test(cleaned))?.[1];
-  return match && ABOUT_KEYS.has(match) ? match : null;
+  if (!match || !ABOUT_KEYS.has(match) || looksAlike(cleaned, match)) return null;
+  return match;
 }
 
 const STATE_NAMES: Record<string, string> = {
@@ -205,6 +210,16 @@ export function inUnitedStates(place: string): boolean {
   return Boolean(stateName(place)) || US_STATE.test(place);
 }
 
+/** A question worded like a known one that asks something else
+ * (2026-12-07 answer test). */
+function looksAlike(label: string, key: string): boolean {
+  // A university email address is not the university (IMC).
+  if (key !== "email" && /\be-?mail\b/i.test(label)) return true;
+  if (key === "graduation" && /high school|secondary school/i.test(label)) return true;
+  // "Leave it blank if your legal name is your preferred name" (Zoox).
+  return /\b(do not|don'?t) need to (respond|answer)|leave (it |this )?blank if/i.test(label);
+}
+
 export function answerKey(
   fieldId: string,
   label: string,
@@ -213,21 +228,22 @@ export function answerKey(
 ): string {
   const system = SYSTEM_KEYS[fieldId];
   if (system) return system;
-  const cleaned = label.replace(/^\(optional\)\s*/i, "").trim();
+  const cleaned = label.replace(/^\(optional\)\s*/i, "").replace(/\s*\(required\)\s*$/i, "").trim();
   const question = normalizeQuestion(cleaned);
   const custom = question ? `q:${question}` : `field:${fieldId}`;
   // "Other website" is a second link, not the same one again.
   if (/^other\b/i.test(cleaned)) return custom;
+
   // A long question is read by its opening: CrowdStrike's 500-word conflict
   // of interest question mentions a start date late on and was answered as
   // one (2026-12-07).
   const opening = cleaned.slice(0, 200);
   const match = (voluntary ? VOLUNTARY_KEYS : LABEL_KEYS).find(([pattern]) => pattern.test(opening))?.[1];
-  if (!match) return custom;
+  if (!match || looksAlike(cleaned, match)) return custom;
   // A yes/no key only fits a choice, and a resume key only fits free text:
   // "If you'd need to relocate, where?" is not the relocation question.
   if (YES_NO_KEYS.has(match) && !CHOICE_TYPES.has(type)) return custom;
-  if (match === "salary" && ((type !== "text" && type !== "textarea") || /€|£|\b(eur|gbp|cad|inr|aud)\b|amount only|numbers? only|digits/i.test(cleaned))) return custom;
+  if (match === "salary" && ((type !== "text" && type !== "textarea") || /€|£|\b(eur|gbp|cad|inr|aud)\b|amount only|numbers? only|digits|hourly|per hour|\/ ?h(ou)?r\b/i.test(cleaned))) return custom;
   // A question that touches two of these can mean either, so a saved yes/no
   // could answer it backwards. The user answers it on its own.
   if (TOPIC_GUARDED_KEYS.has(match) && YES_NO_TOPICS.filter((topic) => topic.test(cleaned)).length > 1) return custom;
@@ -307,11 +323,35 @@ const SYNONYMS: Record<string, string[]> = {
  * "decline" by meaning, everything else by label. */
 function matchOption(field: ApplicationField, stored: string): string | null {
   const options = field.options.map((option) => option.label);
+  // Relocation asked with its own words: "Nationally / Internationally / No"
+  // (Expedia), "Open to relocation / Remote only / Flexible" (eBay).
+  if (field.key === "relocation" && (stored === "yes" || stored === "no")) {
+    const wanted = stored === "yes" ? /^(yes\b|open to relocat|willing|nationally\b)/i : /^(no\b|not open|interested in remote only|remote only)/i;
+    return options.find((label) => wanted.test(label)) ?? null;
+  }
   if (stored === "yes") return options.find((label) => /^yes\b/i.test(label)) ?? null;
   if (stored === "no") return options.find((label) => /^no\b/i.test(label)) ?? null;
+  // "I am not a protected veteran" answers "Are you a veteran?" and "I am
+  // not a veteran"; "No, I do not have a disability" answers its own kind.
+  if (field.section === "voluntary" && /^(no\b|i am not\b|i do not have\b)/i.test(stored.trim()) && !DECLINE.test(stored)) {
+    const negatives = options.filter((label) => /^(no\b|i am not\b|i do not have\b)/i.test(label.trim()) && !DECLINE.test(label));
+    const exactish = negatives.filter((label) => sameText(label, stored));
+    if (exactish.length === 1) return exactish[0]!;
+    if (negatives.length === 1) return negatives[0]!;
+  }
   if (stored === "decline") return options.find((label) => DECLINE.test(label)) ?? null;
   const exact = options.find((label) => sameText(label, stored));
   if (exact) return exact;
+  // Where they heard, as a menu names it: "Job Board › LinkedIn" or
+  // "LinkedIn - Job Posting". The first that names the site, a posting first.
+  if (field.key === "how_heard") {
+    const site = options.filter((label) => {
+      const leaf = label.split(" › ").at(-1)!;
+      return sameText(leaf, stored) || leaf.toLowerCase().startsWith(`${stored.trim().toLowerCase()} - `);
+    });
+    const posting = site.find((label) => /job|posting|board/i.test(label));
+    if (posting ?? site[0]) return (posting ?? site[0])!;
+  }
   const alternates = SYNONYMS[stored.trim().toLowerCase()] ?? [];
   const synonym = options.find((label) => alternates.some((alternate) => sameText(label, alternate)));
   if (synonym) return synonym;
@@ -394,7 +434,7 @@ export function isAcknowledgement(label: string): boolean {
 /** Consent to more than the application: other roles, a talent community,
  * texts, marketing, keeping the resume. Never given unless the form
  * requires it to apply (Spotify's was ticked in phase 0). */
-const OPTIONAL_CONSENT = /future (job |career |employment )?(opportunit|role|position|opening|vacanc|recruit)|other (job |open )?(roles|positions|opportunit|openings|vacancies)|talent (community|network|pool|pipeline)|newsletter|marketing|promotion|\b(text|sms) (messages?|alerts?|updates?)\b|\bsms\b|keep me (informed|updated|posted)|stay in touch|contact(ed)? me (about|regarding|for)|send me|subscribe|(retain|keep|store) (my|your) (data|information|details|application|resume|cv) (for|to)/i;
+const OPTIONAL_CONSENT = /future (job |career |employment )?(opportunit|role|position|opening|vacanc|recruit)|other (job |open )?(roles|positions|opportunit|openings|vacancies)|talent (community|network|pool|pipeline)|newsletter|marketing|promotion|\b(text|sms) (messages?|alerts?|updates?)\b|\bsms\b|keep me (informed|updated|posted)|stay in touch|contact(ed)? me (about|regarding|for)|send me|subscribe|(retain|keep|store) (my|your) (data|information|details|application|resume|cv) (for|to)|retention of (my|your)/i;
 const DECLINE_CONSENT = /^(no\b|i do not|i don'?t|do not|don'?t|decline|opt.?out|not (now|interested)|no thanks)/i;
 
 export function isOptionalConsent(label: string): boolean {
@@ -453,6 +493,10 @@ export function prepareFields(
   profile: ResumeProfile,
   saved: Map<string, ApplicationAnswerValue>,
   implied: Map<string, ApplicationAnswerValue> = new Map(),
+  /** An unattended send declines a self-identification question with no
+   * saved answer, so it doesn't stop on one. With the person watching it's
+   * left for them, answered once and kept (owner, 2026-12-07). */
+  { declineVoluntary = true }: { declineVoluntary?: boolean } = {},
 ): PreparedApplicationField[] {
   return fields.map((field) => {
     const fill = (value: ApplicationAnswerValue | null, source: ApplicationAnswerSource) =>
@@ -471,6 +515,9 @@ export function prepareFields(
     const stored = own ?? saved.get(field.key);
     const fromSaved = stored !== undefined ? fill(fitToField(field, stored), "saved") : null;
     if (fromSaved) return fromSaved;
+    // A saved answer that fits none of the options is still theirs: never
+    // swapped for "decline" (Spotify's ethnicity list, 2026-12-07).
+    if (field.section === "voluntary" && (stored !== undefined || !declineVoluntary)) return { ...field, answer: null, source: null };
 
     const impliedValue = implied.get(field.key);
     const fromProfile = impliedValue !== undefined ? fill(fitToField(field, impliedValue), "profile") : null;

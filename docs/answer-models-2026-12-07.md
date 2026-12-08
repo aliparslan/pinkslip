@@ -34,7 +34,32 @@ the writers. Cost is per form.
 
 Per-question answers and every mistake are in `<bench-dir>/runs/*.json`.
 
-## What it says
+## After the rule fixes, with Workday (Dec 7, evening)
+
+The rule mistakes below were fixed, and four Workday applications kept by the
+admin page capture (CrowdStrike, Expedia, Adobe, eBay; 19 pages) joined the
+16 forms. Job, degree and website rows aren't scored. "Planner with Haiku" is
+the Kit switch: the planner's own Haiku call answers the page, the rules
+take files, Workday's rows, the signing date and whatever Haiku leaves blank.
+It gets only what Pinkslip knows (the profile and saved answers), not the
+full applicant sheet the writers above were given. Time is per form, all
+pages.
+
+| Strategy | Filled right | Harmful | Left blank | Time p50 / p90 | Cost |
+|---|---|---|---|---|---|
+| Rules only | 84.1% | 1 | 58 | 0 s | $0 |
+| **Today**: rules, then Jev | 89.8% | 5 | 33 | 1.3 / 1.5 s | $0.00005 |
+| **Planner with Haiku** (Kit switch) | 96.8% | 2 | 10 | 5.6 / 12.4 s | $0.0012 |
+| Haiku alone, full applicant sheet | 97.8% | 0 | 8 | 4.5 / 17.1 s | $0.0012 |
+
+What's left for the planner with Haiku: non-compete and conflict questions
+the profile doesn't answer (now one saved answer, asked once), Workday's "I am
+not a veteran" when the saved answer says "not a protected veteran",
+CrowdStrike's source menu (read without LinkedIn, so the rules pick its
+careers site) and Match Group's "Other". The bench's labels for Workday were
+written the same way as the rest and need the owner's read too.
+
+## What it says (first run)
 
 1. **The rules are now the main source of wrong answers.** Every mix that
    runs the rules first carries 18–24 harmful answers, almost all from rules:
@@ -71,10 +96,8 @@ Per-question answers and every mistake are in `<bench-dir>/runs/*.json`.
   read `labels.ts`, especially the `null` and `maybe` rows, before this
   decides anything. Luna, from another lab, scoring 97% with 2 harmful
   answers suggests the result isn't just shared taste.
-- **No Workday yet.** All 16 forms are one-page Greenhouse, Ashby and Lever.
-  Workday's multi-page forms, work-history rows and date boxes need the
-  CrowdStrike, Expedia and Adobe pages, which the new admin page capture
-  saves (`worker/apply/form-capture.ts`, once deployed).
+- **Workday** came later: four applications, `workday.ts` turns the kept
+  pages into bench forms.
 - **Speed.** A writer takes about 4 seconds a page (6 at p90) against Jev's
   fraction of a second. Workday's five or six pages would add about 20
   seconds in all, unless the call starts while the page settles. Times went

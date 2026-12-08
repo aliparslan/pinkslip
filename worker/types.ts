@@ -112,6 +112,8 @@ export interface Env {
   AUTO_APPLY_SENT_SUMMARY?: string;
   /** "on": Jev may answer a send's required choice questions (worker/apply/jev-answers.ts). */
   AUTO_APPLY_JEV_REQUIRED?: string;
+  /** Claude answering application forms (an admin's Kit switch). */
+  ANTHROPIC_API_KEY?: string;
   /** Cloudflare's headless browser (Browser Run), for server sends. */
   BROWSER?: Fetcher;
   /** The send Workflow (worker/apply/send-workflow.ts). */

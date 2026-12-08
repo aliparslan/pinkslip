@@ -21,6 +21,8 @@ export interface ApplicationRequest {
   autoSubmit: boolean;
   /** Fill Workday page by page (workday-pages.ts). */
   workdayPages?: boolean;
+  /** Claude answers each page (answer-model.ts). */
+  answerer?: "haiku";
   /** For the header: "Apply at Stripe". */
   company?: string;
   /** The kit: the real loop fills the form with a plan made on the phone

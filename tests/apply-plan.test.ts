@@ -6,6 +6,7 @@ import { answerKey, resumeKeyForLabel } from "../worker/apply/answers";
 import { currentlyStudyingAnswer } from "../worker/apply/plan";
 import { answerWithJev, acceptedJevAnswer } from "../worker/apply/jev-answers";
 import type { JevRunner } from "../worker/jev";
+import type { WriterClient } from "../worker/apply/writer";
 import type { Env } from "../worker/types";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -106,13 +107,14 @@ describe("planning a page", () => {
     expect(step("p17")?.value).toBe("Roblox Careers Site");
     expect(step("p18")?.value).toMatch(/^I acknowledge/);
     expect(step("p19")?.value).toBe("No");
-    expect(step("p20")?.value).toBe("I don't wish to answer");
+    // Gender is the person's to give, once, with them watching.
+    expect(step("p20")).toBeUndefined();
     // A field the user already filled is never touched.
     expect(step("p21")).toBeUndefined();
 
     expect(plan.inferred).toEqual([]);
     expect(seen[0]).not.toContain("employed by Roblox");
-    expect(plan.needs.map((need) => need.ref)).toEqual(["p13"]);
+    expect(plan.needs.map((need) => need.ref)).toEqual(["p20", "p13"]);
     expect(seen[0]).toContain("Every employer the applicant has worked for: Software Engineer Intern at Ramp");
     expect(seen[0]).toContain("Applying to: Software Engineer at Roblox (San Mateo, CA).");
     expect(plan.cost_usd).toBeCloseTo(0.000042, 9);
@@ -479,5 +481,183 @@ describe("facts Pinkslip needn't ask again", () => {
   it("knows which country questions ask where someone lives", () => {
     expect(resumeKeyForLabel("Please select the country where you currently reside.")).toBe("country");
     expect(resumeKeyForLabel("Please select the country or countries you anticipate working in")).toBeNull();
+  });
+});
+
+describe("Workday's disability form (Expedia, eBay, 2026-12-07)", () => {
+  const page: FormControl[] = [
+    control("d1", "select", "Language", { value: "English" }),
+    control("d2", "text", "Name"),
+    control("d3", "text", "Employee ID (if applicable)", { required: false }),
+    control("d4", "text", "Month"),
+    control("d5", "text", "Day"),
+    control("d6", "text", "Year"),
+    control("d7", "checkboxes", "Please check one of the boxes below:", { options: [
+      "Yes, I have a disability, or have had one in the past",
+      "No, I do not have a disability and have not had one in the past",
+      "I do not want to answer",
+    ] }),
+  ];
+
+  it("signs with the name and today's date, and gives the saved answer", async () => {
+    const { env, sqlite } = await planDb();
+    sqlite.run(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES ('user-1', 'disability', 'Disability', '"No, I do not have a disability"', '2026-11-01')`);
+    // 3am UTC on the 8th is still the 7th in the US.
+    const plan = await planApplication(env, "user-1", { jobId: null, controls: page, guessRequired: true }, fakeJev({}), new Date("2026-12-08T03:00:00Z"));
+    const value = (ref: string) => plan.steps.find((step) => step.ref === ref)?.value;
+    expect(value("d2")).toBe("Ali Arslan");
+    expect([value("d4"), value("d5"), value("d6")]).toEqual(["12", "07", "2026"]);
+    expect(value("d7")).toEqual(["No, I do not have a disability and have not had one in the past"]);
+    expect(value("d3")).toBeUndefined();
+  });
+
+  it("leaves the disability answer to the person when none is saved", async () => {
+    const { env } = await planDb();
+    const plan = await planApplication(env, "user-1", { jobId: null, controls: page, guessRequired: true }, fakeJev({}));
+    expect(plan.steps.find((step) => step.ref === "d7")).toBeUndefined();
+    expect(plan.needs.map((need) => need.ref)).toContain("d7");
+  });
+});
+
+describe("rules the answer test caught (2026-12-07)", () => {
+  const fills = async (controls: FormControl[], saved: Record<string, string> = {}) => {
+    const { env, sqlite } = await planDb();
+    for (const [key, value] of Object.entries(saved)) {
+      sqlite.query(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES ('user-1', ?, ?, ?, '2026-11-01')`).run(key, key, JSON.stringify(value));
+    }
+    const plan = await planApplication(env, "user-1", { jobId: null, controls, guessRequired: true }, fakeJev({}));
+    return (ref: string) => plan.steps.find((step) => step.ref === ref)?.value;
+  };
+
+  it("leaves boxes that only look like known ones", async () => {
+    const value = await fills([
+      control("a", "text", "Name Pronunciation", { required: false }),
+      control("b", "text", "Start date year"),
+      control("c", "text", "Please provide your university email address."),
+      control("d", "text", "What are your salary expectations? (Hourly rate)"),
+      control("e", "select", "When did you graduate from High School?", { options: ["2021", "2022", "2023"] }),
+      control("f", "textarea", "What is your preferred first name and last name? If your legal first and last name is your preferred name, you do not need to respond.", { required: false }),
+      control("g", "checkbox", "I consent to the retention of my personal data for the purpose of considering me for employment for an additional 2 years.", { required: false }),
+    ], { start_date: "2027-01-04", salary: "$130,000" });
+    for (const ref of ["a", "b", "c", "d", "e", "f", "g"]) expect(value(ref)).toBeUndefined();
+  });
+
+  it("reads relocation, veteran status and the address city in a form's own words", async () => {
+    const value = await fills([
+      control("a", "select", "Would you be open to relocation? (National / International)", { options: ["Nationally", "Internationally", "No"] }),
+      control("b", "select", "Would you be open to relocating to one of our job locations, or are you exclusively interested in remote opportunities?", { options: ["Open to relocation", "Interested in remote only", "Flexible with both options"] }),
+      control("c", "radio", "Are you a veteran/have you served in the military?", { options: ["Yes", "No", "Prefer not to disclose"] }),
+      control("d", "select", "Veteran status", { options: ["I am a veteran", "I am not a veteran", "Decline to self-identify"] }),
+      control("e", "textarea", "Please enter your current Address City (required)"),
+      control("f", "textarea", "Please enter your current Address State (required)"),
+      control("g", "checkbox", "Agree"),
+    ], { relocation: "yes", veteran: "I am not a protected veteran" });
+    expect(value("a")).toBe("Nationally");
+    expect(value("b")).toBe("Open to relocation");
+    expect(value("c")).toBe("No");
+    expect(value("d")).toBe("I am not a veteran");
+    expect(value("e")).toBe("Austin");
+    expect(value("f")).toBe("Texas");
+    expect(value("g")).toBe("checked");
+  });
+
+  it("keeps one non-compete answer for every form", async () => {
+    const value = await fills([
+      control("a", "select", "Are you subject to a non-compete agreement with your current or previous employer?", { options: ["Yes", "No"] }),
+    ], { non_compete: "no" });
+    expect(value("a")).toBe("No");
+  });
+});
+
+describe("Claude answering the page (Kit, 2026-12-07)", () => {
+  type Params = Parameters<WriterClient["messages"]["create"]>[0];
+  const writer = (answers: Array<{ ref: string; value: string | null; values?: string[] }>, seen: Params[] = []): WriterClient => ({
+    messages: {
+      async create(params) {
+        seen.push(params);
+        const body = { answers: answers.map((answer) => ({ values: [], ...answer })) };
+        return { content: [{ type: "text", text: JSON.stringify(body) }], stop_reason: "end_turn", usage: { input_tokens: 2000, output_tokens: 300 } };
+      },
+    },
+  });
+
+  it("answers everything but files, mapping its words onto the form's options", async () => {
+    const { env } = await planDb();
+    const seen: Params[] = [];
+    const controls = [
+      control("w1", "text", "Phone number"),
+      control("w2", "select", "Phone code", { options: ["United States (+1)", "Canada (+1)"], value: "United States (+1)" }),
+      control("w3", "radio", "Are you willing to relocate?", { options: ["Yes", "No"] }),
+      control("w4", "combobox", "School", { searchable: true }),
+      control("w5", "checkbox", "I have read the privacy notice"),
+      control("w6", "checkboxes", "Which languages do you know?", { options: ["Go", "TypeScript", "Rust"] }),
+      control("w7", "textarea", "Why do you want to work here?"),
+      control("w8", "select", "Preferred office", { options: ["Seattle", "Austin"] }),
+      control("w9", "file", "Resume"),
+    ];
+    const plan = await planApplication(env, "user-1", {
+      jobId: "job-1", controls, guessRequired: true,
+      writer: writer([
+        { ref: "w1", value: "6145550147" },
+        { ref: "w3", value: "yes" },
+        { ref: "w4", value: "The Ohio State University" },
+        { ref: "w5", value: "checked" },
+        { ref: "w6", value: null, values: ["go", "TypeScript"] },
+        { ref: "w7", value: null },
+        { ref: "w8", value: "New York" },
+      ], seen),
+    }, fakeJev({}));
+    const step = (ref: string) => plan.steps.find((entry) => entry.ref === ref);
+    expect(step("w1")?.value).toBe("6145550147");
+    expect(step("w3")?.value).toBe("Yes");
+    expect(step("w4")).toMatchObject({ value: "The Ohio State University", pick: true });
+    expect(step("w5")?.value).toBe("checked");
+    expect(step("w6")?.value).toEqual(["Go", "TypeScript"]);
+    expect(step("w9")?.value).toBe("resume");
+    // Nothing given, or an answer the form doesn't offer: the person's.
+    expect(plan.needs.map((need) => need.ref).sort()).toEqual(["w7", "w8"]);
+    // The writer, plus Jev for the office it left to the rules.
+    expect(plan.cost_usd).toBeGreaterThanOrEqual(0.00035);
+    // The model sees the questions still empty, never the file, and gets today's date.
+    const sent = JSON.parse(seen[0]!.messages[0]!.content.split("Questions:\n")[1]!) as Array<{ ref: string }>;
+    expect(sent.map((question) => question.ref)).toEqual(["w1", "w3", "w4", "w5", "w6", "w7", "w8"]);
+    expect(seen[0]!.messages[0]!.content).toContain("Today's date: 2026-");
+    expect(seen[0]!.model).toBe("claude-haiku-5-5");
+  });
+
+  it("leaves a Workday signing date to the rules", async () => {
+    const { env } = await planDb();
+    const seen: Params[] = [];
+    const page = [
+      control("d2", "text", "Name"),
+      control("d4", "text", "Month"),
+      control("d7", "checkboxes", "Please check one of the boxes below:", { options: ["Yes, I have a disability", "No, I do not have a disability", "I do not want to answer"] }),
+    ];
+    const plan = await planApplication(env, "user-1", {
+      jobId: null, controls: page, guessRequired: true,
+      writer: writer([{ ref: "d2", value: "Ali Arslan" }, { ref: "d7", value: null }], seen),
+    }, fakeJev({}), new Date("2026-12-08T03:00:00Z"));
+    expect(plan.steps.find((step) => step.ref === "d4")?.value).toBe("12");
+    expect(JSON.parse(seen[0]!.messages[0]!.content.split("Questions:\n")[1]!).map((question: { ref: string }) => question.ref)).toEqual(["d2", "d7"]);
+  });
+
+  it("falls back to the rules when the call fails", async () => {
+    const { env } = await planDb();
+    const failing: WriterClient = { messages: { create: async () => { throw new Error("timeout"); } } };
+    const plan = await planApplication(env, "user-1", { jobId: "job-1", controls: roblox, guessRequired: true, writer: failing }, fakeJev({}));
+    expect(plan.steps.find((step) => step.ref === "p1")?.value).toBe("Ali");
+    expect(plan.steps.find((step) => step.ref === "p14")?.value).toBe("Yes");
+  });
+});
+
+describe("where they heard, as menus name it (2026-12-07)", () => {
+  const heard = (options: string[]) => [control("h", "select", "How did you hear about us?", { options })];
+  it("finds a saved site inside Workday's levels and behind a dash", async () => {
+    const { env, sqlite } = await planDb();
+    sqlite.run(`INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES ('user-1', 'how_heard', 'How did you hear about us?', '"LinkedIn"', '2026-11-01')`);
+    const pick = async (options: string[]) =>
+      (await planApplication(env, "user-1", { jobId: null, controls: heard(options), guessRequired: true }, fakeJev({}))).steps[0]?.value;
+    expect(await pick(["Adobe Source › Adobe.com", "Job Board › Indeed", "Job Board › LinkedIn", "Social Media › LinkedIn"])).toBe("Job Board › LinkedIn");
+    expect(await pick(["Award Announcement", "LinkedIn - Company Post", "LinkedIn - Job Posting", "Other"])).toBe("LinkedIn - Job Posting");
   });
 });

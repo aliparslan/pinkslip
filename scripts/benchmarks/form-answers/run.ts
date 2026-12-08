@@ -20,6 +20,7 @@ import type { FormControl } from "../../../shared/application-form";
 import { APPLICANT_SHEET, PROFILE, SAVED, WORK_AUTHORIZATION } from "./applicant";
 import { LABELS, type Expect } from "./labels";
 import type { BenchForm } from "./collect";
+import type { WriterClient } from "../../../worker/apply/writer";
 
 type Value = string | string[] | null;
 interface Spend { ms: number; usd: number; calls: number }
@@ -123,8 +124,48 @@ function picker(name: "jev" | "gemini" | "none", spend: Spend, facts?: string): 
   } as JevRunner;
 }
 
-async function plan(form: BenchForm, controls: FormControl[], runner: JevRunner) {
-  return planApplication(await plannerEnv(form), "u", { jobId: "j", controls, guessRequired: true }, runner, new Date("2026-12-07T15:00:00Z"));
+async function plan(form: BenchForm, controls: FormControl[], runner: JevRunner, writer?: WriterClient) {
+  return planApplication(await plannerEnv(form), "u", { jobId: "j", controls, guessRequired: true, writer }, runner, new Date("2026-12-07T15:00:00Z"));
+}
+
+/** The planner's own writer call, sent through OpenRouter instead of Anthropic. */
+function openRouterWriter(model: string, spend: Spend): WriterClient {
+  return {
+    messages: {
+      async create(params) {
+        const started = Date.now();
+        spend.calls += 1;
+        try {
+          for (let attempt = 0; ; attempt += 1) {
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: { "content-type": "application/json", authorization: `Bearer ${KEYS.OPENROUTER_API_KEY}`, "x-title": "pinkslip-bench" },
+              body: JSON.stringify({
+                model,
+                max_tokens: params.max_tokens,
+                response_format: { type: "json_schema", json_schema: { name: "answers", strict: true, schema: params.output_config.format.schema } },
+                messages: [{ role: "system", content: params.system }, ...params.messages],
+              }),
+            });
+            const text = await response.text();
+            if (!response.ok) {
+              if (attempt < 2 && (response.status === 429 || response.status >= 500)) { await Bun.sleep(3000); continue; }
+              throw new Error(`${model} ${response.status}: ${text.slice(0, 300)}`);
+            }
+            const body = JSON.parse(text) as { choices: Array<{ message: { content: string }; finish_reason: string }>; usage: { prompt_tokens: number; completion_tokens: number; cost?: number } };
+            spend.usd += body.usage.cost ?? 0;
+            return {
+              content: [{ type: "text", text: body.choices[0]!.message.content }],
+              stop_reason: body.choices[0]!.finish_reason === "stop" ? "end_turn" : body.choices[0]!.finish_reason,
+              usage: { input_tokens: body.usage.prompt_tokens, output_tokens: body.usage.completion_tokens },
+            };
+          }
+        } finally {
+          spend.ms += Date.now() - started;
+        }
+      },
+    },
+  };
 }
 
 // ---------- writers ----------
@@ -204,9 +245,12 @@ async function fill(strategy: string, form: BenchForm): Promise<Filled> {
     try {
       const parts = strategy.split("+");
       // `rules+<writer>`: no picker between the rules and the writer.
-      if (parts.length === 2 && parts[1]! in WRITERS) parts.splice(1, 0, "none");
+      if (parts[0] === "rules" && parts.length === 2 && parts[1]! in WRITERS) parts.splice(1, 0, "none");
       const [first, second, third] = parts;
-      if (strategy === "today") {
+      if (first === "plan" && second && second in WRITERS) {
+        // The planner as the Kit switch runs it: the writer, rules for files and rows.
+        Object.assign(values, fromPlan(await plan(form, page, picker("none", spend), openRouterWriter(WRITERS[second]!, spend))));
+      } else if (strategy === "today") {
         Object.assign(values, fromPlan(await plan(form, page, picker("jev", spend))));
       } else if (first === "rules") {
         const name = (second ?? "none") as "jev" | "gemini" | "none";

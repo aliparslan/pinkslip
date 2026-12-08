@@ -15,6 +15,7 @@ import { haptics } from "../../platform/haptics";
 import { shareJob } from "../../platform/share";
 import { ApplicationBrowser, type ApplicationRequest } from "../apply/ApplicationBrowser";
 import { useWorkdayPages } from "../apply/workday-pages";
+import { useAnswerer } from "../apply/answer-model";
 import { cachedJob, type AnyJob } from "../jobs/cached-job";
 import { useTrack } from "../jobs/track";
 import { ReportJobSheet } from "../redesign/ReportJobSheet";
@@ -83,6 +84,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const admin = Boolean(session?.me?.is_admin);
   const autoApply = Boolean(features?.auto_apply_enabled);
   const workdayPages = useWorkdayPages();
+  const answerer = useAnswerer();
   const autoSubmit = Boolean(features?.auto_submit_enabled);
   const outreach = Boolean(features?.outreach_enabled);
   // Only where a recruiter is listed; servers before 2026-12-07 don't say.
@@ -137,7 +139,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const appliedThroughBrowser = () => markApplied.mutate(asJob, {
     onSuccess: () => {
       // Its success comes as the torn stub lands in the page's button; one
-      // buzz per moment (docs/haptics-rule-2026-11-08.md).
+      // buzz per moment.
       toast.show({ message: `Applied to ${job.company_name}. It's in Tracker.`, icon: "done", duration: UNDO_TOAST_DURATION,
         action: { label: "Undo", run: () => setApplied(false) } });
     },
@@ -165,7 +167,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const prepareRequest = async (): Promise<ApplicationRequest | null> => {
     const prepared = await api.apply.prepare(job.id).catch(() => null);
     const url = prepared?.apply_url ?? job.url;
-    return url ? { jobId: job.id, url: workdayPages ? assistedStartUrl(url) : url, autoSubmit, workdayPages, company: job.company_name } : null;
+    return url ? { jobId: job.id, url: workdayPages ? assistedStartUrl(url) : url, autoSubmit, workdayPages, answerer, company: job.company_name } : null;
   };
   // iOS shows one modal at a time and quietly drops a second: the browser
   // waits for Apply's sheet to be gone, and "Did you apply?" for the

@@ -1,14 +1,17 @@
 /**
  * Workday's Create Account and Sign In pages. Runs inside the employer's page,
  * so it stays self-contained: no imports and no references outside the
- * function. The "I agree" box is never ticked here: that tap is the person's.
+ * function. The "I agree" box is ticked too: the person looks the form over
+ * and presses Submit themself (owner, 2026-12-07).
  */
 
 export type AccountRequest =
   | { do: "look" }
   /** Email, password and (on Create Account) the password again. */
   | { do: "fill"; email: string; password: string }
-  /** Create Account, pressed only once the person has agreed. */
+  /** Ticks Workday's "I agree" box, when the page has one. */
+  | { do: "agree" }
+  /** Create Account, pressed only once the box is ticked. */
   | { do: "create" }
   | { do: "signIn" }
   /** From Sign In to Create Account, and back. */
@@ -41,7 +44,8 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
   };
   const agreed = () => {
     const box = byId("createAccountCheckbox");
-    if (!box) return false;
+    // eBay's Create Account has no box to tick.
+    if (!box) return true;
     return box instanceof HTMLInputElement ? box.checked : box.getAttribute("aria-checked") === "true";
   };
   const error = () => [...document.querySelectorAll<HTMLElement>("[data-automation-id='errorMessage'], [data-automation-id*='error' i][role='alert'], [role='alert']")]
@@ -92,6 +96,15 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
       if (password instanceof HTMLInputElement && request.password) setValue(password, request.password);
       if (again instanceof HTMLInputElement && request.password) setValue(again, request.password);
       await wait(300);
+      return look();
+    }
+    case "agree": {
+      const box = byId("createAccountCheckbox");
+      if (box && !agreed()) {
+        box.scrollIntoView({ block: "center" });
+        box.click();
+        await wait(300);
+      }
       return look();
     }
     case "create":

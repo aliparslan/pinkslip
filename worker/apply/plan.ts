@@ -37,6 +37,7 @@ import { commonAnswerFacts } from "./answer-bank";
 import { COMMON_QUESTIONS } from "../../shared/application-answers";
 import type { JevRunner } from "../jev";
 import { preferredWorkAuthorization, savedAnswers } from "./prepare";
+import { writeAnswers, type WriterClient, type WrittenValue } from "./writer";
 
 const BARE_AGREEMENT = /^(i )?(agree|accept|consent|understand|confirm|acknowledge)\.?$|^yes\.?$/i;
 // "Your sex" or a bare "Sex" is the gender question (Asana's "Please identify
@@ -171,8 +172,11 @@ export function fieldForControl(control: FormControl): ApplicationField {
             : control.kind === "radio" || control.kind === "buttons" || control.kind === "select"
               ? "select"
               : control.kind;
-  const voluntary = VOLUNTARY.test(control.label);
-  const key = answerKey(control.ref, control.label, type, voluntary);
+  // Workday's disability form asks "Please check one of the boxes below:"
+  // and names the topic only in its options (Expedia, eBay, 2026-12-07).
+  const disabilityByOptions = !VOLUNTARY.test(control.label) && control.options.some((option) => /\bhave a disability\b/i.test(option));
+  const voluntary = VOLUNTARY.test(control.label) || disabilityByOptions;
+  const key = answerKey(control.ref, disabilityByOptions ? "Disability status" : control.label, type, voluntary);
   return {
     id: control.ref,
     label: control.label,
@@ -188,6 +192,28 @@ function describeWorkAuthorization(value: WorkAuthorization | null): string {
   if (value === "authorized") return "Authorized to work in the US; does not need visa sponsorship now or later.";
   if (value === "sponsorship") return "Needs visa sponsorship to work in the US.";
   return "Not stated.";
+}
+
+/** Today as a US person reads it: Pacific time is never ahead of their own,
+ * so a signature is never dated tomorrow. */
+export function todayParts(now: Date): { month: string; day: string; year: string } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return { month: part("month"), day: part("day"), year: part("year") };
+}
+
+const DATE_PART = /^(month|day|year)$/i;
+const SIGNATURE_DATE = /^(today'?s date|date|current date|signature date|date signed|date of signature)$/i;
+
+/** A box for the date a form is signed: Workday's disability form asks for
+ * it as bare Month, Day and Year boxes. Today's date, or null. */
+export function signatureDate(control: FormControl, signing: boolean, now: Date): string | null {
+  if (control.kind !== "text" && control.kind !== "number" && control.kind !== "date") return null;
+  const label = control.label.replace(/\s*\*\s*$/, "").trim();
+  const today = todayParts(now);
+  if (signing && DATE_PART.test(label)) return today[label.toLowerCase() as "month" | "day" | "year"];
+  if (!SIGNATURE_DATE.test(label)) return null;
+  return control.kind === "date" ? `${today.year}-${today.month}-${today.day}` : `${today.month}/${today.day}/${today.year}`;
 }
 
 /** Everything Jev may rely on, written as plain facts. */
@@ -291,10 +317,67 @@ const SECRET_QUESTION = new RegExp([
 ].join("|"), "i");
 export const isSecretQuestion = (label: string) => SECRET_QUESTION.test(label);
 
+/** The writer also fills contact boxes, so it gets them, and today's date. */
+export function writerFacts(facts: string, profile: ResumeProfile, now: Date): string {
+  const { contact } = profile;
+  const today = todayParts(now);
+  return [
+    facts,
+    `Email: ${contact.email || "Not stated"}`,
+    `Phone: ${contact.phone || "Not stated"}`,
+    `LinkedIn: ${contact.linkedin || "none"}`,
+    `GitHub: ${contact.github || "none"}`,
+    `Website: ${contact.website || "none"}`,
+    `Today's date: ${today.year}-${today.month}-${today.day}`,
+  ].join("\n");
+}
+
+/** A choice written as text, as the option it means. */
+function optionFor(options: string[], value: string): string | null {
+  return options.find((option) => option === value)
+    ?? options.find((option) => option.toLowerCase() === value.toLowerCase())
+    ?? fuzzyOption(options, value);
+}
+
+/** The writer's answer as a fill step, or null when it gave none that fits. */
+export function writtenStep(control: FormControl, value: WrittenValue, phoneCodeBox: boolean): FillStep | null {
+  if (value === null) return null;
+  if (control.kind === "checkbox") return value === "checked" ? { ref: control.ref, kind: "checkbox", value: "checked" } : null;
+  const list = Array.isArray(value) ? value : [value];
+  if (control.kind === "checkboxes") {
+    const picked = list.map((item) => optionFor(control.options, item));
+    return picked.length > 0 && picked.every(Boolean) ? { ref: control.ref, kind: control.kind, value: picked as string[] } : null;
+  }
+  const text = list[0]!;
+  const field = fieldForControl(control);
+  const place = field.type === "location";
+  const searched = control.searchable || control.options.length === 0 || control.options.length > 300;
+  if (CHOICE_KINDS.has(control.kind) && !searched) {
+    const option = optionFor(control.options, text);
+    return option ? { ref: control.ref, kind: control.kind, value: option } : null;
+  }
+  const pick = control.kind === "combobox" || place;
+  return {
+    ref: control.ref,
+    kind: control.kind,
+    value: field.key === "phone" && phoneCodeBox ? nationalNumber(text) : text,
+    ...(pick ? { pick: true } : {}),
+    ...(place ? { place: true } : {}),
+  };
+}
+
 export async function planApplication(
   env: Env,
   userId: string,
-  input: { jobId: string | null; controls: FormControl[]; guessRequired?: boolean },
+  input: {
+    jobId: string | null;
+    controls: FormControl[];
+    guessRequired?: boolean;
+    /** Claude answers every question but files and Workday's entry rows
+     * (an admin's Kit switch); the rules take what it leaves blank, and the
+     * whole page if the call fails. */
+    writer?: WriterClient;
+  },
   ai: JevRunner | undefined = env.AI as unknown as JevRunner | undefined,
   now = new Date(),
 ): Promise<ApplyPlan & { cost_usd: number }> {
@@ -322,10 +405,13 @@ export async function planApplication(
     profile.data,
     saved,
     implied,
+    { declineVoluntary: !input.guessRequired },
   ).map((field) => [field.id, field]));
 
   // Workday asks the country code in a box of its own, so the number goes
   // in without "+1" (owner, 2026-12-07: the phone number failed).
+  // A self-identification form signed with a name and today's date.
+  const signing = input.controls.some((control) => /\bdisabilit|self.?identif|\bsignature\b/i.test(`${control.label} ${control.options.join(" ")}`));
   const phoneCodeBox = input.controls.some((control) => /\b(country )?phone code\b|\bphone country\b|^country code\b/i.test(control.label));
   const steps: FillStep[] = [];
   const needs: ApplyPlan["needs"] = [];
@@ -338,6 +424,32 @@ export async function planApplication(
     ? workAuthorization === "authorized" || workAuthorization === "sponsorship"
     : saved.has(fact);
   const byRef = new Map(pending.map((control) => [control.ref, control]));
+  const facts = () => applicantFacts({
+    profile: profile.data,
+    name: user?.name ?? "",
+    workAuthorization,
+    answered,
+    preferences: commonAnswerFacts(saved),
+    job: job ?? null,
+  });
+
+  // Files, Workday's job and degree rows and a signing date stay with the rules.
+  const ruled = (control: FormControl) => control.kind === "file"
+    || workdayEntryAnswer(control, profile.data) !== undefined
+    || signatureDate(control, signing, now) !== null;
+  let costUsd = 0;
+  let written: Map<string, WrittenValue> | null = null;
+  const toWrite = pending.filter((control) => !ruled(control));
+  if (input.writer && toWrite.length > 0 && !(await aiBudgetStatus(env, now)).exhausted) {
+    try {
+      const result = await writeAnswers(input.writer, writerFacts(facts(), profile.data, now), toWrite);
+      written = result.answers;
+      costUsd += result.costUsd;
+      await recordAiSpend(env.DB, now, result.costUsd).catch(() => undefined);
+    } catch (error) {
+      console.error("Writer application answers failed", { error: error instanceof Error ? error.message : String(error) });
+    }
+  }
   const need = (control: FormControl) => {
     if (control.required) {
       needs.push({ ref: control.ref, label: control.label, kind: control.kind, options: control.options, required: true });
@@ -351,6 +463,14 @@ export async function planApplication(
     if (fromEntry !== undefined) {
       if (fromEntry) steps.push({ ref: control.ref, kind: control.kind, value: control.kind === "checkbox" ? "checked" : asValue(control, fromEntry) });
       else if (fromEntry === "" && control.kind !== "checkbox") need(control);
+      continue;
+    }
+    // What the writer leaves blank goes on to the rules.
+    const step = written && !ruled(control) ? writtenStep(control, written.get(control.ref) ?? null, phoneCodeBox) : null;
+    if (step) {
+      steps.push(step);
+      // Watched, so a correction is learned.
+      if (typeof step.value === "string" && step.kind !== "checkbox") inferred.push({ ref: control.ref, label: control.label, answer: step.value, confidence: 1 });
       continue;
     }
     if (control.kind === "checkbox") {
@@ -368,7 +488,9 @@ export async function planApplication(
       // A box labelled only "I agree" hides what it agrees to (Column's asks
       // to contact you for two years), so it's ticked only when required.
       if (!control.required && (isOptionalConsent(control.label) || BARE_AGREEMENT.test(control.label.trim()))) continue;
-      if (isAcknowledgement(control.label)) {
+      // A required "I agree" with the person watching: they read the page
+      // before they submit it (owner, 2026-12-07).
+      if (isAcknowledgement(control.label) || (input.guessRequired && BARE_AGREEMENT.test(control.label.trim()))) {
         steps.push({ ref: control.ref, kind: "checkbox", value: "checked" });
       } else if (control.required && !input.guessRequired) {
         need(control);
@@ -386,6 +508,13 @@ export async function planApplication(
       else need(control);
       continue;
     }
+
+    const dated = signatureDate(control, signing, now);
+    if (dated) {
+      steps.push({ ref: control.ref, kind: control.kind, value: dated });
+      continue;
+    }
+
 
     const field = prepared.get(control.ref);
     if (field && field.answer !== null) {
@@ -468,22 +597,14 @@ export async function planApplication(
     need(control);
   }
 
-  let costUsd = 0;
   const asked = Object.keys(jevQuestions);
   if (asked.length > 0) {
     let answers: Awaited<ReturnType<typeof answerWithJev>>["answers"] = {};
     if (ai && !(await aiBudgetStatus(env, now)).exhausted) {
       try {
-        const result = await answerWithJev(ai, applicantFacts({
-          profile: profile.data,
-          name: user?.name ?? "",
-          workAuthorization,
-          answered,
-          preferences: commonAnswerFacts(saved),
-          job: job ?? null,
-        }), jevQuestions);
+        const result = await answerWithJev(ai, facts(), jevQuestions);
         answers = result.answers;
-        costUsd = result.costUsd;
+        costUsd += result.costUsd;
         await recordAiSpend(env.DB, now, costUsd).catch(() => undefined);
       } catch (error) {
         console.error("Jev application answers failed", { error: error instanceof Error ? error.message : String(error) });

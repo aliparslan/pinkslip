@@ -18,7 +18,8 @@ async function until(condition: () => boolean) {
 }
 
 type Page = "create" | "signIn" | "none";
-function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean } = {}) {
+/** `stuckBox`: a box Pinkslip's tap doesn't tick, so it waits for the person. */
+function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean; stuckBox?: boolean } = {}) {
   let page: Page = start;
   let agreed = false;
   let email = "";
@@ -38,6 +39,7 @@ function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { e
       requests.push(request);
       switch (request.do) {
         case "fill": email = String(request.email); return look();
+        case "agree": if (!options.stuckBox) agreed = true; return look();
         case "toCreate": page = "create"; error = ""; return look(true);
         case "toSignIn": page = "signIn"; error = ""; return look(true);
         case "create":
@@ -70,16 +72,16 @@ function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { e
 }
 
 describe("hands-free Workday accounts", () => {
-  test("makes the account once the person agrees, the password kept first", async () => {
+  test("ticks the box and makes the account, the password kept first", async () => {
     const store = new Map<string, SavedWorkdayAccount>();
     const flow = site("signIn", store);
     try {
       flow.load();
-      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
-      expect(store.get(HOST)).toMatchObject({ email: "avery@example.com", password: "Made-Password-1", created: false });
-      expect(flow.requests.some((request) => request.do === "create")).toBe(false);
-      flow.tick();
       await until(() => store.get(HOST)?.created === true);
+      expect(store.get(HOST)).toMatchObject({ email: "avery@example.com", password: "Made-Password-1" });
+      const order = flow.requests.map((request) => request.do);
+      expect(order.indexOf("fill")).toBeLessThan(order.indexOf("agree"));
+      expect(order.indexOf("agree")).toBeLessThan(order.indexOf("create"));
       expect(flow.requests.filter((request) => request.do === "create")).toHaveLength(1);
     } finally { flow.close(); }
     await flow.result;
@@ -100,8 +102,6 @@ describe("hands-free Workday accounts", () => {
     const flow = site("create", store, { exists: true });
     try {
       flow.load();
-      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
-      flow.tick();
       await until(() => store.get(HOST)?.theirs === true);
       expect(store.get(HOST)?.password).toBe("");
       await until(() => flow.page === "signIn");
@@ -121,7 +121,7 @@ describe("hands-free Workday accounts", () => {
 
   test("going to Sign In by hand is respected, and remembered as their own account", async () => {
     const store = new Map<string, SavedWorkdayAccount>();
-    const flow = site("create", store);
+    const flow = site("create", store, { stuckBox: true });
     try {
       flow.load();
       await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));

@@ -995,10 +995,11 @@ function createEndpoints(context: ClientContext) {
   },
   apply: {
     prepare: (jobId: string) => request<PreparedApplication>(`/apply/jobs/${jobId}`, undefined, 30_000),
-    plan: (jobId: string | null, controls: FormControl[]) =>
+    /** `answerer: "haiku"`: Claude answers the page (an admin's Kit switch). */
+    plan: (jobId: string | null, controls: FormControl[], options: { answerer?: "haiku" } = {}) =>
       request<ApplyPlan & { cost_usd: number }>("/apply/plan", {
         method: "POST",
-        body: JSON.stringify({ job_id: jobId, controls }),
+        body: JSON.stringify({ job_id: jobId, controls, ...(options.answerer ? { answerer: options.answerer } : {}) }),
       }, 30_000),
     report: (report: Record<string, unknown>) =>
       request<void>("/apply/report", { method: "POST", body: JSON.stringify(report) }),

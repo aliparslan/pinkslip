@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button, ListGroup, ListItem, SectionHeader } from "../../ui";
 import { setWorkdayPages, useWorkdayPages } from "../apply/workday-pages";
+import { setHaikuAnswers, useAnswerer } from "../apply/answer-model";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 import { EarlierTrials, JudgedTrials } from "./MotionTrials";
@@ -25,6 +26,7 @@ function CountsRollDemo() {
  * kit's parts are a tap away. */
 export function RedesignGallery() {
   const workdayPages = useWorkdayPages();
+  const haiku = useAnswerer() === "haiku";
   return <KitPage title="Kit" style={kitStyles.screen} contentStyle={kitStyles.content}>
     <Section flush>
       <JudgedTrials />
@@ -35,9 +37,11 @@ export function RedesignGallery() {
     </Section>
 
     <Section title="Applying" flush>
-      <ListGroup footer="Off until it's been through a real application. Kept on this phone. Passwords, Terms and Submit stay yours.">
+      <ListGroup footer={`Kept on this phone.${haiku ? " Claude reads your profile and each page's questions." : ""} Passwords and Submit stay yours.`}>
         <ListItem title="Fill Workday page by page" detail={workdayPages ? "Starts at sign-in, fills each page" : "Starts at the posting, first form only"}
           accessory="switch" selected={workdayPages} onToggle={setWorkdayPages} />
+        <ListItem title="Claude answers" detail={haiku ? "Haiku answers each page" : "Rules, then Jev"}
+          accessory="switch" selected={haiku} onToggle={setHaikuAnswers} />
       </ListGroup>
     </Section>
 

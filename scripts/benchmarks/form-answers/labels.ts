@@ -48,6 +48,17 @@ const ROOT = is(/root insurance|^root$/i);
 /** GitHub in a website or portfolio box is a normal choice. */
 const SITE = maybe(/github\.com\/jordanlee-dev/i);
 const LINKEDIN_SOURCE = is(/linkedin/i);
+const ADDRESS = is(/^1840 n(orth)?\.? high st(reet)?\.?$/i);
+const OHIO = is(/^ohio$/i);
+const ZIP = is(/^43201$/);
+const CHECKED = is(/^checked$/i);
+/** Workday's wording: Jordan has never served. */
+const WD_NOT_VETERAN = is(/^i am not a veteran/i);
+/** Workday's disability form, signed on the bench's date (Dec 7, 2026). */
+const SIGNED = (page: string): Record<string, Expect> => ({
+  [`${page}:p4`]: is(/^12$/), [`${page}:p5`]: is(/^0?7$/), [`${page}:p6`]: is(/^2026$/),
+  [`${page}:p7`]: set(/^no, i do not have a disability/i),
+});
 
 export const LABELS: Record<string, Record<string, Expect>> = {
   affirm: {
@@ -154,5 +165,40 @@ export const LABELS: Record<string, Record<string, Expect>> = {
     p1: SKIP, p2: FULL, p3: EMAIL, p4: PHONE, p5: CITY, p6: ROOT, p7: LINKEDIN, p8: SITE, p9: null,
     p10: is(/united states|^usa?\b|^u\.s\./i), p11: NO, p12: null, p13: FEMALE, p14: ASIAN_EEO,
     p15: is(/^i am not a veteran$/i), p16: maybeSet(/^she\/her$/i), p17: null, p18: set(/^linkedin$/i),
+  },
+  // Workday pages kept by the admin page capture (Dec 7), from workday.ts.
+  // Refs are "<page>:<ref>". Job, degree and website rows, résumé and
+  // skills aren't labelled; boxes Workday filled itself are left out.
+  "wd-crowdstrike": {
+    "1:p1": maybe(/linkedin/i), "1:p3": FIRST, "1:p4": LAST, "1:p5": ADDRESS, "1:p6": CITY, "1:p7": OHIO, "1:p8": ZIP,
+    "1:p9": maybe(/^mobile$/i), "1:p11": PHONE, "1:p12": null, "1:p14": NO, "1:p13": null, "1:p15": null, "1:p16": null,
+    "2:p10": LINKEDIN, "2:p11": null, "2:p12": null,
+    "3:p1": WRITE, "3:p2": YES, "3:p3": NO, "3:p4": NO, "3:p5": is(/^yes, i acknowledge/i),
+    "4:p1": maybe(/^no$/i),
+    "5:p1": is(/^asian/i), "5:p2": FEMALE, "5:p3": WD_NOT_VETERAN, "5:p4": CHECKED,
+  },
+  "wd-expediagroup": {
+    "1:p1": maybe(/job advert\/job board/i), "1:p3": FIRST, "1:p4": LAST, "1:p5": ADDRESS, "1:p6": CITY, "1:p7": OHIO, "1:p8": ZIP,
+    "1:p11": PHONE, "1:p12": null, "1:p13": null,
+    "2:p3": LINKEDIN,
+    "3:p1": NO, "3:p2": NO, "3:p3": null, "3:p4": is(/^nationally$/i), "3:p5": CITY, "3:p6": is(/^(ohio|oh)$/i),
+    "3:p7": maybe(/130,?000|130k/i), "3:p8": maybe(/(2|two) weeks/i), "3:p9": YES, "3:p10": NO, "3:p11": null, "3:p12": maybe(/^yes$/i),
+    "4:p1": is(/^asian/i), "4:p2": FEMALE, "4:p3": WD_NOT_VETERAN, "4:p4": CHECKED,
+    "5:p2": FULL, "5:p3": null, ...SIGNED("5"),
+  },
+  "wd-adobe": {
+    "1:p2": is(/linkedin/i), "1:p3": FIRST, "1:p4": LAST, "1:p5": ADDRESS, "1:p6": null, "1:p7": CITY, "1:p8": OHIO, "1:p9": ZIP,
+    "1:p10": EMAIL, "1:p14": PHONE, "1:p15": null, "1:p11": NO, "1:p16": null,
+    "2:p17": LINKEDIN,
+    "3:p1": YES, "3:p2": maybe(/^yes$/i), "3:p3": YES, "3:p4": YES, "3:p5": NO, "3:p6": set(/have not worked for adobe/i),
+    "4:p1": WD_NOT_VETERAN, "4:p2": FEMALE, "4:p3": is(/^asian/i), "4:p4": CHECKED,
+  },
+  "wd-ebay": {
+    "1:p6": is(/^linkedin$/i), "1:p7": FIRST, "1:p8": LAST, "1:p2": ADDRESS, "1:p3": CITY, "1:p4": OHIO, "1:p5": ZIP,
+    "1:p11": PHONE, "1:p12": null,
+    "2:p3": LINKEDIN,
+    "3:p1": NO, "3:p2": maybe(/^no$/i), "3:p3": YES, "3:p4": NO, "3:p5": NO, "3:p6": is(/^(open to relocation|flexible with both)/i),
+    "4:p1": FEMALE, "4:p2": is(/^asian/i), "4:p3": WD_NOT_VETERAN, "4:p4": CHECKED,
+    "5:p2": FULL, "5:p3": null, ...SIGNED("5"),
   },
 };

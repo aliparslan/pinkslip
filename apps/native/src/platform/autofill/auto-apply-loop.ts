@@ -45,6 +45,8 @@ export interface AutoApplyOptions {
   autoSubmit: boolean;
   /** Read Workday's dropdowns and fill each of its pages (Kit, off by default). */
   workdayPages?: boolean;
+  /** Claude answers each page (Kit, off by default). */
+  answerer?: "haiku";
   onSubmitted?: () => void;
   /** Makes and signs in to Workday accounts for the person (with workdayPages). */
   workdayAccount?: WorkdayAccounts;
@@ -146,7 +148,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let settling = "";
     const tell = (fields: Record<string, unknown>) => void api.apply.report({ host, page: step ? `${step}: ${page}` : page, ...fields }).catch(() => undefined);
 
-    // Hands-free Workday accounts: everything but the "I agree" box.
+    // Hands-free Workday accounts, the "I agree" box included.
     const accounts = readsWorkday ? options.workdayAccount : undefined;
     const tenant = workdayHost(options.url);
     /** Each account step once per page load. */
@@ -254,6 +256,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         if (!isCurrent(expected)) return true;
         accountSteps.filled = true;
       }
+      if (!at.agreed) at = await accountRun({ do: "agree" });
+      if (!isCurrent(expected)) return true;
       if (!at.agreed) { await say("Tick the box and Pinkslip makes your account"); return true; }
       if (accountSteps.pressed || !offered) return true;
       accountSteps.pressed = true;
@@ -396,7 +400,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         phase = "plan";
         shownOpen = -1;
         await browser.setStatus("Filling…");
-        let plan: ApplyPlan = await within(api.apply.plan(options.jobId, controls), 30_000);
+        const answering = options.answerer ? { answerer: options.answerer } : {};
+        let plan: ApplyPlan = await within(api.apply.plan(options.jobId, controls, answering), 30_000);
         if (!isCurrent(expected)) return;
         // One Workday entry per job and degree on the resume: add the rest
         // once per page, then read and plan it again.
@@ -412,7 +417,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
             if (!isCurrent(expected)) return;
             controls = (await read()).controls;
             if (!isCurrent(expected)) return;
-            plan = await within(api.apply.plan(options.jobId, controls), 30_000);
+            plan = await within(api.apply.plan(options.jobId, controls, answering), 30_000);
             if (!isCurrent(expected)) return;
           }
         }
