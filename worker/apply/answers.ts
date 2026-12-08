@@ -371,6 +371,64 @@ function matchOption(field: ApplicationField, stored: string): string | null {
   return near.length === 1 ? near[0] : null;
 }
 
+/** Today as a US person reads it: Pacific time is never ahead of their own,
+ * so a signature is never dated tomorrow. */
+export function todayParts(now: Date): { month: string; day: string; year: string } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return { month: part("month"), day: part("day"), year: part("year") };
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** An earliest start as a day, for a form that asks for a date: the Answers
+ * page saves "Immediately", "In two weeks", "In a month" or "After
+ * graduation", or a date picked on the website. "After graduation" is the
+ * first of the month after it. Null when it can't be worked out. */
+export function startDay(stored: string, now: Date, graduation: string): string | null {
+  if (ISO_DAY.test(stored)) return stored;
+  const today = todayParts(now);
+  const base = new Date(Date.UTC(Number(today.year), Number(today.month) - 1, Number(today.day)));
+  const iso = (date: Date) => date.toISOString().slice(0, 10);
+  switch (stored) {
+    case "Immediately": return iso(base);
+    case "In two weeks": return iso(new Date(base.getTime() + 14 * 86_400_000));
+    case "In a month": {
+      // Jan 31 plus a month is the last of February, not March 3.
+      const next = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 1));
+      const last = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+      next.setUTCDate(Math.min(base.getUTCDate(), last));
+      return iso(next);
+    }
+    case "After graduation": {
+      const numeric = graduation.match(/^(\d{4})-(\d{2})/);
+      const month = numeric ? Number(numeric[1]) * 12 + Number(numeric[2]) - 1 : monthSpan(graduation)?.[1];
+      if (month === undefined) return null;
+      const after = new Date(Date.UTC(Math.floor(month / 12), (month % 12) + 1, 1));
+      // Already graduated: as soon as they can.
+      return iso(after > base ? after : base);
+    }
+    default: return null;
+  }
+}
+
+/** A text box that spells out a date format, as "Start date (MM/DD/YYYY)". */
+const US_DATE_BOX = /mm\s*\/\s*dd\s*\/\s*(yy)?yy/i;
+
+/** The saved earliest start, shaped for this box: a day for a date box or
+ * one that spells out MM/DD/YYYY, the words for anything else. */
+function startForField(field: ApplicationField, stored: ApplicationAnswerValue, now: Date, graduation: string): ApplicationAnswerValue {
+  if (typeof stored !== "string") return stored;
+  const dateBox = field.type === "date";
+  const usBox = field.type === "text" && US_DATE_BOX.test(field.label);
+  if (!dateBox && !usBox) return stored;
+  const day = startDay(stored, now, graduation);
+  if (!day) return stored;
+  if (dateBox) return day;
+  const [year, month, date] = day.split("-");
+  return `${month}/${date}/${year}`;
+}
+
 function fitToField(field: ApplicationField, stored: ApplicationAnswerValue): ApplicationAnswerValue | null {
   if (field.type === "select" || field.type === "boolean") {
     const value = Array.isArray(stored) ? stored[0] : stored;
@@ -501,7 +559,7 @@ export function prepareFields(
   /** An unattended send declines a self-identification question with no
    * saved answer, so it doesn't stop on one. With the person watching it's
    * left for them, answered once and kept (owner, 2026-12-07). */
-  { declineVoluntary = true }: { declineVoluntary?: boolean } = {},
+  { declineVoluntary = true, now = new Date() }: { declineVoluntary?: boolean; now?: Date } = {},
 ): PreparedApplicationField[] {
   return fields.map((field) => {
     const fill = (value: ApplicationAnswerValue | null, source: ApplicationAnswerSource) =>
@@ -517,7 +575,10 @@ export function prepareFields(
     }
 
     const own = field.key === questionKey(field) ? undefined : saved.get(questionKey(field));
-    const stored = own ?? saved.get(field.key);
+    const answer = own ?? saved.get(field.key);
+    const stored = answer !== undefined && field.key === "start_date"
+      ? startForField(field, answer, now, knownAnswer(profile, saved, "graduation"))
+      : answer;
     const fromSaved = stored !== undefined ? fill(fitToField(field, stored), "saved") : null;
     if (fromSaved) return fromSaved;
     // A saved answer that fits none of the options is still theirs: never

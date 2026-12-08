@@ -21,6 +21,7 @@ import {
   isAcknowledgement,
   isOptionalConsent,
   knownAnswer,
+  todayParts,
   nationalNumber,
   monthSpan,
   placeOption,
@@ -193,14 +194,6 @@ function describeWorkAuthorization(value: WorkAuthorization | null): string {
   if (value === "authorized") return "Authorized to work in the US; does not need visa sponsorship now or later.";
   if (value === "sponsorship") return "Needs visa sponsorship to work in the US.";
   return "Not stated.";
-}
-
-/** Today as a US person reads it: Pacific time is never ahead of their own,
- * so a signature is never dated tomorrow. */
-export function todayParts(now: Date): { month: string; day: string; year: string } {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
-  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
-  return { month: part("month"), day: part("day"), year: part("year") };
 }
 
 const DATE_PART = /^(month|day|year)$/i;
@@ -406,7 +399,7 @@ export async function planApplication(
     profile.data,
     saved,
     implied,
-    { declineVoluntary: !input.guessRequired },
+    { declineVoluntary: !input.guessRequired, now },
   ).map((field) => [field.id, field]));
 
   // Workday asks the country code in a box of its own, so the number goes

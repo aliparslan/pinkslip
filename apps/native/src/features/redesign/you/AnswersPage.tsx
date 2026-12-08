@@ -1,7 +1,7 @@
 import type { ApplicationAnswerValue, SavedApplicationAnswer } from "@pinkslip/core/api";
 import { formatResumeDate, monthInputValue } from "@pinkslip/core/resume-fields";
 import {
-  answersByTopic, CITIZENSHIP_OPTIONS, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
+  answersByTopic, CITIZENSHIP_OPTIONS, formatAnswerDate, CLEARANCE_OPTIONS, effectiveAuthorization, GOVERNMENT_OPTIONS, isCommonQuestionKey, NO_OTHER_CITIZENSHIP, PRONOUN_OPTIONS,
   staleAuthorizationKeys,
 } from "@pinkslip/domain/application-answers";
 import type { WorkAuthorization } from "@pinkslip/domain/search-profile";
@@ -80,7 +80,7 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
     },
     {
       key: "start_date", answered: Boolean(text("start_date")),
-      node: <MenuRow label="Earliest start" value={text("start_date") === "Immediately" ? "Now" : text("start_date")}
+      node: <MenuRow label="Earliest start" value={text("start_date") === "Immediately" ? "Now" : formatAnswerDate(text("start_date"))}
         items={[...STARTS.map((start) => ({ id: start, title: start === "Immediately" ? "Now" : start, checked: text("start_date") === start, onSelect: () => save("start_date", start) })),
           { id: "ask", title: "Ask me each time", onSelect: () => clear("start_date") }]} />,
     },

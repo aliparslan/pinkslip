@@ -7,6 +7,7 @@ import {
   defaultAnswer,
   impliedAnswers,
   prepareFields,
+  startDay,
   storageKey,
   storedAnswer,
 } from "../worker/apply/answers";
@@ -252,6 +253,37 @@ describe("filling answers", () => {
     const startDate = byLabel(fireworks, "If offered a position");
     expect(prepareFields([startDate], student, new Map([["start_date", "May 2027"]]))[0].answer).toBeNull();
     expect(prepareFields([startDate], student, new Map([["start_date", "2027-05-17"]]))[0].answer).toBe("2027-05-17");
+  });
+
+  it("turns a relative earliest start into a date where a form asks for one", () => {
+    // 6pm in New York on Dec 8 is still Dec 8 in California.
+    const now = new Date("2026-12-08T23:00:00Z");
+    const startDate = byLabel(fireworks, "If offered a position");
+    const fill = (value: string, saved: Array<[string, string]> = []) =>
+      prepareFields([startDate], student, new Map([["start_date", value], ...saved]), new Map(), { now })[0].answer;
+    expect(fill("Immediately")).toBe("2026-12-08");
+    expect(fill("In two weeks")).toBe("2026-12-22");
+    expect(fill("In a month")).toBe("2027-01-08");
+    expect(fill("After graduation", [["graduation", "May 2027"]])).toBe("2027-06-01");
+    // Nothing says when they graduate: the form's question stays theirs.
+    expect(fill("After graduation")).toBeNull();
+  });
+
+  it("keeps a relative start in words for a box that takes words", () => {
+    const text: ApplicationField = { id: "start", label: "When can you start?", type: "text", required: true, key: "start_date", section: "questions", options: [] };
+    const us: ApplicationField = { ...text, id: "start-us", label: "Earliest start date (MM/DD/YYYY)" };
+    const saved = new Map([["start_date", "In two weeks"]]);
+    const now = new Date("2026-12-08T18:00:00Z");
+    expect(prepareFields([text], student, saved, new Map(), { now })[0].answer).toBe("In two weeks");
+    expect(prepareFields([us], student, saved, new Map(), { now })[0].answer).toBe("12/22/2026");
+  });
+
+  it("works out start days at month ends and after graduating", () => {
+    expect(startDay("In a month", new Date("2027-01-31T18:00:00Z"), "")).toBe("2027-02-28");
+    expect(startDay("After graduation", new Date("2026-12-08T18:00:00Z"), "2026-05")).toBe("2026-12-08");
+    expect(startDay("After graduation", new Date("2026-12-08T18:00:00Z"), "2027-05")).toBe("2027-06-01");
+    expect(startDay("After graduation", new Date("2026-12-08T18:00:00Z"), "Spring 2027")).toBe("2027-07-01");
+    expect(startDay("Whenever", new Date("2026-12-08T18:00:00Z"), "")).toBeNull();
   });
 });
 
