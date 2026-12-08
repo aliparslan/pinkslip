@@ -11,7 +11,7 @@ import { Menu } from "../../../ui";
 import { deviceRegion } from "../../../platform/region";
 import { useLocalResumeFile } from "../../../platform/resume-file";
 import { setAppearancePreference, useAppearancePreference, type AppearancePreference } from "../../../theme/appearance";
-import { face, Icon, IconTile, ListGroup, ListItem, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
+import { face, Icon, ListGroup, ListItem, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
 import { useDevicePush } from "../../alerts/device-push";
 import { autoApplyValue } from "../apply-flow/auto-apply-facts";
@@ -53,9 +53,12 @@ export function appVersionLine() {
   return Updates.isEnabled && !Updates.isEmbeddedLaunch && Updates.updateId ? `${version} · update ${Updates.updateId.slice(0, 8)}` : version;
 }
 
-/** You (Paper "You · Oct 14", B with the B4 tiles, owner 2026-10-14): your
- * name first, then gray cards of settings, each led by a tile colored by what
- * it's for. Appearance opens the iPhone's menu from its row. */
+/** A row's icon: plain ink, no tile and no colour (owner, 2026-12-08). */
+const ICON = 22;
+
+/** You: your name first, then every setting in one list, each led by a plain
+ * icon (owner, 2026-12-08, a stopgap until You is redone). Appearance opens
+ * the iPhone's menu from its row. */
 export function YouView({ person, values, appearance, onAppearance, show, open }: YouViewProps) {
   const insets = useSafeAreaInsets();
   const edge = useTopEdge();
@@ -70,38 +73,30 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
     </View>
     <PersonCard person={person} onPress={() => open("account")} />
     {/* Admin and Kit come first for the people who have them (owner, 2026-10-14). */}
-    {show.admin || show.kit ? <ListGroup surface="fill">
-      {show.admin ? <ListItem leading={<IconTile icon="admin" meaning="app" />} title="Admin" accessory="chevron" onPress={() => open("admin")} /> : null}
-      {show.kit ? <ListItem leading={<IconTile icon="kit" meaning="app" />} title="Kit" accessory="chevron" onPress={() => open("kit")} /> : null}
-    </ListGroup> : null}
     <ListGroup surface="fill">
-      <ListItem leading={<IconTile icon="editSearch" meaning="find" />} title="Your search" value={values.search} accessory="chevron" onPress={() => open("search")} />
-      {show.email ? <ListItem leading={<IconTile icon="email" meaning="find" />} title="Email tracking" value={values.email} accessory="chevron" onPress={() => open("email")} /> : null}
-      <ListItem leading={<IconTile icon="notifications" meaning="find" />} title="Alerts" value={values.alerts} accessory="chevron" onPress={() => open("alerts")} />
-    </ListGroup>
-    <ListGroup surface="fill">
-      <ListItem leading={<IconTile icon="resume" meaning="apply" />} title="Resume" value={values.resume} accessory="chevron" onPress={() => open("resume")} />
-      {show.answers ? <ListItem leading={<IconTile icon="answers" meaning="apply" />} title="Answers" value={values.answers} accessory="chevron" onPress={() => open("answers")} /> : null}
+      {show.admin ? <ListItem leading={<Icon name="admin" size={ICON} />} title="Admin" accessory="chevron" onPress={() => open("admin")} /> : null}
+      {show.kit ? <ListItem leading={<Icon name="kit" size={ICON} />} title="Kit" accessory="chevron" onPress={() => open("kit")} /> : null}
+      <ListItem leading={<Icon name="editSearch" size={ICON} />} title="Your search" value={values.search} accessory="chevron" onPress={() => open("search")} />
+      {show.email ? <ListItem leading={<Icon name="email" size={ICON} />} title="Email tracking" value={values.email} accessory="chevron" onPress={() => open("email")} /> : null}
+      <ListItem leading={<Icon name="notifications" size={ICON} />} title="Alerts" value={values.alerts} accessory="chevron" onPress={() => open("alerts")} />
+      <ListItem leading={<Icon name="resume" size={ICON} />} title="Resume" value={values.resume} accessory="chevron" onPress={() => open("resume")} />
+      {show.answers ? <ListItem leading={<Icon name="answers" size={ICON} />} title="Answers" value={values.answers} accessory="chevron" onPress={() => open("answers")} /> : null}
       {/* Only once there's one: Workday accounts Pinkslip made, or passwords kept. */}
-      {show.workday ? <ListItem leading={<IconTile icon="secure" meaning="apply" />} title="Workday sign-ins" value={values.workday} accessory="chevron" onPress={() => open("workday")} /> : null}
+      {show.workday ? <ListItem leading={<Icon name="secure" size={ICON} />} title="Workday sign-ins" value={values.workday} accessory="chevron" onPress={() => open("workday")} /> : null}
       {/* Outreach is what you apply with, and writing yourself is free (owner, 2026-10-15, Q5). */}
       {show.outreach
-        ? <ListItem leading={<IconTile icon="send" meaning="apply" />} title="Outreach" accessory="chevron" onPress={() => open("outreach")} />
-        : <ListItem leading={<IconTile icon="send" meaning="apply" />} title="Outreach" value="Soon" />}
-      {show.tailoring ? <ListItem leading={<IconTile icon="tailor" meaning="apply" />} title="Tailoring" value="Soon" accessory="chevron" onPress={() => open("tailoring")} /> : null}
-    </ListGroup>
-    <ListGroup surface="fill">
+        ? <ListItem leading={<Icon name="send" size={ICON} />} title="Outreach" accessory="chevron" onPress={() => open("outreach")} />
+        : <ListItem leading={<Icon name="send" size={ICON} />} title="Outreach" value="Soon" />}
+      {show.tailoring ? <ListItem leading={<Icon name="tailor" size={ICON} />} title="Tailoring" value="Soon" accessory="chevron" onPress={() => open("tailoring")} /> : null}
       {show.plan
-        ? <ListItem leading={<IconTile icon="plan" meaning="pro" />} title="Plan" value={values.plan} accessory="chevron" onPress={() => open("plan")} />
-        : <ListItem leading={<IconTile icon="plan" meaning="pro" />} title="Plan" value="Soon" />}
+        ? <ListItem leading={<Icon name="plan" size={ICON} />} title="Plan" value={values.plan} accessory="chevron" onPress={() => open("plan")} />
+        : <ListItem leading={<Icon name="plan" size={ICON} />} title="Plan" value="Soon" />}
       {/* Open where sends are (Paper "Auto-apply settings · Oct 29"); Soon for everyone else. */}
       {show.autoApply
-        ? <ListItem leading={<IconTile icon="autoApply" meaning="pro" />} title="Auto-apply" value={values.autoApply} accessory="chevron" onPress={() => open("autoApply")} />
-        : <ListItem leading={<IconTile icon="autoApply" meaning="pro" />} title="Auto-apply" value="Soon" />}
-    </ListGroup>
-    <ListGroup surface="fill">
+        ? <ListItem leading={<Icon name="autoApply" size={ICON} />} title="Auto-apply" value={values.autoApply} accessory="chevron" onPress={() => open("autoApply")} />
+        : <ListItem leading={<Icon name="autoApply" size={ICON} />} title="Auto-apply" value="Soon" />}
       <View>
-        <ListItem leading={<IconTile icon="appearance" meaning="app" />} title="Appearance" />
+        <ListItem leading={<Icon name="appearance" size={ICON} />} title="Appearance" />
         {/* The menu grows out of what it's opened from and centers on it, so
             its trigger is a clear layer over the row's right side that shows
             only the value: the value goes into the menu, which opens by it,
@@ -118,15 +113,11 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
         </View>
       </View>
       {/* Owner, 2026-11-08, Paper "Choosing swipe actions · Nov 8": the two full swipes as its value. */}
-      <ListItem leading={<IconTile icon="swipes" meaning="app" />} title="Swipe actions" value={values.swipes} accessory="chevron" onPress={() => open("swipes")} />
-      <ListItem leading={<IconTile icon="help" meaning="app" />} title="Help and feedback" accessory="chevron" onPress={() => open("help")} />
-      <ListItem leading={<IconTile icon="whatsNew" meaning="app" />} title="What's new" value={values.whatsNew} accessory="chevron" onPress={() => open("whatsNew")} />
+      <ListItem leading={<Icon name="swipes" size={ICON} />} title="Swipe actions" value={values.swipes} accessory="chevron" onPress={() => open("swipes")} />
+      <ListItem leading={<Icon name="help" size={ICON} />} title="Help and feedback" accessory="chevron" onPress={() => open("help")} />
+      <ListItem leading={<Icon name="whatsNew" size={ICON} />} title="What's new" value={values.whatsNew} accessory="chevron" onPress={() => open("whatsNew")} />
+      {show.support ? <ListItem leading={<Icon name="support" size={ICON} />} title="Support Pinkslip" accessory="chevron" onPress={() => open("support")} /> : null}
     </ListGroup>
-    {/* Its own card at the end, the heart filled on the pink tile (Paper
-        "Support Pinkslip · Oct 22", A, owner 2026-10-22). */}
-    {show.support ? <ListGroup surface="fill">
-      <ListItem leading={<IconTile icon="support" meaning="pro" weight="fill" />} title="Support Pinkslip" accessory="chevron" onPress={() => open("support")} />
-    </ListGroup> : null}
     <View style={styles.version}><Text role="footnote" tone="ink-3" align="center" selectable>{appVersionLine()}</Text></View>
   </ScrollView>
   <TopEdgeBlur under={edge.under} />

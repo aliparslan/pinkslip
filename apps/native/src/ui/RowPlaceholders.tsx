@@ -54,8 +54,8 @@ export function GroupPlaceholders({ groups }: { groups: readonly number[] }) {
   if (!shown) return null;
   let bar = 0;
   return <View style={styles.groups} accessible accessibilityLabel="Loading">
-    {groups.map((rows, group) => <View key={group} style={styles.card}>
-      {Array.from({ length: rows }, (_, row) => <View key={row} style={[styles.setting, row > 0 && styles.rule]}>
+    {groups.map((rows, group) => <View key={group}>
+      {Array.from({ length: rows }, (_, row) => <View key={row} style={styles.setting}>
         <Animated.View style={[styles.bar, { width: GROUP_BARS[bar++ % GROUP_BARS.length] }, fade]} />
       </View>)}
     </View>)}
@@ -141,9 +141,7 @@ const styles = StyleSheet.create((theme) => ({
   headerBar: { width: 64, height: 10, borderRadius: 5, backgroundColor: theme.ui.color.fill },
   // A settings card's label is 14 tall and sits 8 above it.
   groups: { gap: theme.ui.space["6"], paddingTop: 22, paddingHorizontal: theme.ui.size.gutter },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
-  setting: { height: 50, justifyContent: "center" },
-  rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
+  setting: { height: theme.ui.size.openRow, justifyContent: "center" },
   prose: { gap: theme.ui.space["3"] },
   paragraph: {},
   line: { height: theme.ui.type.longText.line, justifyContent: "center" },

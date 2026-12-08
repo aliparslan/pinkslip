@@ -1,5 +1,5 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
-import { Children, Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -8,7 +8,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { haptics } from "../../../platform/haptics";
 import {
-  Button, CompanyLogo, Icon, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, StampMark, Text, useSheet,
+  Button, CompanyLogo, Icon, SheetHeader, SheetModal, SheetStep, StampMark, Text, useSheet,
 } from "../../../ui";
 import { timing } from "../../../ui/motion";
 import { useMotionTrial } from "../../../ui/motion-trial";
@@ -217,10 +217,7 @@ function Section({ label, count, children }: { label: string; count?: number; ch
       <Text role="footnote" weight="medium" tone="ink-2">{label}</Text>
       {count !== undefined ? <Text role="footnote" tone="ink-3">{String(count)}</Text> : null}
     </View>
-    <View style={styles.group}>{Children.toArray(children).filter(Boolean).map((child, index) => <Fragment key={index}>
-      {index > 0 ? <View style={styles.rowRule} /> : null}
-      {child}
-    </Fragment>)}</View>
+    {children}
   </View>;
 }
 
@@ -272,11 +269,9 @@ const styles = StyleSheet.create((theme) => ({
   pauseBars: { flexDirection: "row", gap: 3 },
   pauseBar: { width: 3, height: 11, borderRadius: 1.5, backgroundColor: theme.ui.color.ink },
   section: { gap: theme.ui.space["1"] },
-  sectionLabel: { flexDirection: "row", alignItems: "baseline", gap: 6, paddingHorizontal: theme.ui.space["4"] },
-  group: { paddingHorizontal: theme.ui.space["4"], borderRadius: SHEET_GROUP_RADIUS, borderCurve: "continuous", backgroundColor: theme.ui.color["sheet-group"] },
+  sectionLabel: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"] },
   pressed: { opacity: 0.6 },
-  rowRule: { height: StyleSheet.hairlineWidth, marginLeft: 52, backgroundColor: theme.ui.color.separator },
   line: { flexDirection: "row", alignItems: "baseline", gap: theme.ui.space["2"] },
   moreRow: { minHeight: 48, flexDirection: "row", alignItems: "center", paddingLeft: 52 },
   confirmed: { flexDirection: "row", alignItems: "center", gap: 4 },

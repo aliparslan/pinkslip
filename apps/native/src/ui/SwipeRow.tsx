@@ -319,10 +319,6 @@ export function SwipeRow({ id, leading: given = [], trailing: givenTrailing = []
     borderRadius: interpolate(Math.abs(x.value), [0, 24], [0, CARD_RADIUS], "clamp"),
   }));
   const cardStyle = useAnimatedStyle(() => ({ opacity: interpolate(Math.abs(x.value), [0, 48], [0, 1], "clamp") }));
-  // The line above belongs to the row before; it would sit right on the
-  // buttons' tops, so it gives way while this row is open (owner,
-  // 2026-11-08: "hairline above the icons looks off").
-  const lineCover = useAnimatedStyle(() => ({ opacity: interpolate(Math.abs(x.value), [0, 8], [0, 1], "clamp") }));
   // Back to its own height and fully shown, said outright: Reanimated keeps
   // a style it stops returning, so `{}` left a hidden row's cell folded shut,
   // and the job Undo put back (or the next job in that cell) stayed invisible
@@ -336,7 +332,6 @@ export function SwipeRow({ id, leading: given = [], trailing: givenTrailing = []
       width.value = event.nativeEvent.layout.width;
       if (fold.value === 1) height.value = event.nativeEvent.layout.height;
     }}>
-    <Animated.View pointerEvents="none" style={[styles.lineCover, lineCover]} />
     {(["leading", "trailing"] as const).map((side) => {
       const actions = side === "leading" ? leading : trailing;
       const geometry = side === "leading" ? lead : trail;
@@ -445,11 +440,7 @@ export function SwipeButton({ action }: { action: Pick<SwipeAction, "label" | "i
 export const SWIPE_BUTTON = { width: CAPSULE_W, height: CAPSULE_H, gap: LABEL_GAP, spacing: PILL_GAP } as const;
 
 const styles = StyleSheet.create((theme) => ({
-  // A hairline higher than its cell, over the row before's separator, which
-  // `lineCover` hides while this row is swiped. Clear itself, so the line
-  // shows the rest of the time.
-  root: { overflow: "hidden", marginTop: -StyleSheet.hairlineWidth, paddingTop: StyleSheet.hairlineWidth },
-  lineCover: { position: "absolute", top: 0, left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: theme.ui.color.bg },
+  root: { overflow: "hidden" },
   // The row's moving card, over the page's colour, with the tint of a swiped row.
   card: { backgroundColor: theme.ui.color.bg, overflow: "hidden", borderCurve: "continuous" },
   // The separator's grey: about the grey iOS gives a row being swiped.

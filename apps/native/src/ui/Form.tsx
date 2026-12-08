@@ -272,9 +272,7 @@ const styles = StyleSheet.create((theme) => ({
   bulletRule: { height: StyleSheet.hairlineWidth, marginLeft: 18, backgroundColor: theme.ui.color.separator },
   addRow: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["2"] },
   dangerSlot: { paddingHorizontal: theme.ui.size.gutter },
-  danger: {
-    minHeight: 50, justifyContent: "center", paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
-  },
+  // A row like any other, on the page's margin: its red says what it does.
+  danger: { minHeight: theme.ui.size.openRow, justifyContent: "center" },
   pressed: { opacity: 0.6 },
 }));

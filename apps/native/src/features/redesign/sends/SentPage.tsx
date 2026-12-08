@@ -193,7 +193,7 @@ const styles = StyleSheet.create((theme) => ({
   chevron: { width: 12, alignItems: "flex-end" },
   file: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["1"] },
   fileIcon: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: theme.ui.color.fill },
-  answer: { gap: 2, paddingVertical: theme.ui.space["3"], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.ui.color.separator },
+  answer: { gap: 2, paddingVertical: theme.ui.space["3"] },
   allAnswers: { minHeight: 44, flexDirection: "row", alignItems: "center" },
   pressed: { opacity: 0.6 },
   shot: { width: "100%", marginTop: theme.ui.space["4"], borderRadius: theme.ui.radius.card, backgroundColor: theme.ui.color.fill },

@@ -98,9 +98,9 @@ export function ReviewPage({ jobs, free }: { jobs: AskJob[]; free?: { left: numb
   return <YouPage title={`Apply to ${picked.size}`} bar={<Button variant="primary" fullWidth disabled={picked.size === 0}
     onPress={() => { toast.success(`Sample: ${picked.size} would send`); router.back(); }}>{`Apply to ${picked.size}`}</Button>}>
     <View style={styles.group}>
-      <View style={styles.listCard}>
-        {shown.map((job, index) => <Pressable key={job.id} onPress={() => setPreview(job)} accessibilityRole="button"
-          style={({ pressed }) => [styles.job, index > 0 && styles.rule, pressed && styles.pressed]}>
+      <View>
+        {shown.map((job) => <Pressable key={job.id} onPress={() => setPreview(job)} accessibilityRole="button"
+          style={({ pressed }) => [styles.job, pressed && styles.pressed]}>
           <View style={styles.smallLogo}><CompanyLogo size="card" name={job.company} uri={logoUri(job.domain)} /></View>
           <View style={styles.flex}>
             <View style={styles.line}>
@@ -111,10 +111,10 @@ export function ReviewPage({ jobs, free }: { jobs: AskJob[]; free?: { left: numb
           </View>
           <Pressable onPress={() => toggle(job)} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: picked.has(job.id) }}
             accessibilityLabel={`${job.company}, ${job.title}`}>
-            <Radio selected={picked.has(job.id)} />
+            <Radio multiple selected={picked.has(job.id)} />
           </Pressable>
         </Pressable>)}
-        {!expanded && jobs.length > 4 ? <Pressable onPress={() => setExpanded(true)} accessibilityRole="button" style={[styles.more, styles.rule]}>
+        {!expanded && jobs.length > 4 ? <Pressable onPress={() => setExpanded(true)} accessibilityRole="button" style={styles.more}>
           <Text role="subhead" tone="ink-2" flex>{`${jobs.length - 4} more`}</Text>
           <Icon name="disclosure" size={12} tone="ink-4" />
         </Pressable> : null}
@@ -175,13 +175,13 @@ function JobPreview({ job }: { job: AskJob }) {
       <View><Button size="small" variant="outline" icon="autoApply" onPress={() => toast.show({ message: "Answer for me comes with Pro." })}>Answer for me</Button></View>
     </View> : null}
     <View style={styles.lead}>
-      <View style={styles.label}><Text role="footnote" weight="medium" tone="ink-2">Pinkslip sends</Text></View>
-      <View style={styles.sheetList}>
-        {rows.map(([title, value], index) => <View key={title} style={[styles.sheetRow, index > 0 && styles.rule]}>
+      <Text role="footnote" weight="medium" tone="ink-2">Pinkslip sends</Text>
+      <View>
+        {rows.map(([title, value]) => <View key={title} style={styles.sheetRow}>
           <Text flex lines={1}>{title}</Text>
           <Text tone="ink-3">{value}</Text>
         </View>)}
-        <View style={[styles.sheetRow, styles.rule]}>
+        <View style={styles.sheetRow}>
           <Text flex>8 more from your profile</Text>
           <Icon name="disclosure" size={12} tone="ink-4" />
         </View>
@@ -199,9 +199,7 @@ const styles = StyleSheet.create((theme) => ({
   card: { gap: theme.ui.space["4"], marginHorizontal: theme.ui.size.gutter, padding: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   cardTop: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   group: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter },
-  listCard: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   job: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"] },
-  rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
   smallLogo: {},
   line: { flexDirection: "row", alignItems: "baseline", gap: theme.ui.space["2"] },
   more: { minHeight: 48, flexDirection: "row", alignItems: "center", paddingLeft: 44 },
@@ -209,13 +207,12 @@ const styles = StyleSheet.create((theme) => ({
   label: { paddingHorizontal: theme.ui.space["4"] },
   questionCard: { gap: theme.ui.space["3"], padding: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: theme.ui.space["2"] },
-  resume: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  resume: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   pressed: { opacity: 0.6 },
   previewTop: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   close: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: theme.ui.color.fill },
   sheetGroup: { gap: theme.ui.space["3"], padding: theme.ui.space["4"], borderRadius: SHEET_GROUP_RADIUS, borderCurve: "continuous", backgroundColor: theme.ui.color["sheet-group"] },
   answerBox: { minHeight: 88, padding: theme.ui.space["3"], borderRadius: theme.ui.radius.card, borderWidth: 1.5, borderColor: theme.ui.color.accent },
   lead: { gap: theme.ui.space["1"] },
-  sheetList: { paddingHorizontal: theme.ui.space["4"], borderRadius: SHEET_GROUP_RADIUS, borderCurve: "continuous", backgroundColor: theme.ui.color["sheet-group"] },
-  sheetRow: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
+  sheetRow: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
 }));

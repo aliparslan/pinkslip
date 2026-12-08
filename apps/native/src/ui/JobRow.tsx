@@ -128,7 +128,9 @@ const styles = StyleSheet.create((theme) => {
     compact: { minHeight: theme.ui.size.jobRow - theme.ui.type.subhead.line },
     // Centred on the digits' height rather than the line box, which sits a point higher.
     dot: { width: DOT, height: DOT, borderRadius: DOT / 2, marginTop: 2, backgroundColor: theme.ui.color.accent },
-    // Level with the first line: the logo spans lines one and two.
+    // Level with the first line in every row, two lines or three, so logos
+    // sit at one height down a feed (owner, 2026-12-08, after trying them
+    // centred): the logo spans lines one and two.
     logo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: (theme.ui.size.jobRow - block) / 2 },
     age: { flexDirection: "row", alignItems: "center", gap: 6 },
     faded: { opacity: 0.5 },

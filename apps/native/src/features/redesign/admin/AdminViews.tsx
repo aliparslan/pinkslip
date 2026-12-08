@@ -377,7 +377,7 @@ export function ChooseCompaniesView({ companies, query, filter, picked, searchin
       {companies.map((company) => <View key={company.id} style={styles.pickRow}>
         <Pressable onPress={() => onToggle(company)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.has(company.id) }}
           accessibilityLabel={company.name} hitSlop={8} style={styles.pick}>
-          <Radio selected={picked.has(company.id)} />
+          <Radio multiple selected={picked.has(company.id)} />
         </Pressable>
         <View style={styles.flex}>
           <JobRow headline="company" company={company.name} title={`${company.site} · ${company.open_jobs === 1 ? "1 open job" : `${company.open_jobs} open jobs`}`}

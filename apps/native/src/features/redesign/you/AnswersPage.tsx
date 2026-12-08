@@ -153,9 +153,7 @@ function Group({ label, count, children }: { label: string; count: number; child
       <Text role="footnote" weight="medium" tone="ink-2">{label}</Text>
       <Text role="footnote" tone="ink-3">{String(count)}</Text>
     </View>
-    <View style={styles.card}>
-      {children.map((child, index) => <View key={index} style={index > 0 && styles.rule}>{child}</View>)}
-    </View>
+    {children}
   </View>;
 }
 
@@ -290,10 +288,8 @@ function LiveAnswers() {
 
 const styles = StyleSheet.create((theme) => ({
   group: { gap: theme.ui.space["1"], paddingHorizontal: theme.ui.size.gutter },
-  groupLabel: { flexDirection: "row", alignItems: "baseline", gap: 6, paddingHorizontal: theme.ui.space["4"] },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
-  rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
-  row: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
+  groupLabel: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  row: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   menuValue: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   pressed: { opacity: 0.6 },
   answers: { gap: theme.ui.space["2"] },

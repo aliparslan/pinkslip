@@ -1,5 +1,5 @@
 import { useCompanies, useSetCompanyHidden } from "@pinkslip/data";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button, CompanyLogo, EmptyState, RowPlaceholders, Text, toast } from "../../../ui";
@@ -39,14 +39,11 @@ export function HiddenCompaniesView({ companies, failed = false, onRetry, onShow
       ? <EmptyState title="None hidden" message="Companies you hide show up here." />
       : <View style={styles.list}>
         <View>
-          {companies.map((company, index) => <Fragment key={company.id}>
-            {index > 0 ? <View style={styles.separator} /> : null}
-            <View style={styles.row}>
-              <CompanyLogo name={company.name} uri={logoUri(company.website)} />
-              <View style={styles.name}><Text weight="medium" lines={1}>{company.name}</Text></View>
-              <Button size="small" pending={showing === company.id} accessibilityLabel={`Show ${company.name}`} onPress={() => show(company)}>Show</Button>
-            </View>
-          </Fragment>)}
+          {companies.map((company) => <View key={company.id} style={styles.row}>
+            <CompanyLogo name={company.name} uri={logoUri(company.website)} />
+            <View style={styles.name}><Text weight="medium" lines={1}>{company.name}</Text></View>
+            <Button size="small" pending={showing === company.id} accessibilityLabel={`Show ${company.name}`} onPress={() => show(company)}>Show</Button>
+          </View>)}
         </View>
         <Text role="footnote" tone="ink-3">Their jobs stay out of Jobs, alerts and auto-apply.</Text>
       </View>}
@@ -70,5 +67,4 @@ const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"] },
   name: { flex: 1, minWidth: 0 },
   // Under the name, past the 40 logo and its 12 gap.
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: 52, backgroundColor: theme.ui.color.separator },
 }));

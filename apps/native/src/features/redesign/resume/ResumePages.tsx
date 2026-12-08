@@ -13,7 +13,7 @@ import { Menu } from "../../../ui";
 import { clearResumeFile, keepResumeFile, useLocalResumeFile, type LocalResumeFile } from "../../../platform/resume-file";
 import {
   AddRow, BulletRows, Button, CompanyLogo, DangerRow, EmptyState, face, FieldGroup, Icon, InlineField, ListGroup, ListItem, MonthRow, ProgressBar,
-  SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, SwitchRow, Text, TextField, toast, UNDO_TOAST_DURATION, useSheet,
+  SheetHeader, SheetModal, SheetStep, SwitchRow, Text, TextField, toast, UNDO_TOAST_DURATION, useSheet,
 } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
 import { useSessionAccess } from "../../jobs/useJobActions";
@@ -233,8 +233,8 @@ function UseThisResumeStep({ found, onUse }: { found: ImportedResume; onUse: (fo
       <SheetHeader title="Use this resume?" />
       <Text tone="ink-2">{`What's in ${found.sourceFile.name} replaces those sections. Contact fills in only where yours is empty.`}</Text>
     </View>
-    {rows.length > 0 ? <View style={styles.sheetGroup}>
-      {rows.map(([title, value], index) => <View key={title} style={[styles.sheetRow, index > 0 && styles.sheetRule]}>
+    {rows.length > 0 ? <View>
+      {rows.map(([title, value]) => <View key={title} style={styles.sheetRow}>
         <Text flex>{title}</Text>
         <Text tone="ink-3">{value}</Text>
       </View>)}
@@ -636,16 +636,13 @@ const styles = StyleSheet.create((theme) => ({
   saveFailed: { flexDirection: "row", gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter + theme.ui.space["4"] },
   lead: { gap: theme.ui.space["2"] },
   answers: { gap: theme.ui.space["2"] },
-  sheetGroup: { paddingHorizontal: theme.ui.space["4"], borderRadius: SHEET_GROUP_RADIUS, borderCurve: "continuous", backgroundColor: theme.ui.color["sheet-group"] },
-  sheetRow: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
-  sheetRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
+  sheetRow: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   entry: { flexDirection: "row", alignItems: "flex-start" },
   entryPressed: { opacity: 0.6 },
   entryLogo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: theme.ui.space["3"] },
   entryText: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"],
     paddingVertical: theme.ui.space["3"], paddingRight: theme.ui.size.gutter,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.ui.color.separator,
   },
   entryLines: { flex: 1, gap: 0 },
   pickRow: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },

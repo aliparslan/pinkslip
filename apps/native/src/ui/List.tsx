@@ -196,7 +196,8 @@ const styles = StyleSheet.create((theme) => ({
   // One height for every kind of row: no line hides a difference any more.
   row: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["2"] },
   pressed: { opacity: 0.6 },
-  leading: { width: LEADING, alignItems: "center" },
+  // On the page's margin, under the title above.
+  leading: { width: LEADING, alignItems: "flex-start" },
   chevronRoom: { width: 12 },
   text: { flex: 1, minWidth: 0 },
   value: { flexShrink: 1, maxWidth: "60%" },
