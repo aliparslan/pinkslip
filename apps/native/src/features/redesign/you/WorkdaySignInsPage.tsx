@@ -44,7 +44,7 @@ export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword, onUnlock
   const shared = emails.size === 1 ? signIns[0]!.email : null;
   return <YouPage title={title} action={help}>
     {sheet}
-    <ListGroup surface="fill" inset="leading" footer={shared ? `Signed in as ${shared}. Kept on this iPhone only.` : "Kept on this iPhone only."}>
+    <ListGroup surface="fill" footer={shared ? `Signed in as ${shared}. Kept on this iPhone only.` : "Kept on this iPhone only."}>
       {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} showEmail={!shared} onRemove={onRemove} onKeepPassword={onKeepPassword} onUnlock={onUnlock} />)}
     </ListGroup>
   </YouPage>;

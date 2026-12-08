@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
 import { storage } from "../platform/storage";
-import { useKitTrial } from "./kit-trial";
 import { Text } from "./Text";
 
 export interface CompanyLogoProps {
@@ -75,9 +74,8 @@ function useFills(uri: string | null | undefined): boolean {
 /** Every tile has the same faint outline drawn over it, whatever is in it
  * (owner, 2026-12-08), so a dark logo keeps its edge on graphite and a
  * coloured letter tile has the edge its neighbours have.
- * Square logos fill the tile with nothing under them; marks, circles
- * and the letter for a company without a logo sit inset on white (owner,
- * 2026-11-08, Paper "Critic fixes · Nov 8", B). 40pt in rows, 48 on a page;
+ * Square logos fill the tile with nothing under them; marks and circles
+ * sit inset on white (owner, 2026-11-08, Paper "Critic fixes · Nov 8", B). 40pt in rows, 48 on a page;
  * the corner is a quarter of the size (10 and 12). */
 export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps) {
   // Lists reuse rows, and an Image keeps its last picture until the new one
@@ -86,8 +84,6 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
   const [failed, setFailed] = useState<string | null>(null);
   const fills = useFills(uri);
   const edge = <View style={styles.outline} pointerEvents="none" />;
-  const letter = useKitTrial("letterTile");
-  const dark = !useUnistyles().rt.themeName?.startsWith("light");
   if (uri && failed !== uri && fills) {
     // Nothing white under a full square: drawn on white, its clipped edge
     // showed a white rim (owner, 2026-11-08: Chainguard, Stripe, Twilio,
@@ -103,20 +99,13 @@ export function CompanyLogo({ name, uri, color, size = "row" }: CompanyLogoProps
       {edge}
     </View>;
   }
-  // The letter tile is being judged (ui/kit-trial.ts): a white tile with a
-  // gray letter today, and a coloured tile's letter follows the theme.
+  // No logo: the company's letter in full ink on a quiet gray tile with no
+  // outline, so it never outshines a real logo beside it (owner, 2026-12-08).
+  // A tile in the company's own colour keeps the outline its neighbours have.
   const role = size === "page" ? "title2" : size === "row" ? "body" : "footnote";
-  const initial = name.trim().charAt(0).toUpperCase();
-  if (letter === "today") {
-    return <View style={[styles.tile, color ? { backgroundColor: color } : styles.white]} accessibilityElementsHidden>
-      <Text role={role} weight="medium" tone={color ? "bg" : "ink-3"}>{initial}</Text>
-      {edge}
-    </View>;
-  }
-  return <View style={[styles.tile, color ? { backgroundColor: color } : letter === "gray" ? styles.gray : styles.white]} accessibilityElementsHidden>
-    {/* The tile is white in both themes, so its dark letter is `ink` in light and `bg` in dark. */}
-    <Text role={role} weight="medium" tone={color ? "accent-ink" : letter === "gray" || !dark ? "ink" : "bg"}>{initial}</Text>
-    {letter === "gray" && !color ? null : edge}
+  return <View style={[styles.tile, color ? { backgroundColor: color } : styles.gray]} accessibilityElementsHidden>
+    <Text role={role} weight="medium" tone={color ? "accent-ink" : "ink"}>{name.trim().charAt(0).toUpperCase()}</Text>
+    {color ? edge : null}
   </View>;
 }
 

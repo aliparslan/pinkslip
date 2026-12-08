@@ -339,6 +339,9 @@ export const uiSize = {
   keyline: 68,
   jobRow: 84,
   listRow: 44,
+  /** A row on iOS with no card round it and no line under it: one height
+   * for every kind, on a page and in a sheet (owner, 2026-12-08). */
+  openRow: 48,
   button: 50,
   chip: 32,
   iconButton: 44,

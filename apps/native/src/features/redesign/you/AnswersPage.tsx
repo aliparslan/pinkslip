@@ -231,7 +231,7 @@ function WrittenStep({ answer, onSave, onForget }: { answer: SavedApplicationAns
   return <SheetStep id={`answer-${answer.key}`}>
     <SheetHeader title={answer.label || "A question"} />
     {yesNo ? <Choices>
-      {(["yes", "no"] as const).map((choice) => <Choice key={choice} plain title={choice === "yes" ? "Yes" : "No"} selected={draft === choice}
+      {(["yes", "no"] as const).map((choice) => <Choice key={choice} title={choice === "yes" ? "Yes" : "No"} selected={draft === choice}
         onPress={() => { onSave(answer, choice); sheet.close(); }} />)}
     </Choices> : <View style={styles.answerBox}>
       <TextInput value={draft} onChangeText={setDraft} multiline scrollEnabled={false} textAlignVertical="top" accessibilityLabel="Your answer"

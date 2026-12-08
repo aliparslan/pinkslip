@@ -183,7 +183,7 @@ function NeedInput({ need, value, onChange }: { need: SendNeed; value: string | 
     {control.search ? <SearchField value={query} onChangeText={setQuery} placeholder="Search" /> : null}
     <ScrollView style={styles.options} contentContainerStyle={styles.optionsBody} keyboardShouldPersistTaps="handled">
       <Choices>
-        {shown.map((option) => <Choice key={option} plain title={option} multiple={control.multiple}
+        {shown.map((option) => <Choice key={option} title={option} multiple={control.multiple}
           selected={picked.includes(option)} onPress={() => toggle(option)} />)}
       </Choices>
     </ScrollView>

@@ -15,7 +15,7 @@ import { usePullToRefresh } from "../../ui";
 import { haptics } from "../../platform/haptics";
 import {
   changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, goToTab, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
-  TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup, LastInSection } from "../../ui";
+  TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
 import { useSampleEmailTracking } from "../kit/email-sample";
 import { logoUri } from "../jobs/CompanyLogo";
 import { trackingState } from "./email/email-facts";
@@ -190,7 +190,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
           onPress={() => setView(item.group)} first={index === 0} />
         : item.kind === "section"
         ? <SectionHeader title={item.title} count={item.count} first={index === 0} />
-        : <LastInSection.Provider value={items[index + 1]?.kind !== "row"}><TrackerRow application={item.application} sample={Boolean(sample)} thread={item.application.job_id ? byJob.get(item.application.job_id) : undefined} onMove={movesAtOnce ? moveNow : undefined} /></LastInSection.Provider>}</Animated.View>}
+        : <TrackerRow application={item.application} sample={Boolean(sample)} thread={item.application.job_id ? byJob.get(item.application.job_id) : undefined} onMove={movesAtOnce ? moveNow : undefined} />}</Animated.View>}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={theme.ui.color["ink-3"]} />}
       ListEmptyComponent={sample ? null : applications.isPending ? <RowPlaceholders chips={settles} giveWay={settles} /> : <View style={[styles.empty, { paddingTop: height * EMPTY_TOP }]}>
         {applications.isError

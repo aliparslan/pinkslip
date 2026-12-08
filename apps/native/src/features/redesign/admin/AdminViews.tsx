@@ -76,12 +76,12 @@ export function AdminHomeView({ day, line, rows, tools, onOpen }: {
     <NumbersCard label="Last 24 hours" line={line}
       numbers={[[day.newJobs.toLocaleString(), "new jobs"], [day.alerts.toLocaleString(), "alerts"], [String(day.runs), "runs"]]} />
     {rows.length > 0
-      ? <ListGroup header="Needs you" count={rows.length} needsYou surface="fill" inset="leading">
+      ? <ListGroup header="Needs you" count={rows.length} needsYou surface="fill">
         {rows.map((row) => <ListItem key={row.id} headline title={row.title} detail={row.detail} accessory="chevron"
           leading={<IconTile icon={NEEDS_ICONS[row.id]} meaning="app" />} onPress={() => onOpen(row.id)} />)}
       </ListGroup>
       : <View style={styles.gutterText}><Text tone="ink-2">Nothing needs you.</Text></View>}
-    <ListGroup header="Tools" surface="fill" inset="leading">
+    <ListGroup header="Tools" surface="fill">
       <ListItem title="Runs" value={tools.runs} accessory="chevron" leading={<IconTile icon="runs" meaning="app" />} onPress={() => onOpen("runs")} />
       <ListItem title="Sources" value={tools.sources} accessory="chevron" leading={<IconTile icon="companies" meaning="app" />} onPress={() => onOpen("sources")} />
       <ListItem title="Product health" value={tools.health} accessory="chevron" leading={<IconTile icon="stats" meaning="app" />} onPress={() => onOpen("health")} />
@@ -411,7 +411,7 @@ export function RecruiterTypeSheet<T extends string>({ title, from, words, multi
       <Text role="subhead" tone="ink-2">{`Read from “${from}”.`}</Text>
     </View>
     <Choices>
-      {(Object.keys(words) as T[]).map((value) => <Choice key={value} plain multiple={multiple} title={words[value]}
+      {(Object.keys(words) as T[]).map((value) => <Choice key={value} multiple={multiple} title={words[value]}
         selected={picked.includes(value)} onPress={() => pick(value)} />)}
     </Choices>
     <Button variant="primary" fullWidth disabled={picked.length === 0} onPress={() => {
@@ -452,7 +452,7 @@ export function RecruiterFormatSheet({ companyName, initialDomain, initialTempla
     <SheetScroll style={styles.sheetScroll} contentContainerStyle={styles.sheetScrollBody}>
       <Choices><TextField label="Domain" value={domain} onChangeText={setDomain} keyboardType="url" /></Choices>
       <Choices>
-        {[...shown.map((option) => <Choice key={option} plain title={templateLabel(option)} detail={`${writeAddress(option, sampleName)}@${host || "…"}`}
+        {[...shown.map((option) => <Choice key={option} title={templateLabel(option)} detail={`${writeAddress(option, sampleName)}@${host || "…"}`}
           selected={template === option} onPress={() => setTemplate(option)} />),
         ...(more ? [] : [<ChoiceLink key="more" title="More formats" onPress={() => setMore(true)} />])]}
       </Choices>
@@ -508,7 +508,7 @@ export function RunsView({ runs, tiers, companies, now, refreshing, onRefresh, o
       [runLength(latest.duration_ms), "to run"],
       [latest.notifications_sent.toLocaleString(), "alerts"],
     ]} /> : null}
-    {failing.length > 0 ? <ListGroup header="Failing now" count={failing.length} surface="fill" inset="leading">
+    {failing.length > 0 ? <ListGroup header="Failing now" count={failing.length} surface="fill">
       {failing.map((company) => <ListItem key={company.id} headline title={company.name} detail={sourceProblem(company)} accessory="chevron"
         leading={<CompanyLogo name={company.name} uri={logoUri(domainOf(company.website))} size="stack" />} onPress={() => onOpenSource(company)} />)}
     </ListGroup> : null}

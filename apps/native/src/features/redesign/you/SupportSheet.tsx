@@ -51,8 +51,8 @@ function SupportChoices({ offer, onSupport }: { offer: SupportOffer; onSupport: 
     {/* With only a link where Stripe asks the amount, there's nothing to
         pick here: the button goes straight to Stripe's page. */}
     {amounts.length ? <Choices>
-      {amounts.map((dollars) => <Choice key={dollars} plain title={`$${dollars}`} selected={pick === dollars} onPress={() => choose(dollars)} />)}
-      {supportOtherOffered(offer, often) ? <Choice plain title="Other amount" selected={pick === "other"} onPress={() => choose("other")}
+      {amounts.map((dollars) => <Choice key={dollars} title={`$${dollars}`} selected={pick === dollars} onPress={() => choose(dollars)} />)}
+      {supportOtherOffered(offer, often) ? <Choice title="Other amount" selected={pick === "other"} onPress={() => choose("other")}
         trailing={offer.checkout && (pick === "other" || typed !== null) ? <AmountInput value={typed} onChange={setTyped} max={offer.checkout.max}
           focused={pick === "other"} onFocus={() => setPick("other")} label="Other amount, in dollars" /> : undefined} /> : null}
     </Choices> : null}

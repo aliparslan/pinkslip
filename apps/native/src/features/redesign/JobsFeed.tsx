@@ -11,7 +11,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Menu, usePullToRefresh, type MenuItem } from "../../ui";
 import {
   changedKeys, closeOpenSwipeRow, EmptyState, FilterChips, GlyphMenu, glyphMenuAction, Icon, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge,
-  type FilterChipSpec, type GlyphMenuItem, type MenuGlyph, type SwipeAction, LastInSection } from "../../ui";
+  type FilterChipSpec, type GlyphMenuItem, type MenuGlyph, type SwipeAction } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
 import { setFeedSearch } from "../feed/feed-search";
@@ -242,7 +242,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
     maintainVisibleContentPosition={NO_ANCHOR}
     renderItem={({ item, index }) => item.kind === "section"
       ? <SectionHeader title={item.title} count={item.count} first={index === 0} menu={item.sort && showChips ? sortMenu : undefined} />
-      : <LastInSection.Provider value={shown[index + 1]?.kind !== "job"}><FeedRow job={item.job} viewed={Boolean(viewed.data?.has(item.job.id))} actions={actions} tab={tab} onOpen={onOpen} onlyStage={onlyStage} onlyPlace={onlyPlace} byPay={byPay} /></LastInSection.Provider>}
+      : <FeedRow job={item.job} viewed={Boolean(viewed.data?.has(item.job.id))} actions={actions} tab={tab} onOpen={onOpen} onlyStage={onlyStage} onlyPlace={onlyPlace} byPay={byPay} />}
     onEndReached={loadMore} onEndReachedThreshold={0.6} onScrollBeginDrag={closeOpenSwipeRow}
     // Always there: adding or removing it rebuilds the list's content on iOS,
     // and Jobs' field in the header would lose its keyboard.

@@ -70,7 +70,7 @@ function ReportStep({ jobId, onReportedClosed, sample }: Pick<ReportJobSheetProp
   return <SheetStep id="report">
     <SheetHeader title="What's wrong with it?" />
     <Choices>
-      {reasons.filter((option) => !folded || option.type === picked).map((option) => <Choice key={option.type} plain title={option.title}
+      {reasons.filter((option) => !folded || option.type === picked).map((option) => <Choice key={option.type} title={option.title}
         selected={picked === option.type} onPress={() => folded ? unfold() : setPicked(option.type)} />)}
     </Choices>
     {reason ? <View style={styles.note}>

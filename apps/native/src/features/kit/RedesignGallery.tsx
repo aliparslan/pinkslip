@@ -28,12 +28,6 @@ export function RedesignGallery() {
   const workdayPages = useWorkdayPages();
   const haiku = useAnswerer() === "haiku";
   return <KitPage title="Kit" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="Being judged · Dec 8" flush>
-      <ListGroup footer="Lists without lines or cards, on a page, in a sheet and in a feed; and the tile for a company without a logo.">
-        <ListItem title="Lines and boxes" accessory="chevron" onPress={() => router.push("/you/kit-lines")} />
-      </ListGroup>
-    </Section>
-
     <Section flush>
       <JudgedTrials />
     </Section>
@@ -55,6 +49,7 @@ export function RedesignGallery() {
       <ListGroup>
         <ListItem title="Sample screens" accessory="chevron" onPress={() => router.push("/you/kit-screens")} />
         <ListItem title="Parts" accessory="chevron" onPress={() => router.push("/you/kit-parts")} />
+        <ListItem title="Lists and menus" accessory="chevron" onPress={() => router.push("/you/kit-lines")} />
       </ListGroup>
     </Section>
 

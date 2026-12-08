@@ -51,8 +51,8 @@ function FilterStep<T extends string>({ title, options, label, chosen, onDone, o
     <SheetHeader title={title} />
     <SheetScroll style={styles.scroll} contentContainerStyle={styles.body}>
       <Choices>
-        <Choice plain title="Any" selected={draft.length === 0} onPress={() => setDraft([])} />
-        {options.map((id) => <Choice key={id} plain multiple title={label(id)} selected={draft.includes(id)} onPress={() => toggle(id)} />)}
+        <Choice title="Any" selected={draft.length === 0} onPress={() => setDraft([])} />
+        {options.map((id) => <Choice key={id} multiple title={label(id)} selected={draft.includes(id)} onPress={() => toggle(id)} />)}
       </Choices>
     </SheetScroll>
     <Button fullWidth onPress={() => { onDone(draft); close(); }}>Done</Button>

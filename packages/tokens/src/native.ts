@@ -306,6 +306,7 @@ export const ui = {
     keyline: 68,
     jobRow: 84,
     listRow: 44,
+    openRow: 48,
     button: 50,
     chip: 32,
     iconButton: 44,

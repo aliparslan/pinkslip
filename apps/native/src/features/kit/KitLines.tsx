@@ -1,26 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, Icon, JobRow, ListGroup, ListItem, Segmented, SheetHeader, SheetModal,
-  SheetStep, Text, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, Icon, JobRow, ListGroup, ListItem, SheetHeader, SheetModal, SheetStep, useSheet,
 } from "../../ui";
-import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrial, type KitTrialPick } from "../../ui/kit-trial";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
-
-/** One part's choices: today's first, then each way it could change. The
- * pick applies everywhere in the app at once and is kept on this phone. */
-function Pick<T extends KitTrial>({ id }: { id: T }) {
-  const pick = useKitTrial(id);
-  const options = KIT_TRIALS[id].options;
-  return <View style={styles.pick}>
-    <Segmented value={pick} onChange={(next) => setKitTrial(id, next as KitTrialPick<T>)}
-      segments={options.map((option) => ({ value: option.id as string, label: option.label }))} />
-    <Text role="footnote" tone="ink-3">{options.find((option) => option.id === pick)?.detail ?? ""}</Text>
-  </View>;
-}
 
 type Sample = "menu" | "filter" | "one";
 
@@ -55,8 +40,8 @@ function FilterStep() {
   return <SheetStep id="filter">
     <SheetHeader title="Location" />
     <Choices>
-      <Choice plain title="Any" selected={picked.length === 0} onPress={() => setPicked([])} />
-      {PLACES.map((place) => <Choice key={place} plain multiple title={place} selected={picked.includes(place)} onPress={() => toggle(place)} />)}
+      <Choice title="Any" selected={picked.length === 0} onPress={() => setPicked([])} />
+      {PLACES.map((place) => <Choice key={place} multiple title={place} selected={picked.includes(place)} onPress={() => toggle(place)} />)}
     </Choices>
     <Button fullWidth onPress={sheet.close}>Done</Button>
   </SheetStep>;
@@ -71,32 +56,23 @@ function OneStep() {
   return <SheetStep id="one">
     <SheetHeader title="Visa sponsorship" />
     <Choices>
-      {VISA.map((answer) => <Choice key={answer} plain title={answer} selected={picked === answer} onPress={() => setPicked(answer)} />)}
+      {VISA.map((answer) => <Choice key={answer} title={answer} selected={picked === answer} onPress={() => setPicked(answer)} />)}
     </Choices>
     <Button fullWidth onPress={sheet.close}>Done</Button>
   </SheetStep>;
 }
 
-/** Dev-only: the kit parts being judged (ui/kit-trial.ts), each with its
- * choices and a sample under them. A pick changes the whole app, so any
- * real list, sheet or feed shows it too. */
+/** Dev-only: rows with no card round them and no lines between them, on a
+ * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?pageRows=open&open=menu` sets
-  // picks and opens a sample, so every choice can be captured in a row.
-  const asked = useLocalSearchParams<Partial<Record<KitTrial | "open", string>>>();
-  const wanted = JSON.stringify(asked);
+  // For screenshots: `pinkslip://you/kit-lines?open=menu` opens a sample sheet.
+  const { open } = useLocalSearchParams<{ open?: string }>();
   useEffect(() => {
-    const params = JSON.parse(wanted) as Partial<Record<string, string>>;
-    for (const id of Object.keys(KIT_TRIALS) as KitTrial[]) {
-      const pick = params[id];
-      if (pick && KIT_TRIALS[id].options.some((option) => option.id === pick)) setKitTrial(id, pick as never);
-    }
-    if (params.open !== undefined) setSample(params.open === "menu" || params.open === "filter" || params.open === "one" ? params.open : null);
-  }, [wanted]);
-  return <KitPage title="Lines and boxes" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="1 · Lists on a page" flush>
-      <View style={styles.gutter}><Pick id="pageRows" /></View>
+    if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
+  }, [open]);
+  return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
+    <Section title="Lists on a page" flush>
       <ListGroup header="Applying">
         <ListItem title="Resume" value="Ali_Resume.pdf" leading={<Icon name="resume" size={20} tone="ink-2" />} accessory="chevron" onPress={() => undefined} />
         <ListItem title="Answers" value="12 saved" leading={<Icon name="answers" size={20} tone="ink-2" />} accessory="chevron" onPress={() => undefined} />
@@ -109,8 +85,7 @@ export function KitLines() {
       </ListGroup>
     </Section>
 
-    <Section title="2 · Menus in a sheet">
-      <Pick id="sheetRows" />
+    <Section title="Menus in a sheet">
       <View style={kitStyles.row}>
         <Button size="small" onPress={() => setSample("menu")}>A menu</Button>
         <Button size="small" onPress={() => setSample("filter")}>Pick several</Button>
@@ -118,16 +93,7 @@ export function KitLines() {
       </View>
     </Section>
 
-    <Section title="3 · A row's caret">
-      <Pick id="caret" />
-    </Section>
-
-    <Section title="4 · Pick one or pick several">
-      <Pick id="tick" />
-    </Section>
-
-    <Section title="5 · Rows in a feed" flush>
-      <View style={styles.gutter}><Pick id="feedRows" /></View>
+    <Section title="Rows in a feed" flush>
       <View>
         <JobRow title="Software Engineer, New Grad" company="Ramp" facts="New York · $150k–$180k" age="2h" logo={{ name: "Ramp", color: "#1f6f43" }} onPress={() => undefined} />
         <JobRow title="Backend Engineer, Early Career" company="Figma" facts="San Francisco · $140k–$175k" age="3h" logo={{ name: "Figma" }} onPress={() => undefined} />
@@ -135,8 +101,7 @@ export function KitLines() {
       </View>
     </Section>
 
-    <Section title="6 · A company without a logo">
-      <Pick id="letterTile" />
+    <Section title="A company without a logo">
       <View style={kitStyles.row}>
         <CompanyLogo name="Mercury" />
         <CompanyLogo name="Ramp" color="#1f6f43" />
@@ -150,8 +115,3 @@ export function KitLines() {
     </SheetModal>
   </KitPage>;
 }
-
-const styles = StyleSheet.create((theme) => ({
-  pick: { gap: theme.ui.space["2"] },
-  gutter: { paddingHorizontal: theme.ui.size.gutter },
-}));
