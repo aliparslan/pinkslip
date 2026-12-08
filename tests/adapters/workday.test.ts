@@ -111,6 +111,69 @@ describe("WorkdayAdapter", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("reads a board whose every listed place is abroad as having no jobs", async () => {
+    const abroad = ["Dubai, United Arab Emirates", "Mexico City, Mexico", "Riyadh, Saudi Arabia"];
+    const fetchMock = mock().mockResolvedValue(response({
+      total: 3,
+      jobPostings: abroad.map((place, index) => ({
+        title: "Analyst", externalPath: `/job/Abroad/Analyst_R${index}`, locationsText: place, bulletFields: [`R${index}`],
+      })),
+      facets: [{
+        facetParameter: "locationMainGroup",
+        values: [{
+          facetParameter: "locations",
+          descriptor: "Locations",
+          values: abroad.map((descriptor, index) => ({ descriptor, id: `place-${index}`, count: 1 })),
+        }],
+      }],
+    }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    expect(await adapter.fetchJobsSnapshot(SOURCE_URL)).toEqual({ jobs: [], complete: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads a board whose country list leaves out the United States as having no jobs", async () => {
+    globalThis.fetch = mock().mockResolvedValue(response({
+      total: 4,
+      jobPostings: [],
+      facets: [{
+        facetParameter: "locationCountry",
+        descriptor: "Country",
+        values: [{ descriptor: "Canada", id: "country-ca", count: 4 }],
+      }],
+    })) as unknown as typeof fetch;
+
+    expect(await adapter.fetchJobs(SOURCE_URL)).toEqual([]);
+  });
+
+  it("still fails a board with jobs that lists no places", async () => {
+    globalThis.fetch = mock().mockResolvedValue(response({
+      total: 4,
+      jobPostings: [],
+      facets: [
+        { facetParameter: "jobFamilyGroup", descriptor: "Job Category", values: [{ descriptor: "Other", id: "other" }] },
+        { facetParameter: "locationMainGroup", values: [{ facetParameter: "locations", descriptor: "Locations", values: [] }] },
+      ],
+    })) as unknown as typeof fetch;
+
+    await expect(adapter.fetchJobs(SOURCE_URL)).rejects.toThrow("does not expose a United States country or location facet");
+  });
+
+  it("still fails a board that names the United States with nothing to filter on", async () => {
+    globalThis.fetch = mock().mockResolvedValue(response({
+      total: 4,
+      jobPostings: [],
+      facets: [{
+        facetParameter: "locationCountry",
+        descriptor: "Country",
+        values: [{ descriptor: "United States of America", count: 4 }, { descriptor: "Canada", id: "country-ca", count: 1 }],
+      }],
+    })) as unknown as typeof fetch;
+
+    await expect(adapter.fetchJobs(SOURCE_URL)).rejects.toThrow("does not expose a United States country or location facet");
+  });
+
   it("never relabels an explicit foreign location as United States", async () => {
     globalThis.fetch = mock()
       .mockResolvedValueOnce(response({ total: 1, jobPostings: [], facets: US_COUNTRY_FACET }))

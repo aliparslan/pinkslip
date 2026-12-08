@@ -183,6 +183,19 @@ function normalizeCountry(value: string) {
   return normalized;
 }
 
+/** A place itself, not a group of places such as "Locations". */
+function isPlace(value: WorkdayFacetValue) {
+  return !Array.isArray(value.values);
+}
+
+/**
+ * The filter that narrows a board to its US jobs. Null when the board lists
+ * where its jobs are and no place is in the US: Mastercard's campus board held
+ * three jobs on 2026-12-07, in Dubai, Mexico City and Riyadh, and failing that
+ * poll quarantined a board that was only empty for Pinkslip. A board that
+ * lists no places at all, or names the US in a way that can't be filtered on,
+ * still fails.
+ */
 function usFacet(response: WorkdayJobsResponse) {
   const requested = normalizeCountry("US");
   const facets = collectFacets(response.facets);
@@ -190,6 +203,8 @@ function usFacet(response: WorkdayJobsResponse) {
     const key = `${facet.facetParameter ?? ""} ${facet.descriptor ?? ""}`.toLowerCase();
     return key.includes("country");
   });
+  let listsPlaces = false;
+  let namesUs = false;
 
   for (const facet of candidates) {
     const match = facet.values?.find((value) => {
@@ -200,26 +215,30 @@ function usFacet(response: WorkdayJobsResponse) {
     if (match?.id && facet.facetParameter) {
       return { parameter: facet.facetParameter, ids: [match.id] };
     }
+    namesUs ||= Boolean(match);
+    listsPlaces ||= (facet.values ?? []).some(isPlace);
   }
 
   for (const facet of facets) {
     const key = `${facet.facetParameter ?? ""} ${facet.descriptor ?? ""}`.toLowerCase();
     if (!key.includes("location") || key.includes("country")) continue;
-    const ids = (facet.values ?? [])
-      .filter((value) => {
-        const descriptor = value.descriptor?.trim() ?? "";
-        // Without a country facet, a bare "Remote" bucket may be worldwide.
-        // Only select location values that positively identify the US.
-        return value.id
-          && isUsJobLocation(descriptor)
-          && !/^(?:remote|distributed|work from home)$/i.test(descriptor);
-      })
-      .map((value) => value.id!);
+    // Without a country facet, a bare "Remote" bucket may be worldwide.
+    // Only select location values that positively identify the US.
+    const inUs = (facet.values ?? []).filter((value) => {
+      const descriptor = value.descriptor?.trim() ?? "";
+      return isPlace(value)
+        && isUsJobLocation(descriptor)
+        && !/^(?:remote|distributed|work from home)$/i.test(descriptor);
+    });
+    const ids = inUs.flatMap((value) => (value.id ? [value.id] : []));
     if (facet.facetParameter && ids.length > 0) {
       return { parameter: facet.facetParameter, ids };
     }
+    namesUs ||= inUs.length > 0;
+    listsPlaces ||= (facet.values ?? []).some(isPlace);
   }
 
+  if (listsPlaces && !namesUs) return null;
   throw new Error("Workday board does not expose a United States country or location facet");
 }
 
@@ -381,6 +400,7 @@ export class WorkdayAdapter implements ATSAdapter {
     if (firstPage.total === 0) return { jobs: [], broken: firstPage.broken };
 
     const facet = usFacet(firstPage);
+    if (!facet) return { jobs: [], broken: 0 };
     appliedFacets = { [facet.parameter]: facet.ids };
     firstPage = await fetchPage(source, 0, appliedFacets);
 
