@@ -6,17 +6,7 @@
  */
 export type ThemeName = "dark" | "light" | "contrast" | "lightContrast";
 export type BreakpointToken = "wide";
-export type ColorToken = "bg" | "bg-elev" | "bg-sunken" | "ink" | "ink-2" | "ink-3" | "ink-4" | "line" | "line-2" | "message-border" | "paper" | "accent" | "accent-fill" | "accent-ink" | "logo-tile" | "accent-soft" | "accent-soft-ink" | "selection-bg" | "selection-ink" | "good" | "good-soft" | "warn" | "bad" | "bad-soft" | "control-bg" | "input-bg" | "control-border" | "control-active-bg" | "control-active-ink" | "control-selected-bg" | "control-selected-ink" | "control-selected-border" | "scrim" | "image-outline" | "nav-dim";
-export type ShadowToken = "control-active" | "overlay" | "overlay-lg" | "toast" | "sheet";
-export type RadiusToken = "xs" | "sm" | "md" | "lg" | "xl" | "full";
 export type SpaceToken = "1" | "2" | "3" | "4" | "5" | "6" | "8" | "10";
-export type FontSizeToken = "3xs" | "2xs" | "xs" | "sm" | "md" | "base" | "lg" | "xl" | "2xl" | "4xl" | "root-title";
-export type DurationToken = "instant" | "fast" | "standard";
-export type EaseToken = "standard" | "out";
-export type ZIndexToken = "navigation" | "overlay" | "toast";
-export type FontFamilyToken = "heading" | "display" | "sans" | "mono";
-export type LeadingToken = "body" | "root-title" | "screen-title";
-export type TrackingToken = "root-title" | "screen-title";
 export type UiColorToken = "bg" | "bg-grouped" | "screen-grouped" | "bg-elev" | "ink" | "ink-2" | "ink-3" | "ink-4" | "separator" | "fill" | "accent" | "accent-fill" | "accent-ink" | "accent-soft" | "good" | "stage-assessment" | "stage-interview" | "bad" | "tile-find" | "tile-find-ink" | "tile-apply" | "tile-apply-ink" | "tile-pro" | "tile-pro-ink" | "tile-app" | "tile-app-ink" | "glyph-find" | "glyph-apply" | "glyph-pro" | "swipe-read" | "swipe-applied" | "swipe-queue" | "swipe-neutral" | "pill" | "seg-on" | "outline" | "paper" | "sheet" | "sheet-group" | "scrim" | "logo-tile" | "image-outline" | "grain";
 export type UiShadowToken = "card" | "hole" | "pill";
 export type UiTypeRole = "largeTitle" | "title1" | "title2" | "section" | "body" | "longText" | "subhead" | "footnote" | "tab";

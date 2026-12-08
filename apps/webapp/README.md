@@ -40,11 +40,9 @@ protects personal APIs. It performs reads only: no guest creation, matching,
 content backfills, or user activity writes. The personalized feed and full job
 description renderer are later feature slices.
 
-The token source and generator are implemented (chunk 1.2): `tokens.css`,
-native values and kit unions are generated from `packages/tokens/src/tokens.ts`.
-The current semantic CSS and font assets are preserved, with computed-value
-equivalence against the frozen Svelte styles and a glyph-coverage check for the
-Klim trials. The tiny theme bootstrap preserves the existing `pinkslip-theme`
+`tokens.css`, the native values and the kit unions are generated from
+`packages/tokens/src/tokens.ts`, with a glyph-coverage check for the Klim
+trials. The tiny theme bootstrap preserves the existing `pinkslip-theme`
 preference before first paint.
 
 The data layer is `@pinkslip/data`: Query defaults, the public/personal key

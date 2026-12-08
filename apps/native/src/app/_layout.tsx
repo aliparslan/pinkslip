@@ -24,9 +24,9 @@ export default function RootLayout() {
     const base = light ? DefaultTheme : DarkTheme;
     const navigationTheme = {
       ...base,
-      colors: { ...base.colors, primary: theme.colors.accent, background: theme.colors.bg, card: theme.colors.bg, text: theme.colors.ink, border: theme.colors.line },
+      colors: { ...base.colors, primary: theme.chrome.tint, background: theme.chrome.page, card: theme.chrome.page, text: theme.chrome.ink, border: theme.chrome.border },
     };
-    return <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+    return <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.chrome.page }}>
     <ThemeProvider value={navigationTheme}><AppProviders>
       <Stack screenOptions={stackOptions(theme)}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

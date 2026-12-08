@@ -1,4 +1,4 @@
-import { duration, ease, ui } from "@pinkslip/tokens/native";
+import { ui } from "@pinkslip/tokens/native";
 import { Easing } from "react-native-reanimated";
 
 type Curve = readonly [number, number, number, number];
@@ -38,9 +38,9 @@ export function project(velocity: number) {
 export const motion = ui.motion;
 
 /** Presses and things that enter use the strong ease-out. */
-export const easeOut = Easing.bezier(...ease.out);
+export const easeOut = Easing.bezier(...ui.motion.press.curve);
 
-export const durations = duration;
+export const durations = { instant: ui.motion.press.duration } as const;
 
 /** A drag released short of its target: settles home without overshooting,
  * so the other side's action never peeks out. Pass the release velocity. */

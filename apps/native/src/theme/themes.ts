@@ -1,19 +1,13 @@
-import { color, fontSize, layout, radius, shadow, sizing, space, ui } from "@pinkslip/tokens/native";
+import { chrome, ui } from "@pinkslip/tokens/native";
 
 /** One theme per token mode. Everything except colors and shadows is shared,
  * so components read sizes from the theme too and stay in one vocabulary.
- * `ui` is the October 2026 redesign; `src/ui` reads only that, and screens
- * move to it one at a time. */
-function theme(mode: keyof typeof color) {
+ * `ui` is the kit's; `chrome` is the navigation bar's, read by the root
+ * layout alone. */
+function theme(mode: keyof typeof chrome) {
   return {
     mode,
-    colors: color[mode],
-    shadow: shadow[mode],
-    space,
-    radius,
-    fontSize,
-    sizing,
-    gutter: layout["screen-gutter"],
+    chrome: chrome[mode],
     ui: {
       color: ui.color[mode],
       shadow: ui.shadow[mode],

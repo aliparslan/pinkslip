@@ -4,29 +4,12 @@
  * unions (`types.ts`).
  *
  * `bun run generate` writes those files; `bun run check` fails when they drift.
- * Values mirror the frozen Svelte design, and `check-equivalence.ts` compares
- * every resolved value against its copy in `reference/`. Deliberate changes
- * are listed in `intentionalDivergences`.
  *
- * Modes are expressed the way the browser cascades them: `dark` is the base
- * semantic set, `light` overrides it, and the `prefers-contrast` media query
- * reuses the attribute-driven contrast values because WKWebView does not
- * reliably expose iOS Increase Contrast through media queries.
+ * Modes are expressed the way the browser cascades them: dark is the base
+ * set, light overrides it, and the `prefers-contrast` media query reuses the
+ * attribute-driven contrast values because WKWebView does not reliably
+ * expose iOS Increase Contrast through media queries.
  */
-
-/**
- * Tokens that deliberately differ from the frozen Svelte design, with why.
- * The equivalence check skips these names.
- */
-export const intentionalDivergences: Record<string, string> = {
-  "--font-heading": "Untitled Sans for now (owner, 2026-11-29): Founders Grotesk's semibold headings pulled too hard on the website",
-  "--radius-sm": "8px at every width; Svelte used 6px on desktop (a duplicate of radius-xs) and 8px on phones",
-  "--radius-xl": "20px at every width; Svelte jumped from 14px to 20px below 900px",
-  "--color-accent-fill": "new: filled controls use the pastel pink in both modes with dark text (9.1:1)",
-  "--color-accent-ink": "dark text on the pastel fill in both modes; Svelte used white on a deep magenta in light mode",
-  "--color-logo-tile": "new: company logos sit on white in both modes; Svelte put them on the sunken surface, near-black in dark mode",
-  "--ease-out": "new: a strong ease-out for presses and things that enter (Emil Kowalski's curve); the iOS kit's Reanimated motion reads it",
-};
 
 /** Breakpoints are emitted as media queries, never as custom properties. */
 export const breakpoints = {
@@ -44,273 +27,20 @@ export const colorScheme = {
 } as const;
 
 /**
- * Scalars and layout shared by every mode, emitted into the base `:root`.
- * Rem-based type roles let native iOS follow its content-size category while
- * keeping the exact existing scale at the default 16px root.
+ * The website's font stacks, emitted as `--ui-font-*`. Both roles are
+ * Untitled Sans (owner, 2026-11-29); the faces are declared in `fonts.css`.
+ * iOS names its own font files in `apps/native/src/ui/fonts.ts`.
  */
-export const base = {
-  "--safe-top": "env(safe-area-inset-top, 0)",
-  "--safe-bottom": "env(safe-area-inset-bottom, 0)",
-  "--app-mobile-width": "480px",
-  "--app-reading-width": "720px",
-  "--app-nav-wide": "232px",
-  "--screen-gutter": "16px",
-  "--screen-nav-height": "56px",
-  "--mobile-tab-bar-height": "58px",
-  "--root-header-height": "calc(var(--safe-top) + 90.5px)",
-  "--tap-min": "44px",
-  "--control-height": "48px",
-  "--control-height-compact": "40px",
-  "--control-height-small": "32px",
-  "--pill-height": "32px",
-
-  "--fs-3xs": "0.6875rem",
-  "--fs-2xs": "0.75rem",
-  "--fs-xs": "0.8125rem",
-  "--fs-sm": "0.875rem",
-  "--fs-md": "1rem",
-  "--fs-base": "1rem",
-  "--fs-lg": "1.125rem",
-  "--fs-xl": "min(1.375rem, 32px)",
-  "--fs-2xl": "min(1.5rem, 36px)",
-  "--fs-4xl": "min(2rem, 48px)",
-  "--fs-root-title": "min(2.5rem, 56px)",
-  // Owner, 2026-11-29: Untitled Sans everywhere on the website for now;
-  // Founders Grotesk's semibold pulled too hard. The face stays in fonts.css.
-  "--font-heading": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
-  "--font-display": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
-  "--font-sans": '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
-  "--font-mono": 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace',
-  "--leading-body": "1.46",
-  "--leading-root-title": "1.12",
-  "--leading-screen-title": "1.14",
-  "--tracking-root-title": "-0.012em",
-  "--tracking-screen-title": "-0.01em",
-
-  // 4px rhythm. Compatibility aliases remain while legacy screens migrate.
-  "--space-1": "4px",
-  "--space-2": "8px",
-  "--space-3": "12px",
-  "--space-4": "16px",
-  "--space-5": "20px",
-  "--space-6": "24px",
-  "--space-8": "32px",
-  "--space-10": "40px",
-
-  "--duration-instant": "140ms",
-  "--duration-fast": "180ms",
-  "--duration-standard": "220ms",
-  "--ease-standard": "cubic-bezier(0.2, 0.7, 0.2, 1)",
-  "--ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
-
-  "--z-navigation": "20",
-  "--z-overlay": "40",
-  "--z-toast": "60",
-  "--overlay-bottom-offset":
-    "calc(var(--mobile-tab-bar-height) + var(--safe-bottom) + var(--space-3))",
-} as const;
-
-/** Dark is the default mode and also carries the mode-independent radii. */
-export const dark = {
-  "--radius-xs": "6px",
-  "--radius-sm": "8px",
-  "--radius-md": "10px",
-  "--radius-lg": "14px",
-  "--radius-xl": "20px",
-  "--radius-full": "999px",
-
-  // Near-neutral graphite. Chroma stays deliberately below 0.008.
-  "--color-bg": "oklch(0.165 0.005 285)",
-  "--color-bg-elev": "oklch(0.205 0.006 285)",
-  "--color-bg-sunken": "oklch(0.135 0.004 285)",
-  "--color-ink": "oklch(0.965 0.003 285)",
-  "--color-ink-2": "oklch(0.82 0.005 285)",
-  "--color-ink-3": "oklch(0.68 0.006 285)",
-  "--color-ink-4": "oklch(0.62 0.006 285)",
-  "--color-line": "oklch(0.29 0.006 285)",
-  "--color-line-2": "oklch(0.36 0.007 285)",
-  "--color-message-border": "oklch(1 0 0 / 0.13)",
-  // Printed document canvas; intentionally remains paper-white in every app theme.
-  "--color-paper": "oklch(1 0 0)",
-
-  // Pink is identity and state, never the ambient canvas.
-  // Lightened from 0.72 so the dark label on a filled pink button clears APCA 60
-  // (was Lc 51.8, now 61.8). Chroma follows the sRGB ceiling down as L rises.
-  // `accent` is for pink text, icons, borders and focus rings. `accent-fill`
-  // is for filled controls: the pastel pink in both modes, always with dark
-  // `accent-ink` on top (9.1:1).
-  "--color-accent": "oklch(0.78 0.153 350)",
-  "--color-accent-fill": "oklch(0.78 0.153 350)",
-  "--color-accent-ink": "oklch(0.16 0.01 350)",
-  // Company logos are drawn for light backgrounds, so they sit on white in
-  // every mode (CompanyLogo).
-  "--color-logo-tile": "oklch(1 0 0)",
-  "--color-accent-soft": "oklch(0.255 0.055 350)",
-  "--color-accent-soft-ink": "oklch(0.86 0.089 350)",
-  "--color-selection-bg": "oklch(0.91 0.004 285)",
-  "--color-selection-ink": "oklch(0.18 0.006 285)",
-
-  "--color-good": "oklch(0.73 0.14 150)",
-  "--color-good-soft": "oklch(0.235 0.035 150)",
-  "--color-warn": "oklch(0.79 0.14 75)",
-  "--color-bad": "oklch(0.72 0.17 25)",
-  "--color-bad-soft": "oklch(0.245 0.045 25)",
-
-  "--color-control-bg": "oklch(0.255 0.006 285)",
-  "--color-input-bg": "var(--color-control-bg)",
-  "--color-control-border": "oklch(0.37 0.007 285)",
-  "--color-control-active-bg": "oklch(0.145 0.004 285)",
-  "--color-control-active-ink": "oklch(0.98 0.002 285)",
-  "--color-control-selected-bg": "oklch(0.37 0.007 285)",
-  "--color-control-selected-ink": "oklch(0.98 0.002 285)",
-  "--color-control-selected-border": "oklch(0.5 0.007 285)",
-  "--color-scrim": "oklch(0 0 0 / 0.52)",
-  // Image edges only. Must stay pure white/black with alpha — a tinted neutral
-  // picks up whatever surface sits behind it and reads as dirt on the edge.
-  "--color-image-outline": "oklch(1 0 0 / 0.1)",
-  "--color-nav-dim": "oklch(0 0 0)",
-
-  "--shadow-control-active": "0 1px 4px oklch(0 0 0 / 0.3)",
-  "--shadow-overlay": "0 18px 54px oklch(0 0 0 / 0.32)",
-  "--shadow-overlay-lg": "0 24px 80px oklch(0 0 0 / 0.36)",
-  "--shadow-toast": "0 12px 36px oklch(0 0 0 / 0.25)",
-  "--shadow-sheet": "0 -8px 32px oklch(0 0 0 / 0.3)",
-} as const;
-
-/** Light mode overrides. Anything absent inherits the dark set above. */
-export const light = {
-  // Near-neutral stone rather than the previous pink wash.
-  "--color-bg": "oklch(0.985 0.002 80)",
-  "--color-bg-elev": "oklch(1 0 0)",
-  "--color-bg-sunken": "oklch(0.962 0.003 80)",
-  "--color-ink": "oklch(0.18 0.006 285)",
-  "--color-ink-2": "oklch(0.34 0.006 285)",
-  "--color-ink-3": "oklch(0.46 0.006 285)",
-  "--color-ink-4": "oklch(0.52 0.006 285)",
-  "--color-line": "oklch(0.905 0.003 80)",
-  "--color-line-2": "oklch(0.825 0.004 80)",
-  "--color-message-border": "oklch(0 0 0 / 0.14)",
-
-  "--color-accent": "oklch(0.57 0.205 350)",
-  "--color-accent-soft": "oklch(0.965 0.018 350)",
-  "--color-accent-soft-ink": "oklch(0.4 0.15 350)",
-  "--color-selection-bg": "oklch(0.22 0.006 285)",
-  "--color-selection-ink": "oklch(0.99 0.002 80)",
-
-  // good, warn and bad-soft are at their sRGB chroma ceilings for these L/H
-  // pairs — the previous 0.14 / 0.14 / 0.03 read as more saturated than sRGB
-  // can show, so they rendered identically to these values anyway.
-  "--color-good": "oklch(0.48 0.132 150)",
-  "--color-good-soft": "oklch(0.955 0.025 150)",
-  "--color-warn": "oklch(0.53 0.111 75)",
-  "--color-bad": "oklch(0.5 0.18 25)",
-  "--color-bad-soft": "oklch(0.955 0.022 25)",
-
-  "--color-control-bg": "oklch(0.94 0.002 80)",
-  "--color-control-border": "oklch(0.835 0.004 80)",
-  "--color-control-active-bg": "oklch(1 0 0)",
-  "--color-control-active-ink": "oklch(0.18 0.006 285)",
-  "--color-control-selected-bg": "oklch(0.255 0.006 285)",
-  "--color-control-selected-ink": "oklch(0.99 0.002 80)",
-  "--color-control-selected-border": "oklch(0.255 0.006 285)",
-  "--color-scrim": "oklch(0.12 0.006 285 / 0.38)",
-  "--color-nav-dim": "oklch(0.12 0.006 285)",
-  "--color-image-outline": "oklch(0 0 0 / 0.1)",
-
-  "--shadow-control-active": "0 1px 4px oklch(0 0 0 / 0.1)",
-  "--shadow-overlay": "0 20px 60px oklch(0.16 0.01 285 / 0.16)",
-  "--shadow-overlay-lg": "0 24px 80px oklch(0.16 0.01 285 / 0.18)",
-  "--shadow-toast": "0 12px 34px oklch(0.16 0.01 285 / 0.14)",
-  "--shadow-sheet": "0 -8px 32px oklch(0.16 0.01 285 / 0.14)",
+export const uiFont = {
+  display: '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
+  text: '"Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
 } as const;
 
 /**
- * Increased contrast on dark. The `[data-ios-contrast="more"]` attribute and
- * the `prefers-contrast: more` media query intentionally share these values.
- */
-export const contrast = {
-  "--color-ink-2": "oklch(0.88 0.005 285)",
-  "--color-ink-3": "oklch(0.76 0.006 285)",
-  "--color-ink-4": "oklch(0.7 0.006 285)",
-  "--color-line": "oklch(0.38 0.006 285)",
-  "--color-line-2": "oklch(0.48 0.007 285)",
-  "--color-control-border": "oklch(0.5 0.007 285)",
-} as const;
-
-/** Increased contrast on light, applied after `light` overrides. */
-export const contrastLight = {
-  "--color-ink-2": "oklch(0.25 0.006 285)",
-  "--color-ink-3": "oklch(0.4 0.006 285)",
-  "--color-ink-4": "oklch(0.46 0.006 285)",
-  "--color-line": "oklch(0.82 0.003 80)",
-  "--color-line-2": "oklch(0.72 0.004 80)",
-  "--color-control-border": "oklch(0.72 0.004 80)",
-} as const;
-
-/** Wide-layout override, emitted inside `@media (min-width: 900px)`. */
-export const wide = {
-  "--root-header-height": "calc(var(--safe-top) + 136.5px)",
-} as const;
-
-/** Reduced-motion override, emitted inside `prefers-reduced-motion`. */
-export const reducedMotion = {
-  "--duration-instant": "1ms",
-  "--duration-fast": "1ms",
-  "--duration-standard": "1ms",
-} as const;
-
-/**
- * Token groups drive the web prefixes, the generated native object shape and
- * the kit prop unions. `modes: true` marks groups whose values differ between
- * dark, light and the increased-contrast variants.
- */
-export const groups = {
-  color: { prefix: "--color-", modes: true },
-  shadow: { prefix: "--shadow-", modes: true },
-  radius: { prefix: "--radius-" },
-  space: { prefix: "--space-" },
-  fontSize: { prefix: "--fs-" },
-  duration: { prefix: "--duration-" },
-  ease: { prefix: "--ease-" },
-  zIndex: { prefix: "--z-" },
-  fontFamily: { prefix: "--font-" },
-  leading: { prefix: "--leading-" },
-  tracking: { prefix: "--tracking-" },
-} as const;
-
-/** Groups without a shared prefix, listed for the native values file. */
-export const singleGroups = {
-  environment: ["--safe-top", "--safe-bottom"],
-  layout: [
-    "--app-mobile-width",
-    "--app-reading-width",
-    "--app-nav-wide",
-    "--screen-gutter",
-    "--screen-nav-height",
-    "--mobile-tab-bar-height",
-    "--root-header-height",
-    "--overlay-bottom-offset",
-  ],
-  sizing: [
-    "--tap-min",
-    "--control-height",
-    "--control-height-compact",
-    "--control-height-small",
-    "--pill-height",
-  ],
-} as const;
-
-export type CssTokenName = keyof typeof base | keyof typeof dark;
-
-/**
- * The redesign's palette, iOS first. The generator emits it as `ui` in
- * `native.ts` and, since the website's own redesign began (owner,
- * 2026-11-13: the site takes its look from the app's kit, not the port
- * design), as `--ui-*` in `tokens.css` beside the port set. Screens move to
- * it one at a time, through `apps/native/src/ui` on iOS and
- * `apps/webapp/src/ui` on the web; when the last one has moved, the port
- * palette above retires. Modes cascade like the port set: `uiLight`,
- * `uiContrast` and `uiContrastLight` override `uiDark`.
+ * The palette, shared by both platforms. The generator emits it as `ui` in
+ * `native.ts` and as `--ui-*` in `tokens.css`; screens read it through
+ * `apps/native/src/ui` on iOS and `apps/webapp/src/ui` on the web. Modes
+ * cascade: `uiLight`, `uiContrast` and `uiContrastLight` override `uiDark`.
  *
  * `ink-4` is for strokes and disabled marks only, never text. Shadows are
  * warm in light and black in dark, so a raised card never glows on graphite.
@@ -477,9 +207,39 @@ export const uiContrastLight = {
 } as const;
 
 /**
+ * What the system draws around the app: the navigation bar on iOS and the
+ * browser's own bar on the web. Four values still come from the palette
+ * `ui*` replaced, where the two differ: the bar's tint in dark, and the page
+ * and the bar's border in light. They wait on the owner (asked 2026-12-08);
+ * once picked, the bars read `ui*` and this goes. Modes cascade as `ui*`.
+ */
+export const chromeDark = {
+  tint: "oklch(0.78 0.153 350)",
+  page: uiDark["--ui-bg"],
+  ink: uiDark["--ui-ink"],
+  border: uiDark["--ui-separator"],
+} as const;
+
+export const chromeLight = {
+  tint: uiLight["--ui-accent"],
+  page: "oklch(0.985 0.002 80)",
+  ink: uiLight["--ui-ink"],
+  border: "oklch(0.905 0.003 80)",
+} as const;
+
+export const chromeContrast = {
+  border: uiContrast["--ui-separator"],
+} as const;
+
+export const chromeContrastLight = {
+  border: "oklch(0.82 0.003 80)",
+} as const;
+
+/**
  * Type follows Apple's text styles, so it can scale with the iPhone's text
- * size. `display` is Founders Grotesk Semibold, `text` is Untitled Sans and
- * `system` is the iOS font (tab labels). Sizes and line heights are points.
+ * size. `display` is Untitled Sans Medium, `text` is Untitled Sans Regular
+ * and `system` is the iOS font (tab labels). Sizes and line heights are
+ * points.
  */
 export const uiType = {
   largeTitle: { face: "display", size: 34, line: 41, tracking: -0.34 },
@@ -708,6 +468,9 @@ export const uiMotion = {
   stamp: {
     land: { duration: 160, curve: [0.55, 0.085, 0.68, 0.53], from: 1.12 },
   },
+  /** A press, and a small thing that enters (a glyph swapping in): quick,
+   * on the strong ease-out. */
+  press: { duration: 140, curve: [0.23, 1, 0.32, 1] },
   /** A punch card's hole as it's punched: in and back out, no overshoot. */
   punch: { scale: 0.82, down: 90, up: 200, curve: [0.23, 1, 0.32, 1] },
   /** Onboarding (the Onboarding Motion Lab, owner 2026-10-14; Paper

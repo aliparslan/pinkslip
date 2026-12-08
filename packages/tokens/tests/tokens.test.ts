@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { checkOutputs } from "../scripts/generate";
 import { oklchToNative, parseOklch } from "../src/oklch";
-import { color, fontSize, radius, shadow, space } from "../src/native";
-import type { ColorToken, FontSizeToken, SpaceToken, ThemeName } from "../src/types";
+import { chrome, ui } from "../src/native";
+import type { SpaceToken, ThemeName, UiColorToken, UiTypeRole } from "../src/types";
 
 describe("generated token files", () => {
   test("are current with the source of truth", () => {
@@ -31,37 +31,36 @@ describe("oklch conversion", () => {
 });
 
 describe("native values", () => {
-  test("every mode defines every semantic color", () => {
-    const dark = Object.keys(color.dark).sort();
-    for (const mode of Object.keys(color) as ThemeName[]) {
-      expect(Object.keys(color[mode]).sort()).toEqual(dark);
+  test("every mode defines every color and shadow", () => {
+    for (const group of [ui.color, ui.shadow, chrome]) {
+      const dark = Object.keys(group.dark).sort();
+      for (const mode of Object.keys(group) as ThemeName[]) {
+        expect(Object.keys(group[mode]).sort()).toEqual(dark);
+      }
     }
   });
 
-  test("converts lengths to numbers at the 16px web root", () => {
-    expect(space["4"]).toBe(16);
-    expect(fontSize.md).toBe(16);
-    expect(fontSize["3xs"]).toBe(11);
-    expect(radius.full).toBe(999);
+  test("a mode keeps what it does not override", () => {
+    expect(ui.color.contrast.bg).toBe(ui.color.dark.bg);
+    expect(ui.color.lightContrast.bg).toBe(ui.color.light.bg);
+    expect(ui.color.light.bg).not.toBe(ui.color.dark.bg);
   });
 
-  test("resolves var() aliases per mode instead of emitting them", () => {
-    expect(color.dark["input-bg"]).toBe(color.dark["control-bg"]);
-    expect(color.light["input-bg"]).toBe(color.light["control-bg"]);
-    expect(color.light["input-bg"]).not.toBe(color.dark["input-bg"]);
-  });
-
-  test("shadows keep geometry and a converted color", () => {
-    expect(shadow.dark.overlay).toEqual({ x: 0, y: 18, blur: 54, color: "rgba(0, 0, 0, 0.32)" });
-    expect(shadow.light.sheet.y).toBe(-8);
+  test("shadows keep their geometry and get converted colors", () => {
+    for (const mode of Object.keys(ui.shadow) as ThemeName[]) {
+      for (const value of Object.values(ui.shadow[mode])) {
+        expect(value).not.toContain("oklch");
+        expect(value).toMatch(/\dpx/);
+      }
+    }
   });
 
   test("union types stay aligned with runtime keys", () => {
-    const tone: ColorToken = "ink-3";
+    const tone: UiColorToken = "ink-3";
     const gap: SpaceToken = "4";
-    const size: FontSizeToken = "3xs";
-    expect(color.dark[tone]).toBeString();
-    expect(space[gap]).toBeNumber();
-    expect(fontSize[size]).toBeNumber();
+    const role: UiTypeRole = "footnote";
+    expect(ui.color.dark[tone]).toBeString();
+    expect(ui.space[gap]).toBe(16);
+    expect(ui.type[role].size).toBeNumber();
   });
 });

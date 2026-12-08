@@ -37,9 +37,10 @@ describe("native bundle boundaries", () => {
 
   test("native tokens are CONVERTED values, not CSS strings", async () => {
     const native = await import("../packages/tokens/src/native");
-    expect(native.color.dark.bg).toMatch(/^#[0-9a-f]{6}$/);
-    expect(native.color.dark.scrim).toMatch(/^rgba\(/);
-    expect(JSON.stringify(native.color)).not.toContain("oklch");
-    expect(JSON.stringify(native.space)).not.toContain("px");
+    expect(native.ui.color.dark.bg).toMatch(/^#[0-9a-f]{6}$/);
+    expect(native.ui.color.dark.scrim).toMatch(/^rgba\(/);
+    expect(JSON.stringify(native.ui.color)).not.toContain("oklch");
+    expect(JSON.stringify(native.chrome)).not.toContain("oklch");
+    expect(JSON.stringify(native.ui.space)).not.toContain("px");
   });
 });
