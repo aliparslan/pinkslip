@@ -11,6 +11,8 @@ import { AlertsView, type NewJobAlerts } from "../redesign/you/AlertsPage";
 import { HiddenCompaniesView, type HiddenCompany } from "../redesign/you/HiddenCompaniesPage";
 import { PlanFreeView, PlanProView } from "../redesign/you/PlanPage";
 import { SupportSheet } from "../redesign/you/SupportSheet";
+import { WorkdaySignInsView } from "../redesign/you/WorkdaySignInsPage";
+import type { WorkdaySignIn } from "../../platform/autofill/workday-account";
 import { YouView, type YouDestination } from "../redesign/you/YouScreen";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,6 +27,7 @@ export function SampleYouScreen() {
     email: { pathname: "/you/email", params: { sample: "on" } },
     alerts: { pathname: "/you/alerts", params: { sample: "on" } },
     account: { pathname: "/you/account", params: { sample: "on" } },
+    workday: { pathname: "/you/workday-sign-ins", params: { sample: "on" } },
   };
   const live: Partial<Record<YouDestination, Href>> = {
     resume: "/you/resume", answers: "/you/answers", outreach: "/you/outreach", tailoring: "/you/tailoring", help: "/you/feedback", whatsNew: "/you/whats-new",
@@ -33,10 +36,10 @@ export function SampleYouScreen() {
   return <>
   <YouView
     person={{ name: "Jordan Lee", email: "jordan@lee.dev" }}
-    values={{ search: "New grad +1", email: "On", alerts: "On", resume: "Jordan_Lee.pdf", answers: "12", plan: "Free", whatsNew: "1.4" }}
+    values={{ search: "New grad +1", email: "On", alerts: "On", resume: "Jordan_Lee.pdf", answers: "12", workday: "2", plan: "Free", whatsNew: "1.4" }}
     appearance={appearance}
     onAppearance={setAppearancePreference}
-    show={{ email: true, answers: true, plan: true, admin: true, kit: true, outreach: true, support: true, tailoring: true }}
+    show={{ email: true, answers: true, workday: true, plan: true, admin: true, kit: true, outreach: true, support: true, tailoring: true }}
     open={(destination) => {
       if (destination === "support") return setSupporting(true);
       const href = samples[destination] ?? live[destination];
@@ -49,6 +52,19 @@ export function SampleYouScreen() {
 }
 
 const SAMPLE_SUPPORT_OFFER: SupportOffer = { once: [], other: null, monthly: [], checkout: SUPPORT_CHECKOUT };
+
+/** Two Workday sign-ins: one Pinkslip made, one whose password they type.
+ * Remove takes one off the list here only. */
+export function SampleWorkdaySignInsPage() {
+  const [signIns, setSignIns] = useState<WorkdaySignIn[]>([
+    { host: "nvidia.wd5.myworkdayjobs.com", company: "NVIDIA", email: "jordan@lee.dev", password: "Sample-Password-1!", created: true, savedAt: "2026-12-08T12:00:00Z" },
+    { host: "blueorigin.wd5.myworkdayjobs.com", company: "Blue Origin", email: "jordan@lee.dev", password: "", created: false, theirs: true, savedAt: "2026-12-07T12:00:00Z" },
+  ]);
+  return <WorkdaySignInsView signIns={signIns} onRemove={async (signIn) => {
+    await wait(300);
+    setSignIns((current) => current.filter((item) => item.host !== signIn.host));
+  }} />;
+}
 
 /** Alerts B with everything on: Once a day at a time, and Application
  * changes. Nothing is saved. */

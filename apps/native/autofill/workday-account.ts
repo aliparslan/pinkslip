@@ -16,6 +16,8 @@ export type AccountRequest =
   | { do: "signIn" }
   /** NVIDIA's first page offers Google, LinkedIn or email: email. */
   | { do: "withEmail" }
+  /** What the person typed into Sign In, kept only once they say so. */
+  | { do: "typed" }
   /** From Sign In to Create Account, and back. */
   | { do: "toCreate" }
   | { do: "toSignIn" };
@@ -30,6 +32,8 @@ export interface AccountPage {
   /** What Workday said went wrong, when it did. */
   error: string;
   pressed: boolean;
+  /** With `typed`: the email and password last typed into Sign In. */
+  typed?: { email: string; password: string };
 }
 
 export async function workdayAccount(request: AccountRequest): Promise<AccountPage> {
@@ -115,6 +119,20 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
       return look(agreed() && await press("createAccountSubmitButton"));
     case "signIn":
       return look(await press("signInSubmitButton"));
+    case "typed": {
+      // Every key is caught as it's typed, as Workday may empty the boxes on Sign In.
+      const store = window as unknown as { pinkslipTyped?: { email: string; password: string } };
+      const kept = (store.pinkslipTyped ??= { email: "", password: "" });
+      for (const id of ["email", "password"] as const) {
+        const input = byId(id);
+        if (!(input instanceof HTMLInputElement)) continue;
+        if (input.value) kept[id] = input.value;
+        if (input.dataset.pinkslipTyped) continue;
+        input.dataset.pinkslipTyped = "on";
+        input.addEventListener("input", () => { if (input.value) kept[id] = input.value; });
+      }
+      return { ...look(), typed: { ...kept } };
+    }
     case "withEmail": {
       const button = byId("SignInWithEmailButton");
       if (!shown(button)) return look();

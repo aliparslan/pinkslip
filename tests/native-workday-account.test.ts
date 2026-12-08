@@ -19,13 +19,15 @@ async function until(condition: () => boolean) {
 
 type Page = "create" | "signIn" | "choose" | "none";
 /** `stuckBox`: a box Pinkslip's tap doesn't tick, so it waits for the person. */
-function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean; stuckBox?: boolean } = {}) {
+/** `typed`: what the person types into Sign In; `keep`: their answer to keeping it. */
+function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { exists?: boolean; stuckBox?: boolean; typed?: string; keep?: boolean } = {}) {
   let page: Page = start;
   let agreed = false;
   let email = "";
   let error = "";
   const requests: Array<Record<string, unknown>> = [];
   const statuses: string[] = [];
+  const asked: string[] = [];
   let events: Parameters<ApplicationBrowserSession["open"]>[1];
   const look = (pressed = false) => JSON.stringify({ page, agreed, email, error, pressed });
   const browser: ApplicationBrowserSession = {
@@ -40,6 +42,7 @@ function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { e
       switch (request.do) {
         case "fill": email = String(request.email); return look();
         case "withEmail": if (page === "choose") page = "signIn"; return look(true);
+        case "typed": return JSON.stringify({ page, agreed, email, error, pressed: false, typed: { email: options.typed ? "Avery@Example.com" : "", password: options.typed ?? "" } });
         case "agree": if (!options.stuckBox) agreed = true; return look();
         case "toCreate": page = "create"; error = ""; return look(true);
         case "toSignIn": page = "signIn"; error = ""; return look(true);
@@ -58,11 +61,12 @@ function site(start: Page, store: Map<string, SavedWorkdayAccount>, options: { e
     newPassword: () => "Made-Password-1",
     get: async (host) => store.get(host) ?? null,
     save: async (host, account) => { store.set(host, account); },
+    offerSave: async (company) => { asked.push(company); return options.keep ?? false; },
   };
   const api = createApiClient({ baseUrl: "https://pinkslip.test/api/v2", fetch: (async () => Response.json(plan)) as unknown as typeof fetch });
   const result = runAutoApply(api, browser, { jobId: "job-1", url: URL_, autoSubmit: false, workdayPages: true, workdayAccount: accounts }, async () => null);
   return {
-    result, requests, statuses,
+    result, requests, statuses, asked,
     load: () => events.onLoaded(URL_),
     close: () => events.onFinished(),
     tick: () => { agreed = true; },
@@ -141,6 +145,55 @@ describe("hands-free Workday accounts", () => {
       await new Promise((resolve) => setTimeout(resolve, 2_300));
       expect(again.requests.some((request) => request.do === "toCreate" || request.do === "signIn")).toBe(false);
       expect(again.requests).toContainEqual({ do: "fill", email: "avery@example.com", password: "" });
+    } finally { again.close(); }
+    await again.result;
+  }, 20_000);
+
+  test("keeps a password they type, once they say so, and signs in with it next time", async () => {
+    const store = new Map<string, SavedWorkdayAccount>([[HOST, { email: "avery@example.com", password: "", created: false, theirs: true, savedAt: "2026-12-01T00:00:00Z" }]]);
+    const flow = site("signIn", store, { typed: "Their-Own-Pass-9", keep: true });
+    try {
+      flow.load();
+      await until(() => flow.statuses.includes("Sign in to start filling"));
+      flow.signInByHand();
+      await until(() => store.get(HOST)?.password === "Their-Own-Pass-9");
+      expect(flow.asked).toEqual(["acme"]);
+      expect(store.get(HOST)).toMatchObject({ email: "avery@example.com", theirs: true, created: false });
+    } finally { flow.close(); }
+    await flow.result;
+
+    const again = site("signIn", store);
+    try {
+      again.load();
+      await until(() => again.requests.some((request) => request.do === "signIn"));
+      expect(again.requests).toContainEqual({ do: "fill", email: "avery@example.com", password: "Their-Own-Pass-9" });
+    } finally { again.close(); }
+    await again.result;
+  }, 20_000);
+
+  test("Not now keeps no password and isn't asked again", async () => {
+    const store = new Map<string, SavedWorkdayAccount>();
+    const flow = site("signIn", store, { typed: "Their-Own-Pass-9", keep: false, stuckBox: true });
+    try {
+      flow.load();
+      // Create Account first, then Sign In by hand.
+      await until(() => flow.statuses.includes("Tick the box and Pinkslip makes your account"));
+      flow.goToSignIn();
+      await until(() => flow.statuses.includes("Sign in to start filling"));
+      flow.signInByHand();
+      await until(() => store.get(HOST)?.declined === true);
+      expect(store.get(HOST)).toMatchObject({ password: "", theirs: true });
+    } finally { flow.close(); }
+    await flow.result;
+
+    const again = site("signIn", store, { typed: "Their-Own-Pass-9", keep: true });
+    try {
+      again.load();
+      await until(() => again.statuses.includes("Sign in to start filling"));
+      again.signInByHand();
+      await new Promise((resolve) => setTimeout(resolve, 2_300));
+      expect(again.asked).toEqual([]);
+      expect(store.get(HOST)?.password).toBe("");
     } finally { again.close(); }
     await again.result;
   }, 20_000);

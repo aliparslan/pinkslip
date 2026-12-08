@@ -37,7 +37,7 @@ interface PageRead { submitted: boolean; controls: FormControl[]; step?: string 
 type FillOutcome = "filled" | "missing" | "no_match" | "failed";
 interface FillReport { outcomes: Record<string, FillOutcome> }
 /** Workday's account pages as autofill/workday-account.ts reads them. */
-interface AccountPage { page: "create" | "signIn" | "choose" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean }
+interface AccountPage { page: "create" | "signIn" | "choose" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean; typed?: { email: string; password: string } }
 interface SubmitReport { status: "submitted" | "captcha" | "invalid" | "no_button" | "code" | "unknown"; errors: string[]; url: string }
 
 export type AutoApplyResult = "submitted" | "closed";
@@ -52,17 +52,24 @@ export interface AutoApplyOptions {
   onSubmitted?: () => void;
   /** Makes and signs in to Workday accounts for the person (with workdayPages). */
   workdayAccount?: WorkdayAccounts;
+  /** Whose application this is: "NVIDIA", for a kept sign-in's name. */
+  company?: string;
 }
 
-/** A Workday account Pinkslip made on one site, kept in the phone's Keychain. */
+/** A Workday account on one site, kept in the phone's Keychain. */
 export interface SavedWorkdayAccount {
   email: string;
+  /** Pinkslip's own, or theirs once they chose to keep it; "" when neither. */
   password: string;
   /** Workday took it; until then it's the password being offered. */
   created: boolean;
-  /** An account they made themselves: no password is kept, and signing in
-   * is theirs, so Create Account isn't offered again. */
+  /** An account they made themselves, so Create Account isn't offered
+   * again. Signing in is theirs unless they kept its password. */
   theirs?: boolean;
+  /** They said Not now to keeping its password. */
+  declined?: boolean;
+  /** The company it's for, as the application named it. */
+  company?: string;
   savedAt: string;
 }
 export interface WorkdayAccounts {
@@ -73,6 +80,8 @@ export interface WorkdayAccounts {
   save(host: string, account: SavedWorkdayAccount): Promise<void>;
   /** Workday's "verify your email" link, once forwarded mail brought it. */
   verifyLink?(host: string): Promise<string | null>;
+  /** Asks whether to keep a password they typed for this company. */
+  offerSave?(company: string): Promise<boolean>;
 }
 export interface ResumeUpload { name: string; base64: string }
 
@@ -164,10 +173,19 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let verifyAskedAt = 0;
     /** Left to sign in by hand, with the email last seen in the box. */
     let byHand: string | null = null;
+    /** What they typed into Sign In, offered for keeping once it worked. */
+    let typed: { email: string; password: string } | null = null;
+    const company = options.company?.trim() || (tenant?.split(".")[0] ?? "");
     let accountSaid = "";
     const accountRun = async (request: Record<string, unknown>) =>
       JSON.parse(await within(browser.run(`return JSON.stringify(await (${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)}));`), 20_000)) as AccountPage;
     const say = async (text: string, busy = false) => { if (text !== accountSaid) { accountSaid = text; await note(text, busy); } };
+    const keepTyped = async () => {
+      const seen = await accountRun({ do: "typed" }).catch(() => null);
+      if (seen?.typed?.password) typed = seen.typed;
+    };
+    /** Signs in by itself: a password Pinkslip made, or theirs they kept. */
+    const signsIn = (saved: SavedWorkdayAccount) => Boolean(saved.password && (saved.created || saved.theirs));
 
     const verify = async (expected: number) => {
       await say("Open Workday's email to verify your account");
@@ -191,14 +209,32 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         tell({ stage: "account", step: "created" });
         creating = null;
       }
-      const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, savedAt: new Date().toISOString() });
+      const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, company, savedAt: new Date().toISOString() });
       // Signed in by hand: an account of their own, remembered so the next
-      // application here goes straight to Sign In.
+      // application here goes straight to Sign In, and its password kept
+      // when they say so.
       if (byHand !== null && at.page !== "signIn" && at.page !== "create") {
         const email = byHand;
         byHand = null;
-        const kept = await accounts.get(tenant);
-        if (email && !kept?.created && !kept?.theirs) { await theirs(email); tell({ stage: "account", step: "theirs" }); }
+        await keepTyped();
+        const entered = typed;
+        typed = null;
+        // A password only offered to Create Account belongs to no account.
+        const stored = await accounts.get(tenant);
+        const kept = stored?.created || stored?.theirs ? stored : null;
+        const login = entered?.email.trim().toLowerCase() || kept?.email || email;
+        const asking = Boolean(entered?.password && login && entered.password !== kept?.password && !kept?.declined && accounts.offerSave);
+        const keep = asking && await accounts.offerSave!(company);
+        const now = new Date().toISOString();
+        if (keep && entered) {
+          await accounts.save(tenant, { email: login, password: entered.password, created: kept?.created ?? false, theirs: !kept?.created, company: kept?.company ?? company, savedAt: now });
+          tell({ stage: "account", step: "kept" });
+        } else if (asking && kept) {
+          await accounts.save(tenant, { ...kept, declined: true });
+        } else if (login && !kept) {
+          await accounts.save(tenant, { email: login, password: "", created: false, theirs: true, company, savedAt: now, ...(asking ? { declined: true } : {}) });
+          tell({ stage: "account", step: "theirs" });
+        }
       }
       // Off Sign In or Create Account: what's next is read, not "Signing in…".
       if (at.page === "none") { if (accountSaid) { accountSaid = ""; await note("Reading…", true); } return false; }
@@ -209,15 +245,19 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       // Google, LinkedIn or email (NVIDIA): email leads to Workday's own
       // forms. An account of their own may be Google's, so that's theirs.
       if (at.page === "choose") {
-        if (saved?.theirs || accountSteps.chose) { await say("Sign in to start filling"); return true; }
+        if ((saved?.theirs && !saved.password) || accountSteps.chose) { await say("Sign in to start filling"); return true; }
         accountSteps.chose = true;
         at = await accountRun({ do: "withEmail" });
         if (!isCurrent(expected) || (at.page !== "signIn" && at.page !== "create")) return true;
       }
 
       if (at.page === "signIn") {
-        if (saved?.created) {
-          if (accountSteps.pressed) { if (at.error) await say("Sign in by hand"); return true; }
+        if (saved && signsIn(saved)) {
+          // A password changed since: theirs to type, and to keep again.
+          if (accountSteps.pressed) {
+            if (at.error) { byHand = at.email || saved.email; await keepTyped(); await say("Sign in by hand"); }
+            return true;
+          }
           accountSteps.pressed = true;
           await say("Signing in…", true);
           await accountRun({ do: "fill", email: saved.email, password: saved.password });
@@ -234,6 +274,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
             at = await accountRun({ do: "fill", email, password: "" });
           }
           byHand = at.email || email || "";
+          await keepTyped();
           await say("Sign in to start filling");
           return true;
         }
@@ -263,7 +304,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         const email = saved?.email ?? await accounts.email();
         if (!isCurrent(expected)) return true;
         if (!email) { await say("Add your email to your resume, or fill this in"); return true; }
-        offered = saved ?? { email, password: accounts.newPassword(), created: false, savedAt: new Date().toISOString() };
+        offered = saved ?? { email, password: accounts.newPassword(), created: false, company, savedAt: new Date().toISOString() };
         // In the Keychain before Workday sees it, so no account is made without its password.
         if (offered !== saved) await accounts.save(tenant, offered);
         at = await accountRun({ do: "fill", email: offered.email, password: offered.password });

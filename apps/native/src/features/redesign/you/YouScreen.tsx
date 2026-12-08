@@ -25,20 +25,21 @@ import { stageSummary } from "../search-draft";
 import { SupportSheet } from "./SupportSheet";
 import { swipeChoiceLabel } from "./SwipeActionsPage";
 import { useSwipeChoices } from "../../jobs/swipe-choices";
+import { useWorkdaySignIns } from "./WorkdaySignInsPage";
 
 /** The rows that open something. "search" opens the Your search sheet and
  * "support" Support Pinkslip's. */
-export type YouDestination = "account" | "search" | "email" | "alerts" | "resume" | "answers" | "outreach" | "tailoring" | "plan" | "autoApply" | "swipes" | "help" | "whatsNew" | "support" | "admin" | "kit";
+export type YouDestination = "account" | "search" | "email" | "alerts" | "resume" | "answers" | "workday" | "outreach" | "tailoring" | "plan" | "autoApply" | "swipes" | "help" | "whatsNew" | "support" | "admin" | "kit";
 
 export interface YouViewProps {
   /** Null for a guest. */
   person: { name: string; email: string | null } | null;
   /** Each row's current value; undefined while it loads. */
-  values: Partial<Record<"search" | "email" | "alerts" | "resume" | "answers" | "plan" | "autoApply" | "swipes" | "whatsNew", string>>;
+  values: Partial<Record<"search" | "email" | "alerts" | "resume" | "answers" | "workday" | "plan" | "autoApply" | "swipes" | "whatsNew", string>>;
   appearance: AppearancePreference;
   onAppearance: (preference: AppearancePreference) => void;
   /** Rows only some people see. */
-  show: { email: boolean; answers: boolean; plan: boolean; admin: boolean; kit: boolean; outreach?: boolean; support?: boolean; autoApply?: boolean; tailoring?: boolean };
+  show: { email: boolean; answers: boolean; workday?: boolean; plan: boolean; admin: boolean; kit: boolean; outreach?: boolean; support?: boolean; autoApply?: boolean; tailoring?: boolean };
   open: (destination: YouDestination) => void;
 }
 
@@ -81,6 +82,8 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
     <ListGroup surface="fill" inset="leading">
       <ListItem leading={<IconTile icon="resume" meaning="apply" />} title="Resume" value={values.resume} accessory="chevron" onPress={() => open("resume")} />
       {show.answers ? <ListItem leading={<IconTile icon="answers" meaning="apply" />} title="Answers" value={values.answers} accessory="chevron" onPress={() => open("answers")} /> : null}
+      {/* Only once there's one: Workday accounts Pinkslip made, or passwords kept. */}
+      {show.workday ? <ListItem leading={<IconTile icon="secure" meaning="apply" />} title="Workday sign-ins" value={values.workday} accessory="chevron" onPress={() => open("workday")} /> : null}
       {/* Outreach is what you apply with, and writing yourself is free (owner, 2026-10-15, Q5). */}
       {show.outreach
         ? <ListItem leading={<IconTile icon="send" meaning="apply" />} title="Outreach" accessory="chevron" onPress={() => open("outreach")} />
@@ -173,6 +176,7 @@ export function YouScreen() {
   const { status: device } = useDevicePush();
   const appearance = useAppearancePreference();
   const swipes = useSwipeChoices();
+  const { signIns } = useWorkdaySignIns();
   const [searching, setSearching] = useState(false);
   const [supporting, setSupporting] = useState(false);
   const checkout = useSupportCheckout();
@@ -183,7 +187,7 @@ export function YouScreen() {
   const resumeReady = Boolean(resumeData?.contact.name || resumeData?.experience.length || resumeData?.education.length || resumeData?.projects.length);
   const go = (href: Href) => router.push(href);
   const destinations: Record<Exclude<YouDestination, "search" | "support">, Href> = {
-    account: "/you/account", email: "/you/email", alerts: "/you/alerts", resume: "/you/resume", answers: "/you/answers",
+    account: "/you/account", email: "/you/email", alerts: "/you/alerts", resume: "/you/resume", answers: "/you/answers", workday: "/you/workday-sign-ins",
     outreach: "/you/outreach", tailoring: "/you/tailoring", plan: "/you/plan", autoApply: "/you/auto-apply", swipes: "/you/swipes", help: "/you/feedback", whatsNew: "/you/whats-new",
     admin: "/you/admin", kit: "/you/kit",
   };
@@ -196,6 +200,7 @@ export function YouScreen() {
         alerts: push.data === undefined || device === null ? undefined : push.data.enabled ? (device === "denied" ? "Blocked" : "On") : "Off",
         resume: file?.name ?? (resume.data ? (resumeReady ? "Ready" : "Add") : undefined),
         answers: answers.data ? String(answers.data.length) : undefined,
+        workday: signIns ? String(signIns.length) : undefined,
         whatsNew: latestReleaseVersion(),
         autoApply: autoApply.data ? autoApplyValue(autoApply.data) : undefined,
         swipes: `${swipeChoiceLabel(swipes.right[0])}, ${swipeChoiceLabel(swipes.left[0])}`,
@@ -204,7 +209,7 @@ export function YouScreen() {
       onAppearance={setAppearancePreference}
       // Pro isn't sold yet, so Plan says Soon like the two it pays for.
       show={{
-        email: signedIn, answers: signedIn, plan: false, admin: Boolean(me?.is_admin), kit: __DEV__ || redesignKitAvailable,
+        email: signedIn, answers: signedIn, workday: Boolean(signIns?.length), plan: false, admin: Boolean(me?.is_admin), kit: __DEV__ || redesignKitAvailable,
         outreach: signedIn && Boolean(me?.features?.outreach_enabled), support: Boolean(support), autoApply: sendsOpen,
         tailoring: tailoringShown,
       }}
