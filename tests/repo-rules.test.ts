@@ -22,6 +22,8 @@ describe("commit rules", () => {
     expect(commit("native: the job page's logo tops with the company name")[0]).toContain("type(scope): subject");
     expect(commit("config(worker): tips on for everyone")[0]).toContain("type(scope): subject");
     expect(commit("fix(native): Open application opens the browser again")[0]).toContain("lowercase");
+    expect(commit("feat(apply): Claude can answer each page behind a Kit switch")).toEqual([]);
+    expect(commit("fix(polling): Workday's second address answers Workers")).toEqual([]);
     expect(commit("feat: a scope is missing")[0]).toContain("name the part touched");
   });
 

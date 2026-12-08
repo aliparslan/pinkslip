@@ -24,6 +24,9 @@ const rel = (path: string) => relative(root, path);
 
 const TYPES = ["feat", "fix", "docs", "refactor", "chore", "test"];
 const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\(([a-z0-9-]+)(?:,[a-z0-9-]+)*\\))?: (\\S.*)$`);
+/** Names that keep their capital at the start of a subject. A screen label
+ * ("Open application opens…") is not one: reword the subject instead. */
+const NAMES = /^(?:Apple|Ashby|Claude|Cloudflare|Google|Greenhouse|Jev|Lever|Pinkslip|Safari|TestFlight|Workday|Xcode|YC)\b/;
 const AI_TRAILER = /^co-authored-by:.*(claude|anthropic|openai|codex|copilot|cursor|gemini)/im;
 const AI_IDENTITY = /claude|anthropic|openai|codex|copilot|cursor|gemini/i;
 
@@ -35,7 +38,9 @@ export function checkCommit(commit: { sha: string; subject: string; body: string
     errors.push(`${where}: write the subject as type(scope): subject, type one of ${TYPES.join(", ")}`);
   } else {
     if (match[1] !== "docs" && !match[2]) errors.push(`${where}: name the part touched, e.g. fix(worker): …; only docs: goes without a scope`);
-    if (/[A-Z]/.test(match[4]![0]!)) errors.push(`${where}: start the subject in lowercase`);
+    if (/[A-Z]/.test(match[4]![0]!) && !NAMES.test(match[4]!)) {
+      errors.push(`${where}: start the subject in lowercase (only a name such as Claude or Workday keeps its capital)`);
+    }
   }
   if (commit.parents > 1) errors.push(`${where}: keep history linear; rebase onto origin/main instead of merging`);
   if (AI_TRAILER.test(commit.body)) errors.push(`${where}: drop the AI Co-Authored-By trailer (git commit --amend is fine before pushing)`);
