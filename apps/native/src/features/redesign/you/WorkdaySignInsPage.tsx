@@ -39,15 +39,18 @@ export function WorkdaySignInsView({ signIns, onRemove, onKeepPassword, onUnlock
       <EmptyState title="No sign-ins" message="Workday accounts Pinkslip makes, and passwords you keep, show up here." />
     </YouPage>;
   }
+  // One email for every site is said once, below, not on each row.
+  const emails = new Set(signIns.map((signIn) => signIn.email));
+  const shared = emails.size === 1 ? signIns[0]!.email : null;
   return <YouPage title={title} action={help}>
     {sheet}
-    <ListGroup surface="fill" inset="leading" footer="Kept on this iPhone only.">
-      {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} onRemove={onRemove} onKeepPassword={onKeepPassword} onUnlock={onUnlock} />)}
+    <ListGroup surface="fill" inset="leading" footer={shared ? `Signed in as ${shared}. Kept on this iPhone only.` : "Kept on this iPhone only."}>
+      {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} showEmail={!shared} onRemove={onRemove} onKeepPassword={onKeepPassword} onUnlock={onUnlock} />)}
     </ListGroup>
   </YouPage>;
 }
 
-function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: WorkdaySignIn } & Pick<WorkdaySignInsViewProps, "onRemove" | "onKeepPassword" | "onUnlock">) {
+function SignInRow({ signIn, showEmail, onRemove, onKeepPassword, onUnlock }: { signIn: WorkdaySignIn; showEmail: boolean } & Pick<WorkdaySignInsViewProps, "onRemove" | "onKeepPassword" | "onUnlock">) {
   const name = signInName(signIn);
   const email = useCopy(signIn.email);
   const password = useCopy(signIn.password);
@@ -62,7 +65,16 @@ function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: Wor
       void onKeepPassword(signIn, typed).then(() => toast.success("Password saved"), () => toast.error("Couldn't save it. Try again."));
     } },
   ], "secure-text");
-  const menu = <GlyphMenu items={[
+  // The whole row opens the menu; the dots only say there is one. No
+  // password kept: Pinkslip can't sign in on its own until one's added.
+  const needs = !signIn.password;
+  const row = <View accessibilityRole="button" accessibilityLabel={`${name} sign-in actions`}>
+    <ListItem leading={<CompanyLogo name={name} uri={logoUri(signIn.domain)} size="stack" />} title={name}
+      titleMark={needs ? <View accessible accessibilityLabel="Needs a password"><Icon name="caution" size={15} tone="accent" /></View> : undefined}
+      detail={showEmail ? signIn.email : undefined}
+      trailing={<View style={styles.more}><Icon name="more" size={20} tone="ink-2" /></View>} />
+  </View>;
+  return <GlyphMenu fill items={[
     { id: "email", title: "Copy email", glyph: "email", onSelect: () => { email.copy(); toast.success("Email copied"); } },
     signIn.password
       ? { id: "password", title: "Copy password", glyph: "password", onSelect: () => void onUnlock(`Copy your ${name} password`).then((open) => {
@@ -72,16 +84,8 @@ function SignInRow({ signIn, onRemove, onKeepPassword, onUnlock }: { signIn: Wor
       }) }
       : { id: "add", title: "Add password", glyph: "password", onSelect: addPassword },
   ]} last={[{ id: "remove", title: "Remove", glyph: "delete", destructive: true, onSelect: remove }]}>
-    <View style={styles.more} accessibilityRole="button" accessibilityLabel={`${name} sign-in actions`}>
-      <Icon name="more" size={20} tone="ink-2" />
-    </View>
+    {row}
   </GlyphMenu>;
-  // The menu opens from the dots, so the row it acts on stays in view.
-  // No password kept: Pinkslip can't sign in on its own until one's added.
-  const needsSetup = !signIn.password;
-  return <ListItem leading={<CompanyLogo name={name} uri={logoUri(signIn.domain)} size="stack" />} title={name}
-    titleMark={needsSetup ? <View accessible accessibilityLabel="Needs a password"><Icon name="caution" size={15} tone="accent" /></View> : undefined}
-    detail={signIn.email} trailing={menu} />;
 }
 
 /** How sign-ins work and why they're safe, from the ? on the page. Every
@@ -133,6 +137,6 @@ export function WorkdaySignInsPage() {
 const styles = StyleSheet.create((theme) => ({
   // Its own height until the words outgrow the sheet, then it scrolls.
   help: { flexGrow: 0, flexShrink: 1 },
-  // A thumb-sized target around the dots.
+  // The dots' place at the row's end.
   more: { minWidth: theme.ui.size.iconButton, minHeight: theme.ui.size.iconButton, alignItems: "flex-end", justifyContent: "center" },
 }));
