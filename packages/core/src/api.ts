@@ -1438,7 +1438,5 @@ export function configureApiClient(config: ApiClientConfig): void {
 /** The browser/default API client. Per-request clients use `createApiClient`. */
 export const api = createApiClient(defaultConfig);
 
-/** Default-client convenience wrappers, kept for existing app code. */
-export const resolveApiUrl = (path: string) => api.resolveUrl(path);
 export const apiFetch = (path: string, options?: RequestInit, allowTokenRecovery = true) =>
   api.fetchApi(path, options, allowTokenRecovery);

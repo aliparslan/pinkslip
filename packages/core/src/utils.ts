@@ -16,9 +16,3 @@ export function companyMark(name: string): string {
   return name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 }
 
-/** Narrow an unknown catch value to a user-displayable message (no `any`). */
-export function errorMessage(e: unknown, fallback = "Something went wrong."): string {
-  if (e instanceof Error && e.message) return e.message;
-  if (typeof e === "string" && e) return e;
-  return fallback;
-}

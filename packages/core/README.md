@@ -10,8 +10,8 @@ Two contracts matter today:
 - **Transport.** `createApiClient(config)` builds an isolated client with its
   own `fetch`, base URL, client/build headers and token callbacks. Pass a
   service-binding fetch during SSR, a secure-storage token provider on native,
-  or a test double. The legacy `api`, `configureApiClient`, `resolveApiUrl` and
-  `apiFetch` exports keep the default same-origin browser client working.
+  or a test double. The legacy `api`, `configureApiClient` and `apiFetch`
+  exports keep the default same-origin browser client working.
 - **Autosave registry.** `flushActiveAutosaves()` and `registerAutosaveFlush()`
   own no DOM. A platform shell binds `visibilitychange`/`pagehide` and calls
   them. The Svelte adapter went with `packages/client` in chunk 3.4; the web
