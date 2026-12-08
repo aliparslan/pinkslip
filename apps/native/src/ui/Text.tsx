@@ -4,7 +4,6 @@ import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 import { ui } from "@pinkslip/tokens/native";
 import { StyleSheet } from "react-native-unistyles";
 import { face } from "./fonts";
-import { kitTrial } from "./kit-trial";
 
 export type TextRole = UiTypeRole;
 
@@ -26,7 +25,7 @@ const RUNNING_TEXT = 6;
 const LONGEST_PAIR = 22;
 
 /** Ties a paragraph's last two words together, so its last line is never one
- * word (being judged, ui/kit-trial.ts). The system's own line breaking
+ * word (owner, 2026-12-08). The system's own line breaking
  * (`lineBreakStrategyIOS`) is meant to do this and doesn't always. */
 export function bindLastWords(text: string): string {
   const body = text.trimEnd();
@@ -81,8 +80,7 @@ export function Text({ role: own, tone = "ink", weight = "regular", lines, align
   const { fontFamily: family, fontWeight } = type.face === "system"
     ? { fontFamily: undefined, fontWeight: weight === "medium" ? "500" as const : "400" as const }
     : display ? face.display : weight === "medium" ? face.textMedium : face.text;
-  const bound = lines !== 1 && kitTrial("lastLine") !== "today";
-  const set = bound ? setChildren(bindEnd(children)) : setChildren(children);
+  const set = setChildren(lines === 1 ? children : bindEnd(children));
   return <RNText {...rest} numberOfLines={lines} maxFontSizeMultiplier={display ? 1.5 : 2} lineBreakStrategyIOS="standard"
     style={[styles.root(tone), {
       fontFamily: family, fontWeight, fontSize: type.size, lineHeight: type.line, letterSpacing: type.tracking,

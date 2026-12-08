@@ -3,7 +3,6 @@ import { Children, createContext, Fragment, useContext, type ReactNode } from "r
 import { Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon } from "./Icon";
-import { useKitTrial } from "./kit-trial";
 import { RollingCount } from "./RollingCount";
 import { Text } from "./Text";
 
@@ -36,9 +35,6 @@ export interface ListGroupProps {
  * screen edges, with hairlines between rows. */
 export function ListGroup({ header, count, needsYou, footer, inset = "gutter", surface = "elevated", children }: ListGroupProps) {
   const rows = Children.toArray(children);
-  // Whether a gray card's lines stop short on the right is being judged
-  // (ui/kit-trial.ts): they do today.
-  const bothEnds = useKitTrial("dividerEnd") === "today";
   return <View style={styles.group}>
     {header ? <View style={[styles.header, surface === "fill" && styles.headerOnEdge, styles.headerRow]}>
       <Text role="section" tone={needsYou ? "accent" : "ink"} flex>{header}</Text>
@@ -47,7 +43,7 @@ export function ListGroup({ header, count, needsYou, footer, inset = "gutter", s
     <View style={[styles.card, surface === "fill" && styles.fill]}>
       <SettingsCard.Provider value={surface === "fill"}>
         {rows.map((row, index) => <Fragment key={index}>
-          {index > 0 ? <View style={[styles.separator, inset === "leading" ? styles.leadingInset : styles.gutter, surface === "fill" && bothEnds && styles.gutterEnd]} /> : null}
+          {index > 0 ? <View style={[styles.separator, inset === "leading" ? styles.leadingInset : styles.gutter, surface === "fill" && styles.gutterEnd]} /> : null}
           {row}
         </Fragment>)}
       </SettingsCard.Provider>

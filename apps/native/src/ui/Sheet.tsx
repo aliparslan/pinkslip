@@ -9,9 +9,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { Icon } from "./Icon";
-import { SHEET_TOP, useKitTrial } from "./kit-trial";
 import { motion, rubberBand, timing } from "./motion";
-import { SHEET_BOTTOM_RADIUS, SHEET_INSET, SHEET_PADDING, SHEET_RADIUS } from "./sheet-geometry";
+import { SHEET_BOTTOM_RADIUS, SHEET_INSET, SHEET_PADDING, SHEET_RADIUS, SHEET_TOP } from "./sheet-geometry";
 import { Text } from "./Text";
 
 /** Vaul's drawer motion, from the tokens: one curve, quick off the mark with
@@ -35,9 +34,6 @@ const TRAY_STEP_SCALE = 0.96;
  * this, and it closes. */
 const CLOSE_SHARE = motion.sheet.closeShare;
 const CLOSE_SPEED = motion.sheet.closeSpeed;
-/** Room above a step's first line, under the grab bar, which is also where a
- * drag usually starts: `SHEET_TOP` in ui/kit-trial.ts, while it's being
- * judged (24 today). */
 
 interface SheetContextValue {
   close: () => void;
@@ -326,10 +322,9 @@ function TrayStep({ grabber, children }: { grabber: boolean; children: ReactNode
   // The step the sheet opens with rises with it; only later steps fade in.
   const [initial] = useState(() => !opened.current);
   useLayoutEffect(() => showGrabber(grabber), [grabber, showGrabber]);
-  const top = SHEET_TOP[useKitTrial("sheetTop")];
   return <Animated.View entering={initial ? undefined : trayStepIn()} exiting={trayStepOut()}
     onLayout={(event) => measure(event.nativeEvent.layout.height)}
-    style={[styles.step, styles.fromTop, { maxHeight, paddingTop: top }]}>
+    style={[styles.step, styles.fromTop, { maxHeight }]}>
     {children}
   </Animated.View>;
 }
@@ -375,12 +370,11 @@ export interface SheetHeaderProps {
   title: string;
 }
 
-/** The step's title. The grab bar above it closes the sheet. Its size is
- * being judged (ui/kit-trial.ts): 28 today. */
+/** A step's title, in every sheet: 22, two steps under a page's 34. At 28,
+ * a screen's own title size, it crowded a sheet's top and sides (owner,
+ * 2026-12-08). */
 export function SheetHeader({ title }: SheetHeaderProps) {
-  const size = useKitTrial("sheetTitle");
-  if (size === "bar") return <Text weight="medium" align="center" accessibilityRole="header">{title}</Text>;
-  return <Text role={size === "title2" ? "title2" : size === "section" ? "section" : "title1"} accessibilityRole="header">{title}</Text>;
+  return <Text role="title2" accessibilityRole="header">{title}</Text>;
 }
 
 /** Back from a step inside the sheet: a round button at the bottom, to the
@@ -419,6 +413,7 @@ const styles = StyleSheet.create((theme) => ({
     left: 0,
     right: 0,
     gap: theme.ui.space["5"],
+    paddingTop: SHEET_TOP,
     paddingHorizontal: SHEET_PADDING,
     paddingBottom: SHEET_PADDING,
   },

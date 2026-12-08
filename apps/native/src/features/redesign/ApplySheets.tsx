@@ -3,7 +3,7 @@ import { companySourceLabel, isCompanySourceType } from "@pinkslip/domain/compan
 import { router, type Href } from "expo-router";
 import { Pressable, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Button, Choices, CompanyLogo, Icon, SheetStep, Text, useSheet } from "../../ui";
+import { Button, Choices, CompanyLogo, Icon, SheetHeader, SheetStep, Text, useSheet } from "../../ui";
 import type { DetailJob } from "../job-detail/useJobPage";
 import { logoUri } from "../jobs/CompanyLogo";
 import { useLocalResumeFile } from "../../platform/resume-file";
@@ -19,7 +19,7 @@ export function DidYouApply({ onYes }: { onYes: () => void }) {
   return <SheetStep id="asked" grabber={false}>
     <View style={styles.header}>
       <View style={styles.title}>
-        <Text role="title1" accessibilityRole="header">Did you apply?</Text>
+        <SheetHeader title="Did you apply?" />
         <Text role="subhead" tone="ink-2">It goes to Tracker so you can follow up.</Text>
       </View>
       <CloseButton />
@@ -54,7 +54,7 @@ export function ApplyPrep({ job, onOpen, onAlreadyApplied }: { job: DetailJob; o
       <CloseButton />
     </View>
     <View style={styles.title}>
-      <Text role="title1" accessibilityRole="header">Apply at {plainText(job.company_name)}</Text>
+      <SheetHeader title={`Apply at ${plainText(job.company_name)}`} />
       {source ? <Text role="subhead" tone="ink-2">Opens on {source}</Text> : null}
     </View>
     <Choices>

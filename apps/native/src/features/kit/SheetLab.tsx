@@ -173,7 +173,7 @@ function LabSheet({ variant, onClosed }: { variant: Variant; onClosed: () => voi
 
 function Menu({ onOpen }: { onOpen: (step: Step) => void }) {
   return <>
-    <Text role="title1" accessibilityRole="header">Your search</Text>
+    <Text role="title2" accessibilityRole="header">Your search</Text>
     <Choices>
       <ChoiceLink title="Career stage" value="New grad, Early" onPress={() => onOpen("stage")} />
       <ChoiceLink title="Pay from" value="Soon" />
@@ -189,7 +189,7 @@ function ChoicePage({ step, picked, fill, onPick, onBack }: {
 }) {
   const choice = CHOICES[step];
   return <>
-    <Text role="title1" accessibilityRole="header">{choice.title}</Text>
+    <Text role="title2" accessibilityRole="header">{choice.title}</Text>
     <ScrollView style={fill ? styles.fillList : styles.shrink} contentContainerStyle={styles.list} bounces={false} showsVerticalScrollIndicator={false}>
       <Choices>
         {choice.options.map((option, index) => <Choice key={option} title={option} multiple={step !== "visa"}

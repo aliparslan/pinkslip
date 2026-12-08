@@ -64,6 +64,10 @@ export const uiDark = {
   "--ui-ink-4": "oklch(0.5 0.006 285)",
   "--ui-separator": "oklch(0.29 0.006 285)",
   "--ui-fill": "oklch(0.26 0.006 285)",
+  // The gray button's own fill, a step off `fill`: at `fill` a live button
+  // and a disabled one, which keeps `fill`, looked the same (owner,
+  // 2026-12-08). iOS's kit Button reads it; the website's hasn't moved.
+  "--ui-fill-button": "oklch(0.34 0.006 285)",
   // Pink is for "do this" and "needs you" only. Filled pink is `accent-fill`
   // (#EE5FAC) with white `accent-ink` on top (owner, 2026-10-12; 3.06:1,
   // enough for bold and large text). `accent` is pink text, outlines and
@@ -154,6 +158,7 @@ export const uiLight = {
   // See-through, as Apple's fills are, so a field or round button reads on
   // the Mist page and on a white card or sheet alike.
   "--ui-fill": "oklch(0.18 0.006 285 / 0.055)",
+  "--ui-fill-button": "oklch(0.18 0.006 285 / 0.09)",
   "--ui-accent": "oklch(0.57 0.205 350)",
   "--ui-accent-soft": "oklch(0.935 0.038 350)",
   "--ui-good": "oklch(0.48 0.132 150)",

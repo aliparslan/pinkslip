@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { haptics } from "../../../platform/haptics";
 import {
-  Button, CompanyLogo, EmptyState, face, Floating, GlyphMenu, Icon, PAGE_BAR, PageBar, SheetModal, SheetStep, Text, toast, useCopy, useSheet,
+  Button, CompanyLogo, EmptyState, face, Floating, GlyphMenu, Icon, PAGE_BAR, PageBar, SheetHeader, SheetModal, SheetStep, Text, toast, useCopy, useSheet,
   useTabBarStepsAside, useToastLift,
   type GlyphMenuItem,
 } from "../../../ui";
@@ -158,7 +158,7 @@ function DidYouSend({ onYes }: { onYes: () => void }) {
   return <SheetStep id="sent" grabber={false}>
     <View style={styles.askHeader}>
       <View style={styles.flex}>
-        <Text role="title1" accessibilityRole="header">Did you send it?</Text>
+        <SheetHeader title="Did you send it?" />
         <Text role="subhead" tone="ink-2">Pinkslip will remind you to follow up.</Text>
       </View>
       <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={6} style={styles.close}>

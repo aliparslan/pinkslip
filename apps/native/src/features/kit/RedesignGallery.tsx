@@ -28,12 +28,6 @@ export function RedesignGallery() {
   const workdayPages = useWorkdayPages();
   const haiku = useAnswerer() === "haiku";
   return <KitPage title="Kit" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="Being judged · Dec 8" flush>
-      <ListGroup footer="Sheet titles and spacing, the gray button, logo edges, card lines and last lines, each with its choices.">
-        <ListItem title="Kit points" accessory="chevron" onPress={() => router.push("/you/kit-points")} />
-      </ListGroup>
-    </Section>
-
     <Section flush>
       <JudgedTrials />
     </Section>
