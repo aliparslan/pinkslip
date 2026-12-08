@@ -13,7 +13,6 @@ import {
   deskLayer,
   deskLight,
   deskMotion,
-  deskRadius,
   deskSize,
   deskSpaceAliases,
   deskTypeAliases,
@@ -23,6 +22,7 @@ import {
   uiFont,
   uiLight,
   uiMotion,
+  radiusAliases,
   uiRadius,
   uiSize,
   uiSpace,
@@ -76,7 +76,12 @@ function uiScalars(): TokenMap {
   }
   for (const [step, points] of Object.entries(uiSpace)) map[`--ui-space-${step}`] = `${points}px`;
   for (const [step, points] of Object.entries(uiSpaceHalf)) map[`--ui-space-${step.replace(".", "-")}`] = `${points}px`;
-  for (const [name, points] of Object.entries(uiRadius)) map[`--ui-radius-${name}`] = `${points}px`;
+  for (const [name, at] of Object.entries(uiRadius) as [string, { touch?: number; desk?: number }][]) {
+    if (name === "full") { map["--ui-radius-full"] = `${at.desk}px`; continue; }
+    if (at.desk !== undefined) map[`--ui-radius-${name}`] = `${at.desk}px`;
+    if (at.touch !== undefined) map[`--ui-radius-touch-${name}`] = `${at.touch}px`;
+  }
+  for (const [name, role] of Object.entries(radiusAliases)) map[`--ui-radius-${name}`] = `${uiRadius[role].touch}px`;
   for (const [name, points] of Object.entries(uiSize)) map[`--ui-size-${kebab(name)}`] = `${points}px`;
   return map;
 }
@@ -104,7 +109,9 @@ function deskScalars(): TokenMap {
   const map: TokenMap = {};
   for (const [name, points] of Object.entries(deskSize)) map[`--ui-desk-size-${kebab(name)}`] = `${points}px`;
   for (const [name, step] of Object.entries(deskSpaceAliases)) map[`--ui-desk-space-${name}`] = `${uiSpaceHalf[step]}px`;
-  for (const [name, points] of Object.entries(deskRadius)) map[`--ui-desk-radius-${kebab(name)}`] = `${points}px`;
+  for (const [name, at] of Object.entries(uiRadius) as [string, { desk?: number }][]) {
+    if (name !== "full" && at.desk !== undefined) map[`--ui-desk-radius-${name}`] = `${at.desk}px`;
+  }
   for (const [name, order] of Object.entries(deskLayer)) map[`--ui-desk-layer-${kebab(name)}`] = `${order}`;
   for (const [name, value] of Object.entries(deskMotion)) {
     map[`--ui-desk-motion-${kebab(name)}`] = Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : name === "pressScale" ? `${value}` : `${value}ms`;
@@ -174,7 +181,7 @@ function renderUi(): string {
     `${indent(1)}} satisfies Record<ThemeName, Record<UiShadowToken, string>>,`,
     `${indent(1)}type: ${tsValue(nativeType(), 1)},`,
     `${indent(1)}space: ${tsValue(uiSpace as unknown as NativeValue, 1)},`,
-    `${indent(1)}radius: ${tsValue(uiRadius, 1)},`,
+    `${indent(1)}radius: ${tsValue(nativeRadius(), 1)},`,
     `${indent(1)}size: ${tsValue(uiSize, 1)},`,
     `${indent(1)}motion: ${tsValue(uiMotion as unknown as NativeValue, 1)},`,
     `} as const;`,
@@ -224,6 +231,14 @@ function union(values: readonly string[]): string {
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const tsKey = (key: string) => (IDENTIFIER.test(key) ? key : JSON.stringify(key));
 const indent = (depth: number) => "  ".repeat(depth);
+
+/** iOS reads each role's `touch` radius, and the old names beside them. */
+function nativeRadius(): Record<string, number> {
+  const radius: Record<string, number> = {};
+  for (const [name, at] of Object.entries(uiRadius) as [string, { touch?: number }][]) if (at.touch !== undefined) radius[name] = at.touch;
+  for (const [name, role] of Object.entries(radiusAliases)) radius[name] = uiRadius[role].touch;
+  return radius;
+}
 
 function tsValue(value: NativeValue, depth = 0): string {
   if (typeof value === "number") return String(value);

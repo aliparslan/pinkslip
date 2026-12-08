@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 calc(var(--ui-space-0-5) * 2.5);
-  border-radius: var(--ui-desk-radius-key);
+  border-radius: var(--ui-radius-key);
   background: var(--ui-desk-hover);
   box-shadow: var(--ui-desk-hairline-shadow);
   color: var(--ui-ink-2);

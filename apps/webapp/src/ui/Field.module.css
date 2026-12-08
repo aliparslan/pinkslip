@@ -41,7 +41,7 @@
   min-height: var(--ui-desk-size-nav-row);
   padding: 0 var(--ui-space-3);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: var(--ui-fill);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
@@ -172,7 +172,7 @@
   min-height: var(--ui-desk-size-nav-row);
   padding: 0 var(--ui-space-3);
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: var(--ui-fill);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);

@@ -75,7 +75,7 @@ const styles = StyleSheet.create((theme) => ({
   message: { maxWidth: 300 },
   actions: { alignItems: "center", gap: theme.ui.space["3"], paddingTop: theme.ui.space["2"] },
   slips: { width: 120, height: 96 },
-  slip: { position: "absolute", ...SLIP, borderRadius: theme.ui.radius.md, borderCurve: "continuous", transformOrigin: "0% 0%" },
+  slip: { position: "absolute", ...SLIP, borderRadius: theme.ui.radius.card, borderCurve: "continuous", transformOrigin: "0% 0%" },
   back: { left: 10, top: 12, backgroundColor: theme.ui.color.fill, transform: [{ rotate: "-10deg" }] },
   front: {
     left: 18, top: 22, gap: theme.ui.space["2"], padding: theme.ui.space["4"],

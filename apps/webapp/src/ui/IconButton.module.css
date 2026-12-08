@@ -19,7 +19,7 @@
 .root:where([data-look="quiet"], [data-look="soft"]) {
   width: var(--ui-desk-size-control);
   height: var(--ui-desk-size-control);
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: var(--ui-ink-2);
   transition:
@@ -42,7 +42,7 @@
 .root[data-size="small"] {
   width: calc(var(--ui-desk-size-control) - var(--ui-space-1));
   height: calc(var(--ui-desk-size-control) - var(--ui-space-1));
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
 }
 
 .root:where([data-look="quiet"], [data-look="soft"]):active:not(:disabled) {

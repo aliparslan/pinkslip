@@ -254,7 +254,7 @@
     align-items: center;
     margin: 0 var(--ui-space-3) calc(var(--ui-space-0-5) / 2);
     padding: 0 var(--ui-space-3-5);
-    border-radius: var(--ui-desk-radius-row);
+    border-radius: var(--ui-radius-row);
     background: transparent;
     font-size: var(--ui-type-headline-size);
     gap: var(--ui-space-3-5);

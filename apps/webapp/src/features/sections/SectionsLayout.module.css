@@ -24,7 +24,7 @@
   gap: var(--ui-space-2);
   height: var(--ui-desk-size-nav-row);
   padding: 0 var(--ui-space-2-5);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   color: var(--ui-ink-2);
   font-size: var(--ui-type-body-size);
   line-height: var(--ui-type-body-line);

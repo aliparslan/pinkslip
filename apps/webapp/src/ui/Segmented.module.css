@@ -3,7 +3,7 @@
   display: inline-flex;
   flex: none;
   padding: calc(var(--ui-space-1) / 2);
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
   gap: calc(var(--ui-space-1) / 2);
 }
@@ -14,7 +14,7 @@
   border: 0;
   /* intentional: the track's 8 less its 2 inset, so the corners nest */
   /* stylelint-disable-next-line declaration-property-value-allowed-list */
-  border-radius: calc(var(--ui-radius-sm) - var(--ui-space-1) / 2);
+  border-radius: calc(var(--ui-radius-touch-control) - var(--ui-space-1) / 2);
   background: transparent;
   color: var(--ui-ink-2);
   cursor: pointer;

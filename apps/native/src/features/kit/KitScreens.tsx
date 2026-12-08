@@ -125,5 +125,5 @@ function SamplePrep({ onOpen }: { onOpen: () => void }) {
 
 const styles = StyleSheet.create((theme) => ({
   body: { gap: theme.ui.space["3"], paddingHorizontal: theme.ui.size.gutter },
-  menuTrigger: { minHeight: 44, justifyContent: "center", paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, backgroundColor: theme.ui.color["bg-grouped"] },
+  menuTrigger: { minHeight: 44, justifyContent: "center", paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, backgroundColor: theme.ui.color["bg-grouped"] },
 }));

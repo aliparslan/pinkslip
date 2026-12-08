@@ -27,7 +27,7 @@
 .root[data-size="24"] {
   width: 24px;
   height: 24px;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
 
   /* intentional: initials sized to a 24px tile, below the text scale */
   /* stylelint-disable-next-line declaration-property-value-allowed-list */
@@ -37,13 +37,13 @@
 .root[data-size="32"] {
   width: 32px;
   height: 32px;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   font-size: var(--ui-type-key-size);
 }
 
 .root[data-size="44"] {
   width: 44px;
   height: 44px;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   font-size: var(--ui-type-long-text-size);
 }

@@ -6,7 +6,7 @@
   margin-inline-start: calc(var(--ui-space-1-5) * -1);
   padding: var(--ui-space-0-5) var(--ui-space-1-5);
   border: 0;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: transparent;
   color: inherit;
   cursor: pointer;

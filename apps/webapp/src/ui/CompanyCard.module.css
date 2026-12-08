@@ -5,7 +5,7 @@
   flex-direction: column;
   padding: var(--ui-space-1);
   border: 0.5px solid var(--ui-separator);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-desk-raised);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   padding: var(--ui-space-2);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   gap: var(--ui-space-3);
 }
 
@@ -83,7 +83,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--ui-space-2);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   color: inherit;
   text-decoration: none;
 }
@@ -109,7 +109,7 @@
 .more {
   margin-block-start: auto;
   padding: var(--ui-space-2);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   color: var(--ui-ink-2);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
@@ -121,7 +121,7 @@
   min-height: var(--ui-desk-size-nav-row);
   align-items: center;
   padding: 0 var(--ui-space-2);
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   color: var(--ui-ink-2);
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-body-size);

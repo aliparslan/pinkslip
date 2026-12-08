@@ -26,7 +26,7 @@
      action sits. 9 is 8 and half of 2. */
   padding: calc(var(--ui-space-2) + var(--ui-space-0-5) / 2) var(--ui-space-2-5) calc(var(--ui-space-2) + var(--ui-space-0-5) / 2) var(--ui-space-4);
   margin-inline: auto;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   /* The page's own colours, as a menu: light in light mode (owner,
      2026-12-05: "Signed in" came up as a black box on a white page). */
   background: var(--ui-desk-raised);
@@ -91,7 +91,7 @@
 .close {
   padding: var(--ui-space-0-5) var(--ui-space-2);
   border: 0;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: transparent;
   color: inherit;
   cursor: pointer;

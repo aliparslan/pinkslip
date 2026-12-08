@@ -6,7 +6,7 @@
   align-items: center;
   padding: 0 var(--ui-space-2);
   border: 0;
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: var(--ui-ink-2);
   cursor: pointer;

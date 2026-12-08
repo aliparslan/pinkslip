@@ -208,7 +208,7 @@
 .error {
   display: grid;
   padding: var(--ui-space-3);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: color-mix(in oklch, var(--ui-bad) 10%, transparent);
   gap: var(--ui-space-1);
 }

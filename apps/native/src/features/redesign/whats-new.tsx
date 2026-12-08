@@ -168,7 +168,7 @@ const styles = StyleSheet.create((theme) => ({
   group: {
     gap: theme.ui.space["4"],
     padding: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md,
+    borderRadius: theme.ui.radius.card,
     borderCurve: "continuous",
     backgroundColor: theme.ui.color["bg-grouped"],
   },

@@ -3,7 +3,7 @@
   display: flex;
   min-height: var(--ui-size-list-row);
   padding: 0 var(--ui-space-4);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--ui-radius-touch-panel);
   background: var(--ui-fill);
 }
 
@@ -39,7 +39,7 @@
 .root[data-look="compact"] {
   min-height: var(--ui-desk-size-nav-row);
   padding: 0 var(--ui-space-3);
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
 }
 
 /* Focus on the desktop field: a fine accent edge with a soft halo, rather

@@ -49,7 +49,7 @@ export function PunchCard({ title, note, allowances, backdrop = "screen-grouped"
   const { theme } = useUnistyles();
   const stacked = allowances.some((a) => layoutOf(a) === "holes" && (a.limit ?? 0) > INLINE_MAX);
   return <View style={styles.card}>
-    <Grain radius={theme.ui.radius.md} />
+    <Grain radius={theme.ui.radius.card} />
     <View style={styles.header}>
       <Text role="title2">{title}</Text>
       {note ? <Text role="subhead" tone="ink-3">{note}</Text> : null}
@@ -137,7 +137,7 @@ const styles = StyleSheet.create((theme) => ({
   card: {
     gap: theme.ui.space["4"],
     padding: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md,
+    borderRadius: theme.ui.radius.card,
     borderCurve: "continuous",
     backgroundColor: theme.ui.color["bg-elev"],
     boxShadow: theme.ui.shadow.card,

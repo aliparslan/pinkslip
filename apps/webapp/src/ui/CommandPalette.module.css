@@ -18,7 +18,7 @@
   max-height: 72vh;
   flex-direction: column;
   margin-inline: auto;
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-desk-dialog-shadow);
   color: var(--ui-ink);
@@ -73,7 +73,7 @@
 .crumb {
   flex: none;
   padding: 0 var(--ui-space-2-5);
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: var(--ui-desk-hover);
   box-shadow: var(--ui-desk-hairline-shadow);
   color: var(--ui-ink-2);

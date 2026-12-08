@@ -7,7 +7,7 @@
   /* Lines the words up with the cells below them. */
   margin-inline-start: calc(-1 * var(--ui-space-1-5));
   border: 0;
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: var(--ui-ink-3);
   cursor: pointer;

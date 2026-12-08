@@ -285,8 +285,35 @@ export const uiSpaceHalf = { "0.5": 2, "1.5": 6, "2.5": 10, "3.5": 14, "4.5": 18
  */
 export const deskSpaceAliases = { 2: "0.5", 6: "1.5", 10: "2.5", 14: "3.5", 18: "4.5" } as const;
 
-/** Logos and small controls, cards and grouped lists, the ticket and sheets, capsules. */
-export const uiRadius = { sm: 8, md: 12, lg: 16, full: 999 } as const;
+/**
+ * Corner radii, by what the corner belongs to, at a phone's size (`touch`)
+ * and a computer's (`desk`). iOS gets every role's `touch`; the web gets
+ * `desk` as `--ui-radius-<role>` and `touch` as `--ui-radius-touch-<role>`.
+ */
+export const uiRadius = {
+  /** Key caps in tooltips and menus. */
+  key: { desk: 4 },
+  /** A menu's items. */
+  item: { desk: 6 },
+  /** Logos and small controls. */
+  control: { touch: 8, desk: 7 },
+  /** A list's rows. */
+  row: { desk: 8 },
+  /** Cards and grouped lists; a computer's menus. */
+  card: { touch: 12, desk: 10 },
+  /** A phone's sheets and the ticket; a computer's panels. */
+  panel: { touch: 16, desk: 14 },
+  /** Capsules. */
+  full: { touch: 999, desk: 999 },
+} as const;
+
+/**
+ * The radii's names from before the scales merged, kept only while files
+ * another session has open still read them (2026-12-08): `sm`, `md` and `lg`
+ * on iOS and as `--ui-radius-<name>`, and every desktop role as
+ * `--ui-desk-radius-<role>`. Delete this with its last reader.
+ */
+export const radiusAliases = { sm: "control", md: "card", lg: "panel" } as const;
 
 /**
  * Fixed sizes. A job row is three 20pt lines (84 with its padding); as in
@@ -345,8 +372,6 @@ export const deskSize = {
 } as const;
 
 
-/** Keys, menu items, controls, rows, cards and menus, panels. */
-export const deskRadius = { key: 4, item: 6, control: 7, row: 8, card: 10, panel: 14 } as const;
 
 /**
  * The website's stacking order, from a screen's own sticky bar up to the

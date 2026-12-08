@@ -177,7 +177,7 @@ const styles = StyleSheet.create((theme) => ({
   meters: { flexDirection: "row", gap: theme.ui.space["3"] },
   meter: {
     flex: 1, gap: 10, padding: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
   },
   left: { ...face.display, fontSize: 34, lineHeight: 40, color: theme.ui.color.ink },
   bars: { flexDirection: "row", gap: theme.ui.space["1"] },
@@ -186,7 +186,7 @@ const styles = StyleSheet.create((theme) => ({
   barUsed: { backgroundColor: theme.ui.color.bg },
   pro: {
     gap: theme.ui.space["3"], padding: theme.ui.space["4"], overflow: "hidden",
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["accent-soft"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["accent-soft"],
   },
   proText: { gap: 2 },
   proTitle: { ...face.display, fontSize: 28, lineHeight: 34, color: theme.ui.color.accent },
@@ -201,7 +201,7 @@ const styles = StyleSheet.create((theme) => ({
   sheetActions: { gap: theme.ui.space["2"] },
   card: {
     gap: theme.ui.space["1"], padding: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
   },
   week: { gap: theme.ui.space["2"] },
   weekLabel: { flexDirection: "row", gap: 6 },

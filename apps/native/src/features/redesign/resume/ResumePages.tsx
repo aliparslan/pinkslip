@@ -621,7 +621,7 @@ const styles = StyleSheet.create((theme) => ({
   pdfSlot: { paddingHorizontal: theme.ui.space["4"] },
   pdfCard: {
     flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"], paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
   },
   pdfPressed: { opacity: 0.6 },
   // A page's corner and proportions (US Letter), white in either theme.

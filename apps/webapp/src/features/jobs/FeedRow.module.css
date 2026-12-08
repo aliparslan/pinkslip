@@ -84,8 +84,8 @@
   }
 
   .root[data-density="two"] > .accessory {
-    border-start-end-radius: var(--ui-desk-radius-row);
-    border-end-end-radius: var(--ui-desk-radius-row);
+    border-start-end-radius: var(--ui-radius-row);
+    border-end-end-radius: var(--ui-radius-row);
     background-color: var(--ui-bg);
     background-image: linear-gradient(var(--_tint), var(--_tint));
   }

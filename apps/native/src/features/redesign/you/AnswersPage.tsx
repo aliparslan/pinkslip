@@ -291,7 +291,7 @@ function LiveAnswers() {
 const styles = StyleSheet.create((theme) => ({
   group: { gap: theme.ui.space["1"], paddingHorizontal: theme.ui.size.gutter },
   groupLabel: { flexDirection: "row", alignItems: "baseline", gap: 6, paddingHorizontal: theme.ui.space["4"] },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
   row: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   menuValue: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },

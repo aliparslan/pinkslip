@@ -59,7 +59,7 @@
   padding: var(--ui-space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-desk-dialog-shadow);
   color: var(--ui-ink);
@@ -172,7 +172,7 @@
     width: 100%;
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--ui-space-3));
     padding: var(--ui-space-5) var(--ui-space-5) calc(env(safe-area-inset-bottom, 0px) + var(--ui-space-5));
-    border-radius: var(--ui-desk-radius-panel) var(--ui-desk-radius-panel) 0 0;
+    border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
   }
 
   .actions {
@@ -210,7 +210,7 @@
   flex-direction: column;
   width: min(100%, 480px);
   max-height: 92dvh;
-  border-radius: var(--ui-desk-radius-panel) var(--ui-desk-radius-panel) 0 0;
+  border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
   background: var(--ui-desk-raised);
   box-shadow: 0 0 0 0.5px var(--ui-separator), 0 -8px 32px oklch(0 0 0 / 0.3);
   color: var(--ui-ink);

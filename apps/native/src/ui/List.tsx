@@ -188,7 +188,7 @@ const styles = StyleSheet.create((theme) => ({
   // A settings card's label sits on the card's edge, 6 above it (Paper Alerts B).
   headerOnEdge: { paddingHorizontal: 0, marginBottom: -2 },
   footer: { paddingHorizontal: theme.ui.space["4"] },
-  card: { borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-elev"], overflow: "hidden" },
+  card: { borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-elev"], overflow: "hidden" },
   fill: { backgroundColor: theme.ui.color["bg-grouped"] },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: theme.ui.color.separator },
   gutter: { marginLeft: theme.ui.space["4"] },

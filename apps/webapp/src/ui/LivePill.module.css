@@ -29,7 +29,7 @@
 
 /* The tray opens out of its top, and the corners square up as it grows. */
 .root[data-open] {
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
 }
 
 .root[data-closing] {
@@ -78,7 +78,7 @@
   align-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: none;
   color: inherit;
   cursor: pointer;
@@ -282,7 +282,7 @@
   flex: none;
   padding: var(--ui-space-1);
   /* The logo's corner plus the ring's width. */
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-touch-card);
   background-image: var(--_sweep);
   transition: --_ring 560ms var(--ui-desk-motion-strong-out);
 }
@@ -298,7 +298,7 @@
 .ringLogo {
   display: grid;
   flex: none;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   box-shadow: 0 0 0 2px var(--ui-desk-raised);
 }
 
@@ -378,7 +378,7 @@
   align-items: center;
   padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-2) var(--ui-space-1);
   border: 0;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: none;
   color: inherit;
   cursor: pointer;

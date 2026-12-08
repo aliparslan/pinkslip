@@ -94,7 +94,7 @@
 .root .step {
   overflow: clip;
   padding: var(--_inset-y) var(--_inset-x) 0;
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: color-mix(in oklch, var(--ui-ink) 4%, var(--ui-bg));
   gap: var(--ui-space-8);
 }
@@ -134,7 +134,7 @@
   min-width: 0;
   overflow: hidden;
   border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: var(--ui-bg);
   color: var(--ui-ink);
   font-size: var(--ui-type-body-size);
@@ -367,7 +367,7 @@
   display: flex;
   align-items: center;
   padding: var(--ui-space-3);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--ui-radius-touch-panel);
   background: var(--_banner);
   color: var(--_banner-ink);
   gap: var(--ui-space-3);
@@ -381,7 +381,7 @@
   width: calc(var(--ui-space-10) - var(--ui-space-0-5));
   height: calc(var(--ui-space-10) - var(--ui-space-0-5));
   flex: none;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
 }
 
 .alertCopy {
@@ -457,7 +457,7 @@
   }
 
   .root :where(:not([data-tone="follow"]) > .picture) > .card {
-    border-start-end-radius: var(--ui-desk-radius-panel);
+    border-start-end-radius: var(--ui-radius-panel);
     border-inline-end: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
   }
 

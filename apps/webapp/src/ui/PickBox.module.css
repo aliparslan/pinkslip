@@ -16,7 +16,7 @@
   width: calc(var(--ui-desk-size-icon) - 1px);
   height: calc(var(--ui-desk-size-icon) - 1px);
   border: 1.5px solid var(--ui-ink-4);
-  border-radius: var(--ui-desk-radius-key);
+  border-radius: var(--ui-radius-key);
   background: transparent;
   color: var(--ui-accent-ink);
   place-items: center;
@@ -34,7 +34,7 @@
 .target:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: -2px;
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -41,7 +41,7 @@
   width: var(--ui-desk-size-control);
   height: var(--ui-desk-size-control);
   margin-block-end: var(--ui-space-2);
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   background: var(--ui-fill);
   color: var(--ui-ink-2);
   place-items: center;
@@ -75,7 +75,7 @@
   flex-direction: column;
   padding: var(--ui-space-6);
   border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: var(--ui-desk-raised);
   box-shadow: 0 1px 2px oklch(0 0 0 / 0.04);
   gap: var(--ui-space-2);

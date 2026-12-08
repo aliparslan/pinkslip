@@ -99,7 +99,7 @@ export function HelpPage() {
 
 const styles = StyleSheet.create((theme) => ({
   slot: { paddingHorizontal: theme.ui.space["4"] },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   subject: { minHeight: 50, fontSize: 17, lineHeight: 22, color: theme.ui.color.ink },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: theme.ui.color.separator },
   details: { minHeight: 150, paddingTop: 14, paddingBottom: 14, fontSize: 17, lineHeight: 22, color: theme.ui.color.ink },

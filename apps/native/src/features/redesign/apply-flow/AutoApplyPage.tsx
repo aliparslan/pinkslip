@@ -127,7 +127,7 @@ export function SampleAutoApplyPage({ paused, pro }: { paused?: boolean; pro?: b
 const styles = StyleSheet.create((theme) => ({
   group: { gap: theme.ui.space["1"], paddingHorizontal: theme.ui.size.gutter },
   label: { paddingHorizontal: theme.ui.space["4"] },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   row: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
   pressed: { opacity: 0.6 },

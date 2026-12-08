@@ -86,7 +86,7 @@ const styles = StyleSheet.create((theme) => ({
   label: { paddingHorizontal: theme.ui.space["4"] },
   card: {
     flexDirection: "row", alignItems: "center", gap: SWIPE_BUTTON.spacing, paddingVertical: 10, overflow: "hidden",
-    backgroundColor: theme.ui.color["bg-grouped"], borderRadius: theme.ui.radius.md, borderCurve: "continuous",
+    backgroundColor: theme.ui.color["bg-grouped"], borderRadius: theme.ui.radius.card, borderCurve: "continuous",
   },
   cardRight: { paddingLeft: theme.ui.space["4"] },
   cardLeft: { paddingRight: theme.ui.space["4"], justifyContent: "flex-end" },

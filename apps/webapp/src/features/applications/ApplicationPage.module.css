@@ -98,7 +98,7 @@
   min-height: var(--ui-desk-size-job-row);
   align-items: center;
   padding: var(--ui-space-2) var(--ui-space-3);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-shadow-card);
   gap: var(--ui-space-3);

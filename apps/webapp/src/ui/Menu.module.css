@@ -17,7 +17,7 @@
   max-height: var(--available-height);
   flex-direction: column;
   padding: var(--_pad-block) var(--_pad-inline);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-desk-menu-shadow);
   color: var(--ui-ink);
@@ -61,7 +61,7 @@
   min-height: var(--ui-desk-size-menu-item);
   align-items: center;
   padding: 0 var(--_item-pad);
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   cursor: default;
   font-size: var(--ui-type-subhead-size);
   gap: var(--_item-pad);

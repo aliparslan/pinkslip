@@ -33,7 +33,7 @@
 .root[data-look="compact"] {
   height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-2-5);
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   gap: var(--ui-space-1-5);
 }
 

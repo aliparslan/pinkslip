@@ -289,10 +289,13 @@ export const ui = {
     "10": 40,
   },
   radius: {
+    control: 8,
+    card: 12,
+    panel: 16,
+    full: 999,
     sm: 8,
     md: 12,
     lg: 16,
-    full: 999,
   },
   size: {
     gutter: 16,

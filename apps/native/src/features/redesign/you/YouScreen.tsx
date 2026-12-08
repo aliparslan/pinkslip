@@ -252,7 +252,7 @@ const styles = StyleSheet.create((theme) => ({
   person: {
     flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"],
     paddingVertical: theme.ui.space["3"], paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
   },
   pressed: { backgroundColor: theme.ui.color.fill },
   avatar: { width: 56, height: 56, borderRadius: theme.ui.radius.full, backgroundColor: theme.ui.color.bg, alignItems: "center", justifyContent: "center" },

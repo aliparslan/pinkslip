@@ -85,7 +85,7 @@
   align-items: center;
   min-height: var(--ui-space-10);
   padding: var(--ui-space-2) var(--ui-space-3);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   color: var(--ui-ink-2);
   font-size: var(--ui-type-body-size);
   text-decoration: none;
@@ -110,7 +110,7 @@
   inset-inline-start: var(--ui-space-2);
   z-index: var(--ui-desk-layer-menu);
   padding: var(--ui-space-2) var(--ui-space-3);
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-bg-elev);
   color: var(--ui-ink);
   transform: translateY(calc(-100% - var(--ui-space-4)));
@@ -149,7 +149,7 @@
   align-items: center;
   gap: var(--ui-space-1);
   padding: var(--ui-space-2) 0;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   color: var(--ui-ink-3);
   font-size: var(--ui-type-key-size);
   font-weight: 500;
@@ -281,7 +281,7 @@
     width: var(--ui-desk-size-rail-button-width);
     height: var(--ui-desk-size-rail-button-height);
     padding: 0;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--ui-radius-touch-control);
     color: var(--ui-ink-2);
   }
 

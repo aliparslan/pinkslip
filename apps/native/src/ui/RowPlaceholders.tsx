@@ -141,7 +141,7 @@ const styles = StyleSheet.create((theme) => ({
   headerBar: { width: 64, height: 10, borderRadius: 5, backgroundColor: theme.ui.color.fill },
   // A settings card's label is 14 tall and sits 8 above it.
   groups: { gap: theme.ui.space["6"], paddingTop: 22, paddingHorizontal: theme.ui.size.gutter },
-  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   setting: { height: 50, justifyContent: "center" },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.ui.color.separator },
   prose: { gap: theme.ui.space["3"] },

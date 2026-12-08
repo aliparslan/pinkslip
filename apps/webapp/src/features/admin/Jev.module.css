@@ -122,7 +122,7 @@
 .callBox {
   display: grid;
   padding: var(--ui-space-2) var(--ui-space-3);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   background: var(--ui-fill);
   gap: var(--ui-space-0-5);
 }

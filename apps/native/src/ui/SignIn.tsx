@@ -175,7 +175,7 @@ const styles = StyleSheet.create((theme) => ({
     height: 60,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: theme.ui.radius.md,
+    borderRadius: theme.ui.radius.card,
     borderCurve: "continuous",
     borderWidth: 1.5,
     borderColor: "transparent",

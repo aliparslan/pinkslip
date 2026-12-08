@@ -134,7 +134,7 @@ const styles = StyleSheet.create((theme) => ({
   content: { gap: theme.ui.space["6"] },
   // The title sits right under Back, as on Job emails.
   body: { paddingHorizontal: theme.ui.size.gutter, gap: theme.ui.space["6"] },
-  card: { borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"], padding: theme.ui.space["4"] },
+  card: { borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"], padding: theme.ui.space["4"] },
   stack: { gap: theme.ui.space["1"] },
   numbers: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["6"] },
   pressed: { opacity: 0.6 },

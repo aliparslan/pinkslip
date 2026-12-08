@@ -20,7 +20,7 @@
   margin-inline-start: var(--ui-space-1);
   padding-inline: var(--ui-space-2);
   border: 0;
-  border-radius: var(--ui-desk-radius-control);
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: currentColor;
   font-family: var(--ui-font-text);

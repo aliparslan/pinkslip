@@ -3,7 +3,7 @@
 .root {
   margin: 0;
   padding: 0;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-desk-hairline-shadow);
   list-style: none;

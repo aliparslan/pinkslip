@@ -76,7 +76,7 @@ function useWatched() {
  * frame by frame"); Undo brings it back the same way. */
 export function Ticket({ rows, stub, torn = false, backdrop = "bg", catcher, onCaught }: TicketProps) {
   const { theme } = useUnistyles();
-  const radius = theme.ui.radius.lg;
+  const radius = theme.ui.radius.panel;
   const [width, setWidth] = useState(0);
   const holeColor = theme.ui.color[backdrop];
   const onLayout = (event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width));
@@ -238,7 +238,7 @@ export function Stub({ stamps, aside, foot, action, backdrop = "bg" }: StubProps
       : <Fragment key={stamp.key}>{inner}</Fragment>;
   };
   return <View style={stubStyles.stub} onLayout={onLayout}>
-    <Grain radius={theme.ui.radius.lg} flatTop />
+    <Grain radius={theme.ui.radius.panel} flatTop />
     {width > 0 ? <Fragment>
       <View style={stubStyles.tear} pointerEvents="none">
         <Svg width={width} height={TEAR_STRIP} style={stubStyles.flip}>
@@ -477,7 +477,7 @@ export { tornEdge };
 const styles = StyleSheet.create((theme) => ({
   ticket: {
     paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.lg,
+    borderRadius: theme.ui.radius.panel,
     borderCurve: "continuous",
     backgroundColor: theme.ui.color.paper,
     boxShadow: theme.ui.shadow.card,
@@ -508,8 +508,8 @@ const styles = StyleSheet.create((theme) => ({
     right: 0,
     paddingHorizontal: theme.ui.space["4"],
     backgroundColor: theme.ui.color.paper,
-    borderBottomLeftRadius: theme.ui.radius.lg,
-    borderBottomRightRadius: theme.ui.radius.lg,
+    borderBottomLeftRadius: theme.ui.radius.panel,
+    borderBottomRightRadius: theme.ui.radius.panel,
     borderCurve: "continuous",
     boxShadow: theme.ui.shadow.card,
   },
@@ -522,7 +522,7 @@ const stubStyles = StyleSheet.create((theme) => ({
     paddingTop: theme.ui.space["5"],
     paddingBottom: theme.ui.space["3"],
     gap: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.lg,
+    borderRadius: theme.ui.radius.panel,
     borderTopLeftRadius: 0,
     borderTopRightRadius: 0,
     borderCurve: "continuous",

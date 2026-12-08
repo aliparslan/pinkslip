@@ -11,7 +11,7 @@
   align-items: center;
   padding: 0 var(--ui-space-3);
   border: 0;
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   background: var(--ui-desk-hover);
   color: var(--ui-ink);
   cursor: pointer;

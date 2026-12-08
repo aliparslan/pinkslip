@@ -19,7 +19,7 @@
   max-width: 100%;
   padding: calc(var(--ui-space-1) / 2);
   overflow: auto visible;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: color-mix(in oklch, var(--ui-fill) 60%, transparent);
   scrollbar-width: none;
 }
@@ -83,7 +83,7 @@
   border: 0;
   /* intentional: the track's 8 less its 2 inset, so the corners nest */
   /* stylelint-disable-next-line declaration-property-value-allowed-list */
-  border-radius: calc(var(--ui-radius-sm) - var(--ui-space-1) / 2);
+  border-radius: calc(var(--ui-radius-touch-control) - var(--ui-space-1) / 2);
   background: transparent;
 }
 

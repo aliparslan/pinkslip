@@ -251,7 +251,7 @@ const styles = StyleSheet.create((theme) => ({
   groupLabel: { paddingHorizontal: theme.ui.space["4"] },
   card: {
     paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md,
+    borderRadius: theme.ui.radius.card,
     borderCurve: "continuous",
     backgroundColor: theme.ui.color["bg-grouped"],
   },
@@ -262,7 +262,7 @@ const styles = StyleSheet.create((theme) => ({
   input: { padding: 0, fontSize: theme.ui.type.body.size, lineHeight: theme.ui.type.body.line, color: theme.ui.color.ink },
   row: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   inline: { minWidth: 80, padding: 0, fontSize: theme.ui.type.body.size, lineHeight: theme.ui.type.body.line, color: theme.ui.color.ink },
-  chip: { height: 34, justifyContent: "center", paddingHorizontal: 11, borderRadius: theme.ui.radius.sm, borderCurve: "continuous", backgroundColor: theme.ui.color.bg },
+  chip: { height: 34, justifyContent: "center", paddingHorizontal: 11, borderRadius: theme.ui.radius.control, borderCurve: "continuous", backgroundColor: theme.ui.color.bg },
   chipOpen: { backgroundColor: theme.ui.color["accent-soft"] },
   wheel: { marginBottom: WHEEL_GAP },
   wheelFrame: { height: WHEEL_HEIGHT, marginBottom: WHEEL_GAP },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create((theme) => ({
   dangerSlot: { paddingHorizontal: theme.ui.size.gutter },
   danger: {
     minHeight: 50, justifyContent: "center", paddingHorizontal: theme.ui.space["4"],
-    borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
+    borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"],
   },
   pressed: { opacity: 0.6 },
 }));

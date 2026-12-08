@@ -24,7 +24,7 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: var(--ui-desk-radius-card);
+  border-radius: var(--ui-radius-card);
   background: var(--ui-desk-raised);
   box-shadow: 0 0 0 0.5px var(--ui-separator);
   list-style: none;

@@ -196,7 +196,7 @@ const styles = StyleSheet.create((theme) => ({
   answer: { gap: 2, paddingVertical: theme.ui.space["3"], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.ui.color.separator },
   allAnswers: { minHeight: 44, flexDirection: "row", alignItems: "center" },
   pressed: { opacity: 0.6 },
-  shot: { width: "100%", marginTop: theme.ui.space["4"], borderRadius: theme.ui.radius.md, backgroundColor: theme.ui.color.fill },
+  shot: { width: "100%", marginTop: theme.ui.space["4"], borderRadius: theme.ui.radius.card, backgroundColor: theme.ui.color.fill },
   bar: {
     position: "absolute",
     left: 0,

@@ -629,7 +629,7 @@ const styles = StyleSheet.create((theme) => ({
   // Right under the title, as a page's subtitle.
   subtitle: { paddingHorizontal: theme.ui.size.gutter, marginTop: -theme.ui.space["5"] },
   bleed: { marginTop: -theme.ui.space["2"] },
-  card: { gap: theme.ui.space["3"], padding: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { gap: theme.ui.space["3"], padding: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   numbers: { flexDirection: "row" },
   number: { flex: 1 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: theme.ui.color.separator },
@@ -659,7 +659,7 @@ const styles = StyleSheet.create((theme) => ({
   linkOut: { minHeight: 50, flexDirection: "row", alignItems: "center", gap: theme.ui.space["2"] },
   question: { gap: theme.ui.space["2"] },
   verdicts: { gap: theme.ui.space["1"] },
-  compare: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  compare: { paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   compareHead: { flexDirection: "row", alignItems: "center", minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.ui.color.separator },
   compareRow: { flexDirection: "row", alignItems: "center", minHeight: 50, gap: theme.ui.space["2"], borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.ui.color.separator },
   compareLabel: { width: 84 },

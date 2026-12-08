@@ -397,7 +397,7 @@ const styles = StyleSheet.create((theme) => ({
   headline: { paddingHorizontal: theme.ui.space["2"] },
   answers: { gap: theme.ui.space["2"] },
   panel: {
-    borderRadius: theme.ui.radius.md, backgroundColor: MESS.card, overflow: "hidden",
+    borderRadius: theme.ui.radius.card, backgroundColor: MESS.card, overflow: "hidden",
     boxShadow: "inset 0px 0px 0px 0.5px rgba(255, 255, 255, 0.08), 0px 18px 36px -10px rgba(0, 0, 0, 0.7)",
   },
   small: { fontSize: 12, lineHeight: 16 },
@@ -434,7 +434,7 @@ const styles = StyleSheet.create((theme) => ({
   why: { width: 270, gap: theme.ui.space["2"], padding: theme.ui.space["4"] },
   field: {
     gap: theme.ui.space["2"], paddingVertical: theme.ui.space["2"], paddingHorizontal: theme.ui.space["3"],
-    borderRadius: theme.ui.radius.sm, backgroundColor: MESS.field, boxShadow: `inset 0px 0px 0px 1px ${MESS.blue}`,
+    borderRadius: theme.ui.radius.control, backgroundColor: MESS.field, boxShadow: `inset 0px 0px 0px 1px ${MESS.blue}`,
   },
   typing: { flexDirection: "row", alignItems: "center", gap: 1 },
   shrink: { flexShrink: 1 },

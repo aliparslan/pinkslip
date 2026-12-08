@@ -13,7 +13,7 @@
   display: flex;
   height: var(--ui-desk-size-nav-row);
   align-items: center;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
@@ -25,7 +25,7 @@
   align-items: center;
   padding: 0 var(--ui-space-3);
   border: 0;
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: transparent;
   color: var(--ui-ink-2);
   cursor: pointer;
@@ -55,7 +55,7 @@
   padding: 0;
   border: 0;
   margin-inline-end: var(--ui-space-1);
-  border-radius: var(--ui-desk-radius-item);
+  border-radius: var(--ui-radius-item);
   background: transparent;
   color: var(--ui-ink-3);
   cursor: pointer;

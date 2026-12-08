@@ -226,7 +226,7 @@ const styles = StyleSheet.create((theme) => ({
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 8, marginHorizontal: 4 },
   dotSent: { backgroundColor: theme.ui.color.ink },
   dotPlanned: { borderWidth: 1.5, borderColor: theme.ui.color["ink-4"] },
-  card: { marginHorizontal: theme.ui.size.gutter, paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.md, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
+  card: { marginHorizontal: theme.ui.size.gutter, paddingHorizontal: theme.ui.space["4"], borderRadius: theme.ui.radius.card, borderCurve: "continuous", backgroundColor: theme.ui.color["bg-grouped"] },
   field: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: 10 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: theme.ui.color.separator },
   application: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"], paddingHorizontal: theme.ui.size.gutter },

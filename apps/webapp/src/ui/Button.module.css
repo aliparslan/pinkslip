@@ -26,7 +26,7 @@
 .root[data-size="small"] {
   min-height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-3);
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
   transition:
@@ -39,7 +39,7 @@
 .root[data-size="compact"] {
   min-height: calc(var(--ui-desk-size-control) - var(--ui-space-1));
   padding: 0 var(--ui-space-2-5);
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   font-size: var(--ui-type-subhead-size);
   line-height: var(--ui-type-subhead-line);
   transition:

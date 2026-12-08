@@ -9,7 +9,7 @@
   overflow: hidden;
   height: calc(var(--ui-desk-size-job-row) * 8 + var(--ui-desk-size-toolbar) * 2);
   border: 0.5px solid color-mix(in oklch, var(--ui-ink) 14%, transparent);
-  border-radius: var(--ui-desk-radius-panel);
+  border-radius: var(--ui-radius-panel);
   background: var(--ui-bg);
   box-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 24px 64px -24px oklch(0 0 0 / 0.28);
   grid-template-columns: minmax(var(--ui-desk-size-list-pane), 42%) minmax(0, 1fr);
@@ -90,7 +90,7 @@
 .logo {
   width: var(--ui-space-8);
   height: var(--ui-space-8);
-  border-radius: var(--ui-desk-radius-row);
+  border-radius: var(--ui-radius-row);
   background: var(--ui-fill);
 }
 

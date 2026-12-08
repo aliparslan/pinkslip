@@ -27,7 +27,7 @@
   align-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-touch-control);
   background: transparent;
   color: var(--ui-ink);
   cursor: pointer;
