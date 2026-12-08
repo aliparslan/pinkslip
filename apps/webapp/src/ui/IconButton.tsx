@@ -1,3 +1,4 @@
+// intentional: the vertical dots are listed only so they draw bold like the shared "more" dots.
 import { DotsThree, DotsThreeVertical, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, Ref } from "react";
 import styles from "./IconButton.module.css";

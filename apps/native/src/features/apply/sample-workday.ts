@@ -24,16 +24,16 @@ export function sampleWorkdayAccounts(): WorkdayAccounts {
 
 export const SAMPLE_WORKDAY = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  body { font: 15px -apple-system, Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; padding: 20px 16px 160px; background: #fff; }
+  body { font: 15px -apple-system, Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; padding: 20px 16px 160px; background: #fff; } /* intentional: Workday's look, not the kit's */
   h1 { font-size: 20px; margin: 0 0 6px; } .step { font-size: 13px; color: #666; margin-bottom: 16px; }
-  label, .ask { display: block; font-size: 13px; color: #444; margin: 14px 0 6px; }
-  input[type=text], input[type=password], button.pick { box-sizing: border-box; width: 100%; font: 16px -apple-system, Helvetica, Arial, sans-serif; padding: 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; text-align: left; color: #1a1a1a; }
-  button.go { margin-top: 24px; width: 100%; padding: 14px; font: 600 16px -apple-system, Helvetica, Arial, sans-serif; color: #fff; background: #0875e1; border: 0; border-radius: 6px; }
-  ul[role=listbox] { position: fixed; left: 16px; right: 16px; top: 30%; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #999; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
-  li[role=option] { padding: 12px 14px; }
+  label, .ask { display: block; font-size: 13px; color: #444; margin: 14px 0 6px; } /* intentional: Workday's look, not the kit's */
+  input[type=text], input[type=password], button.pick { box-sizing: border-box; width: 100%; font: 16px -apple-system, Helvetica, Arial, sans-serif; padding: 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; text-align: left; color: #1a1a1a; } /* intentional: Workday's look, not the kit's */
+  button.go { margin-top: 24px; width: 100%; padding: 14px; font: 600 16px -apple-system, Helvetica, Arial, sans-serif; color: #fff; background: #0875e1; border: 0; border-radius: 6px; } /* intentional: Workday's look, not the kit's */
+  ul[role=listbox] { position: fixed; left: 16px; right: 16px; top: 30%; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #999; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.2); } /* intentional: Workday's look, not the kit's */
+  li[role=option] { padding: 12px 14px; } /* intentional: Workday's look, not the kit's */
   ul[data-automation-id=selectedItemList] { position: static; border: 0; box-shadow: none; padding: 0; }
-  div[role=dialog] { position: fixed; inset: 0; background: #fff; padding: 16px; }
-  [data-automation-id=icon] { font-size: 15px; color: #0875e1; margin-bottom: 12px; } [data-automation-id=menuItem] { padding: 12px 0; border-bottom: 1px solid #eee; }
+  div[role=dialog] { position: fixed; inset: 0; background: #fff; padding: 16px; } /* intentional: Workday's look, not the kit's */
+  [data-automation-id=icon] { font-size: 15px; color: #0875e1; margin-bottom: 12px; } [data-automation-id=menuItem] { padding: 12px 0; border-bottom: 1px solid #eee; } /* intentional: Workday's look, not the kit's */
   .error { color: #b00020; font-size: 13px; margin-top: 12px; } .loading { color: #666; margin-top: 40px; text-align: center; }
 </style></head><body><main id="app"></main>
 <script>
