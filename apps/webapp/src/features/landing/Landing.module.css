@@ -14,15 +14,21 @@
   line-height: var(--ui-type-body-line);
   --_width: 72rem;
   /* Headings: 20 on a phone, the page title's 24 from 600 wide (owner,
-     2026-12-04: 26 on a phone read as far too big). */
+     2026-12-04: 26 on a phone read as far too big). The headline is a
+     heading on a phone and 28 from 600 wide, so it leads the job title in
+     the window under it (owner, 2026-12-08). */
   --_head-size: var(--ui-type-title-2-size);
   --_head-line: var(--ui-type-title-2-line);
+  --_hero-size: var(--_head-size);
+  --_hero-line: var(--_head-line);
 }
 
 @media (min-width: 600px) {
   .page {
     --_head-size: var(--ui-type-large-title-size);
     --_head-line: var(--ui-type-large-title-line);
+    --_hero-size: var(--ui-type-title-1-size);
+    --_hero-line: var(--ui-type-title-1-line);
   }
 }
 
@@ -180,10 +186,10 @@
 .title,
 .lede {
   margin: 0;
-  font-size: var(--_head-size);
+  font-size: var(--_hero-size);
   font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: var(--_head-line);
+  line-height: var(--_hero-line);
   text-wrap: balance;
 }
 

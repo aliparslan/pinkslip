@@ -226,9 +226,10 @@ export const uiType = {
    * what a page is about (a job, in its page or its pane) and the landing
    * page's headings from 600 wide. */
   largeTitle: { face: "display", touch: { size: 34, line: 41, tracking: -0.34 }, desk: { size: 24, line: 32 } },
-  /** The title of what a screen is about. A computer sets it in
-   * `largeTitle`. */
-  title1: { face: "display", touch: { size: 28, line: 34, tracking: -0.28 } },
+  /** The title of what a screen is about. A computer sets that in
+   * `largeTitle` and keeps this for the landing page's headline (owner,
+   * 2026-12-08: at 24 it no longer led the page). */
+  title1: { face: "display", touch: { size: 28, line: 34, tracking: -0.28 }, desk: { size: 28, line: 34 } },
   /** A heading one step down. On the website: a figure in a row of stats,
    * and the landing page's headings on a phone (owner, 2026-12-04: 26 there
    * read as far too big). */
