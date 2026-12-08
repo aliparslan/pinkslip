@@ -179,6 +179,14 @@ Apply:
   send, and Pinkslip never solves one for the person. Phone fill with the
   person there is the route; a hands-free send would need the employer's
   own Ashby API key.
+- [ ] **Written answers, opt-in** (owner, 2026-12-08): a setting the person
+  turns on, knowing the risks, that drafts short written answers ("Why this
+  company?", a few sentences about a project) from the resume and the job.
+  Today the writer leaves every essay and "why" question for the person
+  (`worker/apply/writer.ts`), and essays are the main thing that stops
+  Apply for me finishing a form.
+- [ ] **Tailoring returns** (owner, 2026-12-08): built and metered, hidden in
+  both apps since the App Store release (`tailoringShown = false`).
 
 Ideas (owner, 2026-10-24):
 
