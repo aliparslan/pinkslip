@@ -54,6 +54,8 @@ export interface AutoApplyOptions {
   workdayAccount?: WorkdayAccounts;
   /** Whose application this is: "NVIDIA", for a kept sign-in's name. */
   company?: string;
+  /** Its website, for the kept sign-in's logo. */
+  companyDomain?: string;
 }
 
 /** A Workday account on one site, kept in the phone's Keychain. */
@@ -70,6 +72,8 @@ export interface SavedWorkdayAccount {
   declined?: boolean;
   /** The company it's for, as the application named it. */
   company?: string;
+  /** Its website, for the logo. */
+  domain?: string;
   savedAt: string;
 }
 export interface WorkdayAccounts {
@@ -176,6 +180,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     /** What they typed into Sign In, offered for keeping once it worked. */
     let typed: { email: string; password: string } | null = null;
     const company = options.company?.trim() || (tenant?.split(".")[0] ?? "");
+    const domain = options.companyDomain?.trim() || undefined;
     let accountSaid = "";
     const accountRun = async (request: Record<string, unknown>) =>
       JSON.parse(await within(browser.run(`return JSON.stringify(await (${WORKDAY_ACCOUNT_FUNCTION})(${JSON.stringify(request)}));`), 20_000)) as AccountPage;
@@ -209,7 +214,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         tell({ stage: "account", step: "created" });
         creating = null;
       }
-      const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, company, savedAt: new Date().toISOString() });
+      const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, company, domain, savedAt: new Date().toISOString() });
       // Signed in by hand: an account of their own, remembered so the next
       // application here goes straight to Sign In, and its password kept
       // when they say so.
@@ -227,12 +232,12 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         const keep = asking && await accounts.offerSave!(company);
         const now = new Date().toISOString();
         if (keep && entered) {
-          await accounts.save(tenant, { email: login, password: entered.password, created: kept?.created ?? false, theirs: !kept?.created, company: kept?.company ?? company, savedAt: now });
+          await accounts.save(tenant, { email: login, password: entered.password, created: kept?.created ?? false, theirs: !kept?.created, company: kept?.company ?? company, domain: kept?.domain ?? domain, savedAt: now });
           tell({ stage: "account", step: "kept" });
         } else if (asking && kept) {
           await accounts.save(tenant, { ...kept, declined: true });
         } else if (login && !kept) {
-          await accounts.save(tenant, { email: login, password: "", created: false, theirs: true, company, savedAt: now, ...(asking ? { declined: true } : {}) });
+          await accounts.save(tenant, { email: login, password: "", created: false, theirs: true, company, domain, savedAt: now, ...(asking ? { declined: true } : {}) });
           tell({ stage: "account", step: "theirs" });
         }
       }
@@ -304,7 +309,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         const email = saved?.email ?? await accounts.email();
         if (!isCurrent(expected)) return true;
         if (!email) { await say("Add your email to your resume, or fill this in"); return true; }
-        offered = saved ?? { email, password: accounts.newPassword(), created: false, company, savedAt: new Date().toISOString() };
+        offered = saved ?? { email, password: accounts.newPassword(), created: false, company, domain, savedAt: new Date().toISOString() };
         // In the Keychain before Workday sees it, so no account is made without its password.
         if (offered !== saved) await accounts.save(tenant, offered);
         at = await accountRun({ do: "fill", email: offered.email, password: offered.password });

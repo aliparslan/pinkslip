@@ -26,6 +26,8 @@ export interface ApplicationRequest {
   answerer?: "haiku";
   /** For the header: "Apply at Stripe". */
   company?: string;
+  /** Its website: the logo on a kept Workday sign-in. */
+  companyDomain?: string;
   /** The kit: the real loop fills the form with a plan made on the phone
    * (sample answers, nothing saved). `local` is the built-in sample form;
    * otherwise it's the live board's form, which is never submitted. */

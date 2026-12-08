@@ -3,7 +3,8 @@ import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { forgetWorkdaySignIn, workdaySignIns, type WorkdaySignIn } from "../../../platform/autofill/workday-account";
-import { CopyGlyph, EmptyState, ListGroup, ListItem, Text, toast, useCopy } from "../../../ui";
+import { CompanyLogo, EmptyState, Icon, ListGroup, ListItem, Menu, toast, useCopy } from "../../../ui";
+import { logoUri } from "../../jobs/CompanyLogo";
 import { YouPage } from "./Page";
 
 /** "NVIDIA" as the application named it, or the site's first word. */
@@ -17,37 +18,44 @@ export interface WorkdaySignInsViewProps {
   onRemove: (signIn: WorkdaySignIn) => Promise<void>;
 }
 
-/** Workday sign-ins: each site's email and password, kept on this iPhone,
- * to copy or remove. A site whose password they type themselves shows only
- * its email. */
+/** Workday sign-ins kept on this iPhone: a row per site, whose menu copies
+ * the email or password or removes it. A site whose password they type
+ * themselves has no Copy password. */
 export function WorkdaySignInsView({ signIns, onRemove }: WorkdaySignInsViewProps) {
-  if (!signIns) return <YouPage title="Workday sign-ins">{null}</YouPage>;
+  const title = "Workday sign-ins";
+  if (!signIns) return <YouPage title={title}>{null}</YouPage>;
   if (signIns.length === 0) {
-    return <YouPage title="Workday sign-ins">
+    return <YouPage title={title}>
       <EmptyState title="No sign-ins" message="Workday accounts Pinkslip makes, and passwords you keep, show up here." />
     </YouPage>;
   }
-  return <YouPage title="Workday sign-ins">
-    {signIns.map((signIn) => <SignInCard key={signIn.host} signIn={signIn} onRemove={onRemove} />)}
-    <View style={styles.note}><Text role="footnote" tone="ink-3">Kept on this iPhone only. Removing one keeps the Workday account.</Text></View>
+  return <YouPage title={title}>
+    <ListGroup surface="fill" inset="leading" footer="Kept on this iPhone only.">
+      {signIns.map((signIn) => <SignInRow key={signIn.host} signIn={signIn} onRemove={onRemove} />)}
+    </ListGroup>
   </YouPage>;
 }
 
-function SignInCard({ signIn, onRemove }: { signIn: WorkdaySignIn; onRemove: WorkdaySignInsViewProps["onRemove"] }) {
+function SignInRow({ signIn, onRemove }: { signIn: WorkdaySignIn; onRemove: WorkdaySignInsViewProps["onRemove"] }) {
   const name = signInName(signIn);
   const email = useCopy(signIn.email);
   const password = useCopy(signIn.password);
-  const remove = () => Alert.alert(`Remove ${name}'s sign-in?`, "Pinkslip forgets it on this iPhone.", [
+  const remove = () => Alert.alert(`Remove ${name}'s sign-in?`, "Pinkslip forgets it on this iPhone. The Workday account stays.", [
     { text: "Cancel", style: "cancel" },
     { text: "Remove", style: "destructive", onPress: () => void onRemove(signIn).catch(() => toast.error(`Couldn't remove ${name}. Try again.`)) },
   ]);
-  return <ListGroup surface="fill" header={name}>
-    <ListItem title="Email" value={signIn.email} onPress={email.copy} trailing={<CopyGlyph copied={email.copied} size={18} tone="ink-3" />} />
-    {signIn.password
-      ? <ListItem title="Password" value="••••••••••" onPress={password.copy} trailing={<CopyGlyph copied={password.copied} size={18} tone="ink-3" />} />
-      : <ListItem title="Password" value="You type it" />}
-    <ListItem title="Remove" destructive onPress={remove} />
-  </ListGroup>;
+  const menu = <Menu title="" items={[
+    { id: "email", title: "Copy email", onSelect: () => { email.copy(); toast.success("Email copied"); } },
+    signIn.password ? { id: "password", title: "Copy password", onSelect: () => { password.copy(); toast.success("Password copied"); } } : null,
+    { id: "remove", title: "Remove", destructive: true, onSelect: remove },
+  ]}>
+    <View style={styles.more} accessibilityRole="button" accessibilityLabel={`${name} sign-in actions`}>
+      <Icon name="more" size={20} tone="ink-2" />
+    </View>
+  </Menu>;
+  // The menu opens from the dots, so the row it acts on stays in view.
+  return <ListItem leading={<CompanyLogo name={name} uri={logoUri(signIn.domain)} />} title={name}
+    detail={signIn.email} trailing={menu} />;
 }
 
 /** The sign-ins on this phone, read again each time the page or You shows. */
@@ -72,5 +80,6 @@ export function WorkdaySignInsPage() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  note: { paddingHorizontal: theme.ui.size.gutter },
+  // A thumb-sized target around the dots.
+  more: { minWidth: theme.ui.size.iconButton, minHeight: theme.ui.size.iconButton, alignItems: "flex-end", justifyContent: "center" },
 }));

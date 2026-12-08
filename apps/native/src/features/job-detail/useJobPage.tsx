@@ -167,7 +167,7 @@ export function useJobPageActions(job: DetailJob, { outreachThread, controlsColo
   const prepareRequest = async (): Promise<ApplicationRequest | null> => {
     const prepared = await api.apply.prepare(job.id).catch(() => null);
     const url = prepared?.apply_url ?? job.url;
-    return url ? { jobId: job.id, url: workdayPages ? assistedStartUrl(url) : url, autoSubmit, workdayPages, answerer, company: job.company_name } : null;
+    return url ? { jobId: job.id, url: workdayPages ? assistedStartUrl(url) : url, autoSubmit, workdayPages, answerer, company: job.company_name, companyDomain: job.company_domain ?? undefined } : null;
   };
   // iOS shows one modal at a time and quietly drops a second: the browser
   // waits for Apply's sheet to be gone, and "Did you apply?" for the

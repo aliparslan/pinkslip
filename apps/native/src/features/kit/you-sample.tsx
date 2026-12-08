@@ -57,8 +57,8 @@ const SAMPLE_SUPPORT_OFFER: SupportOffer = { once: [], other: null, monthly: [],
  * Remove takes one off the list here only. */
 export function SampleWorkdaySignInsPage() {
   const [signIns, setSignIns] = useState<WorkdaySignIn[]>([
-    { host: "nvidia.wd5.myworkdayjobs.com", company: "NVIDIA", email: "jordan@lee.dev", password: "Sample-Password-1!", created: true, savedAt: "2026-12-08T12:00:00Z" },
-    { host: "blueorigin.wd5.myworkdayjobs.com", company: "Blue Origin", email: "jordan@lee.dev", password: "", created: false, theirs: true, savedAt: "2026-12-07T12:00:00Z" },
+    { host: "nvidia.wd5.myworkdayjobs.com", company: "NVIDIA", domain: "nvidia.com", email: "jordan@lee.dev", password: "Sample-Password-1!", created: true, savedAt: "2026-12-08T12:00:00Z" },
+    { host: "blueorigin.wd5.myworkdayjobs.com", company: "Blue Origin", domain: "blueorigin.com", email: "jordan@lee.dev", password: "", created: false, theirs: true, savedAt: "2026-12-07T12:00:00Z" },
   ]);
   return <WorkdaySignInsView signIns={signIns} onRemove={async (signIn) => {
     await wait(300);
