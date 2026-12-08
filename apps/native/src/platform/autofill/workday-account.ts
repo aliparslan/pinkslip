@@ -78,9 +78,12 @@ export function workdayAccounts(api: Pick<ApiClient, "apply" | "profile">): Work
     },
     verifyLink: async (host) => (await api.apply.workdayVerify(host)).link,
     offerSave: (company) => new Promise((resolve) => {
+      // Keep, Not now, Don't ask again, in that order: Not now asks again
+      // the next time they sign in by hand here (owner, 2026-12-08).
       Alert.alert(`Keep your ${company} password?`, "Pinkslip signs you in next time. It stays on this iPhone.", [
-        { text: "Not now", style: "cancel", onPress: () => resolve(false) },
-        { text: "Keep", onPress: () => resolve(true) },
+        { text: "Keep", isPreferred: true, onPress: () => resolve("keep") },
+        { text: "Not now", onPress: () => resolve("later") },
+        { text: "Don't ask again", onPress: () => resolve("never") },
       ], { cancelable: false });
     }),
   };

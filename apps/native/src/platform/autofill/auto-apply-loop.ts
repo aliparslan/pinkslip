@@ -37,7 +37,7 @@ interface PageRead { submitted: boolean; controls: FormControl[]; step?: string 
 type FillOutcome = "filled" | "missing" | "no_match" | "failed";
 interface FillReport { outcomes: Record<string, FillOutcome> }
 /** Workday's account pages as autofill/workday-account.ts reads them. */
-interface AccountPage { page: "create" | "signIn" | "choose" | "verify" | "none"; agreed: boolean; email: string; error: string; pressed: boolean; typed?: { email: string; password: string } }
+interface AccountPage { page: "create" | "signIn" | "choose" | "verify" | "none"; applying?: boolean; agreed: boolean; email: string; error: string; pressed: boolean; typed?: { email: string; password: string } }
 interface SubmitReport { status: "submitted" | "captcha" | "invalid" | "no_button" | "code" | "unknown"; errors: string[]; url: string }
 
 export type AutoApplyResult = "submitted" | "closed";
@@ -68,7 +68,7 @@ export interface SavedWorkdayAccount {
   /** An account they made themselves, so Create Account isn't offered
    * again. Signing in is theirs unless they kept its password. */
   theirs?: boolean;
-  /** They said Not now to keeping its password. */
+  /** They said Don't ask again to keeping its password. */
   declined?: boolean;
   /** The company it's for, as the application named it. */
   company?: string;
@@ -84,8 +84,9 @@ export interface WorkdayAccounts {
   save(host: string, account: SavedWorkdayAccount): Promise<void>;
   /** Workday's "verify your email" link, once forwarded mail brought it. */
   verifyLink?(host: string): Promise<string | null>;
-  /** Asks whether to keep a password they typed for this company. */
-  offerSave?(company: string): Promise<boolean>;
+  /** Asks whether to keep a password they typed for this company: now,
+   * another time, or never. */
+  offerSave?(company: string): Promise<"keep" | "later" | "never">;
 }
 export interface ResumeUpload { name: string; base64: string }
 
@@ -179,6 +180,8 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
     let byHand: string | null = null;
     /** What they typed into Sign In, offered for keeping once it worked. */
     let typed: { email: string; password: string } | null = null;
+    /** A kept password Workday turned down here: not tried again. */
+    let refused: string | null = null;
     const company = options.company?.trim() || (tenant?.split(".")[0] ?? "");
     const domain = options.companyDomain?.trim() || undefined;
     let accountSaid = "";
@@ -217,8 +220,9 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       const theirs = (email: string) => accounts.save(tenant, { email, password: "", created: false, theirs: true, company, domain, savedAt: new Date().toISOString() });
       // Signed in by hand: an account of their own, remembered so the next
       // application here goes straight to Sign In, and its password kept
-      // when they say so.
-      if (byHand !== null && at.page !== "signIn" && at.page !== "create") {
+      // when they say so. Only once the application shows: Forgot Password
+      // leaves Sign In too, with a wrong password typed (NVIDIA, 2026-12-08).
+      if (byHand !== null && at.page === "none" && at.applying) {
         const email = byHand;
         byHand = null;
         await keepTyped();
@@ -227,17 +231,24 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         // A password only offered to Create Account belongs to no account.
         const stored = await accounts.get(tenant);
         const kept = stored?.created || stored?.theirs ? stored : null;
+        // Workday turned the kept password down and another one got them in:
+        // it's wrong, so it goes whatever they answer, and the account is
+        // theirs (Boston Dynamics, 2026-12-08: Not now left Pinkslip's own).
+        const wrong = Boolean(kept && refused && kept.password === refused && entered?.password && entered.password !== kept.password);
+        refused = null;
         const login = entered?.email.trim().toLowerCase() || kept?.email || email;
         const asking = Boolean(entered?.password && login && entered.password !== kept?.password && !kept?.declined && accounts.offerSave);
-        const keep = asking && await accounts.offerSave!(company);
+        const answer = asking ? await accounts.offerSave!(company) : null;
         const now = new Date().toISOString();
-        if (keep && entered) {
-          await accounts.save(tenant, { email: login, password: entered.password, created: kept?.created ?? false, theirs: !kept?.created, company: kept?.company ?? company, domain: kept?.domain ?? domain, savedAt: now });
+        const never = answer === "never" ? { declined: true } : {};
+        if (answer === "keep" && entered) {
+          const made = Boolean(kept?.created) && !wrong;
+          await accounts.save(tenant, { email: login, password: entered.password, created: made, theirs: !made, company: kept?.company ?? company, domain: kept?.domain ?? domain, savedAt: now });
           tell({ stage: "account", step: "kept" });
-        } else if (asking && kept) {
-          await accounts.save(tenant, { ...kept, declined: true });
-        } else if (login && !kept) {
-          await accounts.save(tenant, { email: login, password: "", created: false, theirs: true, company, domain, savedAt: now, ...(asking ? { declined: true } : {}) });
+        } else if (kept) {
+          if (wrong || answer === "never") await accounts.save(tenant, { ...kept, ...(wrong ? { password: "", created: false, theirs: true } : {}), ...never });
+        } else if (login) {
+          await accounts.save(tenant, { email: login, password: "", created: false, theirs: true, company, domain, savedAt: now, ...never });
           tell({ stage: "account", step: "theirs" });
         }
       }
@@ -257,10 +268,10 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
       }
 
       if (at.page === "signIn") {
-        if (saved && signsIn(saved)) {
+        if (saved && signsIn(saved) && saved.password !== refused) {
           // A password changed since: theirs to type, and to keep again.
           if (accountSteps.pressed) {
-            if (at.error) { byHand = at.email || saved.email; await keepTyped(); await say("Sign in by hand"); }
+            if (at.error) { refused = saved.password; byHand = at.email || saved.email; await keepTyped(); await say("Sign in by hand"); }
             return true;
           }
           accountSteps.pressed = true;
@@ -271,8 +282,9 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
           tell({ stage: "account", step: "sign_in" });
           return true;
         }
-        if (saved?.theirs || toCreateTried) {
-          // An account of their own here: the email is filled, the password is theirs.
+        if (saved?.theirs || saved?.created || toCreateTried) {
+          // An account of their own here, or a kept password Workday turned
+          // down: the email is filled, the password is theirs.
           const email = saved?.email || await accounts.email();
           if (email && !accountSteps.filled && !at.email && isCurrent(expected)) {
             accountSteps.filled = true;
@@ -280,7 +292,7 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
           }
           byHand = at.email || email || "";
           await keepTyped();
-          await say("Sign in to start filling");
+          await say(refused ? "Sign in by hand" : "Sign in to start filling");
           return true;
         }
         toCreateTried = true;

@@ -26,6 +26,9 @@ export interface AccountPage {
   /** `verify`: Workday asks the person to confirm their email first.
    * `choose`: a sign-in with Google, LinkedIn or email (NVIDIA). */
   page: "create" | "signIn" | "choose" | "verify" | "none";
+  /** The application itself is showing (its steps, or Apply Manually), so
+   * whoever was signing in got in. Forgot Password isn't this. */
+  applying: boolean;
   agreed: boolean;
   /** The email box already holds this (lowercased). */
   email: string;
@@ -58,8 +61,11 @@ export async function workdayAccount(request: AccountRequest): Promise<AccountPa
   };
   const error = () => [...document.querySelectorAll<HTMLElement>("[data-automation-id='errorMessage'], [data-automation-id*='error' i][role='alert'], [role='alert']")]
     .filter(shown).map((element) => element.innerText.trim()).filter(Boolean).join(" ").slice(0, 300);
+  const applying = () => ["progressBar", "applyManually", "autofillWithResume"]
+    .some((id) => shown(document.querySelector(`[data-automation-id^='${id}']`)));
   const look = (pressed = false): AccountPage => ({
     page: page(),
+    applying: applying(),
     agreed: agreed(),
     email: ((byId("email") as HTMLInputElement | null)?.value ?? "").trim().toLowerCase(),
     error: error(),
