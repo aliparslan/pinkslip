@@ -328,6 +328,37 @@ describe("Workday's job and school panels (Adobe, 2026-12-07)", () => {
   });
 });
 
+describe("Blue Origin's questions (2026-12-08)", () => {
+  const CITIZENSHIP = ["U.S. Citizen or National", "U.S. Lawful Permanent Resident (Green Card Holder) as defined by 8 U.S.C. 1101(a)(20)",
+    "Admitted Refugee under 8 U.S.C. 1157", "Granted Asylum under 8 U.S.C. 1158", "None of the Above"];
+  const VETERAN = ["I identify as one or more of the classifications of protected Veterans listed above",
+    "I identify as a Veteran, just not a protected Veteran", "I am not a Veteran"];
+  const answered = async (saved: Record<string, unknown>, controls: FormControl[]) => {
+    const { env } = await planDb();
+    const db = env.DB as unknown as { prepare(sql: string): { bind(...values: unknown[]): { run(): Promise<unknown> } } };
+    for (const [key, value] of Object.entries(saved)) {
+      await db.prepare("INSERT INTO application_answers (user_id, answer_key, label, value_json, updated_at) VALUES ('user-1', ?, ?, ?, '2026-12-01')")
+        .bind(key, key, JSON.stringify(value)).run();
+    }
+    const plan = await planApplication(env, "user-1", { jobId: "job-1", controls, guessRequired: true }, undefined);
+    return Object.fromEntries(controls.map((one) => [one.ref, plan.steps.find((step) => step.ref === one.ref)?.value ?? null]));
+  };
+
+  it("answers Citizenship Status from the saved citizenship, and only from it", async () => {
+    const status = control("c", "select", "Citizenship Status", CITIZENSHIP);
+    expect(await answered({ citizenship: "us_citizen" }, [status])).toEqual({ c: "U.S. Citizen or National" });
+    expect(await answered({ citizenship: "permanent_resident" }, [status])).toEqual({ c: CITIZENSHIP[1] });
+    expect(await answered({ citizenship: "visa" }, [status])).toEqual({ c: null });
+    expect(await answered({}, [status])).toEqual({ c: null });
+  });
+
+  it("takes a plain \"no\" for veteran as \"I am not a Veteran\"", async () => {
+    const veteran = { ...control("v", "select", "Please select the veteran status which most accurately describes your status.", VETERAN), required: false };
+    expect(await answered({ veteran: "no" }, [veteran])).toEqual({ v: "I am not a Veteran" });
+    expect(await answered({ veteran: "yes" }, [veteran])).toEqual({ v: null });
+  });
+});
+
 describe("Workday's voluntary page (Adobe, 2026-12-07)", () => {
   it("declines with \"Not declared\"", async () => {
     const { env } = await planDb();

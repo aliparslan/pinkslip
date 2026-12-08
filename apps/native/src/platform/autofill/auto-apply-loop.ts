@@ -476,8 +476,17 @@ export function runAutoApply(api: Pick<ApiClient, "apply">, browser: Application
         }
         phase = "reread";
         const before = new Map(controls.map((control) => [control.ref, control]));
-        const after = await read();
+        let after = await read();
         if (!isCurrent(expected)) return;
+        // Workday shows a pick from its search a moment later (Blue Origin's
+        // School, 2026-12-08): one just filled isn't open until it settles.
+        const showingLate = () => after.controls.some((control) => control.required && isEmpty(control) && filled?.outcomes[control.ref] === "filled");
+        for (let waited = 0; waited < 3_000 && showingLate(); waited += 500) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          if (!isCurrent(expected)) return;
+          after = await read();
+          if (!isCurrent(expected)) return;
+        }
         controls = after.controls;
         step = after.step ?? step;
         passRefs = new Set(controls.map((control) => control.ref));

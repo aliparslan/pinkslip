@@ -330,7 +330,12 @@ function matchOption(field: ApplicationField, stored: string): string | null {
     return options.find((label) => wanted.test(label)) ?? null;
   }
   if (stored === "yes") return options.find((label) => /^yes\b/i.test(label)) ?? null;
-  if (stored === "no") return options.find((label) => /^no\b/i.test(label)) ?? null;
+  // A plain "no" kept from a yes/no question still answers "I am not a
+  // Veteran" on a list without a No (Blue Origin, 2026-12-08).
+  if (stored === "no") {
+    const plain = options.find((label) => /^no\b/i.test(label));
+    if (plain || field.section !== "voluntary") return plain ?? null;
+  }
   // "I am not a protected veteran" answers "Are you a veteran?" and "I am
   // not a veteran"; "No, I do not have a disability" answers its own kind.
   if (field.section === "voluntary" && /^(no\b|i am not\b|i do not have\b)/i.test(stored.trim()) && !DECLINE.test(stored)) {
@@ -697,5 +702,21 @@ export function workStatusOption(label: string, options: string[], authorizedWit
     // "I am authorized to work…" or "I won't need sponsorship".
     return authorized || sponsorship;
   });
+  return fits.length === 1 ? fits[0]! : null;
+}
+
+const CITIZENSHIP_QUESTION = /^(what is your |please (select|indicate) your )?(u\.?s\.? )?citizenship( status)?\??$/i;
+const CITIZENSHIP_STATUS: Record<string, RegExp> = {
+  us_citizen: /^(u\.?s\.?a?|united states) citizen\b|^citizen\b/i,
+  permanent_resident: /permanent resident|green card/i,
+};
+
+/** "Citizenship Status" asked as a list, answered from the citizenship the
+ * person saved: their status's one option ("U.S. Citizen or National",
+ * Blue Origin, 2026-12-08), never one that says "not". */
+export function citizenshipOption(label: string, options: string[], saved: ApplicationAnswerValue | undefined): string | null {
+  const status = typeof saved === "string" ? CITIZENSHIP_STATUS[saved] : undefined;
+  if (!status || !CITIZENSHIP_QUESTION.test(label.trim())) return null;
+  const fits = options.filter((option) => status.test(option.trim()) && !/\bnot\b|\bnon-/i.test(option));
   return fits.length === 1 ? fits[0]! : null;
 }

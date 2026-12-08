@@ -17,7 +17,7 @@ async function until(condition: () => boolean) {
   }
 }
 
-function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean; outcomes?: Record<string, string> } = {}) {
+function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed?: boolean; planning?: () => Promise<ApplyPlan>; url?: string; step?: string; controls?: FormControl[]; workdayPages?: boolean; outcomes?: Record<string, string>; lag?: number } = {}) {
   let events: Parameters<ApplicationBrowserSession["open"]>[1];
   let controls = options.controls ?? (options.delayed ? [] : [email()]);
   let step = options.step ?? null;
@@ -30,6 +30,13 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
   let reads = 0;
   let nexts = 0;
   let cleaned = false;
+  /** Filled refs the page shows only after this many more reads. */
+  let late: { refs: string[]; reads: number } = { refs: [], reads: 0 };
+  const shown = () => {
+    if (late.refs.length === 0 || --late.reads > 0) return;
+    controls = controls.map((control) => late.refs.includes(control.ref) ? { ...control, value: "avery@example.com" } : control);
+    late = { refs: [], reads: 0 };
+  };
   let submitStatus = "submitted";
   const statuses: string[] = [];
   const progress: Array<FillProgress | null> = [];
@@ -51,7 +58,7 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
     ...(options.countdown ? { confirmSubmit: async (seconds: number) => { countdowns.push(seconds); return options.countdown!.shift() ?? true; } } : {}),
     run: async (body) => {
       if (body === READ_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step: null }); }
-      if (body === READ_WORKDAY_FORM_BODY) { reads += 1; return JSON.stringify({ submitted, controls, step }); }
+      if (body === READ_WORKDAY_FORM_BODY) { reads += 1; shown(); return JSON.stringify({ submitted, controls, step }); }
       if (body === READ_DROPDOWNS_BODY) { peeks += 1; return ""; }
       if (body === NEXT_PAGE_BODY) { nexts += 1; return "pressed"; }
       if (body.includes(SNAPSHOT_MENU_FUNCTION)) { snapshots += 1; return JSON.stringify({ found: true, closed: "<div/>", field: "<div/>", popup: "<ul role=listbox></ul>", rows: 0 }); }
@@ -61,7 +68,8 @@ function harness(options: { autoSubmit?: boolean; countdown?: boolean[]; delayed
         return JSON.stringify({ status: submitStatus, errors: [], url: "https://jobs.test/confirmation" });
       }
       fills += 1;
-      controls = controls.map((control) => body.includes(`"ref":"${control.ref}"`) ? { ...control, value: "avery@example.com" } : control);
+      if (options.lag) late = { refs: [...late.refs, ...controls.filter((control) => body.includes(`"ref":"${control.ref}"`)).map((control) => control.ref)], reads: options.lag };
+      else controls = controls.map((control) => body.includes(`"ref":"${control.ref}"`) ? { ...control, value: "avery@example.com" } : control);
       return JSON.stringify({ outcomes: options.outcomes ?? { email: "filled" } });
     },
   };
@@ -190,6 +198,16 @@ describe("native application session", () => {
       // The last page's Submit stays the person's.
       await until(() => flow.statuses.includes("Ready to submit"));
       expect(flow.nexts).toBe(1);
+    } finally { flow.close(); }
+    await flow.result;
+  }, 20_000);
+
+  test("waits for a pick Workday shows late before counting it open (Blue Origin's School, 2026-12-08)", async () => {
+    const flow = harness({ url: WORKDAY, workdayPages: true, step: "current step 1 of 2", countdown: [true], lag: 3 });
+    try {
+      flow.load();
+      await until(() => flow.nexts === 1);
+      expect(flow.progress.filter((update) => update?.phase === "form")[0]).toMatchObject({ filled: 1, total: 1 });
     } finally { flow.close(); }
     await flow.result;
   }, 20_000);

@@ -15,6 +15,7 @@ import type {
 } from "../../shared/application-form";
 import {
   answerKey,
+  citizenshipOption,
   impliedAnswers,
   inUnitedStates,
   isAcknowledgement,
@@ -564,6 +565,11 @@ export async function planApplication(
     const status = CHOICE_KINDS.has(control.kind) ? workStatusOption(control.label, control.options, authorizedWithoutSponsorship, usRole) : null;
     if (status) {
       steps.push({ ref: control.ref, kind: control.kind, value: asValue(control, status) });
+      continue;
+    }
+    const citizenship = CHOICE_KINDS.has(control.kind) ? citizenshipOption(control.label, control.options, saved.get("citizenship")) : null;
+    if (citizenship) {
+      steps.push({ ref: control.ref, kind: control.kind, value: asValue(control, citizenship) });
       continue;
     }
 
