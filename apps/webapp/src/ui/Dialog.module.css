@@ -61,7 +61,7 @@
   overscroll-behavior: contain;
   border-radius: var(--ui-desk-radius-panel);
   background: var(--ui-desk-raised);
-  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 24px 64px oklch(0 0 0 / 0.5);
+  box-shadow: var(--ui-desk-dialog-shadow);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
   outline: none;

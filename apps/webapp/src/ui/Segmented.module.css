@@ -27,7 +27,7 @@
 
 .option[aria-checked="true"] {
   background: var(--ui-sheet);
-  box-shadow: 0 0 0 0.5px var(--ui-separator), 0 1px 2px color-mix(in oklch, var(--ui-ink) 8%, transparent);
+  box-shadow: var(--ui-desk-thumb-shadow);
   color: var(--ui-ink);
   transition: none;
 }

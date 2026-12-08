@@ -15,7 +15,7 @@
   padding: 0 calc(var(--ui-desk-space-2) * 2.5);
   border-radius: var(--ui-desk-radius-key);
   background: var(--ui-desk-hover);
-  box-shadow: inset 0 0 0 0.5px var(--ui-separator);
+  box-shadow: var(--ui-desk-hairline-shadow);
   color: var(--ui-ink-2);
   font-family: var(--ui-font-text);
   font-size: var(--ui-desk-type-key-size);

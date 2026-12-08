@@ -389,6 +389,13 @@ export const deskDark = {
   "--ui-desk-tip-ink": "oklch(0.96 0.003 285)",
   "--ui-desk-menu-shadow": "0 0 0 0.5px oklch(1 0 0 / 0.08), 0 8px 28px oklch(0 0 0 / 0.5)",
   "--ui-desk-tip-shadow": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.45)",
+  // The same in both modes, as they were when typed in each part.
+  /** A dialog and the command palette, over the scrim. */
+  "--ui-desk-dialog-shadow": "0 0 0 0.5px var(--ui-separator), 0 24px 64px oklch(0 0 0 / 0.5)",
+  /** The thumb of a segmented control, a tab bar and a toggle group. */
+  "--ui-desk-thumb-shadow": "0 0 0 0.5px var(--ui-separator), 0 1px 2px color-mix(in oklch, var(--ui-ink) 8%, transparent)",
+  /** A hairline drawn inside a part's edge, where a border would move its content. */
+  "--ui-desk-hairline-shadow": "inset 0 0 0 0.5px var(--ui-separator)",
 } as const;
 
 export const deskLight = {
