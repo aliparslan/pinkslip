@@ -12,6 +12,10 @@ const publicJobs = new Hono<{ Bindings: Env }>();
 
 /** Rows the sitemap reads before eligibility filtering. */
 const SITEMAP_SCAN_LIMIT = 2000;
+/** Rows a company page reads before eligibility: Amazon had 856 public roles
+ * among more than 500 open ones (Dec 2026), so a lower cap cut its list short
+ * of the count Companies shows. */
+const COMPANY_SCAN_LIMIT = 5000;
 
 // Anonymous reads never run session resolution, user matching, content
 // backfills, or other writes. Ingestion owns catalog eligibility.
@@ -26,6 +30,9 @@ const fields = `
   jf.requires_advanced_degree, jf.requires_security_clearance,
   jf.qualification_requirements_json, jf.classifier_version, jf.confidence
 `;
+/** `fields` for lists that never send a description: eligibility only asks
+ * whether a job has one, so a flag stands in for the text. */
+const listFields = fields.replace("j.description,", "CASE WHEN trim(COALESCE(j.description, '')) = '' THEN '' ELSE 'y' END AS description,");
 const fromPublished = `
   FROM jobs j
   JOIN companies c ON c.id = j.company_id
@@ -111,14 +118,9 @@ async function sitemapRows(db: D1Database): Promise<SummaryRow[]> {
 
 /** Every published row, with no cap: the Companies page counts each
  * company's roles, and the sitemap's 2000 newest left most companies out
- * (11,434 published rows, Dec 2026). Eligibility only asks whether a job has
- * a description, so a flag stands in for the text, and the columns no count
- * uses stay behind. */
+ * (11,434 published rows, Dec 2026). */
 async function publishedRowsForStats(db: D1Database): Promise<SummaryRow[]> {
-  const statsFields = fields
-    .replace("j.id, j.title, j.url,", "j.id, j.title, NULL AS url,")
-    .replace("j.external_id, j.description,", "NULL AS external_id, CASE WHEN trim(COALESCE(j.description, '')) = '' THEN '' ELSE 'y' END AS description,");
-  const { results } = await db.prepare(`SELECT ${statsFields} ${fromPublished}`).all<SummaryRow>();
+  const { results } = await db.prepare(`SELECT ${listFields} ${fromPublished}`).all<SummaryRow>();
   return results.filter(eligible);
 }
 
@@ -155,9 +157,9 @@ publicJobs.get("/companies/:slug", async (c) => {
   if (!first) return c.json({ error: "Company not found" }, 404);
   const ids = sources.map((row) => row.id);
   const { results } = await c.env.DB.prepare(`
-    SELECT ${fields}, j.company_id ${fromPublished} AND j.company_id IN (${ids.map(() => "?").join(", ")})
+    SELECT ${listFields}, j.company_id ${fromPublished} AND j.company_id IN (${ids.map(() => "?").join(", ")})
     ORDER BY datetime(COALESCE(j.posted_at, j.first_seen_at)) DESC, j.id DESC
-    LIMIT 500
+    LIMIT ${COMPANY_SCAN_LIMIT}
   `).bind(...ids).all<SummaryRow & { company_id: string }>();
   const jobs = results.filter(eligible);
   // The page takes its name from the source with the most open jobs, the

@@ -162,6 +162,21 @@ describe("public job projection", () => {
     expect(Object.keys(body.jobs[0]!)).not.toContain("company_id");
   });
 
+  it("lists every public role on a company's page, however many newer ones aren't public", async () => {
+    const { request, sqlite } = fixture();
+    sqlite.run("UPDATE jobs SET posted_at = datetime('now', '-3 days') WHERE id = 'open'");
+    for (let i = 0; i < 520; i++) sqlite.run(`INSERT INTO jobs SELECT ?, external_id, company_id, title, url, location, department,
+      salary, datetime('now'), first_seen_at, evergreen, NULL, description FROM jobs WHERE id = 'open'`, [`senior-${i}`]);
+    sqlite.run("UPDATE job_features SET seniority = 'senior', min_years = 8 WHERE job_id LIKE 'senior-%'");
+    for (let i = 0; i < 4; i++) sqlite.run(`INSERT INTO jobs SELECT ?, external_id, company_id, title, url, location, department,
+      salary, datetime('now', '-4 days'), first_seen_at, evergreen, NULL, description FROM jobs WHERE id = 'open'`, [`older-${i}`]);
+
+    const page = await (await request("/public/companies/acme")).json() as { jobs: { id: string }[] };
+    const stats = await (await request("/public/companies")).json() as { companies: { slug: string; open: number }[] };
+    expect(page.jobs).toHaveLength(5);
+    expect(stats.companies.find((company) => company.slug === "acme")?.open).toBe(5);
+  });
+
   it("names a company after its source with the most open jobs, and gives its site as a host", async () => {
     const { request, sqlite } = fixture();
     sqlite.run("INSERT INTO companies VALUES ('acme-2', 'ACME', 'https://www.ACME.example/careers', 1)");
