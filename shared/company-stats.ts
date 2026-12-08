@@ -55,6 +55,46 @@ export interface CompanyStatsRow {
 const WEEK_MS = 7 * 86_400_000;
 const PER_YEAR: Record<string, number> = { year: 1, month: 12, week: 52, hour: 2080 };
 
+const COUNTRIES = /^(?:us|usa|u\.s\.a?\.?|united states(?: of america)?|amer|americas|north america|canada)$/i;
+const US_STATES = new Set([
+  "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut", "delaware", "florida",
+  "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine",
+  "maryland", "massachusetts", "michigan", "minnesota", "mississippi", "missouri", "montana", "nebraska",
+  "nevada", "new hampshire", "new jersey", "new mexico", "new york", "north carolina", "north dakota", "ohio",
+  "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina", "south dakota", "tennessee", "texas",
+  "utah", "vermont", "virginia", "washington", "west virginia", "wisconsin", "wyoming",
+]);
+/** Words that say how or where in a company someone works, not which city. */
+const NOT_A_PLACE = /^(?:hybrid|hub|hq|on-?site|in-?office|office|headquarters)$/i;
+const PLACEHOLDER = /^(?:na|n\/a|tbd|multiple locations|various|anywhere)$/i;
+
+/** One place's city, from however its board writes it: "US, WA, Seattle",
+ * "California - San Francisco", "US-CA-Menlo Park", "Hub - New York",
+ * "Greater Seattle Area". Falls back to Remote, then to the country. */
+function placeCity(place: string): string | null {
+  if (/washington,?\s*(?:d\.?c\.?\b|district of columbia)/i.test(place)) return "Washington, DC";
+  const trimmed = place.replace(/^[\s*\-–—]+|[\s*\-–—]+$/g, "");
+  // "Remote, Ontario, Canada" is remote work, wherever it's allowed from.
+  if (/^remote\b/i.test(trimmed)) return "Remote";
+  let remote = false, country: string | null = null, hq: string | null = null;
+  const cities: string[] = [];
+  for (let segment of trimmed.split(/\s*,\s*|\s+[-–—]\s+/)) {
+    // "US-CA-Menlo Park" and "US-Remote": codes before the place.
+    segment = segment.replace(/^(?:[A-Z]{2,4}-){1,2}(?=\S)/, "").trim();
+    if (!segment || PLACEHOLDER.test(segment)) continue;
+    if (/^remote\b|\bremote$/i.test(segment)) { remote = true; continue; }
+    if (COUNTRIES.test(segment)) { country ??= "United States"; if (/canada/i.test(segment)) country = "Canada"; continue; }
+    if (/^[A-Z]{2}$/.test(segment) || /\d/.test(segment) || NOT_A_PLACE.test(segment)) continue;
+    // "Palo Alto HQ" is Palo Alto, but "Betterment HQ - New York City" is New York.
+    if (/\s+hq$/i.test(segment)) { hq ??= segment.replace(/\s+hq$/i, ""); continue; }
+    if (/bay area/i.test(segment)) { cities.push("Bay Area"); continue; }
+    const city = segment.replace(/^greater\s+/i, "").replace(/\s+(?:(?:metro(?:politan)?\s+)?area|campus)$/i, "");
+    cities.push(city === city.toUpperCase() && city.length > 3 ? city.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : city);
+  }
+  // A state's name stands in only when nothing more exact is given ("New York, NY").
+  return cities.find((city) => !US_STATES.has(city.toLowerCase())) ?? cities[0] ?? hq ?? (remote ? "Remote" : country);
+}
+
 /**
  * A posting's cities: "San Francisco, CA; New York, NY" is San Francisco and
  * New York, and every flavour of remote is Remote. Placeholders ("na",
@@ -63,11 +103,8 @@ const PER_YEAR: Record<string, number> = { year: 1, month: 12, week: 52, hour: 2
 export function postingCities(location: string | null): string[] {
   // Asides in brackets go first: "Remote (United States | Canada)" is one place.
   const cities = (location ?? "").replace(/\(.*?\)/g, "").split(/\s*(?:;|\||\s\+\s|\sor\s|\s\/\s)\s*/)
-    .map((part) => {
-      const city = part.split(",")[0]!.trim();
-      return /^remote\b/i.test(city) ? "Remote" : city;
-    })
-    .filter((city) => city && !/^(na|n\/a|tbd|multiple locations|various)$/i.test(city));
+    .map(placeCity)
+    .filter((city): city is string => Boolean(city));
   return [...new Set(cities)];
 }
 

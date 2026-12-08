@@ -27,6 +27,39 @@ describe("a posting's cities", () => {
     expect(postingCities("Multiple Locations")).toEqual([]);
     expect(postingCities(null)).toEqual([]);
   });
+
+  it("finds the city however a board writes the place", () => {
+    const cases: [string, string[]][] = [
+      ["US, WA, Seattle", ["Seattle"]],
+      ["US, TX, Austin / US, CA, NORTHRIDGE", ["Austin", "Northridge"]],
+      ["California - San Francisco", ["San Francisco"]],
+      ["USA - Illinois - Chicago", ["Chicago"]],
+      ["AMER - United States - Massachusetts - Boston - Drydock", ["Boston"]],
+      ["US-CA-Menlo Park", ["Menlo Park"]],
+      ["US-Remote", ["Remote"]],
+      ["-REMOTE", ["Remote"]],
+      ["United States - Remote", ["Remote"]],
+      ["Hub - New York", ["New York"]],
+      ["Hybrid - San Francisco", ["San Francisco"]],
+      ["*HQ - San Francisco", ["San Francisco"]],
+      ["Betterment HQ - New York City", ["New York City"]],
+      ["NY7 - 50 Hudson Yards", []],
+      ["Greater Seattle Area", ["Seattle"]],
+      ["San Francisco Bay Area", ["Bay Area"]],
+      ["New York, NY", ["New York"]],
+      ["New York City, Remote", ["New York City"]],
+      ["Washington, DC", ["Washington, DC"]],
+      ["Toronto, ON, CA", ["Toronto"]],
+      ["United States", ["United States"]],
+      ["Canada - Remote", ["Remote"]],
+      ["Remote, Ontario, Canada", ["Remote"]],
+      [" -REMOTE, USA-", ["Remote"]],
+      ["Washington, District of Columbia, United States", ["Washington, DC"]],
+      ["Palo Alto HQ", ["Palo Alto"]],
+      ["Washington - Seattle Campus", ["Seattle"]],
+    ];
+    for (const [place, cities] of cases) expect([place, postingCities(place)]).toEqual([place, cities]);
+  });
 });
 
 describe("each company's stats", () => {
