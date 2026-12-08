@@ -7,7 +7,7 @@ import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Button, EmptyState, Icon, PageBar, Text, useTabBarStepsAside } from "../../../ui";
+import { Button, EmptyState, GroupLabel, Icon, PageBar, Text, useTabBarStepsAside } from "../../../ui";
 import { BAR, ErrorPage, TOP_BAR, usePinnedBarToastLift } from "../JobPage";
 import { answerSource, splitResume } from "../send-facts";
 
@@ -72,7 +72,7 @@ export function SentView({ send, onSend, sending, onShot }: {
         <Text role="subhead" tone="ink-2">{[send.company, send.title].filter(Boolean).join(" · ")}</Text>
       </View>
       {wentOut ? <View style={styles.block}>
-        <Text role="footnote" weight="medium" tone="ink-2">Proof</Text>
+        <GroupLabel title="Proof" />
         <View>
           {proofSteps(send).map((step, index, steps) => <Pressable key={step.label} disabled={!step.shot || !onShot}
             onPress={() => step.shot && onShot?.(step.shot)} accessibilityRole={step.shot ? "button" : undefined}
@@ -88,14 +88,14 @@ export function SentView({ send, onSend, sending, onShot }: {
         </View>
       </View> : null}
       {resume ? <View style={styles.block}>
-        <Text role="footnote" weight="medium" tone="ink-2">Resume</Text>
+        <GroupLabel title="Resume" />
         <View style={styles.file}>
           <View style={styles.fileIcon}><Icon name="resume" size={20} tone="ink-2" /></View>
           <Text flex lines={1}>{resume.value}</Text>
         </View>
       </View> : null}
       {answers.length > 0 ? <View style={styles.block}>
-        <Text role="footnote" weight="medium" tone="ink-2">Answers</Text>
+        <GroupLabel title="Answers" />
         <View>
           {shown.map((answer, index) => <Answer key={`${answer.label}-${index}`} answer={answer} ats={send.ats} />)}
           {!all && answers.length > FIRST_ANSWERS ? <Pressable onPress={() => setAll(true)} accessibilityRole="button"

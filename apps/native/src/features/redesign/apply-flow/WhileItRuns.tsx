@@ -8,7 +8,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { haptics } from "../../../platform/haptics";
 import {
-  Button, CompanyLogo, Icon, SheetHeader, SheetModal, SheetStep, StampMark, Text, useSheet,
+  Button, CompanyLogo, GroupLabel, Icon, SheetHeader, SheetModal, SheetStep, StampMark, Text, useSheet,
 } from "../../../ui";
 import { timing } from "../../../ui/motion";
 import { useMotionTrial } from "../../../ui/motion-trial";
@@ -213,10 +213,7 @@ function Queue({ queue, paused, onPause, onStop, onOpenJob }: { queue: LiveQueue
 
 function Section({ label, count, children }: { label: string; count?: number; children: React.ReactNode }) {
   return <View style={styles.section}>
-    <View style={styles.sectionLabel}>
-      <Text role="footnote" weight="medium" tone="ink-2">{label}</Text>
-      {count !== undefined ? <Text role="footnote" tone="ink-3">{String(count)}</Text> : null}
-    </View>
+    <GroupLabel title={label} count={count} />
     {children}
   </View>;
 }
@@ -269,7 +266,6 @@ const styles = StyleSheet.create((theme) => ({
   pauseBars: { flexDirection: "row", gap: 3 },
   pauseBar: { width: 3, height: 11, borderRadius: 1.5, backgroundColor: theme.ui.color.ink },
   section: { gap: theme.ui.space["1"] },
-  sectionLabel: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"] },
   pressed: { opacity: 0.6 },
   line: { flexDirection: "row", alignItems: "baseline", gap: theme.ui.space["2"] },

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Menu } from "../../../ui";
-import { Icon, Radio, RowPlaceholders, Text, toast } from "../../../ui";
+import { GroupLabel, Icon, Radio, RowPlaceholders, Text, toast } from "../../../ui";
 import { YouPage } from "../you/Page";
 import { howManyLabel, pausedLine } from "./auto-apply-facts";
 
@@ -99,7 +99,7 @@ export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHi
         </View>}
     </Card>
     <View style={styles.group}>
-      <Text role="footnote" weight="medium" tone="ink-2">Which jobs</Text>
+      <GroupLabel title="Which jobs" />
       <Card bare>
         <View style={styles.row}>
           <Text flex>How many</Text>
@@ -115,7 +115,7 @@ export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHi
       <Text role="footnote" tone="ink-3">Only strong matches. A question only you can answer waits for you.</Text>
     </View>
     {settings.can_write ? <View style={styles.group}>
-      <Text role="footnote" weight="medium" tone="ink-2">Written answers</Text>
+      <GroupLabel title="Written answers" />
       <Card bare>
         {WRITTEN.map(({ written, title }) => <RadioRow key={written} title={title} selected={settings.written === written}
           onPress={() => chooseWritten(written, settings.written, onWritten)} />)}

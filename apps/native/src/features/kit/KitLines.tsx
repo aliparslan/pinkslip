@@ -2,8 +2,9 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, Icon, JobRow, ListGroup, ListItem, SheetHeader, SheetModal, SheetStep, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, Segmented, SheetHeader, SheetModal, SheetStep, Text, useSheet,
 } from "../../ui";
+import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrialPick } from "../../ui/kit-trial";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
@@ -66,12 +67,29 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu` opens a sample sheet.
-  const { open } = useLocalSearchParams<{ open?: string }>();
+  // For screenshots: `pinkslip://you/kit-lines?open=menu&groupLabel=caption`
+  // opens a sample sheet and picks a label's look.
+  const { open, groupLabel } = useLocalSearchParams<{ open?: string; groupLabel?: string }>();
+  const label = useKitTrial("groupLabel");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-  }, [open]);
+    if (groupLabel && KIT_TRIALS.groupLabel.options.some((option) => option.id === groupLabel)) setKitTrial("groupLabel", groupLabel as KitTrialPick<"groupLabel">);
+  }, [open, groupLabel]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
+    <Section title="Being judged: the label above a group">
+      <Segmented value={label} onChange={(next) => setKitTrial("groupLabel", next as KitTrialPick<"groupLabel">)}
+        segments={KIT_TRIALS.groupLabel.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+      <Text role="footnote" tone="ink-3">{KIT_TRIALS.groupLabel.options.find((option) => option.id === label)?.detail ?? ""}</Text>
+      <View>
+        <GroupLabel title="Asked often, not answered" count={6} />
+        <ListItem title="Citizenship" accessory="pick" onPress={() => undefined} />
+        <ListItem title="Security clearance" accessory="pick" onPress={() => undefined} />
+        <GroupLabel title="Answered" count={5} />
+        <ListItem title="Graduation" value="May 2025" />
+        <ListItem title="Earliest start" value="Now" accessory="pick" onPress={() => undefined} />
+      </View>
+    </Section>
+
     <Section title="Lists on a page" flush>
       <ListGroup header="Applying">
         <ListItem title="Resume" value="Ali_Resume.pdf" leading={<Icon name="resume" size={20} tone="ink-2" />} accessory="chevron" onPress={() => undefined} />

@@ -8,11 +8,6 @@
   "src/features/apply/sample-form.ts": {
     "spacing": 5
   },
-  "src/features/jobs/CompanyLogo.tsx": {
-    "raw-text": 1,
-    "font-weight": 1,
-    "hex": 1
-  },
   "src/features/onboarding/Handles.tsx": {
     "spacing": 2
   },
@@ -40,7 +35,7 @@
   },
   "src/features/redesign/apply-flow/WhileItRuns.tsx": {
     "raw-pressable": 4,
-    "spacing": 6
+    "spacing": 4
   },
   "src/features/redesign/ApplySheets.tsx": {
     "raw-pressable": 2,
@@ -114,15 +109,11 @@
   },
   "src/features/redesign/you/AnswersPage.tsx": {
     "raw-pressable": 2,
-    "raw-textinput": 2,
-    "spacing": 1
+    "raw-textinput": 2
   },
   "src/features/redesign/you/HelpPage.tsx": {
     "raw-textinput": 2,
     "font-size": 2,
-    "spacing": 1
-  },
-  "src/features/redesign/you/HiddenCompaniesPage.tsx": {
     "spacing": 1
   },
   "src/features/redesign/you/Page.tsx": {

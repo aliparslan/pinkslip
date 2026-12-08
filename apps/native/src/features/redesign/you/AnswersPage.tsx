@@ -11,7 +11,7 @@ import { Alert, Pressable, TextInput, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Menu, type MenuItem } from "../../../ui";
 import {
-  Button, Choice, Choices, EmptyState, face, Icon, MonthRow, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, Text, toast, useSheet, } from "../../../ui";
+  Button, Choice, Choices, EmptyState, face, GroupLabel, Icon, MonthRow, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, Text, toast, useSheet, } from "../../../ui";
 import { ComingSoon, YouPage } from "./Page";
 
 /**
@@ -149,10 +149,7 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
 
 function Group({ label, count, children }: { label: string; count: number; children: ReactNode[] }) {
   return <View style={styles.group}>
-    <View style={styles.groupLabel}>
-      <Text role="footnote" weight="medium" tone="ink-2">{label}</Text>
-      <Text role="footnote" tone="ink-3">{String(count)}</Text>
-    </View>
+    <GroupLabel title={label} count={count} />
     {children}
   </View>;
 }
@@ -288,7 +285,6 @@ function LiveAnswers() {
 
 const styles = StyleSheet.create((theme) => ({
   group: { gap: theme.ui.space["1"], paddingHorizontal: theme.ui.size.gutter },
-  groupLabel: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   row: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   menuValue: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   pressed: { opacity: 0.6 },
