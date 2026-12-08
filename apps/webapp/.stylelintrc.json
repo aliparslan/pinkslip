@@ -36,6 +36,7 @@
         "400",
         "500",
         "600",
+        "/^var\\(--ui-weight-[a-z]+\\)$/",
         "inherit"
       ],
       "/^(padding|margin)(-|$)/": [
@@ -123,6 +124,7 @@
             "400",
             "500",
             "600",
+            "/^var\\(--ui-weight-[a-z]+\\)$/",
             "inherit"
           ],
           "/^(padding|margin)(-|$)/": [
