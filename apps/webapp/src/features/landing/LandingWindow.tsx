@@ -166,7 +166,8 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
   }, [job, wide]);
   const zone = useRenderTimeZone();
   const text = detail.data?.description ? openingText(detail.data.description) : "";
-  const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "")}…` : text;
+  // Cut at a word, and never leave a comma or a dash hanging before the ellipsis.
+  const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "")}…` : text;
   return <div className={styles.preview}>
     <div className={styles.identity}>
       <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
