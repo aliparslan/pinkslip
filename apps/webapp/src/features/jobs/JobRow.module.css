@@ -83,7 +83,7 @@
 
 .meta {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-tip-size);
+  font-size: var(--ui-type-footnote-size);
 }
 
 .company {
@@ -116,7 +116,7 @@
 .title {
   overflow: hidden;
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-reading-size);
+  font-size: var(--ui-type-long-text-size);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -126,7 +126,7 @@
 
 .sub {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
 }
 
 .location {

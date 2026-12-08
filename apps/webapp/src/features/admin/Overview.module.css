@@ -1,8 +1,8 @@
 .period {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-menu-size);
-  line-height: var(--ui-desk-type-menu-line);
+  font-size: var(--ui-type-menu-size);
+  line-height: var(--ui-type-menu-line);
 }
 
 .groups {
@@ -22,9 +22,9 @@
   margin: 0;
   padding-block-end: var(--ui-space-1);
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .rows {
@@ -37,9 +37,9 @@
   align-items: center;
   justify-content: space-between;
   border-block-start: 0.5px solid var(--ui-separator);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   gap: var(--ui-space-3);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .row dt {
@@ -58,8 +58,8 @@
   padding-block-start: var(--ui-space-2);
   border-block-start: 0.5px solid var(--ui-separator);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .failure {

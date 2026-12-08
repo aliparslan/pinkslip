@@ -15,9 +15,9 @@
 
 .title {
   margin: 0;
-  font-size: var(--ui-desk-type-page-size);
+  font-size: var(--ui-type-large-title-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-page-line);
+  line-height: var(--ui-type-large-title-line);
 }
 
 /* Below the split the screen bar above already names the page, so the heading

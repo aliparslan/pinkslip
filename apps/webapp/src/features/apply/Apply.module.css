@@ -60,7 +60,7 @@
   background: none;
   color: var(--ui-accent);
   font: inherit;
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   cursor: pointer;
 }
 

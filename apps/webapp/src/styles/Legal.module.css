@@ -12,35 +12,35 @@
 .eyebrow {
   margin: 0 0 var(--ui-space-1);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .title {
   margin: 0 0 var(--ui-space-2);
-  font-size: var(--ui-desk-type-page-size);
+  font-size: var(--ui-type-large-title-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-page-line);
+  line-height: var(--ui-type-large-title-line);
 }
 
 .subtitle {
   margin: 0;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .body {
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-reading-size);
-  line-height: var(--ui-desk-type-reading-line);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
 }
 
 .body h2 {
   margin: var(--ui-space-8) 0 var(--ui-space-2);
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-reading-size);
+  font-size: var(--ui-type-long-text-size);
   font-weight: 500;
 }
 

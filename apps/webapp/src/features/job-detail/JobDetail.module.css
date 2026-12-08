@@ -44,9 +44,9 @@
   align-items: flex-start;
   margin: 0;
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-type-subhead-line);
+  line-height: var(--ui-type-touch-subhead-line);
 }
 
 .fits svg {
@@ -64,10 +64,10 @@
   display: flex;
   flex-direction: column;
   color: var(--ui-ink);
-  font-size: var(--ui-type-long-text-size);
+  font-size: var(--ui-type-touch-long-text-size);
   gap: var(--ui-space-3);
-  letter-spacing: var(--ui-type-long-text-tracking);
-  line-height: var(--ui-type-long-text-line);
+  letter-spacing: var(--ui-type-touch-long-text-tracking);
+  line-height: var(--ui-type-touch-long-text-line);
   overflow-wrap: anywhere;
 }
 
@@ -77,9 +77,9 @@
 
 .description h3 {
   margin-block-start: var(--ui-space-3);
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
   font-weight: 500;
-  line-height: var(--ui-type-body-line);
+  line-height: var(--ui-type-touch-body-line);
 }
 
 .description > h3:first-child {
@@ -120,9 +120,9 @@
   align-self: flex-start;
   margin-block-start: var(--ui-space-2);
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   gap: var(--ui-space-1);
-  line-height: var(--ui-type-subhead-line);
+  line-height: var(--ui-type-touch-subhead-line);
   text-decoration: none;
 }
 
@@ -168,9 +168,9 @@
   flex-wrap: wrap;
   margin: 0;
   color: var(--ui-ink-3);
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-type-footnote-line);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 .textButton {
@@ -235,20 +235,20 @@
 }
 
 .root[data-pane] .heading > h1 {
-  font-size: var(--ui-desk-type-heading-size);
-  line-height: var(--ui-desk-type-heading-line);
+  font-size: var(--ui-type-title-1-size);
+  line-height: var(--ui-type-title-1-line);
 }
 
 .root[data-pane] .about > h2,
 .root[data-pane] .description h3 {
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 .root[data-pane] .description {
-  font-size: var(--ui-desk-type-reading-size);
-  line-height: var(--ui-desk-type-reading-line);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
 }
 
 @media (min-width: 900px) {

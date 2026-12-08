@@ -51,7 +51,7 @@
 }
 
 .root[data-pane] > .bar input {
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
 }
 
 .root[data-pane] > .scope {

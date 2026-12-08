@@ -217,6 +217,12 @@ export const ui = {
     },
   } satisfies Record<ThemeName, Record<UiShadowToken, string>>,
   type: {
+    display: {
+      face: "display",
+      size: 40,
+      line: 44,
+      tracking: 0,
+    },
     largeTitle: {
       face: "display",
       size: 34,

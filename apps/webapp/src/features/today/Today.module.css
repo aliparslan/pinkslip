@@ -41,8 +41,8 @@
 }
 
 .root[data-pane] > .bar > h1 {
-  font-size: var(--ui-desk-type-title-size);
-  line-height: var(--ui-desk-type-title-line);
+  font-size: var(--ui-type-headline-size);
+  line-height: var(--ui-type-headline-line);
 }
 
 .root[data-pane] > .body {

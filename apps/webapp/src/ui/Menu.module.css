@@ -63,9 +63,9 @@
   padding: 0 var(--_item-pad);
   border-radius: var(--ui-desk-radius-item);
   cursor: default;
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   gap: var(--_item-pad);
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
   outline: 0;
   user-select: none;
 }
@@ -105,8 +105,8 @@
   margin-inline-start: var(--ui-space-4);
   color: var(--ui-ink-3);
   font-family: inherit;
-  font-size: var(--ui-desk-type-tip-size);
-  line-height: var(--ui-desk-type-tip-line);
+  font-size: var(--ui-type-footnote-size);
+  line-height: var(--ui-type-footnote-line);
 }
 
 .tick {

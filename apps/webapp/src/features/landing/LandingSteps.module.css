@@ -137,8 +137,8 @@
   border-radius: var(--ui-desk-radius-panel);
   background: var(--ui-bg);
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .receipt {
@@ -151,9 +151,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--ui-space-4);
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 .quiet {
@@ -191,8 +191,8 @@
 
 .sourceCopy .quiet {
   overflow: hidden;
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -202,9 +202,9 @@
   flex: none;
   align-items: center;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   gap: var(--ui-space-1);
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 /* Track: the Tracker's table. */
@@ -219,7 +219,7 @@
   padding: 0 var(--ui-space-4);
   border-block-end: 0.5px solid var(--ui-separator);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
   text-align: start;
 }
@@ -265,9 +265,9 @@
   margin: 0;
   padding: 0 var(--ui-space-4) var(--ui-space-2);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .proof {
@@ -326,8 +326,8 @@
 
 .answers dt {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .answers dd {
@@ -348,9 +348,9 @@
   align-items: center;
   justify-content: space-between;
   margin: 0;
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 .alerts {
@@ -388,8 +388,8 @@
   display: grid;
   min-width: 0;
   flex: 1;
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .alertHead {

@@ -24,9 +24,9 @@
   background: transparent;
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-body-size);
-  letter-spacing: var(--ui-type-body-tracking);
-  line-height: var(--ui-type-body-line);
+  font-size: var(--ui-type-touch-body-size);
+  letter-spacing: var(--ui-type-touch-body-tracking);
+  line-height: var(--ui-type-touch-body-line);
   outline: 0;
   resize: none;
 }
@@ -57,8 +57,8 @@
 
 .root[data-look="compact"] .input {
   padding: var(--ui-desk-space-6) 0;
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .root:has([aria-invalid]) {
@@ -69,6 +69,6 @@
    tapped (and stay zoomed); there, fields take the app's Body size. */
 @media (pointer: coarse) {
   .root[data-look="compact"] .input {
-    font-size: var(--ui-type-body-size);
+    font-size: var(--ui-type-touch-body-size);
   }
 }

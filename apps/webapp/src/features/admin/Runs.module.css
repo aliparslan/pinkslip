@@ -1,9 +1,9 @@
 .status {
   padding-inline: var(--ui-space-2);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
 }
 
 .section + .section {
@@ -16,24 +16,24 @@
   margin: 0;
   padding: var(--ui-space-3) var(--ui-size-gutter) var(--ui-space-1);
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-weight: 500;
   gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .sectionNote {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 400;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .head {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .tiers :is(th, td):first-child,
@@ -123,8 +123,8 @@
   margin: 0;
   padding: var(--ui-space-3) var(--ui-size-gutter);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .failure {
@@ -150,9 +150,9 @@
 .facts {
   display: grid;
   margin: 0;
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .facts > div {
@@ -181,9 +181,9 @@
 .issuesTitle {
   margin: 0;
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .issueList {
@@ -201,23 +201,23 @@
 
 .issueName {
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .issueError {
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   overflow-wrap: anywhere;
 }
 
 .log {
   display: grid;
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
   gap: var(--ui-space-1);
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
   overflow-wrap: anywhere;
 }

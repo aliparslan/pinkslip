@@ -17,9 +17,9 @@
   color: var(--ui-ink);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   gap: var(--ui-space-1);
-  line-height: var(--ui-type-subhead-line);
+  line-height: var(--ui-type-touch-subhead-line);
   white-space: nowrap;
 }
 
@@ -59,7 +59,7 @@
   color: var(--ui-ink-3);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -87,8 +87,8 @@
     flex: none;
     height: var(--ui-desk-size-control);
     padding: 0 var(--ui-desk-space-10) 0 var(--ui-space-3);
-    font-size: var(--ui-desk-type-menu-size);
-    line-height: var(--ui-desk-type-menu-line);
+    font-size: var(--ui-type-menu-size);
+    line-height: var(--ui-type-menu-line);
   }
 
   .clear {

@@ -7,7 +7,7 @@
 
 .line {
   display: flex;
-  height: var(--ui-type-long-text-line);
+  height: var(--ui-type-touch-long-text-line);
   align-items: center;
 }
 

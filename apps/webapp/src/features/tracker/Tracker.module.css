@@ -22,9 +22,9 @@
 .title {
   margin: 0;
   padding-inline-end: var(--ui-space-2);
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 .spacer {
@@ -40,10 +40,10 @@
 .picked {
   padding-inline-end: var(--ui-space-2);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
 }
 
 /* A stage in the filter menu, its count at the end. */

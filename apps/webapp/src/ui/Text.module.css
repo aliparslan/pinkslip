@@ -4,10 +4,10 @@
   margin: 0;
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
   font-weight: 400;
-  letter-spacing: var(--ui-type-body-tracking);
-  line-height: var(--ui-type-body-line);
+  letter-spacing: var(--ui-type-touch-body-tracking);
+  line-height: var(--ui-type-touch-body-line);
 }
 
 .root[data-weight="medium"] {
@@ -15,27 +15,27 @@
 }
 
 .root[data-role="largeTitle"] {
-  font-size: var(--ui-type-large-title-size);
-  letter-spacing: var(--ui-type-large-title-tracking);
-  line-height: var(--ui-type-large-title-line);
+  font-size: var(--ui-type-touch-large-title-size);
+  letter-spacing: var(--ui-type-touch-large-title-tracking);
+  line-height: var(--ui-type-touch-large-title-line);
 }
 
 .root[data-role="title1"] {
-  font-size: var(--ui-type-title-1-size);
-  letter-spacing: var(--ui-type-title-1-tracking);
-  line-height: var(--ui-type-title-1-line);
+  font-size: var(--ui-type-touch-title-1-size);
+  letter-spacing: var(--ui-type-touch-title-1-tracking);
+  line-height: var(--ui-type-touch-title-1-line);
 }
 
 .root[data-role="title2"] {
-  font-size: var(--ui-type-title-2-size);
-  letter-spacing: var(--ui-type-title-2-tracking);
-  line-height: var(--ui-type-title-2-line);
+  font-size: var(--ui-type-touch-title-2-size);
+  letter-spacing: var(--ui-type-touch-title-2-tracking);
+  line-height: var(--ui-type-touch-title-2-line);
 }
 
 .root[data-role="section"] {
-  font-size: var(--ui-type-section-size);
-  letter-spacing: var(--ui-type-section-tracking);
-  line-height: var(--ui-type-section-line);
+  font-size: var(--ui-type-touch-section-size);
+  letter-spacing: var(--ui-type-touch-section-tracking);
+  line-height: var(--ui-type-touch-section-line);
 }
 
 /* Display roles: the display face (Untitled Sans on the website for now,
@@ -46,41 +46,41 @@
 }
 
 .root[data-role="longText"] {
-  font-size: var(--ui-type-long-text-size);
-  letter-spacing: var(--ui-type-long-text-tracking);
-  line-height: var(--ui-type-long-text-line);
+  font-size: var(--ui-type-touch-long-text-size);
+  letter-spacing: var(--ui-type-touch-long-text-tracking);
+  line-height: var(--ui-type-touch-long-text-line);
 }
 
 .root[data-role="subhead"] {
-  font-size: var(--ui-type-subhead-size);
-  letter-spacing: var(--ui-type-subhead-tracking);
-  line-height: var(--ui-type-subhead-line);
+  font-size: var(--ui-type-touch-subhead-size);
+  letter-spacing: var(--ui-type-touch-subhead-tracking);
+  line-height: var(--ui-type-touch-subhead-line);
 }
 
 .root[data-role="footnote"] {
-  font-size: var(--ui-type-footnote-size);
-  letter-spacing: var(--ui-type-footnote-tracking);
-  line-height: var(--ui-type-footnote-line);
+  font-size: var(--ui-type-touch-footnote-size);
+  letter-spacing: var(--ui-type-touch-footnote-tracking);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 /* The desktop scale, for forms and
    dialogs drawn at a computer's size. */
 .root[data-role="desk"] {
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   letter-spacing: normal;
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .root[data-role="deskMenu"] {
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   letter-spacing: normal;
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
 }
 
 .root[data-role="deskMeta"] {
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   letter-spacing: normal;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .root[data-tone="ink-2"] {

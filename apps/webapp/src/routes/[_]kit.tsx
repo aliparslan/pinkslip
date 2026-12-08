@@ -145,9 +145,9 @@ function Kit() {
         <Text role="desk" as="span" tone="ink-3"><Spinner size={28} label="Loading jobs" /></Text>
       </Inline>
       <Stack gap="2">
-        <Skeleton width="40%" height="var(--ui-desk-type-base-size)" />
-        <Skeleton width="80%" height="var(--ui-desk-type-reading-size)" />
-        <Skeleton width="60%" height="var(--ui-desk-type-base-size)" />
+        <Skeleton width="40%" height="var(--ui-type-body-size)" />
+        <Skeleton width="80%" height="var(--ui-type-long-text-size)" />
+        <Skeleton width="60%" height="var(--ui-type-body-size)" />
       </Stack>
     </Section>
 

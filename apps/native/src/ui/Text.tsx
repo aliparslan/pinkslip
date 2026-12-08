@@ -33,7 +33,7 @@ export interface TextProps extends Pick<RNTextProps, "accessibilityRole" | "acce
   children: ReactNode;
 }
 
-/** Text on Apple's text styles in the app's faces (SF for now, ui/fonts.ts),
+/** Text on Apple's text styles in the app's faces (Untitled Sans, ui/fonts.ts),
  * the system font for tab labels. It scales with Dynamic Type, breaks lines
  * as UIKit's labels do (no word left alone on the last line), and curls
  * apostrophes. */
@@ -42,7 +42,7 @@ export function Text({ role = "body", tone = "ink", weight = "regular", lines, a
   // reading the theme re-rendered every text in the app on a change.
   const type = ui.type[role];
   const display = type.face === "display";
-  // Each role's face (ui/fonts.ts: SF for now); tab labels are always the system font.
+  // Each role's face (ui/fonts.ts); tab labels are always the system font.
   const { fontFamily: family, fontWeight } = type.face === "system"
     ? { fontFamily: undefined, fontWeight: weight === "medium" ? "500" as const : "400" as const }
     : display ? face.display : weight === "medium" ? face.textMedium : face.text;

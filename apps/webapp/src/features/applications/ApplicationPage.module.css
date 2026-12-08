@@ -73,9 +73,9 @@
   margin: 0;
   color: var(--ui-ink);
   font-family: var(--ui-font-display);
-  font-size: var(--ui-desk-type-heading-size);
+  font-size: var(--ui-type-title-1-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-heading-line);
+  line-height: var(--ui-type-title-1-line);
   overflow-wrap: anywhere;
 }
 

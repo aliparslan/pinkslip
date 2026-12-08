@@ -207,22 +207,64 @@ export const uiContrastLight = {
 } as const;
 
 /**
- * Type follows Apple's text styles, so it can scale with the iPhone's text
- * size. `display` is Untitled Sans Medium, `text` is Untitled Sans Regular
- * and `system` is the iOS font (tab labels). Sizes and line heights are
- * points.
+ * Type: one set of roles, two densities (owner, 2026-12-08). `touch` is a
+ * phone's size, on Apple's text styles so it scales with the iPhone's text
+ * size. `desk` is a computer's, a step smaller and denser; it began as
+ * Matter's web app as measured on 2026-11-30 and is Pinkslip's own to tune.
+ * A role with one density is used on that kind of screen only.
+ *
+ * Sizes and line heights are points (CSS pixels on the web, written out in
+ * rem). On iOS `display` is Untitled Sans Medium, `text` is Untitled Sans
+ * Regular and `system` is the iOS font. iOS gets every role's `touch`; the
+ * web gets `desk` as `--ui-type-<role>-*` and `touch` as
+ * `--ui-type-touch-<role>-*`.
  */
 export const uiType = {
-  largeTitle: { face: "display", size: 34, line: 41, tracking: -0.34 },
-  title1: { face: "display", size: 28, line: 34, tracking: -0.28 },
-  title2: { face: "display", size: 22, line: 28, tracking: 0 },
+  /** The landing page's headline (owner, 2026-11-30: lead with words that
+   * sound sure). */
+  display: { face: "display", touch: { size: 40, line: 44, tracking: 0 }, desk: { size: 60, line: 62 } },
+  /** A page's own title (Today, Settings). */
+  largeTitle: { face: "display", touch: { size: 34, line: 41, tracking: -0.34 }, desk: { size: 24, line: 32 } },
+  /** The title of what a page is about: a job, in its page or its pane. */
+  title1: { face: "display", touch: { size: 28, line: 34, tracking: -0.28 }, desk: { size: 26, line: 32 } },
+  title2: { face: "display", touch: { size: 22, line: 28, tracking: 0 } },
+  /** A claim under a headline: the landing page's steps (owner, 2026-12-04:
+   * one step below the hero, so the hero leads). */
+  lead: { face: "text", desk: { size: 20, line: 26 } },
   /** A section's name (Needs you, New today, Tools) and its number. */
-  section: { face: "display", size: 18, line: 24, tracking: 0 },
-  body: { face: "text", size: 17, line: 22, tracking: 0 },
-  longText: { face: "text", size: 17, line: 24, tracking: 0 },
-  subhead: { face: "text", size: 15, line: 20, tracking: 0 },
-  footnote: { face: "text", size: 13, line: 18, tracking: 0 },
-  tab: { face: "system", size: 10, line: 12, tracking: 0 },
+  section: { face: "display", touch: { size: 18, line: 24, tracking: 0 } },
+  /** A row's title, a pane's title, a settings row. A phone sets these in
+   * `body`. */
+  headline: { face: "text", desk: { size: 15, line: 20 } },
+  /** The interface's own text. */
+  body: { face: "text", touch: { size: 17, line: 22, tracking: 0 }, desk: { size: 14, line: 20 } },
+  /** A posting's text, read at length. */
+  longText: { face: "text", touch: { size: 17, line: 24, tracking: 0 }, desk: { size: 16, line: 26 } },
+  /** Menu items, text buttons, bylines. */
+  menu: { face: "text", desk: { size: 13.5, line: 18 } },
+  /** A row's second line, meta, hints. */
+  subhead: { face: "text", touch: { size: 15, line: 20, tracking: 0 }, desk: { size: 13, line: 18 } },
+  /** Small print: a tooltip, a toast's second line. */
+  footnote: { face: "text", touch: { size: 13, line: 18, tracking: 0 }, desk: { size: 12, line: 16 } },
+  /** Key caps in tooltips and menus. */
+  key: { face: "text", desk: { size: 11, line: 16 } },
+  /** Tab labels. */
+  tab: { face: "system", touch: { size: 10, line: 12, tracking: 0 } },
+} as const;
+
+/**
+ * The desktop roles' names from before the scales merged, kept only while
+ * stylesheets another session has open still read them (2026-12-08).
+ * Emitted as `--ui-desk-type-<name>-*`; delete this with its last reader.
+ */
+export const deskTypeAliases = {
+  base: { role: "body", density: "desk" },
+  heading: { role: "title1", density: "desk" },
+  lead: { role: "lead", density: "desk" },
+  menu: { role: "menu", density: "desk" },
+  meta: { role: "subhead", density: "desk" },
+  title: { role: "headline", density: "desk" },
+  displayCompact: { role: "display", density: "touch" },
 } as const;
 
 /** The 4pt grid. Rhythm: 4–8 inside an item, 12–16 in a group, 24–32 between sections. */
@@ -251,40 +293,10 @@ export const uiSize = {
 } as const;
 
 /**
- * The website's desktop scale (owner, 2026-11-30: copy Matter's web app,
- * as measured that day). The app's sizes above
- * are an iPhone's; a computer reads a step smaller and denser. Web only:
- * emitted as `--ui-desk-*`, never to native. Type sizes and lines are in
- * points (CSS pixels), written out in rem like the app's.
+ * The website's desktop sizes, spacing, radii, layers and motion (it began
+ * as Matter's web app, measured 2026-11-30). Web only: emitted as
+ * `--ui-desk-*`, never to native. Its type is in `uiType` above.
  */
-export const deskType = {
-  /** Key caps in tooltips and menus. */
-  key: { size: 11, line: 16 },
-  /** Tooltips, toasts' small print. */
-  tip: { size: 12, line: 16 },
-  /** A row's second line, meta, hints. */
-  meta: { size: 13, line: 18 },
-  /** Menu items, text buttons, bylines. */
-  menu: { size: 13.5, line: 18 },
-  /** The interface's body text. */
-  base: { size: 14, line: 20 },
-  /** Row titles, a pane's title, settings rows. */
-  title: { size: 15, line: 20 },
-  /** A claim under a headline: the landing page's steps (owner, 2026-12-04:
-   * one step below the hero, so the hero leads). */
-  lead: { size: 20, line: 26 },
-  /** A page's own title (Settings, Today). */
-  page: { size: 24, line: 32 },
-  /** A job's title in its pane. */
-  heading: { size: 26, line: 32 },
-  /** A posting's text. */
-  reading: { size: 16, line: 26 },
-  /** The landing page's headline (owner, 2026-11-30: lead with words that
-   * sound sure), and the same on a phone. */
-  display: { size: 60, line: 62 },
-  displayCompact: { size: 40, line: 44 },
-} as const;
-
 /** Matter's fixed sizes, and Pinkslip's two-line row built from them. */
 export const deskSize = {
   /** The rail's button plus Matter's 10 on each side (owner, 2026-11-30:

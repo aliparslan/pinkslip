@@ -9,8 +9,8 @@
   background: var(--ui-fill);
   color: var(--ui-ink-2);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-tip-size);
+  font-size: var(--ui-type-footnote-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-tip-line);
+  line-height: var(--ui-type-footnote-line);
   white-space: nowrap;
 }

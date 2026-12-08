@@ -126,9 +126,9 @@
   justify-content: space-between;
   padding: 0 var(--ui-space-2) 0 var(--ui-size-gutter);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .footActions {
@@ -160,9 +160,9 @@
 .quietTitle {
   margin: 0 0 var(--ui-space-2);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .names {

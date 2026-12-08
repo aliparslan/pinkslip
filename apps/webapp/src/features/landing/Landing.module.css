@@ -10,19 +10,19 @@
   background: var(--ui-bg);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
   --_width: 72rem;
   /* Headings: the lead's 20 on a phone, the desktop heading's 26 from 600
      wide (owner, 2026-12-04: 26 on a phone read as far too big). */
-  --_head-size: var(--ui-desk-type-lead-size);
-  --_head-line: var(--ui-desk-type-lead-line);
+  --_head-size: var(--ui-type-lead-size);
+  --_head-line: var(--ui-type-lead-line);
 }
 
 @media (min-width: 600px) {
   .page {
-    --_head-size: var(--ui-desk-type-heading-size);
-    --_head-line: var(--ui-desk-type-heading-line);
+    --_head-size: var(--ui-type-title-1-size);
+    --_head-line: var(--ui-type-title-1-line);
   }
 }
 
@@ -33,8 +33,8 @@
   .bandRow > a {
     min-height: var(--ui-space-10);
     padding-inline: var(--ui-space-5);
-    font-size: var(--ui-desk-type-title-size);
-    line-height: var(--ui-desk-type-title-line);
+    font-size: var(--ui-type-headline-size);
+    line-height: var(--ui-type-headline-line);
   }
 }
 
@@ -100,10 +100,10 @@
 }
 
 .wordmark {
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 .iconLink {
@@ -142,9 +142,9 @@
   padding: var(--ui-desk-space-6) var(--ui-space-3);
   border-radius: var(--ui-radius-full);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
   text-decoration: none;
 }
 
@@ -293,10 +293,10 @@
   padding: var(--ui-space-4) 0;
   color: var(--ui-ink);
   cursor: pointer;
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
   gap: var(--ui-space-4);
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
   list-style: none;
 }
 
@@ -319,8 +319,8 @@
   margin: 0;
   padding-block-end: var(--ui-space-5);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-reading-size);
-  line-height: var(--ui-desk-type-reading-line);
+  font-size: var(--ui-type-long-text-size);
+  line-height: var(--ui-type-long-text-line);
 }
 
 /* The last word (owner, 2026-12-04: the pink band was too loud): a
@@ -372,8 +372,8 @@
 .footLink {
   border-radius: var(--ui-desk-radius-key);
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   text-decoration: none;
 }
 

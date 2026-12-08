@@ -5,8 +5,8 @@
   align-items: center;
   justify-content: flex-end;
   color: var(--ui-bad);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .content {
@@ -24,7 +24,7 @@
   background: transparent;
   color: currentColor;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;

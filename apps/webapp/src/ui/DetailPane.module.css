@@ -41,9 +41,9 @@
 .title {
   overflow: hidden;
   margin: 0;
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

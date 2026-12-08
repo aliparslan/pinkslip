@@ -12,15 +12,15 @@
   display: block;
   margin-block-end: var(--ui-desk-space-6);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 /* Required is the default and unmarked; only optional fields say so. */
 .optional {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 400;
 }
 
@@ -28,8 +28,8 @@
 .error {
   margin-block-start: var(--ui-desk-space-6);
   color: var(--ui-bad);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .control {
@@ -45,8 +45,8 @@
   background: var(--ui-fill);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
   transition: box-shadow var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
@@ -137,7 +137,7 @@
   margin-block-end: var(--ui-space-1);
   padding: 0;
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
 }
 
@@ -157,7 +157,7 @@
    tapped (and stay zoomed); there, fields take the app's Body size. */
 @media (pointer: coarse) {
   .control {
-    font-size: var(--ui-type-body-size);
+    font-size: var(--ui-type-touch-body-size);
   }
 }
 
@@ -176,8 +176,8 @@
   background: var(--ui-fill);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
   text-align: start;
   cursor: pointer;
   transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);

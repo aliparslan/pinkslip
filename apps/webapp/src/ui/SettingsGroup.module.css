@@ -14,9 +14,9 @@
 .title {
   margin: 0;
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
 }
 
 /* Rows carry their own hairlines; the card clips their hover fills. */
@@ -33,6 +33,6 @@
 .note {
   margin: 0;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }

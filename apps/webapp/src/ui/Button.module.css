@@ -12,11 +12,11 @@
   color: var(--ui-ink);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
   font-weight: 500;
   gap: var(--ui-space-2);
-  letter-spacing: var(--ui-type-body-tracking);
-  line-height: var(--ui-type-body-line);
+  letter-spacing: var(--ui-type-touch-body-tracking);
+  line-height: var(--ui-type-touch-body-line);
   transition: transform var(--ui-desk-motion-fast) var(--ui-desk-motion-strong-out);
 }
 
@@ -27,8 +27,8 @@
   min-height: var(--ui-desk-size-control);
   padding: 0 var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
-  font-size: var(--ui-desk-type-menu-size);
-  line-height: var(--ui-desk-type-menu-line);
+  font-size: var(--ui-type-menu-size);
+  line-height: var(--ui-type-menu-line);
   transition:
     background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
     transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
@@ -40,8 +40,8 @@
   min-height: calc(var(--ui-desk-size-control) - var(--ui-space-1));
   padding: 0 var(--ui-desk-space-10);
   border-radius: var(--ui-radius-sm);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   transition:
     background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
     transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);

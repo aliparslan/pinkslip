@@ -16,10 +16,10 @@
   color: var(--ui-ink);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-menu-size);
+  font-size: var(--ui-type-menu-size);
   font-weight: 500;
   gap: var(--ui-desk-space-6);
-  line-height: var(--ui-desk-type-menu-line);
+  line-height: var(--ui-type-menu-line);
   transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle), scale var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }

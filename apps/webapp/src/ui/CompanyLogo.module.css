@@ -58,11 +58,11 @@
 .letter {
   color: var(--ui-ink-3);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   font-weight: 500;
   line-height: 1;
 }
 
 .tile:is([data-size="row"], [data-size="page"]) > .letter {
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
 }

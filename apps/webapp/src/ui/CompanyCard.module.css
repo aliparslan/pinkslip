@@ -43,7 +43,7 @@
    (the card's 4 and the head's 8); the mark is 16 high. */
 .mark {
   position: absolute;
-  inset-block-start: calc(var(--ui-space-3) + (var(--ui-desk-type-title-line) - var(--ui-space-4)) / 2);
+  inset-block-start: calc(var(--ui-space-3) + (var(--ui-type-headline-line) - var(--ui-space-4)) / 2);
   inset-inline-end: var(--ui-space-3);
   display: flex;
   color: var(--ui-ink-2);
@@ -58,18 +58,18 @@
 
 .title {
   overflow: hidden;
-  font-size: var(--ui-desk-type-title-size);
+  font-size: var(--ui-type-headline-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-title-line);
+  line-height: var(--ui-type-headline-line);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .summary {
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .roles {
@@ -96,14 +96,14 @@
 }
 
 .roleTitle {
-  font-size: var(--ui-desk-type-base-size);
-  line-height: var(--ui-desk-type-base-line);
+  font-size: var(--ui-type-body-size);
+  line-height: var(--ui-type-body-line);
 }
 
 .roleMeta {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .more {
@@ -111,8 +111,8 @@
   padding: var(--ui-space-2);
   border-radius: var(--ui-desk-radius-row);
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-menu-size);
-  line-height: var(--ui-desk-type-menu-line);
+  font-size: var(--ui-type-menu-size);
+  line-height: var(--ui-type-menu-line);
 }
 
 .button {
@@ -124,9 +124,9 @@
   border-radius: var(--ui-desk-radius-item);
   color: var(--ui-ink-2);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
   --_logo: var(--ui-space-5);
 }
 

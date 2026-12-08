@@ -11,33 +11,33 @@
 }
 
 .root[data-variant="root"] {
-  font-size: var(--ui-desk-type-heading-size);
-  line-height: var(--ui-desk-type-heading-line);
+  font-size: var(--ui-type-title-1-size);
+  line-height: var(--ui-type-title-1-line);
 }
 
 .root[data-variant="screen"] {
-  font-size: var(--ui-desk-type-page-size);
-  line-height: var(--ui-desk-type-page-line);
+  font-size: var(--ui-type-large-title-size);
+  line-height: var(--ui-type-large-title-line);
   overflow-wrap: anywhere;
 }
 
 .root[data-variant="display-lg"] {
-  font-size: var(--ui-desk-type-page-size);
-  line-height: var(--ui-desk-type-page-line);
+  font-size: var(--ui-type-large-title-size);
+  line-height: var(--ui-type-large-title-line);
 }
 
 .root[data-variant="display-md"] {
-  font-size: var(--ui-type-section-size);
-  line-height: var(--ui-type-section-line);
+  font-size: var(--ui-type-touch-section-size);
+  line-height: var(--ui-type-touch-section-line);
 }
 
 .root[data-variant="display-sm"] {
-  font-size: var(--ui-desk-type-title-size);
-  line-height: var(--ui-desk-type-title-line);
+  font-size: var(--ui-type-headline-size);
+  line-height: var(--ui-type-headline-line);
 }
 
 .root[data-variant="section"] {
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-title-size);
-  line-height: var(--ui-desk-type-title-line);
+  font-size: var(--ui-type-headline-size);
+  line-height: var(--ui-type-headline-line);
 }

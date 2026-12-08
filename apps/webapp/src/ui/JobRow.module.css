@@ -6,14 +6,14 @@
   display: flex;
   align-items: flex-start;
   /* Two lines or three: a logo's height plus the padding (84 less a line). */
-  min-height: calc(var(--ui-size-job-row) - var(--ui-type-subhead-line));
+  min-height: calc(var(--ui-size-job-row) - var(--ui-type-touch-subhead-line));
   background: var(--ui-bg);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   font-weight: 400;
-  letter-spacing: var(--ui-type-subhead-tracking);
-  line-height: var(--ui-type-subhead-line);
+  letter-spacing: var(--ui-type-touch-subhead-tracking);
+  line-height: var(--ui-type-touch-subhead-line);
   text-decoration: none;
 }
 
@@ -248,7 +248,7 @@
     /* The logo is as tall as the two lines beside it (20 + 18), so its
        edges meet the title's top and the meta line's foot; the row is
        that plus 8 above and below. */
-    --_logo: calc(var(--ui-desk-type-title-line) + var(--ui-desk-type-meta-line));
+    --_logo: calc(var(--ui-type-headline-line) + var(--ui-type-subhead-line));
 
     min-height: calc(var(--_logo) + 2 * var(--ui-space-2));
     align-items: center;
@@ -256,9 +256,9 @@
     padding: 0 var(--ui-desk-space-14);
     border-radius: var(--ui-desk-radius-row);
     background: transparent;
-    font-size: var(--ui-desk-type-title-size);
+    font-size: var(--ui-type-headline-size);
     gap: var(--ui-desk-space-14);
-    line-height: var(--ui-desk-type-title-line);
+    line-height: var(--ui-type-headline-line);
     transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   }
 
@@ -297,8 +297,8 @@
   }
 
   .row[data-density="two"] :is(.facts, .end) {
-    font-size: var(--ui-desk-type-meta-size);
-    line-height: var(--ui-desk-type-meta-line);
+    font-size: var(--ui-type-subhead-size);
+    line-height: var(--ui-type-subhead-line);
   }
 
   .row[data-density="two"] .facts {

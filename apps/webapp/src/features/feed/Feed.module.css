@@ -57,13 +57,13 @@
 /* The list's title, Matter's "Queue": 15 at weight 500 (the Text role is the
    app's Section 18). */
 .root[data-pane] > .bar > h1 {
-  font-size: var(--ui-desk-type-title-size);
-  line-height: var(--ui-desk-type-title-line);
+  font-size: var(--ui-type-headline-size);
+  line-height: var(--ui-type-headline-line);
 }
 
 /* The search typed in the toolbar's line at the UI's 14. */
 .root[data-pane] > .bar input {
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
 }
 
 .root[data-pane] > .head {
@@ -92,7 +92,7 @@
   min-height: var(--ui-desk-size-toolbar);
   margin: var(--ui-space-4) 0 0;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   text-align: center;
 }
 
@@ -187,15 +187,15 @@
 
 .setupTitle {
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
 }
 
 .setupLine {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 /* The app's stale note: a quiet line, not a box. */
@@ -204,9 +204,9 @@
   align-items: center;
   margin: 0;
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-type-footnote-line);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 .stale svg {

@@ -25,8 +25,8 @@
   align-items: center;
   gap: var(--ui-space-3);
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-body-size);
-  line-height: var(--ui-type-body-line);
+  font-size: var(--ui-type-touch-body-size);
+  line-height: var(--ui-type-touch-body-line);
 }
 
 .step[data-now] {
@@ -69,7 +69,7 @@
 
 .when {
   color: var(--ui-ink-3);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   font-weight: 400;
 }
 

@@ -12,10 +12,10 @@
   color: var(--ui-ink-3);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-weight: 500;
   gap: var(--ui-space-1);
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
   transition: color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }

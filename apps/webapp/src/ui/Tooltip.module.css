@@ -15,10 +15,10 @@
   box-shadow: var(--ui-desk-tip-shadow);
   color: var(--ui-desk-tip-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-tip-size);
+  font-size: var(--ui-type-footnote-size);
   font-weight: 500;
   gap: var(--ui-desk-space-6);
-  line-height: var(--ui-desk-type-tip-line);
+  line-height: var(--ui-type-footnote-line);
   transform-origin: var(--transform-origin);
   transition:
     opacity var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
@@ -53,8 +53,8 @@
   box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ui-desk-tip-ink) 24%, transparent);
   color: color-mix(in oklch, var(--ui-desk-tip-ink) 78%, transparent);
   font-family: inherit;
-  font-size: var(--ui-desk-type-key-size);
-  line-height: var(--ui-desk-type-key-line);
+  font-size: var(--ui-type-key-size);
+  line-height: var(--ui-type-key-line);
   place-items: center;
 }
 

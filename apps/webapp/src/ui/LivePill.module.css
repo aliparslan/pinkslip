@@ -10,8 +10,8 @@
   box-shadow: var(--ui-desk-menu-shadow);
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-menu-size);
-  line-height: var(--ui-desk-type-menu-line);
+  font-size: var(--ui-type-menu-size);
+  line-height: var(--ui-type-menu-line);
   pointer-events: auto;
   animation: live-pill-in var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
   transition: width var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
@@ -219,8 +219,8 @@
   overflow: hidden;
   min-height: 0;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -316,10 +316,10 @@
   display: flex;
   overflow: hidden;
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
   font-variant-numeric: tabular-nums;
   gap: var(--ui-space-1);
-  line-height: var(--ui-desk-type-meta-line);
+  line-height: var(--ui-type-subhead-line);
   white-space: nowrap;
 }
 

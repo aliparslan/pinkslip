@@ -12,10 +12,10 @@
   margin: 0;
   padding: var(--ui-space-4) 0 var(--ui-space-2);
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   font-weight: 400;
   gap: var(--ui-space-2);
-  line-height: var(--ui-type-footnote-line);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 .fold {
@@ -56,14 +56,14 @@
 
 .question {
   color: var(--ui-ink-3);
-  font-size: var(--ui-type-footnote-size);
-  line-height: var(--ui-type-footnote-line);
+  font-size: var(--ui-type-touch-footnote-size);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 .given {
   color: var(--ui-ink);
-  font-size: var(--ui-type-subhead-size);
-  line-height: var(--ui-type-subhead-line);
+  font-size: var(--ui-type-touch-subhead-size);
+  line-height: var(--ui-type-touch-subhead-line);
 }
 
 .mine {
@@ -76,9 +76,9 @@
   align-items: baseline;
   justify-content: space-between;
   padding: var(--ui-space-2) 0;
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   gap: var(--ui-space-4);
-  line-height: var(--ui-type-footnote-line);
+  line-height: var(--ui-type-touch-footnote-line);
 }
 
 .mineField {
@@ -114,9 +114,9 @@
   min-width: 0;
   align-items: center;
   color: var(--ui-ink-2);
-  font-size: var(--ui-type-footnote-size);
+  font-size: var(--ui-type-touch-footnote-size);
   gap: var(--ui-space-2);
-  line-height: var(--ui-type-footnote-line);
+  line-height: var(--ui-type-touch-footnote-line);
   margin-inline-end: auto;
 }
 

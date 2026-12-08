@@ -20,9 +20,9 @@
   background: transparent;
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   gap: var(--ui-desk-space-14);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
   text-align: start;
   text-decoration: none;
 }
@@ -46,8 +46,8 @@
 
 .detail {
   color: var(--ui-ink-3);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   overflow-wrap: anywhere;
 }
 
@@ -77,8 +77,8 @@
   margin: 0;
   padding: 0 calc(var(--ui-desk-space-2) * 8) calc(var(--ui-desk-space-2) * 6.5);
   color: var(--ui-bad);
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
 }
 
 .press {

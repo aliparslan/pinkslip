@@ -13,11 +13,11 @@
   color: var(--ui-ink);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-subhead-size);
+  font-size: var(--ui-type-touch-subhead-size);
   font-weight: 400;
   gap: var(--ui-space-3);
-  letter-spacing: var(--ui-type-subhead-tracking);
-  line-height: var(--ui-type-subhead-line);
+  letter-spacing: var(--ui-type-touch-subhead-tracking);
+  line-height: var(--ui-type-touch-subhead-line);
   text-align: start;
 }
 

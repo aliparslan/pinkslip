@@ -38,12 +38,12 @@
   width: 32px;
   height: 32px;
   border-radius: var(--ui-radius-sm);
-  font-size: var(--ui-desk-type-key-size);
+  font-size: var(--ui-type-key-size);
 }
 
 .root[data-size="44"] {
   width: 44px;
   height: 44px;
   border-radius: var(--ui-desk-radius-card);
-  font-size: var(--ui-desk-type-reading-size);
+  font-size: var(--ui-type-long-text-size);
 }

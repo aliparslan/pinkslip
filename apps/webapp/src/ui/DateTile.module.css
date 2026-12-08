@@ -12,15 +12,15 @@
 
 .month {
   color: var(--ui-accent);
-  font-size: var(--ui-desk-type-key-size);
+  font-size: var(--ui-type-key-size);
   font-weight: 500;
-  line-height: var(--ui-desk-type-key-line);
+  line-height: var(--ui-type-key-line);
 }
 
 .day {
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  line-height: var(--ui-desk-type-key-line);
+  line-height: var(--ui-type-key-line);
 }

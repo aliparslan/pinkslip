@@ -32,10 +32,10 @@
   background: var(--ui-desk-raised);
   box-shadow: var(--ui-desk-menu-shadow);
   color: var(--ui-ink);
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
   font-weight: 500;
   gap: var(--ui-desk-space-14);
-  line-height: var(--ui-desk-type-base-line);
+  line-height: var(--ui-type-body-line);
   transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
   /* In 220ms; the leaving state below is quicker. */
   transition:

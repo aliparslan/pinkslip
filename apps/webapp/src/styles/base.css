@@ -3,7 +3,7 @@
     background: var(--ui-bg);
     color: var(--ui-ink);
     font-family: var(--ui-font-text);
-    font-size: var(--ui-desk-type-reading-size);
+    font-size: var(--ui-type-long-text-size);
     /* Unitless, as before: every text that inherits it scales its own line
        (a fixed 26 here spread small text apart). */
     line-height: 1.46;
@@ -11,9 +11,9 @@
 
   h1 {
     font-family: var(--ui-font-text);
-    font-size: var(--ui-desk-type-page-size);
+    font-size: var(--ui-type-large-title-size);
     font-weight: 500;
-    line-height: var(--ui-desk-type-page-line);
+    line-height: var(--ui-type-large-title-line);
   }
 
   a {
@@ -38,7 +38,7 @@
     textarea,
     select {
       /* stylelint-disable-next-line declaration-property-value-allowed-list */
-      font-size: max(16px, var(--ui-desk-type-reading-size));
+      font-size: max(16px, var(--ui-type-long-text-size));
     }
   }
 }

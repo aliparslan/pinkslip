@@ -4,8 +4,8 @@
 .root {
   padding: var(--ui-desk-space-6) 0;
   color: var(--ui-ink-2);
-  font-size: var(--ui-desk-type-menu-size);
-  line-height: var(--ui-desk-type-menu-line);
+  font-size: var(--ui-type-menu-size);
+  line-height: var(--ui-type-menu-line);
 }
 
 .root[data-layout="row"] {
@@ -17,8 +17,8 @@
 
 .root[data-size="compact"] {
   padding: var(--ui-desk-space-2) 0;
-  font-size: var(--ui-desk-type-meta-size);
-  line-height: var(--ui-desk-type-meta-line);
+  font-size: var(--ui-type-subhead-size);
+  line-height: var(--ui-type-subhead-line);
   font-weight: 500;
   gap: var(--ui-space-2);
 }
@@ -48,7 +48,7 @@
 }
 
 .title + span {
-  font-size: var(--ui-desk-type-meta-size);
+  font-size: var(--ui-type-subhead-size);
 }
 
 .action {

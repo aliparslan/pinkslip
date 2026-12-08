@@ -23,10 +23,10 @@
   color: var(--ui-ink);
   cursor: pointer;
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
   gap: var(--ui-space-3);
-  letter-spacing: var(--ui-type-body-tracking);
-  line-height: var(--ui-type-body-line);
+  letter-spacing: var(--ui-type-touch-body-tracking);
+  line-height: var(--ui-type-touch-body-line);
   text-align: start;
 }
 

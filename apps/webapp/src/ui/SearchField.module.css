@@ -38,7 +38,7 @@
 }
 
 .root[data-look="compact"] .input {
-  font-size: var(--ui-desk-type-base-size);
+  font-size: var(--ui-type-body-size);
 }
 
 /* Focus as TextField's compact one: a fine accent edge with a soft halo
@@ -52,7 +52,7 @@
 /* Under 16 a tapped field zooms iPhone Safari; touch keeps the Body size. */
 @media (pointer: coarse) {
   .root[data-look="compact"] .input {
-    font-size: var(--ui-type-body-size);
+    font-size: var(--ui-type-touch-body-size);
   }
 }
 
@@ -70,7 +70,7 @@
   background: transparent;
   color: var(--ui-ink);
   font-family: var(--ui-font-text);
-  font-size: var(--ui-type-body-size);
+  font-size: var(--ui-type-touch-body-size);
   outline: 0;
 }
 
