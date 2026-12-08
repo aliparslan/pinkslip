@@ -68,14 +68,14 @@
   gap: calc(var(--ui-space-1) / 2);
 }
 
-/* Matter's page heading: 26 over 32, the display face at Medium. */
+/* The page heading: 24 over 32, the display face at Medium. */
 .title {
   margin: 0;
   color: var(--ui-ink);
   font-family: var(--ui-font-display);
-  font-size: var(--ui-type-title-1-size);
+  font-size: var(--ui-type-large-title-size);
   font-weight: 500;
-  line-height: var(--ui-type-title-1-line);
+  line-height: var(--ui-type-large-title-line);
   overflow-wrap: anywhere;
 }
 

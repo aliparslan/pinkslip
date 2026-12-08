@@ -220,17 +220,19 @@ export const uiContrastLight = {
  * `--ui-type-touch-<role>-*`.
  */
 export const uiType = {
-  /** The landing page's headline (owner, 2026-11-30: lead with words that
-   * sound sure). */
-  display: { face: "display", touch: { size: 40, line: 44, tracking: 0 }, desk: { size: 60, line: 62 } },
-  /** A page's own title (Today, Settings). */
+  /** The largest words on a screen. */
+  display: { face: "display", touch: { size: 40, line: 44, tracking: 0 } },
+  /** A page's own title (Today, Settings). On a computer also the title of
+   * what a page is about (a job, in its page or its pane) and the landing
+   * page's headings from 600 wide. */
   largeTitle: { face: "display", touch: { size: 34, line: 41, tracking: -0.34 }, desk: { size: 24, line: 32 } },
-  /** The title of what a page is about: a job, in its page or its pane. */
-  title1: { face: "display", touch: { size: 28, line: 34, tracking: -0.28 }, desk: { size: 26, line: 32 } },
-  title2: { face: "display", touch: { size: 22, line: 28, tracking: 0 } },
-  /** A claim under a headline: the landing page's steps (owner, 2026-12-04:
-   * one step below the hero, so the hero leads). */
-  lead: { face: "text", desk: { size: 20, line: 26 } },
+  /** The title of what a screen is about. A computer sets it in
+   * `largeTitle`. */
+  title1: { face: "display", touch: { size: 28, line: 34, tracking: -0.28 } },
+  /** A heading one step down. On the website: a figure in a row of stats,
+   * and the landing page's headings on a phone (owner, 2026-12-04: 26 there
+   * read as far too big). */
+  title2: { face: "display", touch: { size: 22, line: 28, tracking: 0 }, desk: { size: 20, line: 26 } },
   /** A section's name (Needs you, New today, Tools) and its number. */
   section: { face: "display", touch: { size: 18, line: 24, tracking: 0 } },
   /** A row's title, a pane's title, a settings row. A phone sets these in
@@ -257,8 +259,8 @@ export const uiType = {
  */
 export const deskTypeAliases = {
   base: { role: "body", density: "desk" },
-  heading: { role: "title1", density: "desk" },
-  lead: { role: "lead", density: "desk" },
+  heading: { role: "largeTitle", density: "desk" },
+  lead: { role: "title2", density: "desk" },
   menu: { role: "subhead", density: "desk" },
   meta: { role: "subhead", density: "desk" },
   title: { role: "headline", density: "desk" },

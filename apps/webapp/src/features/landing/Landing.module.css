@@ -13,16 +13,16 @@
   font-size: var(--ui-type-body-size);
   line-height: var(--ui-type-body-line);
   --_width: 72rem;
-  /* Headings: the lead's 20 on a phone, the desktop heading's 26 from 600
-     wide (owner, 2026-12-04: 26 on a phone read as far too big). */
-  --_head-size: var(--ui-type-lead-size);
-  --_head-line: var(--ui-type-lead-line);
+  /* Headings: 20 on a phone, the page title's 24 from 600 wide (owner,
+     2026-12-04: 26 on a phone read as far too big). */
+  --_head-size: var(--ui-type-title-2-size);
+  --_head-line: var(--ui-type-title-2-line);
 }
 
 @media (min-width: 600px) {
   .page {
-    --_head-size: var(--ui-type-title-1-size);
-    --_head-line: var(--ui-type-title-1-line);
+    --_head-size: var(--ui-type-large-title-size);
+    --_head-line: var(--ui-type-large-title-line);
   }
 }
 

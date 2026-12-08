@@ -235,8 +235,8 @@
 }
 
 .root[data-pane] .heading > h1 {
-  font-size: var(--ui-type-title-1-size);
-  line-height: var(--ui-type-title-1-line);
+  font-size: var(--ui-type-large-title-size);
+  line-height: var(--ui-type-large-title-line);
 }
 
 .root[data-pane] .about > h2,

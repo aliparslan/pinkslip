@@ -6,8 +6,6 @@
     color-scheme: dark;
     --ui-font-display: "Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --ui-font-text: "Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --ui-type-display-size: 3.75rem;
-    --ui-type-display-line: 3.875rem;
     --ui-type-touch-display-size: 2.5rem;
     --ui-type-touch-display-line: 2.75rem;
     --ui-type-touch-display-tracking: 0;
@@ -16,16 +14,14 @@
     --ui-type-touch-large-title-size: 2.125rem;
     --ui-type-touch-large-title-line: 2.5625rem;
     --ui-type-touch-large-title-tracking: -0.01em;
-    --ui-type-title-1-size: 1.625rem;
-    --ui-type-title-1-line: 2rem;
     --ui-type-touch-title-1-size: 1.75rem;
     --ui-type-touch-title-1-line: 2.125rem;
     --ui-type-touch-title-1-tracking: -0.01em;
+    --ui-type-title-2-size: 1.25rem;
+    --ui-type-title-2-line: 1.625rem;
     --ui-type-touch-title-2-size: 1.375rem;
     --ui-type-touch-title-2-line: 1.75rem;
     --ui-type-touch-title-2-tracking: 0;
-    --ui-type-lead-size: 1.25rem;
-    --ui-type-lead-line: 1.625rem;
     --ui-type-touch-section-size: 1.125rem;
     --ui-type-touch-section-line: 1.5rem;
     --ui-type-touch-section-tracking: 0;
@@ -55,7 +51,7 @@
     --ui-type-key-line: 1rem;
     --ui-desk-type-base-size: 0.875rem;
     --ui-desk-type-base-line: 1.25rem;
-    --ui-desk-type-heading-size: 1.625rem;
+    --ui-desk-type-heading-size: 1.5rem;
     --ui-desk-type-heading-line: 2rem;
     --ui-desk-type-lead-size: 1.25rem;
     --ui-desk-type-lead-line: 1.625rem;
