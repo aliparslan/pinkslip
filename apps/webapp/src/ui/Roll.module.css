@@ -25,7 +25,7 @@
   text-align: center;
   transform: translateY(calc(var(--_d, 0) * -1lh));
   translate: -50% 0;
-  transition: transform 360ms var(--ui-desk-motion-strong-out);
+  transition: transform var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
 }
 
 .column > span {

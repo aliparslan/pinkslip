@@ -1,7 +1,7 @@
 /* BotFace: the eyes look and blink, the antenna's tip swells as it sends. */
 .eyes,
 .tip {
-  transition: transform 280ms var(--ui-desk-motion-strong-out);
+  transition: transform var(--ui-desk-motion-slow) var(--ui-desk-motion-strong-out);
 }
 
 .eyes[data-mood="work"] {
@@ -19,7 +19,7 @@
 }
 
 .eye {
-  animation: blink 190ms ease-in-out;
+  animation: blink var(--ui-desk-motion-base) ease-in-out;
 }
 
 .tip[data-mood="send"] {

@@ -17,7 +17,7 @@
   background: var(--ui-fill);
   color: var(--ui-ink);
   overflow: hidden;
-  transition: background-color 200ms var(--ui-desk-motion-settle);
+  transition: background-color var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
 }
 
 .capsule[data-pink] {
@@ -38,7 +38,7 @@
   width: calc(var(--_fill, 0) * 100%);
   background: var(--ui-pill);
   pointer-events: none;
-  transition: width 300ms var(--ui-desk-motion-settle);
+  transition: width var(--ui-desk-motion-slower) var(--ui-desk-motion-settle);
 }
 
 .main,
@@ -157,7 +157,7 @@
   display: grid;
   grid-template-columns: 1fr;
   margin-inline-end: var(--ui-space-2);
-  transition: grid-template-columns 460ms var(--ui-desk-motion-strong-out), margin-inline-end 460ms var(--ui-desk-motion-strong-out), opacity 160ms var(--ui-desk-motion-settle);
+  transition: grid-template-columns 460ms var(--ui-desk-motion-strong-out), margin-inline-end 460ms var(--ui-desk-motion-strong-out), opacity var(--ui-desk-motion-fast) var(--ui-desk-motion-settle);
 }
 
 .saveSlot[data-out] {
@@ -172,7 +172,7 @@
 }
 
 .row[data-moving] .capsule {
-  transition: background-color 260ms var(--ui-desk-motion-settle), color 260ms var(--ui-desk-motion-settle);
+  transition: background-color var(--ui-desk-motion-slow) var(--ui-desk-motion-settle), color var(--ui-desk-motion-slow) var(--ui-desk-motion-settle);
 }
 
 /* While it works it's one width, whatever it says: the words at the start,
@@ -192,7 +192,7 @@
   opacity: 0;
   transform: scaleX(var(--_fill, 0));
   transform-origin: 0 50%;
-  transition: transform 560ms var(--ui-desk-motion-strong-out), opacity 320ms var(--ui-desk-motion-settle);
+  transition: transform 560ms var(--ui-desk-motion-strong-out), opacity var(--ui-desk-motion-slower) var(--ui-desk-motion-settle);
 }
 
 .row[data-moving] .fill[data-on] {
@@ -213,8 +213,8 @@
   inset-inline-end: var(--ui-space-4);
   line-height: var(--ui-desk-type-menu-line);
   pointer-events: none;
-  transition: opacity 200ms var(--ui-desk-motion-settle);
-  animation: count-in 320ms var(--ui-desk-motion-settle) 160ms both;
+  transition: opacity var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
+  animation: count-in var(--ui-desk-motion-slower) var(--ui-desk-motion-settle) 160ms both;
 }
 
 .count[data-out] {

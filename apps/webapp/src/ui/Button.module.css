@@ -17,7 +17,7 @@
   gap: var(--ui-space-2);
   letter-spacing: var(--ui-type-body-tracking);
   line-height: var(--ui-type-body-line);
-  transition: transform 160ms var(--ui-desk-motion-strong-out);
+  transition: transform var(--ui-desk-motion-fast) var(--ui-desk-motion-strong-out);
 }
 
 /* Small is Matter's `.btn`: 30 high,

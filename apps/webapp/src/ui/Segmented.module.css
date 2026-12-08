@@ -22,7 +22,7 @@
   font-size: var(--ui-type-footnote-size);
   font-weight: 500;
   line-height: var(--ui-type-footnote-line);
-  transition: color 150ms var(--ui-desk-motion-settle);
+  transition: color var(--ui-desk-motion-fast) var(--ui-desk-motion-settle);
 }
 
 .option[aria-checked="true"] {

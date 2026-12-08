@@ -334,6 +334,14 @@ export const deskMotion = {
   toastIn: 220,
   toastOut: 150,
   fade: 100,
+  /** The four steps every other duration on the website snaps to (owner,
+   * 2026-12-08): a state changing, a short move, an entrance, a larger
+   * move. One-off choreography (the live pill, Apply, the landing page)
+   * keeps its own numbers where they fall outside these. */
+  fast: 150,
+  base: 200,
+  slow: 260,
+  slower: 320,
   fadeIn: [0.2, 0, 0, 1],
   enter: [0.32, 0.72, 0, 1],
   /** A state changing in place (hover, press, a row's actions): CSS's own

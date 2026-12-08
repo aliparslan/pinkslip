@@ -28,8 +28,8 @@
   box-shadow: 0 0 0 0.5px var(--ui-separator), 0 1px 2px color-mix(in oklch, var(--ui-ink) 8%, transparent);
   translate: var(--active-tab-left);
   transition:
-    translate 200ms var(--ui-desk-motion-enter),
-    width 200ms var(--ui-desk-motion-enter);
+    translate var(--ui-desk-motion-base) var(--ui-desk-motion-enter),
+    width var(--ui-desk-motion-base) var(--ui-desk-motion-enter);
 }
 
 .tab {

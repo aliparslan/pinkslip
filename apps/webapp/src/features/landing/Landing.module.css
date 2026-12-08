@@ -259,8 +259,8 @@
     overflow: clip;
     block-size: 0;
     transition:
-      block-size 260ms var(--ui-desk-motion-enter),
-      content-visibility 260ms allow-discrete;
+      block-size var(--ui-desk-motion-slow) var(--ui-desk-motion-enter),
+      content-visibility var(--ui-desk-motion-slow) allow-discrete;
   }
 
   /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
@@ -269,7 +269,7 @@
   }
 
   .item[open] .answer {
-    animation: answer 260ms var(--ui-desk-motion-enter) both;
+    animation: answer var(--ui-desk-motion-slow) var(--ui-desk-motion-enter) both;
   }
 }
 

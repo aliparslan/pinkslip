@@ -161,6 +161,10 @@
     --ui-desk-motion-toast-in: 220ms;
     --ui-desk-motion-toast-out: 150ms;
     --ui-desk-motion-fade: 100ms;
+    --ui-desk-motion-fast: 150ms;
+    --ui-desk-motion-base: 200ms;
+    --ui-desk-motion-slow: 260ms;
+    --ui-desk-motion-slower: 320ms;
     --ui-desk-motion-fade-in: cubic-bezier(0.2, 0, 0, 1);
     --ui-desk-motion-enter: cubic-bezier(0.32, 0.72, 0, 1);
     --ui-desk-motion-settle: cubic-bezier(0, 0, 0.58, 1);

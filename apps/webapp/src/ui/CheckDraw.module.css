@@ -4,7 +4,7 @@
 }
 
 .check path {
-  animation: draw 360ms var(--ui-desk-motion-strong-out) 80ms both;
+  animation: draw var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out) 80ms both;
   stroke: currentColor;
   stroke-dasharray: 1;
   stroke-linecap: round;

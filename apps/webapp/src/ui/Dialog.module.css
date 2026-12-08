@@ -67,8 +67,8 @@
   outline: none;
   transform: translateY(var(--drawer-swipe-movement-y, 0)) scale(1);
   transition:
-    opacity 200ms var(--ui-desk-motion-enter),
-    transform 200ms var(--ui-desk-motion-enter);
+    opacity var(--ui-desk-motion-base) var(--ui-desk-motion-enter),
+    transform var(--ui-desk-motion-base) var(--ui-desk-motion-enter);
 }
 
 .card[data-size="sm"] { --_width: 340px; }
@@ -83,7 +83,7 @@
 .card[data-ending-style] {
   opacity: 0;
   transform: scale(0.98);
-  transition-duration: 150ms;
+  transition-duration: var(--ui-desk-motion-fast);
 }
 
 /* Grown from a control: it scales from there, further than a plain
@@ -91,8 +91,8 @@
 .card[data-from] {
   transform-origin: var(--_ox, 50%) var(--_oy, 50%);
   transition:
-    opacity 260ms var(--ui-desk-motion-strong-out),
-    transform 260ms var(--ui-desk-motion-strong-out);
+    opacity var(--ui-desk-motion-slow) var(--ui-desk-motion-strong-out),
+    transform var(--ui-desk-motion-slow) var(--ui-desk-motion-strong-out);
 }
 
 .card[data-from][data-starting-style] {
@@ -101,7 +101,7 @@
 
 .card[data-from][data-ending-style] {
   transform: scale(0.92);
-  transition-duration: 150ms;
+  transition-duration: var(--ui-desk-motion-fast);
   transition-timing-function: ease-in;
 }
 
@@ -217,7 +217,7 @@
   font-family: var(--ui-font-text);
   outline: none;
   transform: translateY(var(--drawer-swipe-movement-y, 0));
-  transition: transform 200ms var(--ui-desk-motion-enter);
+  transition: transform var(--ui-desk-motion-base) var(--ui-desk-motion-enter);
 }
 
 .sheet[data-starting-style],
@@ -226,7 +226,7 @@
 }
 
 .sheet[data-ending-style] {
-  transition-duration: 150ms;
+  transition-duration: var(--ui-desk-motion-fast);
 }
 
 .sheet[data-swiping] {

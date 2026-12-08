@@ -13,8 +13,8 @@
   font-size: var(--ui-desk-type-menu-size);
   line-height: var(--ui-desk-type-menu-line);
   pointer-events: auto;
-  animation: live-pill-in 300ms var(--ui-desk-motion-strong-out);
-  transition: width 320ms var(--ui-desk-motion-strong-out);
+  animation: live-pill-in var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
+  transition: width var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
 }
 
 /* Room to read what the form asked. */
@@ -33,7 +33,7 @@
 }
 
 .root[data-closing] {
-  animation: live-pill-out 150ms ease-in forwards;
+  animation: live-pill-out var(--ui-desk-motion-fast) ease-in forwards;
 }
 
 @keyframes live-pill-in {
@@ -64,7 +64,7 @@
 .root[data-several] .bar {
   padding-block: calc(var(--ui-space-1) * 1.5);
   border-block-start: 0.5px solid transparent;
-  transition: border-color 200ms var(--ui-desk-motion-settle);
+  transition: border-color var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
 }
 
 .root[data-open] .bar {
@@ -148,7 +148,7 @@
   flex: none;
   color: var(--ui-ink-3);
   font-variant-numeric: tabular-nums;
-  transition: opacity 200ms var(--ui-desk-motion-settle);
+  transition: opacity var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
 }
 
 /* "6 of 12" set as words: the font's own space, where a gap sat wider. */
@@ -183,7 +183,7 @@
   align-self: start;
   border-radius: var(--ui-radius-full);
   background: var(--ui-separator);
-  transition: opacity 180ms var(--ui-desk-motion-settle);
+  transition: opacity var(--ui-desk-motion-base) var(--ui-desk-motion-settle);
 }
 
 .line::after {
@@ -193,7 +193,7 @@
   inset: 0;
   transform: scaleX(var(--_fill, 0));
   transform-origin: 0 50%;
-  transition: transform 560ms var(--ui-desk-motion-strong-out), background-color 240ms var(--ui-desk-motion-settle);
+  transition: transform 560ms var(--ui-desk-motion-strong-out), background-color var(--ui-desk-motion-slow) var(--ui-desk-motion-settle);
 }
 
 .line[data-done]::after {
@@ -207,7 +207,7 @@
 .unfold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ui-desk-motion-strong-out);
+  transition: grid-template-rows var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out);
 }
 
 .unfold[data-open] {
@@ -238,7 +238,7 @@
   font: inherit;
   font-weight: 500;
   place-items: center;
-  animation: live-pill-action-in 320ms var(--ui-desk-motion-strong-out) 140ms both;
+  animation: live-pill-action-in var(--ui-desk-motion-slower) var(--ui-desk-motion-strong-out) 140ms both;
 }
 
 @keyframes live-pill-action-in {
@@ -303,7 +303,7 @@
 }
 
 .ringLogo > * {
-  transition: opacity 240ms var(--ui-desk-motion-settle);
+  transition: opacity var(--ui-desk-motion-slow) var(--ui-desk-motion-settle);
 }
 
 .ring[data-state="queued"]:not([data-now]) .ringLogo > *,
@@ -336,7 +336,7 @@
   display: grid;
   flex: none;
   color: var(--ui-ink-3);
-  transition: transform 240ms var(--ui-desk-motion-strong-out);
+  transition: transform var(--ui-desk-motion-slow) var(--ui-desk-motion-strong-out);
 }
 
 .caret[data-open] {

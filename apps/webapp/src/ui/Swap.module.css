@@ -13,7 +13,7 @@
 }
 
 .in {
-  animation: swap-in 240ms var(--ui-desk-motion-strong-out) both;
+  animation: swap-in var(--ui-desk-motion-slow) var(--ui-desk-motion-strong-out) both;
 }
 
 .out {
@@ -21,11 +21,11 @@
   white-space: nowrap;
   inset-block-start: 0;
   inset-inline-start: 0;
-  animation: swap-out 140ms ease-in both;
+  animation: swap-out var(--ui-desk-motion-fast) ease-in both;
 }
 
 .in[data-quick] {
-  animation: swap-in-quick 200ms var(--ui-desk-motion-strong-out) both;
+  animation: swap-in-quick var(--ui-desk-motion-base) var(--ui-desk-motion-strong-out) both;
 }
 
 .out[data-quick] {

@@ -14,7 +14,7 @@
   min-width: 2px;
   border-radius: var(--ui-radius-full);
   background: var(--ui-accent-fill);
-  transition: width 200ms var(--ui-desk-motion-enter);
+  transition: width var(--ui-desk-motion-base) var(--ui-desk-motion-enter);
 }
 
 .root[data-variant="steps"] {
