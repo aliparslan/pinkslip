@@ -16,7 +16,7 @@
   font-weight: 500;
   gap: var(--ui-space-1);
   line-height: var(--ui-desk-type-meta-line);
-  transition: color var(--ui-desk-motion-hover) ease-out;
+  transition: color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }
 

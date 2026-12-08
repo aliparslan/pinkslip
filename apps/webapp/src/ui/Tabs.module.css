@@ -53,7 +53,7 @@
   line-height: var(--ui-desk-type-meta-line);
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--ui-desk-motion-hover) ease-out;
+  transition: color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .tab:focus-visible {

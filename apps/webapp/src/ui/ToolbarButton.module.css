@@ -16,9 +16,9 @@
   gap: var(--ui-space-1);
   line-height: var(--ui-desk-type-menu-line);
   transition:
-    background-color var(--ui-desk-motion-hover) ease-out,
-    color var(--ui-desk-motion-hover) ease-out,
-    transform var(--ui-desk-motion-press) ease-out;
+    background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }
 

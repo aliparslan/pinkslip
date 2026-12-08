@@ -21,8 +21,8 @@
   color: var(--ui-accent-ink);
   place-items: center;
   transition:
-    background-color var(--ui-desk-motion-hover) ease-out,
-    border-color var(--ui-desk-motion-hover) ease-out;
+    background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    border-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .box[data-checked] {

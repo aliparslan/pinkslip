@@ -23,9 +23,9 @@
   background: transparent;
   color: var(--ui-ink-2);
   transition:
-    background-color var(--ui-desk-motion-hover) ease-out,
-    color var(--ui-desk-motion-hover) ease-out,
-    transform var(--ui-desk-motion-press) ease-out;
+    background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
 }
 
 /* Soft keeps the gray fill at rest, so it reads as a button beside filled ones. */

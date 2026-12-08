@@ -307,7 +307,7 @@
 .caret {
   flex-shrink: 0;
   color: var(--ui-ink-3);
-  transition: transform var(--ui-desk-motion-hover) ease-out;
+  transition: transform var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .item[open] .caret {

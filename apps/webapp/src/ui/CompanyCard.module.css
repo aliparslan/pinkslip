@@ -149,7 +149,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   :is(.head, .role, .more, .button) {
-    transition: background-color var(--ui-desk-motion-hover) ease-out;
+    transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   }
 
   :is(.head, .role, .more, .button):hover {

@@ -511,7 +511,7 @@
 
 /* Track: the top application has just moved; its row lights and fades. */
 :where(.root[data-armed] [data-seen]) tbody tr:first-child td {
-  animation: moved 1600ms ease-out 400ms both;
+  animation: moved 1600ms var(--ui-desk-motion-settle) 400ms both;
 }
 
 /* Apply: the proof ticks in, the send and then the company's thank-you. */

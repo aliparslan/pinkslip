@@ -163,6 +163,8 @@
     --ui-desk-motion-fade: 100ms;
     --ui-desk-motion-fade-in: cubic-bezier(0.2, 0, 0, 1);
     --ui-desk-motion-enter: cubic-bezier(0.32, 0.72, 0, 1);
+    --ui-desk-motion-settle: cubic-bezier(0, 0, 0.58, 1);
+    --ui-desk-motion-strong-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ui-desk-hover: color-mix(in oklch, var(--ui-ink) 5%, transparent);
     --ui-desk-selected: color-mix(in oklch, var(--ui-ink) 8.5%, transparent);
     --ui-desk-selected-keys: color-mix(in oklch, var(--ui-ink) 12%, transparent);

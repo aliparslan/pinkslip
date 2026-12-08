@@ -28,7 +28,7 @@
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition: background-color var(--ui-desk-motion-hover) ease-out;
+  transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .retry:focus-visible {

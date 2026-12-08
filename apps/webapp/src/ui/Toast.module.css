@@ -99,7 +99,7 @@
   opacity: 0.8;
   user-select: none;
   -webkit-user-select: none;
-  transition: opacity var(--ui-desk-motion-hover) ease-out;
+  transition: opacity var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .close {
@@ -124,7 +124,7 @@
    person makes themselves still moves one. */
 @media (prefers-reduced-motion: reduce) {
   .toast {
-    transition: opacity var(--ui-desk-motion-toast-in) ease-out;
+    transition: opacity var(--ui-desk-motion-toast-in) var(--ui-desk-motion-settle);
   }
 
   .toast:is([data-starting-style], [data-ending-style]):not([data-swipe-direction]) {

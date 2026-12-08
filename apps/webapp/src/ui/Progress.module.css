@@ -30,7 +30,7 @@
   height: 4px;
   border-radius: var(--ui-radius-full);
   background: var(--ui-fill);
-  transition: background-color var(--ui-desk-motion-hover) ease-out;
+  transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .step[data-active] {

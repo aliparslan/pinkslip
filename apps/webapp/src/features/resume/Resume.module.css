@@ -65,7 +65,7 @@
 
 .drop {
   border-radius: var(--ui-desk-radius-card);
-  transition: box-shadow var(--ui-desk-motion-hover) ease-out;
+  transition: box-shadow var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .drop[data-over] {

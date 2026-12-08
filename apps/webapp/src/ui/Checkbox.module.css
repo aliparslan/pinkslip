@@ -22,9 +22,9 @@
   box-shadow: inset 0 0 0 1.5px var(--ui-ink-4);
   color: var(--ui-ink-3);
   transition:
-    background-color var(--ui-desk-motion-hover) ease-out,
-    box-shadow var(--ui-desk-motion-hover) ease-out,
-    color var(--ui-desk-motion-hover) ease-out;
+    background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    box-shadow var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .box[data-checked] {

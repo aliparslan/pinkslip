@@ -336,6 +336,12 @@ export const deskMotion = {
   fade: 100,
   fadeIn: [0.2, 0, 0, 1],
   enter: [0.32, 0.72, 0, 1],
+  /** A state changing in place (hover, press, a row's actions): CSS's own
+   * `ease-out`, written out. */
+  settle: [0, 0, 0.58, 1],
+  /** The strong ease-out, quick off the mark with a long landing: the
+   * app's press curve (`uiMotion.press`), here for the larger moves. */
+  strongOut: [0.23, 1, 0.32, 1],
 } as const;
 
 /** Matter's greys over the app's page: hover, the open item, the open item

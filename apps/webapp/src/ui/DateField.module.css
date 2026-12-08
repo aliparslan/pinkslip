@@ -20,7 +20,7 @@
   font-weight: 500;
   gap: var(--ui-desk-space-6);
   line-height: var(--ui-desk-type-menu-line);
-  transition: background-color var(--ui-desk-motion-hover) ease-out, scale var(--ui-desk-motion-press) ease-out;
+  transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle), scale var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }
 

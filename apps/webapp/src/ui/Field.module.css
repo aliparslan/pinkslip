@@ -47,7 +47,7 @@
   font-family: var(--ui-font-text);
   font-size: var(--ui-desk-type-base-size);
   line-height: var(--ui-desk-type-base-line);
-  transition: box-shadow var(--ui-desk-motion-hover) ease-out;
+  transition: box-shadow var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .control:focus-visible {
@@ -180,7 +180,7 @@
   line-height: var(--ui-desk-type-base-line);
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--ui-desk-motion-hover) ease-out;
+  transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .menuField:focus-visible {

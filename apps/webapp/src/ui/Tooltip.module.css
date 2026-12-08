@@ -21,8 +21,8 @@
   line-height: var(--ui-desk-type-tip-line);
   transform-origin: var(--transform-origin);
   transition:
-    opacity var(--ui-desk-motion-hover) ease-out,
-    transform var(--ui-desk-motion-hover) ease-out;
+    opacity var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    transform var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   white-space: nowrap;
 }
 

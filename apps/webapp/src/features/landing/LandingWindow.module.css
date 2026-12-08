@@ -108,7 +108,7 @@
   max-width: 720px;
   box-sizing: border-box;
   padding: var(--ui-space-6) var(--ui-size-gutter) var(--ui-space-8);
-  animation: arrive 160ms ease-out both;
+  animation: arrive 160ms var(--ui-desk-motion-settle) both;
   gap: var(--ui-space-6);
 }
 

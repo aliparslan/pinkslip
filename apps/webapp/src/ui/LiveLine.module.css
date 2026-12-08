@@ -33,7 +33,7 @@
   width: calc(var(--_fill, 0) * 100%);
   background: var(--ui-fill);
   pointer-events: none;
-  transition: width 300ms ease-out;
+  transition: width 300ms var(--ui-desk-motion-settle);
 }
 
 .logo,

@@ -194,7 +194,7 @@
   background: var(--ui-separator);
   content: "";
   opacity: 0;
-  transition: opacity var(--ui-desk-motion-hover) ease-out;
+  transition: opacity var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
 }
 
 .resizer:focus-visible {

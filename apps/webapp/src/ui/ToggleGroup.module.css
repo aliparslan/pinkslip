@@ -38,11 +38,11 @@
   line-height: var(--ui-desk-type-meta-line);
   color: var(--ui-ink-2);
   transition:
-    background-color var(--ui-desk-motion-hover) ease-out,
-    border-color var(--ui-desk-motion-hover) ease-out,
-    color var(--ui-desk-motion-hover) ease-out,
-    box-shadow var(--ui-desk-motion-hover) ease-out,
-    transform var(--ui-desk-motion-press) ease-out;
+    background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    border-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    box-shadow var(--ui-desk-motion-hover) var(--ui-desk-motion-settle),
+    transform var(--ui-desk-motion-press) var(--ui-desk-motion-settle);
 }
 
 .item:focus-visible {

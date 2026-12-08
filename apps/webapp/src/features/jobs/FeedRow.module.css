@@ -80,7 +80,7 @@
 
   .accessory {
     opacity: 0;
-    transition: opacity var(--ui-desk-motion-row-actions) ease-out;
+    transition: opacity var(--ui-desk-motion-row-actions) var(--ui-desk-motion-settle);
   }
 
   .root[data-density="two"] > .accessory {

@@ -259,7 +259,7 @@
     font-size: var(--ui-desk-type-title-size);
     gap: var(--ui-desk-space-14);
     line-height: var(--ui-desk-type-title-line);
-    transition: background-color var(--ui-desk-motion-hover) ease-out;
+    transition: background-color var(--ui-desk-motion-hover) var(--ui-desk-motion-settle);
   }
 
   .row[data-density="two"][aria-current] {

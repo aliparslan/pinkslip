@@ -13,7 +13,7 @@
 }
 
 .in {
-  animation: swap-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: swap-in 240ms var(--ui-desk-motion-strong-out) both;
 }
 
 .out {
@@ -25,7 +25,7 @@
 }
 
 .in[data-quick] {
-  animation: swap-in-quick 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: swap-in-quick 200ms var(--ui-desk-motion-strong-out) both;
 }
 
 .out[data-quick] {
