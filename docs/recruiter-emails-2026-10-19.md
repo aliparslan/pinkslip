@@ -1,7 +1,7 @@
 # Recruiter addresses: getting them right, staying legal, keeping them ours (2026-10-19)
 
 The owner's questions after the sourcing review
-([recruiter-sourcing-review-2026-10-19.md](recruiter-sourcing-review-2026-10-19.md)):
+(recruiter-sourcing-review-2026-10-19.md):
 what "format pages" are, choosing which companies to search, founders'
 addresses at YC startups, how accurate guesses can get without a paid
 checker, how Hunter does it, niche or free methods, the legal side, and

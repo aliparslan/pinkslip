@@ -1,25 +1,19 @@
 # Pinkslip for iOS (Expo)
 
-The native app (port plan Phase 6): Expo SDK 57, Expo Router (native tabs and
+The native app: Expo SDK 57, Expo Router (native tabs and
 stacks), a Unistyles kit themed from `@pinkslip/tokens`, and the shared
 `@pinkslip/core` / `@pinkslip/data` layers. Same bundle ID as the Capacitor
 app (`dev.alip.pinkslip`), so it ships as an update.
 
 ## Layout
 
-- `src/app/`: routes. `(tabs)` holds the Jobs, Library and You stacks;
-  `(jobs,library)/jobs/[jobId]` is shared, so a job opens inside whichever tab
-  you're in.
-- `src/ui/`: the October 2026 redesign kit:
-  Text on Apple's text styles, capsule buttons, chips, grouped lists, the
-  two-line job row, the ticket with its stub and torn edge, and the punch
-  card. It reads only `theme.ui` (the redesign tokens) and the Klim faces in
-  `assets/fonts` (trial cuts until the app licence is bought). Screens move
-  here from `src/kit` one at a time. Dev-only gallery: You → Kit → Redesign
-  kit.
-- `src/kit/`: the native kit (D8). Same semantic names and props as the web kit
-  where the behavior matches; menus and segmented controls are the system's
-  (Expo UI). Dev-only gallery: You → Kit.
+- `src/app/`: routes. `(tabs)` holds the Today, Jobs, Tracker, Search and You
+  stacks (Tracker's routes are under `library`); a job's page is shared, so
+  it opens inside whichever tab you're in.
+- `src/ui/`: the kit. Text on Apple's text styles, capsule buttons, chips,
+  grouped lists, the job row, the ticket with its stub and torn edge, sheets
+  and the tab bar. It reads only `theme.ui`. Screens draw with kit parts and
+  kit values, which `scripts/check-kit.ts` enforces. Gallery: You → Kit.
 - `src/platform/`: session (Keychain bearer token), Sign in with Apple, the
   persisted Query cache (MMKV), push (raw APNs tokens for `worker/apns.ts`),
   links, haptics, share.
@@ -83,7 +77,7 @@ checks they agree, in Xcode Cloud too). External testers get a build only
 once it's added to their group in App Store Connect (see
 [external testing](../../docs/testflight-external-testing.md)). Apple requires a separate build
 number; Xcode Cloud supplies it, and TestFlight displays it in parentheses. The app
-does not display that number. See [the recovery notes](../../docs/native-1.3-recovery.md)
+does not display that number. See the recovery notes
 for the launch diagnosis and local verification flows.
 
 ## Run it

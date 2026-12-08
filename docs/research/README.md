@@ -35,7 +35,7 @@ Each of these started from a question the owner asked during a design round.
 | [onboarding-research-2026-10-14.md](../onboarding-research-2026-10-14.md) | The strategy and psychology of onboarding |
 | [errors-research-2026-10-15.md](../errors-research-2026-10-15.md) | Error screens and states |
 | [loading-research-2026-10-15.md](../loading-research-2026-10-15.md) | Placeholders and pulses |
-| [outreach-research-2026-10-15.md](../outreach-research-2026-10-15.md) | What gets a recruiter to reply |
+| outreach-research-2026-10-15.md | What gets a recruiter to reply |
 | [proof-and-sheets-research-2026-10-15.md](../proof-and-sheets-research-2026-10-15.md) | Proof pages and menus in sheets |
 | [surfaces-research-2026-10-15.md](../surfaces-research-2026-10-15.md) | Grey surfaces in light mode, and one rule |
 | [search-tab-research-2026-10-22.md](../search-tab-research-2026-10-22.md) | Search with the field at the bottom |
@@ -43,7 +43,7 @@ Each of these started from a question the owner asked during a design round.
 | [blobatar-research-2026-10-24.md](../blobatar-research-2026-10-24.md) | Default avatars (tabled) |
 | [design-grounding.md](../design-grounding.md) | What the redesign's best pages got right |
 | [swipe-actions-review-2026-10-14.md](../swipe-actions-review-2026-10-14.md), [toast-review-2026-10-14.md](../toast-review-2026-10-14.md) | Swipes and the toast |
-| [polish-pass-2026-11-04.md](../polish-pass-2026-11-04.md), [flow-run-2026-11-07.md](../flow-run-2026-11-07.md) | The 1.4 app, screen by screen |
+| [polish-pass-2026-11-04.md](../polish-pass-2026-11-04.md), flow-run-2026-11-07.md | The 1.4 app, screen by screen |
 
 ## How to keep it
 

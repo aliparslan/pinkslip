@@ -1,8 +1,8 @@
 # What the redesign needs from the backend (2026-10-14)
 
 What each remaining screen needs from the server, for wiring the redesign
-up. The designs are on Paper and in [redesign-wireframes.md](redesign-wireframes.md);
-the applications review is [applications-backend-review-2026-10-13.md](applications-backend-review-2026-10-13.md).
+up. The designs are on Paper and in redesign-wireframes.md;
+the applications review is applications-backend-review-2026-10-13.md.
 
 ## Application page
 

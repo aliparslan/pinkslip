@@ -13,10 +13,10 @@ Read with:
   the Activity stream and "notifications are UI now".
 - [redesign-backend-needs.md](redesign-backend-needs.md): what each
   redesigned screen asks of the server.
-- [applications-backend-review-2026-10-13.md](applications-backend-review-2026-10-13.md),
+- applications-backend-review-2026-10-13.md,
   [email-tracking.md](email-tracking.md),
-  [outreach-readiness-2026-10-14.md](outreach-readiness-2026-10-14.md),
-  [source-health-2026-10-12.md](source-health-2026-10-12.md),
+  outreach-readiness-2026-10-14.md,
+  source-health-2026-10-12.md,
   [JOB_CLASSIFICATION.md](JOB_CLASSIFICATION.md).
 
 **Status key:**
@@ -97,7 +97,7 @@ Outreach (step 8, 2026-10-19):
 - [x] ~~Approve the Recruiters screens~~ (approved and built 2026-10-22,
   not yet on the owner channel).
 - [ ] **Recruiter types, decided 2026-10-24**
-  ([recruiter-types-2026-10-19.md](recruiter-types-2026-10-19.md), Decided).
+  (recruiter-types-2026-10-19.md, Decided).
   - The questions: who they hire, what for, their job, plus agency or
     contract, pre-filled from the title.
   - **Built and deployed 2026-10-24** (Worker 6145f51c; 4 older labels
@@ -125,7 +125,7 @@ Outreach (step 8, 2026-10-19):
 - [ ] **Checking addresses** (owner, 2026-10-19: no paid checker for now).
   Until then a guessed address is trusted as guessed, and bounces take it
   off. Options when it returns: MillionVerifier, or Hunter through treg
-  ([treg-evaluation-2026-10-18.md](treg-evaluation-2026-10-18.md)).
+  (treg-evaluation-2026-10-18.md).
 - [ ] **Open it** once these are done:
   1. the types, the confirm queue and the guest count are built;
   2. the owner has confirmed a first set at the companies people use most;
@@ -152,7 +152,7 @@ Outreach (step 8, 2026-10-19):
 
   The teaser line on the company page goes to Paper first.
 
-Support Pinkslip (built 2026-10-24, [support-pinkslip-2026-10-22.md](support-pinkslip-2026-10-22.md)):
+Support Pinkslip (built 2026-10-24, support-pinkslip-2026-10-22.md):
 
 - [x] ~~The Stripe key and product~~ (2026-10-24: key set, product
   `prod_VUMG0vNuwRABSp`, API Worker 83530c19; a remote test made live $5
@@ -1153,7 +1153,7 @@ Health checks passing, no errors after it.
   across the common tracking systems, schedulers and assessment tools, plus
   mail that reports no step. The rules read 32 of the first 36 right; after
   narrow fixes, and three more emails written to check them, 39 of 39.
-  [email-detection-2026-10-18.md](email-detection-2026-10-18.md) has the
+  email-detection-2026-10-18.md has the
   before, the fixes and what it doesn't prove.
 - **The AI fallback** (`worker/email/stage-reader.ts`): only for hiring
   mail that passed the header check but that the rules can't place. Jev
@@ -1443,7 +1443,7 @@ is set every email is addressed to it.
   0092 and 0100.
 
 **Finding tech recruiters more carefully (2026-10-19, option A in
-[recruiter-sourcing-review-2026-10-19.md](recruiter-sourcing-review-2026-10-19.md)):**
+recruiter-sourcing-review-2026-10-19.md):**
 
 - **Tech only** (owner): the second search asks for technical recruiters
   by name; anyone whose title recruits for sales, GTM, finance, executives,
@@ -1586,7 +1586,7 @@ Testing flows (after a deploy):
 Owner: "build the real send for Greenhouse and Ashby with the fixes,
 admin-only, and I'll pick the jobs for the first real submissions from my
 account." Details and the dry run on real forms are in
-[auto-apply-phase1-2026-10-24.md](auto-apply-phase1-2026-10-24.md).
+auto-apply-phase1-2026-10-24.md.
 
 **The send:**
 - Migration `0103_apply_sends.sql`.

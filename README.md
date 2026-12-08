@@ -1,9 +1,8 @@
 # pinkslip
 
-Pinkslip is an early-career job discovery app focused on new-grad and junior
-roles requiring no more than three years of experience. It combines a
-personalized feed, job alerts, application tracking, and AI-assisted resume and
-cover-letter tailoring.
+Pinkslip is job discovery, alerts and applying for new grads and early-career
+people: a feed of roles asking for no more than a few years of experience,
+job alerts, an application tracker, Apply for me, and recruiter outreach.
 
 ## How it is built
 
@@ -13,8 +12,11 @@ cover-letter tailoring.
 - A React web app (TanStack Start, Base UI, CSS Modules) runs as a second
   Worker (`pinkslip-web`), owns the hostnames and forwards API paths to the API
   through a service binding.
-- An Expo iOS app with native screens (`apps/native`). The earlier Svelte web
-  app and Capacitor iOS app are preserved at the `svelte-final` tag.
+- An Expo iOS app (`apps/native`) with native screens. Builds ship through
+  Xcode Cloud; JavaScript and assets also ship over the air.
+
+The earlier Svelte web app and Capacitor iOS app are preserved at the
+`svelte-final` tag.
 
 `user_search_profiles` is the canonical source for matching and notification
 preferences. The old `user_preferences` table is read only as an import path for
@@ -54,12 +56,13 @@ development output; it does not send real email.
 bun test
 bun run check
 bun run build
-bun run test:e2e   # Playwright, against the dev server
 ```
 
 Tests use Bun's built-in test runner. `bun run check` covers Worker TypeScript,
-the shared packages, tokens and fonts, and the web app's types, CSS and
-governance rules.
+the shared packages, tokens and fonts, both apps' types, the web app's CSS,
+and the repository's rules (kit boundaries, dependencies, commit messages).
+The website's Playwright suite (`bun run test:e2e`) is paused while it is
+made faster.
 
 ## Database and deployment
 
@@ -77,19 +80,21 @@ deploying, because these commands change production data and code.
 
 ## Project map
 
-- `worker/` — API routes, authentication, scoring, notifications, and tailoring
-- `apps/webapp/` — the React web app and its `pinkslip-web` Worker
-- `apps/native/` — Expo experiments from the port's foundations (Phase 1.6)
-- `packages/data/` — TanStack Query hooks and the session, shared by the apps
-- `packages/core/` — framework-free API client and client logic for any app
-- `packages/tokens/` — design tokens for web and native, plus the font checks
-- `shared/` — `@pinkslip/domain`: types and rules used by the Worker and clients
-- `tests/` — Worker and pure-domain tests
-- `migrations/` — D1 schema history
-- `scripts/` — local database maintenance
-- `IOS.md` — APNs setup and device testing (written for the retired Capacitor app)
-- `docs/ARCHITECTURE.md` — ownership rules, release boundaries, and workflows
+- `worker/`: API routes, source adapters and polling, matching, notifications,
+  Apply for me, outreach, email tracking
+- `apps/webapp/`: the React web app and its `pinkslip-web` Worker
+- `apps/native/`: the Expo iOS app
+- `packages/data/`: TanStack Query hooks and the session, shared by the apps
+- `packages/core/`: framework-free API client and client logic for any app
+- `packages/tokens/`: design tokens for web and native, plus the font checks
+- `shared/`: `@pinkslip/domain`, types and rules used by the Worker and clients
+- `tests/`: Worker and pure-domain tests
+- `migrations/`: D1 schema history
+- `scripts/`: the repository checks, benchmarks and one-off tools
+- `services/resume-compiler/`: the Typst resume compiler for tailoring
 
-The current polling and matching pipeline is live. Future source expansion,
-deduplication, and ingestion hardening are tracked in
-`ATS_INTEGRATION_ROADMAP.md`.
+Docs worth knowing: `docs/ARCHITECTURE.md` (what owns what),
+`docs/DEPLOYMENT.md` (deploys, queues, push), `docs/design-system.md`,
+`docs/backend-inventory.md` (the backend's decisions; a comment's
+"Decisions: Accounts #2" is a key into it) and `docs/source-roadmap.md`
+(job sources: built and left).

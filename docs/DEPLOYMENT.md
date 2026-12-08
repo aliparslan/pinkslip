@@ -54,3 +54,21 @@ To roll a tier back, remove it from the list and run `bun run deploy:backend`; t
 The polling watchdog pushes to admin devices in two cases:
 - a queued source misses two cadences;
 - a new job waits more than 30 minutes to be matched for notifications.
+
+## Push (APNs)
+
+The bundle identifier is `dev.alip.pinkslip`. Push Notifications is enabled
+for that App ID, and the Worker reads:
+
+```toml
+APNS_KEY_ID = "..."
+APNS_TEAM_ID = "..."
+APNS_BUNDLE_ID = "dev.alip.pinkslip"
+# APNS_SANDBOX = "true"   # direct debug or device builds only
+```
+
+The `.p8` key's contents are a secret: `wrangler secret put APNS_PRIVATE_KEY`.
+
+APNs doesn't deliver to the simulator. Build to a phone, turn alerts on in
+onboarding or You → Alerts, and send the in-app test notification. A tap
+should open the job from both a warm and a cold launch.

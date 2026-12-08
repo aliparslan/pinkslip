@@ -30,7 +30,7 @@ new main revision after pushing it.
 3. If the push has not started Xcode Cloud automatically, choose **Start
    Build** for `main` in the existing workflow. Check the commit matches the new
    revision; wait for Archive and TestFlight processing to complete. Install
-   internally first and run the phone flows in [port-closeout.md](port-closeout.md).
+   internally first and run the phone flows in port-closeout.md.
    Confirm Apply shows the Fill sheet for an admin and that a real job link opens
    the intended job after the API deployment. Stop before submitting an application.
 4. Assign that build to the external group using the steps below. If you only

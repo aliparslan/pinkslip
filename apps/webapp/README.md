@@ -97,7 +97,7 @@ mark is a placeholder until the commissioned logo.
 The Svelte site was replaced outright; its code is at the `svelte-final` tag.
 `public/sw.js` replaces the old service worker at its URL and retires it
 (`e2e/retirement.pw.ts`). Deploy steps and checks are in
-[docs/port-chunk-3.4.md](../../docs/port-chunk-3.4.md). Keep the `noindex`
+docs/port-chunk-3.4.md. Keep the `noindex`
 response and meta tags until the search-launch slice.
 
 References: [Cloudflare's Start integration](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/),

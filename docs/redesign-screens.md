@@ -2,8 +2,8 @@
 
 The owner wants the whole direction designed in Paper before any building:
 every screen the roadmap needs, in Take A (Quiet), light and dark. This file
-is the checklist. [ROADMAP.md](ROADMAP.md) has the phases, and
-[redesign-wireframes.md](redesign-wireframes.md) has the decisions so far.
+is the checklist. ROADMAP.md has the phases, and
+redesign-wireframes.md has the decisions so far.
 
 ## What's on the roadmap
 
