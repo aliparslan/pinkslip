@@ -116,6 +116,7 @@ export function JobRow({ title, company, facts, age, ageStrong, stage, unread: n
 }
 
 const DOT = 8;
+const LOGO_NUDGE = 2;
 
 const styles = StyleSheet.create((theme) => {
   const block = theme.ui.type.subhead.line * 3;
@@ -131,7 +132,9 @@ const styles = StyleSheet.create((theme) => {
     // Level with the first line in every row, two lines or three, so logos
     // sit at one height down a feed (owner, 2026-12-08, after trying them
     // centred): the logo spans lines one and two.
-    logo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: (theme.ui.size.jobRow - block) / 2 },
+    // Two lower than the line's top, nearer the capitals' tops: level with
+    // the line box it read as sitting high (owner, 2026-12-08).
+    logo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: (theme.ui.size.jobRow - block) / 2 + LOGO_NUDGE },
     age: { flexDirection: "row", alignItems: "center", gap: 6 },
     faded: { opacity: 0.5 },
     text: {

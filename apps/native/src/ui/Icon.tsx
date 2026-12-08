@@ -36,6 +36,12 @@ export const LINE = 1.75 / 24;
 /** The lit tab, and a small check on pink: 2pt at 24, scaled the same way. */
 export const LIT_LINE = 2 / 24;
 
+/** A caret's line whatever its size, the weight of an empty mark's ring: at
+ * 12 the proportional line (0.88) read thinner than the words beside it
+ * (owner, 2026-12-08). Set here so no caret can be drawn without it. */
+export const CARET_LINE = 1.75;
+const CARETS: ReadonlySet<IconName> = new Set<IconName>(["disclosure", "pick", "down", "up"]);
+
 /** An icon's line in points at this size. */
 export function iconLine(size: number, lit = false) {
   return size * (lit ? LIT_LINE : LINE);
@@ -73,7 +79,7 @@ export function Icon({ name, size = 20, tone = "ink", color: tint, weight = "lin
   const { theme } = useUnistyles();
   const Glyph = components[ICONS[name]] as Glyph;
   const color = tint ?? theme.ui.color[tone];
-  const line = stroke ?? iconLine(size, lit);
+  const line = stroke ?? (CARETS.has(name) ? Math.max(iconLine(size, lit), CARET_LINE) : iconLine(size, lit));
   if (name === "copy" && weight === "line") return <CopyMark size={size} color={color} stroke={line} />;
   if (name === "pick") return <PickMark size={size} color={color} stroke={line} />;
   if (name === "autoApply") return <BotMark size={size} color={color} stroke={line} filled={weight === "fill"} />;

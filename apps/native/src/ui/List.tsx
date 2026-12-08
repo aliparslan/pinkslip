@@ -15,9 +15,8 @@ const LEADING = 28;
 const CHECK = 14;
 const CHECK_LINE = 2;
 
-/** A caret's line, the weight of an empty mark's ring: the icon's own line
- * at 12 read thinner than the words beside it (owner, 2026-12-08). */
-export const CARET_LINE = 1.75;
+/** A header's caret sits beside Medium words, so it takes the heavier line. */
+const HEADER_CARET = 2;
 
 /** Rows on a white page are settings (Paper "You · Oct 14"): quieter values
  * (`ink-3`) and details (Footnote), as iOS draws Settings. */
@@ -110,8 +109,8 @@ export function ListItem({ title, titleMark, detail, inline, value, leading, acc
     {/* A value without a chevron keeps the chevron's room, so values line up
         down a group (owner, 2026-10-15). */}
     {value && !trailing && accessory === "none" ? <View style={styles.chevronRoom} /> : null}
-    {accessory === "chevron" ? <Icon name="disclosure" size={12} tone="ink-4" stroke={CARET_LINE} /> : null}
-    {accessory === "pick" ? <Icon name="pick" size={12} tone="ink-4" stroke={CARET_LINE} /> : null}
+    {accessory === "chevron" ? <Icon name="disclosure" size={12} tone="ink-4" /> : null}
+    {accessory === "pick" ? <Icon name="pick" size={12} tone="ink-4" /> : null}
     {accessory === "check" && selected ? <Icon name="done" size={17} tone="accent" /> : null}
     {accessory === "radio" ? <Radio selected={selected} /> : null}
   </>;
@@ -166,12 +165,12 @@ export function SectionHeader({ title, count, needsYou, leading, onPress, first,
         <Menu key={title} items={menu}>
           <View style={styles.sectionMenuName} accessibilityRole="button" accessibilityLabel={`Sorted by ${title}`}>
             <Text role="section" tone={tone}>{title}</Text>
-            <Icon name="down" size={12} tone={tone} />
+            <Icon name="down" size={12} tone={tone} stroke={HEADER_CARET} />
           </View>
         </Menu>
       </View> : <Text role="section" tone={tone} flex>{title}</Text>}
       {count !== undefined ? <RollingCount value={String(count)} role="section" tone={tone} /> : null}
-      {onPress ? <View style={styles.sectionChevron}><Icon name="disclosure" size={13} tone="ink-3" /></View> : null}
+      {onPress ? <View style={styles.sectionChevron}><Icon name="disclosure" size={13} tone="ink-3" stroke={HEADER_CARET} /></View> : null}
     </View>
   </>;
   if (menu) return <View style={[styles.section, first && styles.sectionFirst]}>{content}</View>;

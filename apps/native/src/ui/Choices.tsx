@@ -3,7 +3,7 @@ import { Pressable, Switch, TextInput, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { face } from "./fonts";
 import { Icon } from "./Icon";
-import { CARET_LINE, Radio } from "./List";
+import { Radio } from "./List";
 import { Text } from "./Text";
 
 /** A sheet's menu: rows on the sheet itself, under its title, with no card
@@ -93,7 +93,7 @@ export function ChoiceLink({ title, value, onPress }: ChoiceLinkProps) {
   const content = <>
     <Text>{title}</Text>
     <Text tone="ink-3" align="right" lines={1} flex>{value}</Text>
-    {onPress ? <Icon name="disclosure" size={12} tone="ink-4" stroke={CARET_LINE} /> : null}
+    {onPress ? <Icon name="disclosure" size={12} tone="ink-4" /> : null}
   </>;
   if (!onPress) return <View style={[styles.row, styles.link]}>{content}</View>;
   return <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, styles.link, pressed && styles.pressed]}>

@@ -639,7 +639,7 @@ const styles = StyleSheet.create((theme) => ({
   sheetRow: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   entry: { flexDirection: "row", alignItems: "flex-start" },
   entryPressed: { opacity: 0.6 },
-  entryLogo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: theme.ui.space["3"] },
+  entryLogo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: theme.ui.space["3"] + 2 },
   entryText: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"],
     paddingVertical: theme.ui.space["3"], paddingRight: theme.ui.size.gutter,
