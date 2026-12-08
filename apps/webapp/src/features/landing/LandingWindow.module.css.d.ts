@@ -12,17 +12,16 @@ declare const styles: {
   readonly "lines": string;
   readonly "list": string;
   readonly "logo": string;
-  readonly "openLink": string;
   readonly "placeholder": string;
   readonly "preview": string;
-  readonly "previewActions": string;
   readonly "reading": string;
+  readonly "room": string;
   readonly "row-in": string;
   readonly "rows": string;
   readonly "short": string;
-  readonly "sourceLink": string;
   readonly "stage": string;
   readonly "title": string;
+  readonly "tools": string;
   readonly "window-in": string;
 };
 

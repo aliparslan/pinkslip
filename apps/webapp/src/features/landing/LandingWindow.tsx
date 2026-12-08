@@ -1,13 +1,13 @@
-import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { ArrowSquareOut, CaretDown, CaretRight } from "@phosphor-icons/react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CaretDown } from "@phosphor-icons/react";
 import { plainText, ticketRows, ticketStub } from "@pinkslip/core/job-facts";
 import { formatRowLocation, formatRowSalary } from "@pinkslip/core/job-format";
 import { compactJobAge, jobTimingLabel } from "@pinkslip/core/job-timing";
 import { usePublicJob, usePublicJobs } from "@pinkslip/data";
 import type { CompanySourceType } from "@pinkslip/domain/company-sources";
 import type { PublicJobSummary } from "@pinkslip/domain/public-jobs";
-import { CompanyLogo, JobRow, Text, Ticket } from "../../ui";
+import { ApplyButton, CompanyLogo, JobRow, Text, Ticket } from "../../ui";
 import { extractPlainTextFromHtml } from "../jobs/job-content";
 import { SPLIT_QUERY, useMediaQuery } from "../split/media";
 import { useRenderTimeZone } from "../../platform/hydration";
@@ -16,7 +16,8 @@ import styles from "./LandingWindow.module.css";
 const SHOWN = 8;
 const PLACEHOLDER_ROWS = 6;
 const CHIPS = ["Level", "Role", "Location", "Pay"];
-const EXCERPT = 420;
+/** The most of a posting's opening the pane ever shows. */
+const EXCERPT = 760;
 
 const stamp = (job: PublicJobSummary) => Date.parse(job.posted_at ?? job.first_seen_at) || 0;
 
@@ -70,8 +71,8 @@ export function useFreshJobs() {
  * The hero's product (owner, 2026-12-04: show the thing itself, framed, as
  * Zed and Rex do): the desktop site's two panes with today's real jobs. The
  * list is the Jobs list's own rows; pointing at one opens it on the right
- * with the posting's own opening lines, and either opens the job's page. It
- * starts on a job that lists its pay. A failed or empty read hides the
+ * under the job pane's own Save and Apply, with the posting's opening lines,
+ * and a row opens the job's page. It starts on a job that lists its pay. A failed or empty read hides the
  * whole window: a broken frame on the front page is worse than none.
  */
 export function LandingWindow() {
@@ -144,9 +145,72 @@ function openingText(description: string): string {
   return start >= 0 ? paragraphs.slice(start).join(" ") : extractPlainTextFromHtml(description);
 }
 
-/** The pointed-at job, as the job pane opens it (features/job-detail): the
- * logo beside the company and title, the app's ticket with its facts in one
- * row and the places under them, then the posting's own opening lines. */
+/** A full stop after one of these is not a sentence's end ("Inc. 5000"). */
+const SHORTENED = /\b(?:Inc|Co|Corp|Ltd|LLC|vs|etc|e\.g|i\.e|U\.S|U\.K|Mr|Ms|Mrs|Dr|St|No|Sr|Jr)\.$/;
+
+/** The opening's whole sentences, up to `EXCERPT`: always the first, cut at
+ * a word if it alone runs longer. */
+function wholeSentences(text: string): string[] {
+  const sentences: string[] = [];
+  for (const part of text.split(/(?<=[.!?])\s+(?=[A-Z“"(])/)) {
+    const last = sentences.length - 1;
+    if (last >= 0 && SHORTENED.test(sentences[last])) sentences[last] += ` ${part}`;
+    else sentences.push(part);
+  }
+  const kept: string[] = [];
+  let length = 0;
+  for (const sentence of sentences) {
+    if (kept.length > 0 && length + sentence.length > EXCERPT) break;
+    kept.push(sentence);
+    length += sentence.length + 1;
+  }
+  const first = kept[0] ?? "";
+  if (first.length > EXCERPT) return [`${first.slice(0, EXCERPT).replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "")}…`];
+  return kept;
+}
+
+/** As many of those sentences as the pane has room for, so the excerpt ends
+ * on a full stop near the window's foot whatever the ticket's height. Where
+ * that would leave more than two lines empty (the next sentence is a long
+ * one, or the first alone doesn't fit), it's cut by lines instead. `box` is
+ * the room; its first child is the paragraph. */
+function useFitted(text: string) {
+  const box = useRef<HTMLDivElement>(null);
+  const sentences = useMemo(() => wholeSentences(text), [text]);
+  const [fit, setFit] = useState({ text, shown: sentences.length, lines: 0 });
+  if (fit.text !== text) setFit({ text, shown: sentences.length, lines: 0 });
+  useLayoutEffect(() => {
+    const room = box.current;
+    const words = room?.firstElementChild;
+    if (!room || !(words instanceof HTMLElement) || room.clientHeight === 0 || fit.lines) return;
+    const line = parseFloat(getComputedStyle(words).lineHeight);
+    const lines = Math.max(1, Math.floor(room.clientHeight / line));
+    const spare = room.clientHeight - words.offsetHeight;
+    if (spare < 0) setFit(fit.shown > 1 ? { ...fit, shown: fit.shown - 1 } : { ...fit, lines });
+    else if (fit.shown < sentences.length && spare > 2 * line) setFit({ ...fit, shown: fit.shown + 1, lines });
+  });
+  // The room changes with the window: fit again from the whole opening.
+  useLayoutEffect(() => {
+    const room = box.current;
+    if (!room) return;
+    let last = `${room.clientWidth}x${room.clientHeight}`;
+    const watch = new ResizeObserver(() => {
+      const now = `${room.clientWidth}x${room.clientHeight}`;
+      if (now === last) return;
+      last = now;
+      setFit((was) => ({ ...was, shown: sentences.length, lines: 0 }));
+    });
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, [sentences]);
+  return { box, excerpt: sentences.slice(0, fit.shown).join(" "), lines: fit.lines };
+}
+
+/** The pointed-at job, as the job pane opens it (features/job-detail): its
+ * toolbar's Save and Apply, the logo beside the company and title, the app's
+ * ticket, then the posting's own opening lines. Apply opens the posting, as
+ * it does for anyone; Save needs an account, so it goes to sign-in (owner,
+ * 2026-12-08). */
 function JobPreview({ job }: { job: PublicJobSummary }) {
   const detail = usePublicJob(job.id);
   const host = sourceHost(job.url);
@@ -165,10 +229,14 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
     return Array.from({ length: Math.ceil(all.length / per) }, (_, index) => all.slice(index * per, index * per + per));
   }, [job, wide]);
   const zone = useRenderTimeZone();
-  const text = detail.data?.description ? openingText(detail.data.description) : "";
-  // Cut at a word, and never leave a comma or a dash hanging before the ellipsis.
-  const excerpt = text.length > EXCERPT ? `${text.slice(0, EXCERPT).replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "")}…` : text;
+  const navigate = useNavigate();
+  const { box, excerpt, lines } = useFitted(detail.data?.description ? openingText(detail.data.description) : "");
   return <div className={styles.preview}>
+    <div className={styles.tools}>
+      <ApplyButton size="small" saved={false} state={{ kind: "apply", company: job.company_name, noLink: !job.url }}
+        onSave={() => void navigate({ to: "/settings/account" })}
+        onPress={() => { window.open(job.url, "_blank", "noopener,noreferrer"); }} />
+    </div>
     <div className={styles.identity}>
       <CompanyLogo name={job.company_name} domain={job.company_domain} size="page" />
       <div className={styles.heading}>
@@ -177,10 +245,8 @@ function JobPreview({ job }: { job: PublicJobSummary }) {
       </div>
     </div>
     <Ticket rows={rows} stub={stub(job, host, zone)} />
-    {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
-    <div className={styles.previewActions}>
-      <Link to="/jobs/$jobId" params={{ jobId: job.id }} className={styles.openLink}>Open the job <CaretRight size={12} weight="bold" aria-hidden /></Link>
-      {host && <a href={job.url} target="_blank" rel="noopener noreferrer" className={styles.sourceLink}>Original posting <ArrowSquareOut size={13} aria-hidden /></a>}
+    <div ref={box} className={styles.room}>
+      {excerpt && <p className={styles.excerpt} style={lines ? { WebkitLineClamp: lines } : undefined} data-clamped={lines ? "" : undefined}>{excerpt}</p>}
     </div>
   </div>;
 }

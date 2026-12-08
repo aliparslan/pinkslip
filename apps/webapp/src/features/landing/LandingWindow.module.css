@@ -116,13 +116,26 @@
   overflow: hidden;
 }
 
+/* The job pane's own shape: its toolbar, then the job, then as much of the
+   posting as the window has room for. */
 .preview {
   display: grid;
   max-width: 720px;
+  height: 100%;
   box-sizing: border-box;
-  padding: var(--ui-space-6) var(--ui-size-gutter) var(--ui-space-8);
+  padding: 0 var(--ui-size-gutter) var(--ui-space-6);
   animation: arrive var(--ui-desk-motion-fast) var(--ui-desk-motion-settle) both;
   gap: var(--ui-space-6);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+/* The toolbar is 48 with 8 under it before the job, as the pane's is. */
+.tools {
+  display: flex;
+  height: var(--ui-desk-size-toolbar);
+  align-items: center;
+  justify-content: flex-end;
+  margin-block-end: calc(var(--ui-space-2) - var(--ui-space-6));
 }
 
 .identity {
@@ -139,49 +152,23 @@
   gap: calc(var(--ui-space-1) / 2);
 }
 
-.excerpt {
-  display: -webkit-box;
+.room {
   overflow: hidden;
+  min-height: 0;
+}
+
+.excerpt {
   margin: 0;
   color: var(--ui-ink-2);
   font-size: var(--ui-type-body-size);
   line-height: calc(var(--ui-type-body-line) + var(--ui-space-0-5));
+}
+
+/* One sentence longer than the room: cut by lines (LandingWindow sets how many). */
+.excerpt[data-clamped] {
+  display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-}
-
-.previewActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-2) var(--ui-space-5);
-}
-
-.openLink,
-.sourceLink {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--ui-type-subhead-size);
-  font-weight: 500;
-  gap: var(--ui-space-1);
-  line-height: var(--ui-type-subhead-line);
-  text-decoration: none;
-}
-
-.openLink {
-  color: var(--ui-ink);
-}
-
-.sourceLink {
-  color: var(--ui-ink-3);
-  font-weight: 400;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .openLink:hover,
-  .sourceLink:hover {
-    text-decoration: underline;
-  }
 }
 
 
