@@ -207,6 +207,11 @@ function Actions() {
   const [saved, setSaved] = useState(false);
   return <Section title="Actions">
     <Inline gap="2" wrap>
+      <Button variant="primary">Large</Button>
+      <Button variant="primary" size="medium">Medium</Button>
+      <Button variant="secondary" size="medium" icon={PaperPlaneTilt}>Medium with an icon</Button>
+    </Inline>
+    <Inline gap="2" wrap>
       {buttonVariants.map((variant) => <Button size="small" key={variant} variant={variant}>{variant}</Button>)}
     </Inline>
     <Inline gap="2" wrap>

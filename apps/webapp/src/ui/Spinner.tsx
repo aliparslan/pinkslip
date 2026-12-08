@@ -1,7 +1,7 @@
 import styles from "./Spinner.module.css";
 
 export interface SpinnerProps {
-  size?: 14 | 16 | 20 | 28;
+  size?: 14 | 16 | 18 | 20 | 28;
   /** With a label it announces as a status; without one it is decorative. */
   label?: string;
 }

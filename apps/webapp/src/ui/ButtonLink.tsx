@@ -1,6 +1,6 @@
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { ReactElement, ReactNode } from "react";
-import type { ButtonSize, ButtonVariant } from "./Button";
+import { buttonGlyph, type ButtonSize, type ButtonVariant } from "./Button";
 import buttonStyles from "./Button.module.css";
 import styles from "./ButtonLink.module.css";
 
@@ -24,7 +24,7 @@ export interface ButtonLinkProps {
 /** `Button`'s look on a link: where it goes is a page, not an action, so it
  * has to be an anchor (opens in a new tab, can be copied, is read as a link). */
 export function ButtonLink({ variant = "secondary", size = "large", icon: Glyph, iconAfter, children, render }: ButtonLinkProps) {
-  const glyph = Glyph ? <Glyph size={size === "large" ? 20 : 16} weight="bold" aria-hidden /> : null;
+  const glyph = Glyph ? <Glyph size={buttonGlyph[size]} weight="bold" aria-hidden /> : null;
   return render({
     className: `${buttonStyles.root} ${styles.root}`,
     "data-variant": variant,

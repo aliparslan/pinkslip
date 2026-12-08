@@ -20,6 +20,16 @@
   transition: transform var(--ui-desk-motion-fast) var(--ui-desk-motion-strong-out);
 }
 
+/* Medium keeps the capsule at 40 with 15 words: a page's call to action
+   under a statement, first the landing page's on a phone (owner,
+   2026-12-04: the 50 "feel SO big"). */
+.root[data-size="medium"] {
+  min-height: var(--ui-space-10);
+  padding: 0 var(--ui-space-5);
+  font-size: var(--ui-type-headline-size);
+  line-height: var(--ui-type-headline-line);
+}
+
 /* Small is Matter's `.btn`: 30 high,
    padding 0 12, radius 8, 13 at the label weight; it presses to 0.96. Disabled, it is
    the large button's gray with ink-3 words (owner, 2026-12-08, a trial:

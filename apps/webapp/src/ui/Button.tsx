@@ -4,7 +4,10 @@ import styles from "./Button.module.css";
 import { Spinner } from "./Spinner";
 
 export type ButtonVariant = "primary" | "secondary" | "plain" | "text" | "danger";
-export type ButtonSize = "large" | "small" | "compact";
+export type ButtonSize = "large" | "medium" | "small" | "compact";
+
+/** The icon beside the words, by the button's size. */
+export const buttonGlyph = { large: 20, medium: 18, small: 16, compact: 14 } as const satisfies Record<ButtonSize, number>;
 
 export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "disabled" | "aria-label" | "aria-pressed" | "aria-describedby" | "title"> {
   /** One pink button per screen: `primary` is the thing to do. */
@@ -30,12 +33,13 @@ export interface ButtonProps extends Pick<ButtonHTMLAttributes<HTMLButtonElement
  * `secondary` the gray fill for everything else; `plain` the quiet way out in
  * ink-2; `text` a tappable word in ink, inside a line of text. A disabled
  * button turns gray, never faded pink. `danger` is red words on the gray, for
- * an action that can't be taken back. Large is Apple's 50; small is a
- * toolbar's, Matter's 30; compact is
- * 26, to sit in a row of 30-high controls.
+ * an action that can't be taken back. Large is Apple's 50; medium is 40
+ * with 15 words, a page's call to action under a statement (the landing
+ * page), where the 50 outweighs the words above it; small is a toolbar's,
+ * Matter's 30; compact is 26, to sit in a row of 30-high controls.
  */
 export function Button({ variant = "secondary", size = "large", icon: Glyph, iconAfter, iconFilled, fullWidth, pending, type = "button", ref, onClick, children, ...rest }: ButtonProps) {
-  const glyphSize = size === "large" ? 20 : size === "compact" ? 14 : 16;
+  const glyphSize = buttonGlyph[size];
   const glyph = pending ? <Spinner size={glyphSize} />
     : Glyph ? <Glyph size={glyphSize} weight={iconFilled ? "fill" : "bold"} aria-hidden /> : null;
   return <button ref={ref} type={type} className={styles.root} data-variant={variant} data-size={size} data-full={fullWidth || undefined}
