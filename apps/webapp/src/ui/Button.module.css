@@ -13,7 +13,7 @@
   cursor: pointer;
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-touch-body-size);
-  font-weight: 500;
+  font-weight: var(--ui-weight-label);
   gap: var(--ui-space-2);
   letter-spacing: var(--ui-type-touch-body-tracking);
   line-height: var(--ui-type-touch-body-line);
@@ -21,7 +21,7 @@
 }
 
 /* Small is Matter's `.btn`: 30 high,
-   padding 0 12, radius 8, 13 medium; it presses to 0.96. Disabled, it is
+   padding 0 12, radius 8, 13 at the label weight; it presses to 0.96. Disabled, it is
    the large button's gray with ink-3 words (owner, 2026-12-08, a trial:
    faded to 45% the words read 1.8 to 1). */
 .root[data-size="small"] {

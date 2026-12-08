@@ -55,7 +55,7 @@
   cursor: pointer;
   font-family: var(--ui-font-text);
   font-size: var(--ui-type-touch-body-size);
-  font-weight: 500;
+  font-weight: var(--ui-weight-label);
   letter-spacing: var(--ui-type-touch-body-tracking);
   line-height: var(--ui-type-touch-body-line);
 }

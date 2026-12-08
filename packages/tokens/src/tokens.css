@@ -6,6 +6,9 @@
     color-scheme: dark;
     --ui-font-display: "Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --ui-font-text: "Pinkslip Untitled Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ui-weight-regular: 400;
+    --ui-weight-label: 450;
+    --ui-weight-medium: 500;
     --ui-type-touch-display-size: 2.5rem;
     --ui-type-touch-display-line: 2.75rem;
     --ui-type-touch-display-tracking: 0;

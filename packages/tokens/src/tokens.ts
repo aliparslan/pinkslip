@@ -37,6 +37,14 @@ export const uiFont = {
 } as const;
 
 /**
+ * The website's text weights, emitted as `--ui-weight-*`. Its face is a
+ * variable font, where Medium (500) sits close to semibold, so a button's
+ * words take the step between (owner, 2026-12-08). iOS ships the Regular
+ * and Medium cuts only and has no 450 to draw.
+ */
+export const uiWeight = { regular: 400, label: 450, medium: 500 } as const;
+
+/**
  * The palette, shared by both platforms. The generator emits it as `ui` in
  * `native.ts` and as `--ui-*` in `tokens.css`; screens read it through
  * `apps/native/src/ui` on iOS and `apps/webapp/src/ui` on the web. Modes

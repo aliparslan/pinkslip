@@ -12,7 +12,7 @@ export interface ToolbarButtonProps extends ButtonHTMLAttributes<HTMLButtonEleme
 
 /**
  * A toolbar's words as a button, Matter's quiet kind (docs/web-matter-audit-
- * 2026-11-30.md): 30 high, radius 7, 13 medium in ink-2, the soft hover
+ * 2026-11-30.md): 30 high, radius 7, 13 at the label weight in ink-2, the soft hover
  * fill and ink under the pointer, the fill kept while its menu is open.
  * It passes every prop through, so a `Menu` can use it as its trigger.
  */

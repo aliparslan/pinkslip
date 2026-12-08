@@ -28,6 +28,7 @@ import {
   uiSpace,
   uiSpaceHalf,
   uiType,
+  uiWeight,
 } from "../src/tokens";
 
 const packageRoot = join(import.meta.dir, "..");
@@ -65,6 +66,7 @@ const rem = (points: number) => `${Math.round((points / REM_BASE) * 10000) / 100
  */
 function uiScalars(): TokenMap {
   const map: TokenMap = { "--ui-font-display": uiFont.display, "--ui-font-text": uiFont.text };
+  for (const [name, weight] of Object.entries(uiWeight)) map[`--ui-weight-${name}`] = String(weight);
   const roles = uiType as Record<string, TypeRole>;
   for (const [role, type] of Object.entries(roles)) {
     if (type.desk) Object.assign(map, typeScalars(`--ui-type-${kebab(role)}`, type.desk));
