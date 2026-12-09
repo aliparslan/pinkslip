@@ -199,7 +199,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
             action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }} />}
       </View>} />
     </ListMotionProvider>
-    <TopEdgeBlur under={edge.under} />
+    <TopEdgeBlur {...edge} name="Tracker" />
     {sample
       ? <EmailSetupSheet open={setup} onClosed={() => setSetup(false)} inbox={sampleTracking.inbox} prefs={sampleTracking.prefs} actions={sampleTracking.actions} />
       : <LiveEmailSetupSheet open={setup} onClosed={() => setSetup(false)} />}
@@ -280,7 +280,6 @@ const styles = StyleSheet.create((theme) => ({
   // No color of its own: a list can't take the sheet's change at once, and
   // the tab's page color is right behind it.
   fill: { flex: 1 },
-  // The large title sits 8 under the 44 nav row, as on every tab.
   header: { paddingHorizontal: theme.ui.size.gutter },
   chips: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["3"], paddingBottom: theme.ui.space["2"] },
   // Set from the top at Today's height, so the picture stays put between tabs.

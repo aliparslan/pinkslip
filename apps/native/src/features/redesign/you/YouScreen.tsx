@@ -117,7 +117,7 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
     </ListGroup>
     <View style={styles.version}><Text role="footnote" tone="ink-3" align="center" selectable>{appVersionLine()}</Text></View>
   </ScrollView>
-  <TopEdgeBlur under={edge.under} />
+  <TopEdgeBlur {...edge} name="You" />
   </>;
 }
 
@@ -233,7 +233,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   fill: { flex: 1, backgroundColor: theme.ui.color.bg },
   content: { gap: theme.ui.space["6"], paddingBottom: theme.ui.space["8"] },
-  // Large titles sit 8 under the 44 nav row on every tab.
   header: { paddingHorizontal: theme.ui.size.gutter },
   cardSlot: { paddingHorizontal: theme.ui.space["4"] },
   person: {

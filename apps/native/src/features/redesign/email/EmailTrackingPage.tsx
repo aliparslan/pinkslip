@@ -51,7 +51,7 @@ export function EmailTrackingView({ inbox, emails, prefs, actions }: EmailTracki
         <Status state={state} inbox={inbox} emails={emails} provider={prefs.provider}
           onOpenEmails={actions.openEmails} onSetUp={() => setSetup("provider")} />
       </View>
-      {inbox ? <ListGroup surface="fill" footer="Updates from email show on each application and in Today.">
+      {inbox ? <ListGroup surface="fill" footer="Updates from email show on each application and in the Inbox tab.">
         <AddressRow address={inbox.address} />
         <ListItem title="How to set it up" value={forwardingProviderNames[prefs.provider ?? "gmail"].split(" ")[0]} accessory="chevron"
           onPress={() => setSetup(prefs.provider ? "computer" : "provider")} />

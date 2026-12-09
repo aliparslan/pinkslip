@@ -43,7 +43,7 @@ export function LaunchFailure({ error, onRetry }: { error: unknown; onRetry: () 
   </View>;
 }
 
-/** P1: offline with things already on screen, beside the large title. */
+/** P1: offline with things already on screen, beside the tab's name. */
 export function OfflinePill() {
   return <View style={styles.pill} accessibilityLabel="Offline">
     <Icon name="offline" size={16} tone="ink-2" />

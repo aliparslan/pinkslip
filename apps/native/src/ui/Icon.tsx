@@ -3,7 +3,7 @@ import {
   AppleLogo, ArrowBendUpLeft, ArrowClockwise, ArrowsClockwise, ArrowSquareOut, ArrowUpRight, ArrowUUpLeft, Bell, BookmarkSimple, Briefcase, BookmarksSimple, Buildings, CalendarBlank, CalendarCheck, CalendarPlus,
   CaretDown, CaretLeft, CaretRight, CaretUp, CaretUpDown, ChartBar, ChatCircleDots, CircleHalf, ClipboardText, Clock, ClockCounterClockwise, Check, CheckCircle, CloudSlash, Compass, Copy, CurrencyCircleDollar,
   Desktop, DotsThree, EnvelopeSimple, EnvelopeSimpleOpen, Export, Eye, EyeSlash, FileText, Flag, Funnel, GearSix, Ghost, Gift, GlobeHemisphereWest, HandSwipeRight, Heart, Hourglass, IdentificationBadge, Info, Keyboard, Lock, MagnifyingGlass, MapPin, Moon, PencilSimple,
-  PaperPlaneTilt, PathIcon, Plus, Prohibit, Question, Robot, Scales, SignOut, SlidersHorizontal, Sparkle, SortDescending, Sun, Swatches, ThumbsDown, Ticket, Trash, UploadSimple, UserCircle, UsersThree,
+  PaperPlaneTilt, PathIcon, Plus, Prohibit, Question, Robot, Scales, SignOut, SlidersHorizontal, Sparkle, SortDescending, Sun, Swatches, ThumbsDown, Ticket, Trash, Tray, UploadSimple, UserCircle, UsersThree,
   Warning, WarningCircle, Wrench, X, XCircle,
   type Icon as PhosphorIcon, type IconProps as PhosphorProps,
 } from "phosphor-react-native";
@@ -20,14 +20,14 @@ const components: Record<PhosphorName, PhosphorIcon> = {
   AppleLogo, ArrowBendUpLeft, ArrowClockwise, ArrowsClockwise, ArrowSquareOut, ArrowUpRight, ArrowUUpLeft, Bell, BookmarkSimple, Briefcase, BookmarksSimple, Buildings, CalendarBlank, CalendarCheck, CalendarPlus,
   CaretDown, CaretLeft, CaretRight, CaretUp, CaretUpDown, ChartBar, ChatCircleDots, CircleHalf, ClipboardText, Clock, ClockCounterClockwise, Check, CheckCircle, CloudSlash, Compass, Copy, CurrencyCircleDollar,
   Desktop, DotsThree, EnvelopeSimple, EnvelopeSimpleOpen, Export, Eye, EyeSlash, FileText, Flag, Funnel, GearSix, Ghost, Gift, GlobeHemisphereWest, HandSwipeRight, Heart, Hourglass, IdentificationBadge, Info, Keyboard, Lock, MagnifyingGlass, MapPin, Moon, PencilSimple,
-  PaperPlaneTilt, Plus, Prohibit, Question, Robot, Scales, SignOut, SlidersHorizontal, Sparkle, SortDescending, Sun, Swatches, ThumbsDown, Ticket, Trash, UploadSimple, UserCircle, UsersThree,
+  PaperPlaneTilt, Plus, Prohibit, Question, Robot, Scales, SignOut, SlidersHorizontal, Sparkle, SortDescending, Sun, Swatches, ThumbsDown, Ticket, Trash, Tray, UploadSimple, UserCircle, UsersThree,
   Warning, WarningCircle, Wrench, X, XCircle,
   // The package exports this one as PathIcon (Path would clash with SVG's).
   Path: PathIcon,
 };
 
 /** The five tabs, by their icon in the table. */
-export type TabIconName = "today" | "jobs" | "tracker" | "search" | "you";
+export type TabIconName = "inbox" | "jobs" | "tracker" | "search" | "you";
 
 export type { IconName };
 

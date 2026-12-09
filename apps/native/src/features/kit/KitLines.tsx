@@ -67,21 +67,25 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu&tabTitle=small`
-  // opens a sample sheet and picks how a tab's name is drawn.
-  const { open, tabTitle } = useLocalSearchParams<{ open?: string; tabTitle?: string }>();
-  const title = useKitTrial("tabTitle");
+  // For screenshots: `pinkslip://you/kit-lines?open=menu&topEdge=fade` opens
+  // a sample sheet and picks how a tab's top is drawn once it scrolls.
+  const { open, topEdge } = useLocalSearchParams<{ open?: string; topEdge?: string }>();
+  const edge = useKitTrial("topEdge");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-      if (tabTitle && KIT_TRIALS.tabTitle.options.some((option) => option.id === tabTitle)) setKitTrial("tabTitle", tabTitle as KitTrialPick<"tabTitle">);
-  }, [open, tabTitle]);
+      if (topEdge && KIT_TRIALS.topEdge.options.some((option) => option.id === topEdge)) setKitTrial("topEdge", topEdge as KitTrialPick<"topEdge">);
+  }, [open, topEdge]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="Being judged: a tab's name" flush>
+    <Section title="Being judged: the top of a tab, once it scrolls" flush>
       <View style={kitStyles.body}>
-        <Segmented value={title} onChange={(next) => setKitTrial("tabTitle", next as KitTrialPick<"tabTitle">)}
-          segments={KIT_TRIALS.tabTitle.options.map((option) => ({ value: option.id as string, label: option.label }))} />
-        <Text role="footnote" tone="ink-3">{KIT_TRIALS.tabTitle.options.find((option) => option.id === title)?.detail ?? ""}</Text>
-        <TabHeader title="Today" note="Wednesday, December 9" />
+        <Segmented value={edge} onChange={(next) => setKitTrial("topEdge", next as KitTrialPick<"topEdge">)}
+          segments={KIT_TRIALS.topEdge.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+        <Text role="footnote" tone="ink-3">{KIT_TRIALS.topEdge.options.find((option) => option.id === edge)?.detail ?? ""}</Text>
+      </View>
+    </Section>
+    <Section title="A tab's name: 28, on the same line as the tab's button" flush>
+      <View style={kitStyles.body}>
+        <TabHeader title="Inbox" />
         <TabHeader title="Tracker" action={<IconButton icon="stats" label="Stats" onPress={() => undefined} />} />
       </View>
     </Section>

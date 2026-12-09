@@ -26,7 +26,7 @@ export const RELEASES: readonly Release[] = [
     when: "Nov 2026",
     announce: true,
     items: [
-      { icon: "today", meaning: "find", title: "Today", line: "What needs you and what's coming, in one place." },
+      { icon: "inbox", meaning: "find", title: "Inbox", line: "What needs you and what's coming, in one place." },
       { icon: "edit", meaning: "apply", title: "Fill", line: "Pinkslip fills in the form. You check it and send it." },
       { icon: "offline", meaning: "app", title: "Works offline", line: "Jobs you've already seen stay readable without a connection." },
     ],

@@ -35,11 +35,12 @@ const PILL = SLOT_HEIGHT + PAD * 2;
 /** iOS 26 draws real Liquid Glass; earlier versions get solid paper. */
 const GLASS = isLiquidGlassAvailable();
 
-/** The tabs the bar knows (their order is the layout's: Today, Jobs,
+/** The tabs the bar knows (their order is the layout's: Inbox, Jobs,
  * Tracker, Search, You); routes it doesn't know stay hidden. The name is for
- * VoiceOver only. */
+ * VoiceOver only. Inbox was Today until 2026-12-09 and keeps `today` as its
+ * route, which alerts and links already carry. */
 const TABS: Record<string, { icon: TabIconName; label: string }> = {
-  "(today)": { icon: "today", label: "Today" },
+  "(today)": { icon: "inbox", label: "Inbox" },
   "(jobs)": { icon: "jobs", label: "Jobs" },
   "(library)": { icon: "tracker", label: "Tracker" },
   "(search)": { icon: "search", label: "Search" },

@@ -24,7 +24,7 @@ export const MOTION_TRIALS: { id: MotionTrial; title: string; today: string; pro
   { id: "stampOffer", title: "OFFER, once", today: "Among the stamps", proposed: "Lands on the stub once, in green" },
   { id: "trackerMove", title: "A row changes stage", today: "It jumps when the server answers", proposed: "It moves at once, in place" },
   { id: "jobsArrive", title: "New postings arrive", today: "They appear at once", proposed: "The rows make room and uncover them" },
-  { id: "todayZoom", title: "Today's rows", today: "They slide in", proposed: "They zoom out of the row" },
+  { id: "todayZoom", title: "Inbox's rows", today: "They slide in", proposed: "They zoom out of the row" },
   { id: "chipFade", title: "A chip changes the list", today: "The rows cut over, late on Jobs", proposed: "Rows change at once, and only a slow wait dims them" },
   { id: "chipSlide", title: "A chip slides the rows", today: "Rows dim and come up", proposed: "Rows that stay slide, the rest fade" },
   // Not motion, but it's judged the same way (owner, Nov 10).

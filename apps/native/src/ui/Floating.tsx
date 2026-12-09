@@ -3,11 +3,14 @@ import { animation, Animation, foregroundStyle, opacity } from "@expo/ui/swift-u
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { glassChanging } from "../theme/appearance";
+import { useKitTrial } from "./kit-trial";
 import { motion, timing } from "./motion";
+import { TAB_NAME_GONE } from "./TabHeader";
+import { Text } from "./Text";
 
 const GLASS = isLiquidGlassAvailable();
 
@@ -75,23 +78,34 @@ function maskColors(solid: number): string[] {
   });
 }
 
-/** Points scrolled before the blur shows: the 44 nav row is mostly empty. */
+/** Points scrolled before the blur shows: the room over a tab's name is empty. */
 const UNDER = 8;
 
-/** Whether a tab's list has scrolled anything under the clock. Pass it to
- * `useTabBarScroll` (or call `onScrollY` with the list's offset), and its
- * `under` to `TopEdgeBlur`. */
+/** How far a tab's list has scrolled: `under` once anything is under the
+ * clock, `gone` once the tab's name is, and `y` itself for what follows the
+ * finger. Pass it to `useTabBarScroll` (or call `onScrollY` with the list's
+ * offset), and spread it onto `TopEdgeBlur`. */
 export function useTopEdge() {
-  const [under, setUnder] = useState(false);
-  const last = useRef(false);
-  const onScrollY = useCallback((y: number) => {
-    const next = y > UNDER;
-    if (next === last.current) return;
+  const [at, setAt] = useState({ under: false, gone: false });
+  const last = useRef(at);
+  const y = useSharedValue(0);
+  const onScrollY = useCallback((offset: number) => {
+    y.value = offset;
+    const next = { under: offset > UNDER, gone: offset > TAB_NAME_GONE };
+    if (next.under === last.current.under && next.gone === last.current.gone) return;
     last.current = next;
-    setUnder(next);
-  }, []);
-  return { under, onScrollY };
+    setAt(next);
+  }, [y]);
+  return { under: at.under, gone: at.gone, y, onScrollY };
 }
+
+/** The pinned name's row, under the clock. */
+const PINNED = 36;
+/** Points of scroll over which the pinned name arrives, once the page's own is gone. */
+const ARRIVE = 24;
+/** How far the page's colour runs past its solid part in the fade: short, so
+ * a row is never left half-faded under the bar, and clear of a resting name. */
+const FADE_TAIL = 16;
 
 /** What scrolls up under the clock on a tab goes soft instead of running
  * under it: iOS's own blur (a SwiftUI material, so it follows light and
@@ -100,11 +114,51 @@ export function useTopEdge() {
  * flat band was harsh). Like iOS's scroll edge it shows only once something
  * is under it, so a tab at rest has nothing there. Tabs only; a pushed
  * page's bar keeps TopEdgeFade. The bottom has none: rows show through the
- * tab bar's glass (owner, 2026-11-08: keep the translucency, for now). */
-export function TopEdgeBlur({ under }: { under: boolean }) {
+ * tab bar's glass (owner, 2026-11-08: keep the translucency, for now).
+ *
+ * Given the tab's `name`, it stays under the clock in a thin bar once the
+ * page's own has scrolled away (owner, 2026-12-09: the dock has no words,
+ * so nothing else said which tab this is). */
+export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; gone?: boolean; y?: SharedValue<number>; name?: string }) {
   const insets = useSafeAreaInsets();
-  const height = BLUR_BLEED + insets.top + BLUR_TAIL;
-  const colors = maskColors((BLUR_BLEED + insets.top) / height);
+  const fade = useKitTrial("topEdge") === "fade" && y !== undefined;
+  const pinned = name !== undefined && gone;
+  const rise = useSharedValue(pinned ? 1 : 0);
+  useEffect(() => { rise.value = withTiming(pinned ? 1 : 0, TINT_FADE); }, [rise, pinned]);
+  // The fade's name follows the finger; the blur's arrives on the blur's timer.
+  const arrived = (at: number) => { "worklet"; return Math.min(1, Math.max(0, (at - TAB_NAME_GONE) / ARRIVE)); };
+  const label = useAnimatedStyle(() => {
+    const shown = fade ? arrived(y.value) : rise.value;
+    return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] };
+  });
+  const solid = useAnimatedStyle(() => ({ height: insets.top + (fade && name !== undefined ? PINNED * arrived(y.value) : 0) }));
+  return <>
+    {fade
+      // Always there: over an empty page it can't be seen, so nothing fades in or out.
+      ? <View pointerEvents="none" style={styles.fade}>
+        <Animated.View style={[styles.page, solid]} />
+        {FADE_STEPS.map((step) => {
+          const left = 1 - (step + 0.5) / FADE_STEPS.length;
+          return <View key={step} style={[styles.page, { height: FADE_TAIL / FADE_STEPS.length, opacity: left * left * (3 - 2 * left) }]} />;
+        })}
+      </View>
+      : <>
+        <EdgeBlur shown={under} solid={insets.top} />
+        {name === undefined ? null : <EdgeBlur shown={pinned} solid={insets.top + PINNED} />}
+      </>}
+    {/* The page's own name is the header VoiceOver reads; this is its echo,
+        on the page's own margin so the name shrinks in place. */}
+    {name === undefined ? null : <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[styles.pinned, { top: insets.top, height: PINNED }, label]}>
+      <Text weight="medium" lines={1}>{name}</Text>
+    </Animated.View>}
+  </>;
+}
+
+/** The blur and its tint, solid for `solid` points from the top, then a tail. */
+function EdgeBlur({ shown: under, solid }: { shown: boolean; solid: number }) {
+  const height = BLUR_BLEED + solid + BLUR_TAIL;
+  const colors = maskColors((BLUR_BLEED + solid) / height);
   const shown = useSharedValue(under ? 1 : 0);
   useEffect(() => { shown.value = withTiming(under ? 1 : 0, TINT_FADE); }, [shown, under]);
   const tint = useAnimatedStyle(() => ({ opacity: shown.value }));
@@ -122,8 +176,8 @@ export function TopEdgeBlur({ under }: { under: boolean }) {
     {/* The tint, in layers of the sheet's color shaped like the mask. The
         material changes with the page by itself; a color handed to SwiftUI
         waits for a redraw, and popped 0.3s after a theme change (owner, Nov 9). */}
-    <Animated.View pointerEvents="none" style={[styles.fade, { height: insets.top + BLUR_TAIL }, tint]}>
-      <View style={[styles.page, { height: insets.top, opacity: TINT }]} />
+    <Animated.View pointerEvents="none" style={[styles.fade, { height: solid + BLUR_TAIL }, tint]}>
+      <View style={[styles.page, { height: solid, opacity: TINT }]} />
       {FADE_STEPS.map((step) => {
         const left = 1 - (step + 0.5) / FADE_STEPS.length;
         return <View key={step} style={[styles.page, { height: BLUR_TAIL / FADE_STEPS.length, opacity: TINT * left * left * (3 - 2 * left) }]} />;
@@ -156,4 +210,5 @@ const styles = StyleSheet.create((theme) => ({
   coverTint: { backgroundColor: theme.ui.color.fill },
   blur: { position: "absolute", top: -BLUR_BLEED, left: -BLUR_BLEED, right: -BLUR_BLEED },
   bottomBlur: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  pinned: { position: "absolute", left: theme.ui.size.gutter, right: theme.ui.size.gutter, justifyContent: "center" },
 }));

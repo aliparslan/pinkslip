@@ -97,11 +97,6 @@ function useNewToday(): string | null | undefined {
   return `${today.jobs.length}${more ? "+" : ""}`;
 }
 
-/** "Thursday, October 15", the nav row's eyebrow. */
-function longDate(now: Date): string {
-  return now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-}
-
 /**
  * Today (Paper "Approved", T1r, T3r and T4): what needs you, what changed,
  * and what's coming up, as plain rows with one headline each. A quiet day
@@ -168,7 +163,7 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
     ? <RowPlaceholders />
     : today.isError && !sample
     ? <View style={[styles.center, { paddingTop: height * EMPTY_TOP }]}>
-      <EmptyState title="Today didn't load" message="Your applications are safe."
+      <EmptyState title="Inbox didn't load" message="Your applications are safe."
         action={{ label: "Try again", variant: "secondary", pending: today.isFetching, onPress: () => void today.refetch() }} />
     </View>
     : nothing
@@ -204,11 +199,11 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
       contentContainerStyle={{ paddingBottom: tabSpace }}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={theme.ui.color["ink-3"]} />}>
       <View style={styles.header}>
-        <TabHeader title="Today" note={longDate(new Date())} />
+        <TabHeader title="Inbox" />
       </View>
       {body}
     </ScrollView>
-    <TopEdgeBlur under={edge.under} />
+    <TopEdgeBlur {...edge} name="Inbox" />
     <WhichApplicationSheet email={asking} onClosed={() => setAsking(null)} actions={sample ? {
       assign: async () => { toast.success("Filed"); },
       dismiss: async () => undefined,
@@ -270,7 +265,6 @@ const styles = StyleSheet.create((theme) => ({
   // The kit's live bar, where the tab bar's would ride.
   liveBar: { position: "absolute", left: theme.ui.size.gutter, right: theme.ui.size.gutter },
   fill: { flex: 1, backgroundColor: theme.ui.color.bg },
-  // The date sits in the 44 nav row; the large title 8 under it, as on every tab.
   header: { paddingHorizontal: theme.ui.size.gutter },
   // Set from the top, not centred: Today's empty state has one more line
   // than Tracker's, so centring put its picture 30 higher (2026-11-04).

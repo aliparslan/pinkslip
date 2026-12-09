@@ -15,6 +15,7 @@
  */
 export const ICONS = {
   today: "CalendarBlank",
+  inbox: "Tray",
   jobs: "Briefcase",
   search: "MagnifyingGlass",
   tracker: "BookmarkSimple",

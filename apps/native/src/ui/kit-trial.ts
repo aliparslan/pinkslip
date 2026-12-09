@@ -8,13 +8,11 @@ import { storage } from "../platform/storage";
  * becomes the part's own look and its entry here goes.
  */
 export const KIT_TRIALS = {
-  tabTitle: {
-    title: "A tab's name at the top of its screen",
+  topEdge: {
+    title: "The top of a tab, once it scrolls",
     options: [
-      { id: "today", label: "Large", detail: "Today: the name at 34 on a line of its own, under a row kept for the tab's button." },
-      { id: "line", label: "One line", detail: "The name at 28 on the same line as the tab's button. The empty row above it goes." },
-      { id: "small", label: "Small", detail: "The name at 22 on the same line as the tab's button: a label for the screen, not a headline." },
-      { id: "centre", label: "Centred", detail: "The name at 17 in the middle of the bar, as a pushed page's title sits on an iPhone." },
+      { id: "today", label: "Blur", detail: "Today: iOS's thin material behind the clock, fading in on a timer once anything is under it. It lifts to gray on the dark page." },
+      { id: "fade", label: "Fade", detail: "No material: rows fade into the page's own colour as they go under the clock, and the tab's name arrives with the scroll, not on a timer." },
     ],
   },
 } as const;

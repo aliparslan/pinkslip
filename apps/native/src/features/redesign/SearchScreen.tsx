@@ -100,7 +100,6 @@ const hostOf = (website: string) => website.replace(/^https?:\/\//, "").replace(
 
 const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.ui.color.bg },
-  // Jobs' header: the title under the 44 nav row.
   header: { paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["2"] },
   idle: { paddingHorizontal: theme.ui.space["8"], paddingTop: theme.ui.space["10"] },
   recent: { paddingBottom: theme.ui.space["4"] },
