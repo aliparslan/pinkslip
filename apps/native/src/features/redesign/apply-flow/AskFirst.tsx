@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
-  Button, Chip, CompanyLogo, Icon, Radio, SHEET_GROUP_RADIUS, SheetModal, SheetStep, Text, toast, useSheet,
+  Button, Chip, CompanyLogo, GroupLabel, Icon, Radio, SHEET_GROUP_RADIUS, SheetModal, SheetStep, Text, toast, useSheet,
 } from "../../../ui";
 import { logoUri } from "../../jobs/CompanyLogo";
 import { ProSheet } from "../you/PlanPage";
@@ -127,7 +127,7 @@ export function ReviewPage({ jobs, free }: { jobs: AskJob[]; free?: { left: numb
       </View> : null}
     </View>
     <View style={styles.group}>
-      <View style={styles.label}><Text role="footnote" weight="medium" tone="ink-2">3 of these ask</Text></View>
+      <View style={styles.label}><GroupLabel title="3 of these ask" /></View>
       <View style={styles.questionCard}>
         <Text weight="medium">Open to relocating?</Text>
         <View style={styles.chips}>
@@ -175,7 +175,7 @@ function JobPreview({ job }: { job: AskJob }) {
       <View><Button size="small" variant="outline" icon="autoApply" onPress={() => toast.show({ message: "Answer for me comes with Pro." })}>Answer for me</Button></View>
     </View> : null}
     <View style={styles.lead}>
-      <Text role="footnote" weight="medium" tone="ink-2">Pinkslip sends</Text>
+      <GroupLabel title="Pinkslip sends" />
       <View>
         {rows.map(([title, value]) => <View key={title} style={styles.sheetRow}>
           <Text flex lines={1}>{title}</Text>

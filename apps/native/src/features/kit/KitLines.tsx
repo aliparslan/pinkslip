@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, Segmented, SheetHeader, SheetModal, SheetStep, Text, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, SectionHeader, Segmented, SheetHeader, SheetModal, SheetStep, Text, useSheet,
 } from "../../ui";
 import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrialPick } from "../../ui/kit-trial";
 import { KitPage } from "./KitPage";
@@ -67,19 +67,32 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu&groupLabel=caption`
-  // opens a sample sheet and picks a label's look.
-  const { open, groupLabel } = useLocalSearchParams<{ open?: string; groupLabel?: string }>();
-  const label = useKitTrial("groupLabel");
+  // For screenshots: `pinkslip://you/kit-lines?open=menu&groupCount=badge`
+  // opens a sample sheet and picks how a label shows its number.
+  const { open, groupCount, headerCount } = useLocalSearchParams<{ open?: string; groupCount?: string; headerCount?: string }>();
+  const count = useKitTrial("groupCount");
+  const header = useKitTrial("headerCount");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-    if (groupLabel && KIT_TRIALS.groupLabel.options.some((option) => option.id === groupLabel)) setKitTrial("groupLabel", groupLabel as KitTrialPick<"groupLabel">);
-  }, [open, groupLabel]);
+    if (groupCount && KIT_TRIALS.groupCount.options.some((option) => option.id === groupCount)) setKitTrial("groupCount", groupCount as KitTrialPick<"groupCount">);
+    if (headerCount && KIT_TRIALS.headerCount.options.some((option) => option.id === headerCount)) setKitTrial("headerCount", headerCount as KitTrialPick<"headerCount">);
+  }, [open, groupCount, headerCount]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="Being judged: the label above a group">
-      <Segmented value={label} onChange={(next) => setKitTrial("groupLabel", next as KitTrialPick<"groupLabel">)}
-        segments={KIT_TRIALS.groupLabel.options.map((option) => ({ value: option.id as string, label: option.label }))} />
-      <Text role="footnote" tone="ink-3">{KIT_TRIALS.groupLabel.options.find((option) => option.id === label)?.detail ?? ""}</Text>
+    <Section title="Being judged: a section header's number" flush>
+      <View style={kitStyles.body}>
+        <Segmented value={header} onChange={(next) => setKitTrial("headerCount", next as KitTrialPick<"headerCount">)}
+          segments={KIT_TRIALS.headerCount.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+        <Text role="footnote" tone="ink-3">{KIT_TRIALS.headerCount.options.find((option) => option.id === header)?.detail ?? ""}</Text>
+      </View>
+      <SectionHeader title="Saved" count={4} leading={<Icon name="tracker" size={18} />} onPress={() => undefined} first />
+      <SectionHeader title="New today" count={23} menu={[{ id: "new", title: "New today", checked: true, onSelect: () => undefined }, { id: "match", title: "Best match", onSelect: () => undefined }]} />
+      <SectionHeader title="Fits your search" count={3} />
+    </Section>
+
+    <Section title="Being judged: a group label's number">
+      <Segmented value={count} onChange={(next) => setKitTrial("groupCount", next as KitTrialPick<"groupCount">)}
+        segments={KIT_TRIALS.groupCount.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+      <Text role="footnote" tone="ink-3">{KIT_TRIALS.groupCount.options.find((option) => option.id === count)?.detail ?? ""}</Text>
       <View>
         <GroupLabel title="Asked often, not answered" count={6} />
         <ListItem title="Citizenship" accessory="pick" onPress={() => undefined} />

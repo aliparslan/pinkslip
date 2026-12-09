@@ -13,7 +13,7 @@ import { storage } from "../../platform/storage";
 import { shareJob } from "../../platform/share";
 import { useMotionTrial } from "../../ui/motion-trial";
 import {
-  Button, Choice, Choices, DateTile, EmptyDateTile, EmptyState, Icon, PageBar, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, StageMark, Stub, Text,
+  Button, Choice, Choices, DateTile, EmptyDateTile, EmptyState, GroupLabel, Icon, PageBar, SHEET_GROUP_RADIUS, SheetHeader, SheetModal, SheetStep, StageMark, Stub, Text,
   PageLoading, TextPlaceholders, toast, useSheet,
   type GlyphMenuItem, type GlyphMenuSpec, type StubStamp,
 } from "../../ui";
@@ -296,7 +296,7 @@ function NextSection({ application, onOpen, forCalendar }: { application: Applic
   const ahead = stage === "interview" && stageDate && interviewAhead(stageDate) ? stageDate : null;
   const added = Boolean(ahead) && inCalendar;
   return <View style={styles.next}>
-    <Text role="footnote" weight="medium" tone="ink-2" accessibilityRole="header">Next</Text>
+    <GroupLabel title="Next" />
     <Pressable onPress={onOpen} accessibilityRole="button"
       accessibilityLabel={facts ? `${title}, ${facts.when}${facts.time ? ` at ${facts.time}` : ""}${added ? ", in your calendar" : ""}. Change` : addLabel}
       style={({ pressed }) => [styles.nextRow, pressed && styles.pressed]}>

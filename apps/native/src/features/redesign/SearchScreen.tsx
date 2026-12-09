@@ -3,7 +3,7 @@ import { router, Stack, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
 import { Pressable, View, type TextInput } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { BottomSearch, CompanyLogo, Icon, leaveSearch, SectionHeader, Text, useSearchTabPress, useTabBarStepsAside } from "../../ui";
+import { BottomSearch, CompanyLogo, GroupLabel, Icon, leaveSearch, SectionHeader, Text, useSearchTabPress, useTabBarStepsAside } from "../../ui";
 import { logoUri } from "../jobs/CompanyLogo";
 import { JobsFeed } from "./JobsFeed";
 import { useDebounced } from "./JobsScreen";
@@ -60,8 +60,7 @@ function Recent({ onPick }: { onPick: (text: string) => void }) {
   }
   return <View style={styles.recent}>
     <View style={styles.recentHeader}>
-      <Text role="footnote" weight="medium" tone="ink-2">Recent</Text>
-      <Pressable onPress={clearRecentSearches} hitSlop={8} accessibilityRole="button"><Text role="footnote" tone="ink-3">Clear</Text></Pressable>
+      <GroupLabel title="Recent" trailing={<Pressable onPress={clearRecentSearches} hitSlop={8} accessibilityRole="button"><Text role="subhead" tone="ink-3">Clear</Text></Pressable>} />
     </View>
     {recent.map((item) => <Pressable key={item} onPress={() => onPick(item)} accessibilityRole="button"
       style={({ pressed }) => [styles.recentRow, pressed && styles.pressed]}>
@@ -109,10 +108,7 @@ const styles = StyleSheet.create((theme) => ({
   nav: { height: theme.ui.size.iconButton },
   idle: { paddingHorizontal: theme.ui.space["8"], paddingTop: theme.ui.space["10"] },
   recent: { paddingBottom: theme.ui.space["4"] },
-  recentHeader: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "baseline",
-    paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["4"], paddingBottom: theme.ui.space["1"],
-  },
+  recentHeader: { paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["1"] },
   recentRow: { flexDirection: "row", alignItems: "center", minHeight: theme.ui.size.listRow, paddingRight: theme.ui.size.gutter },
   // The clock sits centred in the 40 slot the company logos use below, so
   // it lines up with them and isn't stranded far from its text.

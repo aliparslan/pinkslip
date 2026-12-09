@@ -1,7 +1,7 @@
 import { useSession } from "@pinkslip/data";
 import { useWindowDimensions, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { CompanyLogo, GlyphMenu, SWIPE_BUTTON, SwipeButton, Text, type GlyphMenuItem, type IconName, type MenuGlyph, type SwipeTone, type WordMenuItem } from "../../../ui";
+import { CompanyLogo, GlyphMenu, GroupLabel, SWIPE_BUTTON, SwipeButton, Text, type GlyphMenuItem, type IconName, type MenuGlyph, type SwipeTone, type WordMenuItem } from "../../../ui";
 import { chooseSwipe, OUTER_CHOICES, SWIPE_CHOICES, useSwipeChoices, type SwipeChoice, type SwipeSide } from "../../jobs/swipe-choices";
 import { logoUri } from "../../jobs/CompanyLogo";
 import { YouPage } from "./Page";
@@ -56,7 +56,7 @@ function Side({ side, title, slots, queue }: { side: SwipeSide; title: string; s
     <Text role="subhead" tone="ink-3">2d</Text>
   </View>;
   return <View style={styles.side}>
-    <View style={styles.label}><Text role="footnote" weight="medium" tone="ink-2">{title}</Text></View>
+    <View style={styles.label}><GroupLabel title={title} /></View>
     <View style={[styles.card, side === "right" ? styles.cardRight : styles.cardLeft]}>
       {side === "right" ? [...buttons, row] : [row, buttons[1], buttons[0]]}
     </View>

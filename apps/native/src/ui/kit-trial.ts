@@ -8,13 +8,20 @@ import { storage } from "../platform/storage";
  * becomes the part's own look and its entry here goes.
  */
 export const KIT_TRIALS = {
-  groupLabel: {
-    title: "The label above a group of rows",
+  headerCount: {
+    title: "A section header's number and caret",
     options: [
-      { id: "today", label: "Today", detail: "Today: 13 Medium in dark gray, its number in a lighter gray beside it." },
-      { id: "caption", label: "Caption", detail: "13 Regular in one light gray, the number in the same style after it; more room above than below." },
-      { id: "row", label: "Row header", detail: "The row's own size in Medium ink, the number beside it in gray; twice the room above as below." },
-      { id: "header", label: "Kit header", detail: "The header Today and Tracker use: 18, the number at the far right in the same size and colour." },
+      { id: "today", label: "Far right", detail: "Today: the number and the caret at the row's far end, in the header's own ink." },
+      { id: "beside", label: "Beside", detail: "The number in gray right after the words, then the caret: one thing to read, not two ends of a row." },
+    ],
+  },
+  groupCount: {
+    title: "The number beside a group's label",
+    options: [
+      { id: "today", label: "Beside", detail: "Today: the number right after the words, the same size, in gray." },
+      { id: "badge", label: "Badge", detail: "A small gray pill after the words, the way a tab or an inbox counts." },
+      { id: "far", label: "Far right", detail: "At the row's far end in gray, where a list app puts a count." },
+      { id: "none", label: "None", detail: "No number: the rows under the label are the count." },
     ],
   },
 } as const;

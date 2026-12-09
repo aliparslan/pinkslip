@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { Pressable, Switch, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Icon } from "./Icon";
+import { useKitTrial } from "./kit-trial";
 import { RollingCount } from "./RollingCount";
 import { Text } from "./Text";
 
@@ -157,19 +158,23 @@ export interface SectionHeaderProps {
 export function SectionHeader({ title, count, needsYou, leading, onPress, first, menu }: SectionHeaderProps) {
   const tone = needsYou ? "accent" : "ink";
   const label = count === undefined ? title : `${title}, ${count}`;
+  // Being judged (ui/kit-trial.ts): the number right after the words.
+  const beside = useKitTrial("headerCount") === "beside";
+  const number = count !== undefined ? <RollingCount value={String(count)} role="section" tone={beside ? "ink-3" : tone} /> : null;
   const content = <>
     {leading ? <View style={styles.sectionLeading}>{leading}</View> : null}
-    <View style={[styles.sectionLabel, menu && styles.sectionLabelCentered]}>
+    <View style={[styles.sectionLabel, menu && styles.sectionLabelCentered, beside && styles.sectionBeside]}>
       {menu ? <View style={styles.sectionMenu}>
         {/* A new name gets a new host: an old one shows it off-centre for a moment. */}
         <Menu key={title} items={menu}>
           <View style={styles.sectionMenuName} accessibilityRole="button" accessibilityLabel={`Sorted by ${title}`}>
             <Text role="section" tone={tone}>{title}</Text>
+            {beside ? number : null}
             <Icon name="down" size={12} tone={tone} stroke={HEADER_CARET} />
           </View>
         </Menu>
-      </View> : <Text role="section" tone={tone} flex>{title}</Text>}
-      {count !== undefined ? <RollingCount value={String(count)} role="section" tone={tone} /> : null}
+      </View> : <Text role="section" tone={tone} flex={!beside}>{title}</Text>}
+      {menu && beside ? null : number}
       {onPress ? <View style={styles.sectionChevron}><Icon name="disclosure" size={13} tone="ink-3" stroke={HEADER_CARET} /></View> : null}
     </View>
   </>;
@@ -223,5 +228,6 @@ const styles = StyleSheet.create((theme) => ({
   sectionLabel: { flex: 1, flexDirection: "row", alignItems: "baseline", gap: theme.ui.space["1"] },
   // Centred on the text rather than its baseline.
   sectionChevron: { alignSelf: "center" },
+  sectionBeside: { gap: 6 },
   sectionPressed: { opacity: 0.6 },
 }));

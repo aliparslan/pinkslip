@@ -77,7 +77,7 @@
   "src/features/redesign/outreach/PersonPage.tsx": {
     "raw-text": 1,
     "raw-pressable": 4,
-    "spacing": 4,
+    "spacing": 3,
     "font-size": 1
   },
   "src/features/redesign/ReportJobSheet.tsx": {

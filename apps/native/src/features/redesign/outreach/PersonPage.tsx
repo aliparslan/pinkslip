@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { haptics } from "../../../platform/haptics";
 import {
-  Button, CompanyLogo, EmptyState, face, Floating, GlyphMenu, Icon, PAGE_BAR, PageBar, SheetHeader, SheetModal, SheetStep, Text, toast, useCopy, useSheet,
+  Button, CompanyLogo, EmptyState, face, Floating, GlyphMenu, GroupLabel, Icon, PAGE_BAR, PageBar, SheetHeader, SheetModal, SheetStep, Text, toast, useCopy, useSheet,
   useTabBarStepsAside, useToastLift,
   type GlyphMenuItem,
 } from "../../../ui";
@@ -91,7 +91,7 @@ export function PersonView({ thread, applications, actions }: { thread: Outreach
         </View>
       </View>
       {rows.length > 0 ? <View style={styles.section}>
-        <View style={styles.label}><Text role="footnote" weight="medium" tone="ink-2">Emails</Text></View>
+        <View style={styles.label}><GroupLabel title="Emails" /></View>
         {rows.map((row) => <View key={row.id} style={styles.email}>
           <View style={[styles.dot, row.sent ? styles.dotSent : styles.dotPlanned]} />
           <View style={styles.flex}>
@@ -123,10 +123,7 @@ export function PersonView({ thread, applications, actions }: { thread: Outreach
         </> : null}
       </View>
       {at.length > 0 ? <View style={styles.section}>
-        <View style={[styles.label, styles.labelRow]}>
-          <Text role="footnote" weight="medium" tone="ink-2">{`Applied at ${company}`}</Text>
-          <Text role="footnote" tone="ink-3">{String(at.length)}</Text>
-        </View>
+        <View style={styles.label}><GroupLabel title={`Applied at ${company}`} count={at.length} /></View>
         {at.map((application) => <Pressable key={application.id} onPress={() => actions.openApplication(application)} accessibilityRole="button"
           style={({ pressed }) => [styles.application, pressed && styles.pressed]}>
           <CompanyLogo name={application.company_name} uri={logoUri(application.company_domain ?? application.job?.company_domain)} />
@@ -221,7 +218,6 @@ const styles = StyleSheet.create((theme) => ({
   initials: { ...face.display, fontSize: 15, lineHeight: 18, color: theme.ui.color["ink-2"] },
   section: { gap: theme.ui.space["1"] },
   label: { paddingHorizontal: theme.ui.size.gutter },
-  labelRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   email: { flexDirection: "row", alignItems: "flex-start", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter },
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 8, marginHorizontal: 4 },
   dotSent: { backgroundColor: theme.ui.color.ink },
