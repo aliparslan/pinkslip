@@ -11,7 +11,7 @@ import { Menu } from "../../../ui";
 import { deviceRegion } from "../../../platform/region";
 import { useLocalResumeFile } from "../../../platform/resume-file";
 import { setAppearancePreference, useAppearancePreference, type AppearancePreference } from "../../../theme/appearance";
-import { face, Icon, ListGroup, ListItem, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
+import { face, Icon, ListGroup, ListItem, TabHeader, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
 import { useDevicePush } from "../../alerts/device-push";
 import { autoApplyValue } from "../apply-flow/auto-apply-facts";
@@ -67,10 +67,7 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
   return <>
   <ScrollView {...tabBarScroll} style={styles.fill} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabSpace }]}>
     <Stack.Screen options={{ headerShown: false }} />
-    <View style={styles.header}>
-      <View style={styles.nav} />
-      <Text role="largeTitle" accessibilityRole="header">You</Text>
-    </View>
+    <View style={styles.header}><TabHeader title="You" /></View>
     <PersonCard person={person} onPress={() => open("account")} />
     {/* Admin and Kit come first for the people who have them (owner, 2026-10-14). */}
     <ListGroup surface="fill">
@@ -237,8 +234,7 @@ const styles = StyleSheet.create((theme) => ({
   fill: { flex: 1, backgroundColor: theme.ui.color.bg },
   content: { gap: theme.ui.space["6"], paddingBottom: theme.ui.space["8"] },
   // Large titles sit 8 under the 44 nav row on every tab.
-  header: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter },
-  nav: { height: theme.ui.size.iconButton },
+  header: { paddingHorizontal: theme.ui.size.gutter },
   cardSlot: { paddingHorizontal: theme.ui.space["4"] },
   person: {
     flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"],

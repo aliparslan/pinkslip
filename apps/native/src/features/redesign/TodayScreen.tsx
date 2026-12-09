@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { usePullToRefresh } from "../../ui";
-import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
+import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, RowPlaceholders, SectionHeader, SwipeRow, TabHeader, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
 import { logoUri } from "../jobs/CompanyLogo";
@@ -204,8 +204,7 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
       contentContainerStyle={{ paddingBottom: tabSpace }}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={theme.ui.color["ink-3"]} />}>
       <View style={styles.header}>
-        <View style={styles.nav}><Text role="subhead" weight="medium" tone="ink-3">{longDate(new Date())}</Text></View>
-        <Text role="largeTitle" accessibilityRole="header">Today</Text>
+        <TabHeader title="Today" note={longDate(new Date())} />
       </View>
       {body}
     </ScrollView>
@@ -272,8 +271,7 @@ const styles = StyleSheet.create((theme) => ({
   liveBar: { position: "absolute", left: theme.ui.size.gutter, right: theme.ui.size.gutter },
   fill: { flex: 1, backgroundColor: theme.ui.color.bg },
   // The date sits in the 44 nav row; the large title 8 under it, as on every tab.
-  header: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter },
-  nav: { height: theme.ui.size.iconButton, justifyContent: "flex-end" },
+  header: { paddingHorizontal: theme.ui.size.gutter },
   // Set from the top, not centred: Today's empty state has one more line
   // than Tracker's, so centring put its picture 30 higher (2026-11-04).
   center: {},

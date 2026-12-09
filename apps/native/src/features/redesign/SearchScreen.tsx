@@ -3,7 +3,7 @@ import { router, Stack, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
 import { Pressable, View, type TextInput } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { BottomSearch, CompanyLogo, GroupLabel, Icon, leaveSearch, SectionHeader, Text, useSearchTabPress, useTabBarStepsAside } from "../../ui";
+import { BottomSearch, CompanyLogo, GroupLabel, Icon, leaveSearch, SectionHeader, TabHeader, Text, useSearchTabPress, useTabBarStepsAside } from "../../ui";
 import { logoUri } from "../jobs/CompanyLogo";
 import { JobsFeed } from "./JobsFeed";
 import { useDebounced } from "./JobsScreen";
@@ -36,11 +36,8 @@ export function SearchScreen() {
     leaveSearch();
   };
 
-  // The title scrolls with the page, as on every other tab, under the 44 nav row.
-  const header = <View style={styles.header}>
-    <View style={styles.nav} />
-    <Text role="largeTitle" accessibilityRole="header">Search</Text>
-  </View>;
+  // The title scrolls with the page, as on every other tab.
+  const header = <View style={styles.header}><TabHeader title="Search" /></View>;
   return <View style={styles.screen}>
     <Stack.Screen options={{ headerShown: false }} />
     <JobsFeed query={query} scope="all" tab="(search)" chips={false} onClearQuery={() => setSearchText("")}
@@ -104,8 +101,7 @@ const hostOf = (website: string) => website.replace(/^https?:\/\//, "").replace(
 const styles = StyleSheet.create((theme) => ({
   screen: { flex: 1, backgroundColor: theme.ui.color.bg },
   // Jobs' header: the title under the 44 nav row.
-  header: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["2"] },
-  nav: { height: theme.ui.size.iconButton },
+  header: { paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["2"] },
   idle: { paddingHorizontal: theme.ui.space["8"], paddingTop: theme.ui.space["10"] },
   recent: { paddingBottom: theme.ui.space["4"] },
   recentHeader: { paddingHorizontal: theme.ui.size.gutter, paddingBottom: theme.ui.space["1"] },

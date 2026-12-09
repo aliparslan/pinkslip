@@ -16,6 +16,7 @@ export { IconButton, type IconButtonProps } from "./IconButton";
 export { Floating, TopEdgeBlur, TopEdgeFade, useTopEdge } from "./Floating";
 export { PAGE_BAR, PageBar, PageBarButton, PageBarNote, PageBarSlot } from "./PageBar";
 export { GroupLabel, type GroupLabelProps } from "./GroupLabel";
+export { TabHeader, type TabHeaderProps } from "./TabHeader";
 export { JobRow, LOGO_NUDGE, type JobRowProps, type JobStage } from "./JobRow";
 export { changedKeys, ListMotionCell, ListMotionProvider, ROW_ARRIVE, ROW_LEAVE, ROW_MOVE, useListMotion, useRowsSwap } from "./ListMotion";
 export { ListGroup, ListItem, Radio, SectionHeader, type ListAccessory, type ListGroupProps, type ListItemProps, type SectionHeaderProps } from "./List";

@@ -15,7 +15,7 @@ import { usePullToRefresh } from "../../ui";
 import { haptics } from "../../platform/haptics";
 import {
   changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, goToTab, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
-  TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
+  TabHeader, TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
 import { useSampleEmailTracking } from "../kit/email-sample";
 import { logoUri } from "../jobs/CompanyLogo";
 import { trackingState } from "./email/email-facts";
@@ -164,9 +164,8 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
     : inbox.data !== undefined && trackingState(inbox.data, prefs.started) === "off" && !prefs.nudgeDismissed);
   const header = <View>
     <View style={styles.header}>
-      {/* Stats once there's something to count; the row keeps its height. */}
-      <View style={styles.nav}>{(data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} /> : null}</View>
-      <Text role="largeTitle" accessibilityRole="header">Tracker</Text>
+      {/* Stats once there's something to count. */}
+      <TabHeader title="Tracker" action={(data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} /> : undefined} />
     </View>
     {present.length > 0 ? <Animated.View entering={entering}><ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
       {(["all", ...present] as TrackerView[]).map((option) =>
@@ -282,8 +281,7 @@ const styles = StyleSheet.create((theme) => ({
   // the tab's page color is right behind it.
   fill: { flex: 1 },
   // The large title sits 8 under the 44 nav row, as on every tab.
-  header: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter },
-  nav: { height: theme.ui.size.iconButton, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" },
+  header: { paddingHorizontal: theme.ui.size.gutter },
   chips: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["3"], paddingBottom: theme.ui.space["2"] },
   // Set from the top at Today's height, so the picture stays put between tabs.
   empty: {},

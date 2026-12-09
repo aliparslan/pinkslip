@@ -2,8 +2,9 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, SectionHeader, SheetHeader, SheetModal, SheetStep, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, IconButton, JobRow, ListGroup, ListItem, SectionHeader, Segmented, SheetHeader, SheetModal, SheetStep, TabHeader, Text, useSheet,
 } from "../../ui";
+import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrialPick } from "../../ui/kit-trial";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
@@ -66,12 +67,24 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu` opens a sample sheet.
-  const { open } = useLocalSearchParams<{ open?: string }>();
+  // For screenshots: `pinkslip://you/kit-lines?open=menu&tabTitle=small`
+  // opens a sample sheet and picks how a tab's name is drawn.
+  const { open, tabTitle } = useLocalSearchParams<{ open?: string; tabTitle?: string }>();
+  const title = useKitTrial("tabTitle");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-  }, [open]);
+      if (tabTitle && KIT_TRIALS.tabTitle.options.some((option) => option.id === tabTitle)) setKitTrial("tabTitle", tabTitle as KitTrialPick<"tabTitle">);
+  }, [open, tabTitle]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
+    <Section title="Being judged: a tab's name" flush>
+      <View style={kitStyles.body}>
+        <Segmented value={title} onChange={(next) => setKitTrial("tabTitle", next as KitTrialPick<"tabTitle">)}
+          segments={KIT_TRIALS.tabTitle.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+        <Text role="footnote" tone="ink-3">{KIT_TRIALS.tabTitle.options.find((option) => option.id === title)?.detail ?? ""}</Text>
+        <TabHeader title="Today" note="Wednesday, December 9" />
+        <TabHeader title="Tracker" action={<IconButton icon="stats" label="Stats" onPress={() => undefined} />} />
+      </View>
+    </Section>
     <Section title="Section headers: the number and caret follow the words" flush>
       <SectionHeader title="Saved" count={4} leading={<Icon name="tracker" size={18} />} onPress={() => undefined} first />
       <SectionHeader title="New today" count={23} menu={[{ id: "new", title: "New today", checked: true, onSelect: () => undefined }, { id: "match", title: "Best match", onSelect: () => undefined }]} />

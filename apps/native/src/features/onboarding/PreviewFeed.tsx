@@ -9,7 +9,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
-import { FilterChips, IconButton, JobRow, RowPlaceholders, SearchField, SectionHeader, Text, type FilterChipSpec } from "../../ui";
+import { FilterChips, IconButton, JobRow, RowPlaceholders, SearchField, SectionHeader, TabHeader, Text, type FilterChipSpec } from "../../ui";
 import { motion, spring } from "../../ui/motion";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { logoUri } from "../jobs/CompanyLogo";
@@ -131,11 +131,8 @@ export function PreviewFeed({ jobs, draft, answered, whereAsked, arriving, final
   let rows = 0;
   return <Animated.View style={[styles.root, { paddingTop: insets.top }, slide]} pointerEvents="none">
     <View style={styles.header}>
-      {/* Level with Jobs' own title, so nothing jumps when this one goes. */}
-      <View style={styles.titleBlock}>
-        <View style={styles.nav} />
-        <Text role="largeTitle" accessibilityRole="header">Jobs</Text>
-      </View>
+      {/* Jobs' own header, so nothing jumps when this one goes. */}
+      <TabHeader title="Jobs" />
       <View style={styles.row}>
         <View style={styles.flex}><SearchField value="" onChangeText={() => undefined} placeholder="Search these jobs" /></View>
         <IconButton icon="editSearch" label="Your search" onPress={() => undefined} />
@@ -161,8 +158,6 @@ const styles = StyleSheet.create((theme) => ({
   root: { ...StyleSheet.absoluteFillObject, overflow: "hidden", backgroundColor: theme.ui.color.bg },
   // As Jobs draws its header (JobsScreen) and quick filters (JobsFeed).
   header: { gap: theme.ui.space["3"], paddingHorizontal: theme.ui.size.gutter },
-  titleBlock: { gap: theme.ui.space["2"] },
-  nav: { height: theme.ui.size.iconButton },
   row: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["2"] },
   flex: { flex: 1 },
   none: { paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["4"] },
