@@ -67,16 +67,14 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu&groupCount=badge`
-  // opens a sample sheet and picks how a label shows its number.
-  const { open, groupCount, headerCount } = useLocalSearchParams<{ open?: string; groupCount?: string; headerCount?: string }>();
-  const count = useKitTrial("groupCount");
+  // For screenshots: `pinkslip://you/kit-lines?open=menu&headerCount=beside`
+  // opens a sample sheet and picks where a header's number sits.
+  const { open, headerCount } = useLocalSearchParams<{ open?: string; headerCount?: string }>();
   const header = useKitTrial("headerCount");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-    if (groupCount && KIT_TRIALS.groupCount.options.some((option) => option.id === groupCount)) setKitTrial("groupCount", groupCount as KitTrialPick<"groupCount">);
     if (headerCount && KIT_TRIALS.headerCount.options.some((option) => option.id === headerCount)) setKitTrial("headerCount", headerCount as KitTrialPick<"headerCount">);
-  }, [open, groupCount, headerCount]);
+  }, [open, headerCount]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
     <Section title="Being judged: a section header's number" flush>
       <View style={kitStyles.body}>
@@ -89,17 +87,14 @@ export function KitLines() {
       <SectionHeader title="Fits your search" count={3} />
     </Section>
 
-    <Section title="Being judged: a group label's number">
-      <Segmented value={count} onChange={(next) => setKitTrial("groupCount", next as KitTrialPick<"groupCount">)}
-        segments={KIT_TRIALS.groupCount.options.map((option) => ({ value: option.id as string, label: option.label }))} />
-      <Text role="footnote" tone="ink-3">{KIT_TRIALS.groupCount.options.find((option) => option.id === count)?.detail ?? ""}</Text>
+    <Section title="A group's label; a number only where rows are hidden">
       <View>
-        <GroupLabel title="Asked often, not answered" count={6} />
-        <ListItem title="Citizenship" accessory="pick" onPress={() => undefined} />
-        <ListItem title="Security clearance" accessory="pick" onPress={() => undefined} />
-        <GroupLabel title="Answered" count={5} />
+        <GroupLabel title="Answered" />
         <ListItem title="Graduation" value="May 2025" />
         <ListItem title="Earliest start" value="Now" accessory="pick" onPress={() => undefined} />
+        <GroupLabel title="Up next" count={9} />
+        <ListItem title="Stripe" value="Backend Engineer" />
+        <ListItem title="6 more" accessory="chevron" onPress={() => undefined} />
       </View>
     </Section>
 

@@ -128,11 +128,11 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
   const fromForms = answers.filter((answer) => !isCommonQuestionKey(answer.key) && answer.key !== "sponsorship" && answer.key !== "work_authorization");
 
   return <YouPage title="Answers">
-    {open.length > 0 ? <Group label="Asked often, not answered" count={open.length}>{open.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
-    {done.length > 0 ? <Group label="Answered" count={done.length}>{done.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
+    {open.length > 0 ? <Group label="Asked often, not answered">{open.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
+    {done.length > 0 ? <Group label="Answered">{done.map((row) => <View key={row.key}>{row.node}</View>)}</Group> : null}
     {answersByTopic(fromForms).map(({ topic, answers: asked }) => {
       const all = expanded.has(topic) || asked.length <= TOPIC_PREVIEW + 1;
-      return <Group key={topic} label={topic} count={asked.length}>
+      return <Group key={topic} label={topic}>
         {[
           ...(all ? asked : asked.slice(0, TOPIC_PREVIEW)).map((answer) =>
             <LinkRow key={answer.key} label={answer.label || "A question"} value={brief(answer.value)} onPress={() => setWritten(answer)} />),
@@ -147,9 +147,10 @@ export function AnswersView({ answers, sponsorship, resumeGraduation, actions }:
   </YouPage>;
 }
 
-function Group({ label, count, children }: { label: string; count: number; children: ReactNode[] }) {
+/** No number on a label: its rows are all there, or "Show all 12" says it. */
+function Group({ label, children }: { label: string; children: ReactNode[] }) {
   return <View style={styles.group}>
-    <GroupLabel title={label} count={count} />
+    <GroupLabel title={label} />
     {children}
   </View>;
 }

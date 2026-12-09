@@ -123,7 +123,7 @@ export function PersonView({ thread, applications, actions }: { thread: Outreach
         </> : null}
       </View>
       {at.length > 0 ? <View style={styles.section}>
-        <View style={styles.label}><GroupLabel title={`Applied at ${company}`} count={at.length} /></View>
+        <View style={styles.label}><GroupLabel title={`Applied at ${company}`} /></View>
         {at.map((application) => <Pressable key={application.id} onPress={() => actions.openApplication(application)} accessibilityRole="button"
           style={({ pressed }) => [styles.application, pressed && styles.pressed]}>
           <CompanyLogo name={application.company_name} uri={logoUri(application.company_domain ?? application.job?.company_domain)} />

@@ -15,15 +15,6 @@ export const KIT_TRIALS = {
       { id: "beside", label: "Beside", detail: "The number in gray right after the words, then the caret: one thing to read, not two ends of a row." },
     ],
   },
-  groupCount: {
-    title: "The number beside a group's label",
-    options: [
-      { id: "today", label: "Beside", detail: "Today: the number right after the words, the same size, in gray." },
-      { id: "badge", label: "Badge", detail: "A small gray pill after the words, the way a tab or an inbox counts." },
-      { id: "far", label: "Far right", detail: "At the row's far end in gray, where a list app puts a count." },
-      { id: "none", label: "None", detail: "No number: the rows under the label are the count." },
-    ],
-  },
 } as const;
 
 export type KitTrial = keyof typeof KIT_TRIALS;

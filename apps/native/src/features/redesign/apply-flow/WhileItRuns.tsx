@@ -193,14 +193,14 @@ function Queue({ queue, paused, onPause, onStop, onOpenJob }: { queue: LiveQueue
     {queue.now ? <Section label="Now">
       <QueueRow job={queue.now} onPress={open?.(queue.now)} trailing={<Text role="subhead" tone="ink-3">{paused ? "Paused" : "Applying"}</Text>} />
     </Section> : null}
-    {queue.next.length > 0 ? <Section label="Up next" count={queue.next.length}>
+    {queue.next.length > 0 ? <Section label="Up next" count={queue.next.length > shownNext.length ? queue.next.length : undefined}>
       {shownNext.map((job) => <QueueRow key={job.id} job={job} onPress={open?.(job)} />)}
       {queue.next.length > shownNext.length ? <View style={styles.moreRow}>
         <Text role="subhead" tone="ink-2" flex>{`${queue.next.length - shownNext.length} more`}</Text>
         <Icon name="disclosure" size={12} tone="ink-4" />
       </View> : null}
     </Section> : null}
-    {queue.sent.length > 0 ? <Section label="Sent" count={queue.sent.length}>
+    {queue.sent.length > 0 ? <Section label="Sent">
       {queue.sent.map(({ job, confirmed }) => <QueueRow key={job.id} job={job} onPress={open?.(job)} trailing={confirmed
         ? <View style={styles.confirmed}><Icon name="applied" size={14} tone="ink-3" /><Text role="subhead" tone="ink-3">Confirmed</Text></View>
         : <Text role="subhead" tone="ink-3">Sent</Text>} />)}
