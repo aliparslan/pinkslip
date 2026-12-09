@@ -1,9 +1,9 @@
 import { Host, Mask, Rectangle, ZStack } from "@expo/ui/swift-ui";
 import { animation, Animation, foregroundStyle, opacity } from "@expo/ui/swift-ui/modifiers";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedRef, useAnimatedStyle, useDerivedValue, useScrollOffset, useSharedValue, withTiming, type DerivedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { glassChanging } from "../theme/appearance";
@@ -83,29 +83,37 @@ const UNDER = TAB_NAME_ABOVE;
 
 /** How far a tab's list has scrolled: `under` once anything is under the
  * clock, `gone` once the tab's name is, and `y` itself for what follows the
- * finger. Pass it to `useTabBarScroll` (or call `onScrollY` with the list's
- * offset), and spread it onto `TopEdgeBlur`.
+ * finger. Give its `list` to the list as its ref: `y` is then read where the
+ * list scrolls, not a frame or two later through `onScroll`, which is what
+ * made a name riding beside a row stutter (owner, 2026-12-10). Pass it to
+ * `useTabBarScroll` too, and spread it onto `TopEdgeBlur`.
  *
  * A list that insets itself for the status bar (`contentInsetAdjustmentBehavior`)
  * rests at minus the bar's height, not zero: say so with `adjusted`, or
  * everything here happens a status bar late. */
-export function useTopEdge({ adjusted = false }: { adjusted?: boolean } = {}) {
+export function useTopEdge<T = unknown>({ adjusted = false }: { adjusted?: boolean } = {}) {
   const [at, setAt] = useState({ under: false, gone: false });
   const last = useRef(at);
-  const y = useSharedValue(0);
   const insets = useSafeAreaInsets();
-  const rest = useRef(0);
-  rest.current = adjusted ? -insets.top : 0;
+  const restAt = adjusted ? -insets.top : 0;
+  const rest = useRef(restAt);
+  rest.current = restAt;
+  const animated = useAnimatedRef();
+  const offset = useSharedValue(restAt);
+  // The list is at rest when the status bar's height is first known.
+  useEffect(() => { offset.value = restAt; }, [offset, restAt]);
+  useScrollOffset(animated, offset);
+  const y = useDerivedValue(() => offset.value - restAt);
   const onScrollY = useCallback((raw: number) => {
     const offset = raw - rest.current;
-    y.value = offset;
     // A name that shrinks is in the bar as soon as it has ridden up to it.
     const next = { under: offset > UNDER, gone: offset > (kitTrial("pinnedName") === "shrink" ? RIDE : TAB_NAME_GONE) };
     if (next.under === last.current.under && next.gone === last.current.gone) return;
     last.current = next;
     setAt(next);
-  }, [y]);
-  return { under: at.under, gone: at.gone, y, onScrollY };
+  }, []);
+  // An animated ref is a function React calls; lists only need it to be a ref.
+  return { under: at.under, gone: at.gone, y, onScrollY, list: animated as unknown as RefObject<T | null> };
 }
 
 /** The pinned name's row, under the clock. */
@@ -134,7 +142,7 @@ const FADE_TAIL = 16;
  * Given the tab's `name`, it stays under the clock in a thin bar once the
  * page's own has scrolled away (owner, 2026-12-09: the dock has no words,
  * so nothing else said which tab this is). */
-export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; gone?: boolean; y?: SharedValue<number>; name?: string }) {
+export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; gone?: boolean; y?: DerivedValue<number>; name?: string }) {
   const insets = useSafeAreaInsets();
   const fade = useKitTrial("topEdge") === "fade" && y !== undefined;
   const how = useKitTrial("pinnedName");

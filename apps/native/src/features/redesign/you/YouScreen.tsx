@@ -61,11 +61,11 @@ const ICON = 22;
  * the iPhone's menu from its row. */
 export function YouView({ person, values, appearance, onAppearance, show, open }: YouViewProps) {
   const insets = useSafeAreaInsets();
-  const edge = useTopEdge();
+  const edge = useTopEdge<ScrollView>();
   const tabBarScroll = useTabBarScroll(undefined, edge);
   const tabSpace = useTabBarSpace();
   return <>
-  <ScrollView {...tabBarScroll} style={styles.fill} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabSpace }]}>
+  <ScrollView ref={edge.list} {...tabBarScroll} style={styles.fill} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabSpace }]}>
     <Stack.Screen options={{ headerShown: false }} />
     <View style={styles.header}><TabHeader title="You" /></View>
     <PersonCard person={person} onPress={() => open("account")} />
