@@ -43,6 +43,8 @@ export interface NewJobsSetting extends KindSetting {
   mode: NewJobsMode;
   /** Local "HH:MM" for once a day. */
   daily_time: string;
+  /** Only jobs at companies the person follows; listed while Following is open to them. */
+  following_only?: boolean;
 }
 
 export interface NotificationSettings {
@@ -58,13 +60,16 @@ interface SettingRow {
   enabled: number;
   mode: string | null;
   daily_time: string | null;
+  following_only: number;
 }
 
 const DAILY_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
-export async function loadNotificationSettings(db: D1Database, userId: string): Promise<NotificationSettings> {
+/** `following` is whether the FOLLOWING flag is open to this person: only
+ * then are following_only and the "following" kind listed. */
+export async function loadNotificationSettings(db: D1Database, userId: string, following = false): Promise<NotificationSettings> {
   const [rows, user, legacy] = await Promise.all([
-    db.prepare("SELECT kind, enabled, mode, daily_time FROM notification_settings WHERE user_id = ?")
+    db.prepare("SELECT kind, enabled, mode, daily_time, following_only FROM notification_settings WHERE user_id = ?")
       .bind(userId).all<SettingRow>(),
     db.prepare("SELECT time_zone FROM users WHERE id = ?").bind(userId).first<{ time_zone: string | null }>(),
     db.prepare(
@@ -84,8 +89,10 @@ export async function loadNotificationSettings(db: D1Database, userId: string): 
       daily_time: newJobs?.daily_time && DAILY_TIME.test(newJobs.daily_time) ? newJobs.daily_time : DEFAULT_DAILY_TIME,
     },
   };
+  if (following) kinds.new_jobs.following_only = newJobs?.following_only === 1;
   for (const kind of LIVE_KINDS) {
     if (kind === "new_jobs") continue;
+    if (kind === "following" && !following) continue;
     const row = byKind.get(kind);
     kinds[kind] = { enabled: row ? row.enabled === 1 : NOTIFICATION_KINDS[kind].defaultOn };
   }
@@ -109,24 +116,26 @@ export async function kindEnabled(db: D1Database, userId: string, kind: Notifica
 export async function setNewJobAlerts(
   db: D1Database,
   userId: string,
-  change: { enabled?: boolean; mode?: NewJobsMode; dailyTime?: string },
+  change: { enabled?: boolean; mode?: NewJobsMode; dailyTime?: string; followingOnly?: boolean },
   now = new Date()
 ): Promise<NewJobsSetting> {
-  const current = (await loadNotificationSettings(db, userId)).kinds.new_jobs;
+  const current = (await loadNotificationSettings(db, userId, true)).kinds.new_jobs;
   const next: NewJobsSetting = {
     enabled: change.enabled ?? current.enabled,
     mode: change.mode ?? current.mode,
     daily_time: change.dailyTime ?? current.daily_time,
+    following_only: change.followingOnly ?? current.following_only,
   };
   const at = now.toISOString();
   await db.batch([
     db.prepare(
-      `INSERT INTO notification_settings (user_id, kind, enabled, mode, daily_time, updated_at)
-       VALUES (?, 'new_jobs', ?, ?, ?, ?)
+      `INSERT INTO notification_settings (user_id, kind, enabled, mode, daily_time, following_only, updated_at)
+       VALUES (?, 'new_jobs', ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, kind) DO UPDATE SET
          enabled = excluded.enabled, mode = excluded.mode,
-         daily_time = excluded.daily_time, updated_at = excluded.updated_at`
-    ).bind(userId, next.enabled ? 1 : 0, next.mode, next.daily_time, at),
+         daily_time = excluded.daily_time, following_only = excluded.following_only,
+         updated_at = excluded.updated_at`
+    ).bind(userId, next.enabled ? 1 : 0, next.mode, next.daily_time, next.following_only ? 1 : 0, at),
     db.prepare(
       `INSERT INTO user_notification_settings (user_id, enabled, push_enabled, updated_at)
        VALUES (?, ?, 1, ?)
@@ -189,7 +198,8 @@ export async function saveNotificationSettings(
   db: D1Database,
   userId: string,
   input: SettingsInput,
-  now = new Date()
+  now = new Date(),
+  following = false
 ): Promise<NotificationSettings> {
   if (input.time_zone !== undefined) {
     if (!isTimeZone(input.time_zone)) throw new SettingsError("Unknown time zone");
@@ -197,14 +207,17 @@ export async function saveNotificationSettings(
   }
   for (const [kind, raw] of Object.entries(input.kinds ?? {})) {
     if (!isNotificationKind(kind)) throw new SettingsError(`Unknown kind: ${kind}`);
-    const value = (raw ?? {}) as { enabled?: unknown; mode?: unknown; daily_time?: unknown };
+    const value = (raw ?? {}) as { enabled?: unknown; mode?: unknown; daily_time?: unknown; following_only?: unknown };
     if (value.enabled !== undefined && typeof value.enabled !== "boolean") throw new SettingsError("enabled must be true or false");
     if (kind === "new_jobs") {
       if (value.mode !== undefined && value.mode !== "post" && value.mode !== "daily") throw new SettingsError("mode must be post or daily");
       if (value.daily_time !== undefined && (typeof value.daily_time !== "string" || !DAILY_TIME.test(value.daily_time))) {
         throw new SettingsError("daily_time must be HH:MM");
       }
+      if (value.following_only !== undefined && typeof value.following_only !== "boolean") throw new SettingsError("following_only must be true or false");
+      if (value.following_only === true && !following) throw new SettingsError("Following is not available");
       await setNewJobAlerts(db, userId, {
+        followingOnly: value.following_only as boolean | undefined,
         enabled: value.enabled as boolean | undefined,
         mode: value.mode as NewJobsMode | undefined,
         dailyTime: value.daily_time as string | undefined,
@@ -224,7 +237,7 @@ export async function saveNotificationSettings(
       ).bind(userId, kind).run();
     }
   }
-  return loadNotificationSettings(db, userId);
+  return loadNotificationSettings(db, userId, following);
 }
 
 export interface ScheduleInput {

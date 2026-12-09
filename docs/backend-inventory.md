@@ -86,11 +86,20 @@ Other screens waiting:
 
 Following (owner, 2026-10-19: parked until outreach and auto-apply):
 
-- [ ] **Following as "your companies"**, narrowing rather than widening: a
-  "Following only" filter for Jobs and alerts, a push when a followed
-  company has an event, auto-apply's "Ones I follow", and outreach's "a
-  recruiter turned up at a company you follow". The company page's
-  "Follow · Soon" stays as the placeholder.
+- [ ] **Following as "your companies"**, narrowing rather than widening.
+  **Built 2026-12-09 behind FOLLOWING = "admin"** (owner's picks that day:
+  narrow only; Apply for me gets a scope; pushes for events and recruiters,
+  not a mark on job alerts; the website after its company page lands):
+  - Follow on a company's page; You → Following beside Hidden companies;
+  - a Following chip on Jobs (`following=1`) and "Only companies I follow"
+    for new-job alerts (`notification_settings.following_only`);
+  - Apply for me's Companies: All or Ones I follow (`auto_apply_settings.scope`);
+  - N20 "Companies you follow": a new event, or a recruiter listed, at one
+    you follow, from a sweep on the every-minute tick (`worker/following.ts`);
+  - Coming up includes events at companies you follow.
+
+  Left: migration 0139 on production, a deploy, the owner's run on the
+  phone, then the website's Follow button and list, then opening the flag.
 
 Outreach (step 8, 2026-10-19):
 
@@ -256,7 +265,7 @@ or change.
 | N17 | Your week | Weekly recap | Email or push | Off | Missing |
 | N18 | Forwarding stopped | No mail at your inbox address for a while | Push | On | Missing |
 | N19 | An event you follow | The day before an event | Push | On | Missing (no events backend) |
-| N20 | A company you follow posted | A new role at a followed company | Push | On | Missing (no following) |
+| N20 | A company you follow | A new event or recruiter at a followed company | Push | On | Built 2026-12-09, admin-only (FOLLOWING) |
 
 ### What every kind needs underneath
 
@@ -362,7 +371,7 @@ Activity, the digest and each application's timeline.
 | Public job pages and the sitemap (web, SEO) | **Works** |
 | Search tab: jobs and companies together | **Check:** the tab uses the feed's `q` and the company list |
 | A company's page: jobs, people, events | **Partial:** jobs only |
-| Following a company (alerts, auto-apply's "Ones I follow", N20) | **Parked** until outreach and auto-apply (owner, 2026-10-19) |
+| Following a company (alerts, auto-apply's "Ones I follow", N20) | **Built 2026-12-09**, admin-only (FOLLOWING); see "Come back to" |
 | Events: a company's info sessions and fairs, reminders (N19) | **Built** (step 7, server and iPhone screens; Admin's events next) |
 | Hidden companies, blocked jobs, reports | **Works** |
 
@@ -641,6 +650,12 @@ When following returns it narrows rather than widens: a "Following only"
 filter for Jobs and alerts, a push when a followed company has an event,
 auto-apply's "Ones I follow" (apply to every new job there that fits), and
 outreach's "a recruiter turned up at a company you follow".
+
+**Owner, 2026-12-09 (following returns):** narrow only, nothing new gets
+past the search. Apply for me's "Ones I follow" is a scope over the same
+strong matches, not a looser bar. Pushes for a new event and a newly listed
+recruiter at a followed company (one kind, N20, on by default); new-job
+alerts aren't marked. The website follows once its company page is in.
 
 Events:
 

@@ -2,10 +2,12 @@ import {
   type ApplyAskAction,
   type AutoApplyMode,
   type AutoApplyPause,
+  type AutoApplyScope,
   type AutoApplySettings,
   type WrittenMode,
 } from "../../shared/apply-asks";
 import { flagOpenFor } from "../feature-flags";
+import { flagOpenSql } from "../following";
 import { SENDABLE_ATS, type ApplySend } from "../../shared/auto-apply";
 import { specificRoleSpecialties, type SearchProfile } from "../../shared/search-profile";
 import type { JobListing } from "../adapters/types";
@@ -53,11 +55,12 @@ export class AskError extends Error {
 }
 
 export async function loadAutoApplySettings(env: Env, userId: string, now = new Date()): Promise<AutoApplySettings> {
-  const [row, { plan }, canWrite] = await Promise.all([
-    env.DB.prepare("SELECT mode, paused_until, written FROM auto_apply_settings WHERE user_id = ?")
-      .bind(userId).first<{ mode: AutoApplyMode; paused_until: string | null; written: WrittenMode | null }>(),
+  const [row, { plan }, canWrite, canFollow] = await Promise.all([
+    env.DB.prepare("SELECT mode, paused_until, written, scope FROM auto_apply_settings WHERE user_id = ?")
+      .bind(userId).first<{ mode: AutoApplyMode; paused_until: string | null; written: WrittenMode | null; scope: AutoApplyScope | null }>(),
     currentPlan(env, userId, now),
     flagOpenFor(env, userId, "WRITTEN_ANSWERS"),
+    flagOpenFor(env, userId, "FOLLOWING"),
   ]);
   const paused = row?.paused_until && row.paused_until > now.toISOString() ? row.paused_until : null;
   return {
@@ -67,6 +70,8 @@ export async function loadAutoApplySettings(env: Env, userId: string, now = new 
     can_automate: plan === "pro",
     written: canWrite ? row?.written ?? "off" : "off",
     can_write: canWrite,
+    scope: canFollow ? row?.scope ?? "all" : "all",
+    can_follow: canFollow,
   };
 }
 
@@ -78,14 +83,16 @@ export async function loadAutoApplySettings(env: Env, userId: string, now = new 
 export async function saveAutoApplySettings(
   env: Env,
   userId: string,
-  input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode },
+  input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode; scope?: AutoApplyScope },
   now = new Date(),
 ): Promise<AutoApplySettings> {
   const current = await loadAutoApplySettings(env, userId, now);
   if (input.mode === "auto" && !current.can_automate) throw new AskError("Apply for me is part of Pro.", 403, "pro_only");
   if (input.written !== undefined && input.written !== "off" && !current.can_write) throw new AskError("Not found", 404, "not_found");
+  if (input.scope === "following" && !current.can_follow) throw new AskError("Not found", 404, "not_found");
   const mode = input.mode ?? current.mode;
   const written = input.written ?? current.written;
+  const scope = input.scope ?? current.scope;
   const pausedUntil = input.pause === undefined
     ? current.paused_until
     : input.pause === null
@@ -94,10 +101,10 @@ export async function saveAutoApplySettings(
         ? FOREVER
         : new Date(now.getTime() + (input.pause === "week" ? 7 : 1) * DAY_MS).toISOString();
   await env.DB.prepare(
-    `INSERT INTO auto_apply_settings (user_id, mode, paused_until, written, updated_at) VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO auto_apply_settings (user_id, mode, paused_until, written, scope, updated_at) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET mode = excluded.mode, paused_until = excluded.paused_until,
-       written = excluded.written, updated_at = excluded.updated_at`
-  ).bind(userId, mode, pausedUntil, written, now.toISOString()).run();
+       written = excluded.written, scope = excluded.scope, updated_at = excluded.updated_at`
+  ).bind(userId, mode, pausedUntil, written, scope, now.toISOString()).run();
   if (pausedUntil || mode !== "auto") await stopQueuedAutomaticSends(env, userId, now);
   return loadAutoApplySettings(env, userId, now);
 }
@@ -145,6 +152,8 @@ interface Person extends SearchProfileRow {
   time_zone: string | null;
   mode: AutoApplyMode | null;
   has_device: number;
+  /** Only jobs at companies they follow: scope "following" while Following is open to them. */
+  following_only: number;
 }
 
 interface JobFacts {
@@ -201,7 +210,8 @@ export async function askForStrongMatches(
   const people = (await db.prepare(
     `SELECT u.id AS user_id, u.time_zone, s.mode, usp.profile_json, usp.notifications_enabled,
             usp.onboarding_version, usp.onboarding_completed_at,
-            EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id) AS has_device
+            EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id) AS has_device,
+            CASE WHEN COALESCE(s.scope, 'all') = 'following' AND ${flagOpenSql(env.FOLLOWING, "FOLLOWING", "u")} THEN 1 ELSE 0 END AS following_only
      FROM users u
      JOIN user_search_profiles usp ON usp.user_id = u.id
      LEFT JOIN auto_apply_settings s ON s.user_id = u.id
@@ -229,7 +239,9 @@ export async function askForStrongMatches(
     const posted = new Map(strong.map((job) => [job.jobId, job.listing.postedAt ?? ""]));
     const fresh = (await notYetHandled(db, person.user_id, strong.map((job) => facts.get(job.jobId)!)))
       .sort((a, b) => (posted.get(b.id) ?? "").localeCompare(posted.get(a.id) ?? ""));
+    const followed = person.following_only === 1 ? await followedCompanies(db, person.user_id, fresh) : null;
     for (const job of fresh) {
+      if (followed && !followed.has(job.company_id)) continue;
       try {
         acted += await actOnStrongMatch(env, person, job, now, deps) ? 1 : 0;
       } catch (error) {
@@ -238,6 +250,16 @@ export async function askForStrongMatches(
     }
   }
   return acted;
+}
+
+/** The companies among these jobs that the person follows. */
+async function followedCompanies(db: D1Database, userId: string, jobs: JobFacts[]): Promise<Set<string>> {
+  const companies = [...new Set(jobs.map((job) => job.company_id))];
+  if (companies.length === 0) return new Set();
+  const rows = await db.prepare(
+    `SELECT company_id FROM company_follows WHERE user_id = ? AND company_id IN (${placeholders(companies.length)})`
+  ).bind(userId, ...companies).all<{ company_id: string }>();
+  return new Set((rows.results ?? []).map((row) => row.company_id));
 }
 
 /** Leaves out jobs already asked about, sent, applied to past Saved, or at a hidden company. */

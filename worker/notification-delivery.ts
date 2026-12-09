@@ -128,6 +128,10 @@ export async function createNotificationCandidates(
            SELECT 1 FROM user_blocked_companies ubc
            WHERE ubc.user_id = ujm.user_id AND ubc.company_id = j.company_id
          )
+         AND (COALESCE(ns.following_only, 0) = 0 OR EXISTS (
+           SELECT 1 FROM company_follows cf
+           WHERE cf.user_id = ujm.user_id AND cf.company_id = j.company_id
+         ))
          AND EXISTS (
            SELECT 1 FROM push_subscriptions ps
            WHERE ps.user_id = ujm.user_id
@@ -269,6 +273,10 @@ export async function deliverPendingNotifications(
          SELECT 1 FROM user_blocked_companies ubc
          WHERE ubc.user_id = nc.user_id AND ubc.company_id = j.company_id
        )
+       AND (COALESCE(ns.following_only, 0) = 0 OR EXISTS (
+         SELECT 1 FROM company_follows cf
+         WHERE cf.user_id = nc.user_id AND cf.company_id = j.company_id
+       ))
        -- Once-a-day people wait for their digest. New-job alerts don't wait
        -- for the daily cap: how often is the person's choice (UNCAPPED_KINDS).
        AND ${options.digests

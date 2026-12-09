@@ -388,6 +388,7 @@ jobs.get("/", async (c) => {
     sort,
     count_cap,
     sends,
+    following,
   } = c.req.query();
   const everyJob = listsEveryJob(scope, q, company_id);
   const roleFilter = parseRoleFilter(roles);
@@ -541,6 +542,17 @@ jobs.get("/", async (c) => {
         SELECT 1
         FROM applications a
         WHERE a.user_id = ? AND a.job_id = j.id AND a.stage = 'saved'
+      )`
+    );
+    bindings.push(userId);
+  }
+
+  // `following=1`: only companies the person follows (it only narrows).
+  if (following === "1") {
+    conditions.push(
+      `EXISTS (
+        SELECT 1 FROM company_follows cf
+        WHERE cf.user_id = ? AND cf.company_id = j.company_id
       )`
     );
     bindings.push(userId);

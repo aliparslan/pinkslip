@@ -169,6 +169,7 @@ function appFeatures(env: Env, account: { is_admin: boolean; session: { state: s
     // Server sends (worker/apply/sends.ts): Pinkslip's own browser applies.
     // Admins and the people granted it (feature_grants) while it's admin-only.
     auto_apply_send_enabled: account.session.state === "authenticated" && flagEnabled(env.AUTO_APPLY_SEND, account.is_admin, granted.has("AUTO_APPLY_SEND")),
+    following_enabled: account.session.state === "authenticated" && flagEnabled(env.FOLLOWING, account.is_admin, granted.has("FOLLOWING")),
     web_apple_sign_in_enabled: Boolean(appleWebConfig(env)),
     google_sign_in_enabled: Boolean(googleConfig(env)),
     password_sign_in_enabled: true,

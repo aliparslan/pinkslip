@@ -262,7 +262,7 @@ describe("public job projection", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toBeNull();
     const { companies } = await response.json() as { companies: Record<string, unknown>[] };
-    expect(companies).toEqual([{ id: "company", name: "Acme", ats_type: "greenhouse", ats_slug: "acme", source_type: null, website: "example.com", enabled: 1, blocked: 0 }]);
+    expect(companies).toEqual([{ id: "company", name: "Acme", ats_type: "greenhouse", ats_slug: "acme", source_type: null, website: "example.com", enabled: 1, blocked: 0, following: 0 }]);
   });
 
   it("leaves personal routes protected, including behind the invite gate", async () => {

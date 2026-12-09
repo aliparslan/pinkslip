@@ -1,8 +1,8 @@
 // Company events (Decisions: Following and events): info sessions and fairs
 // added in Admin from a pasted
 // link. Shown on the company's page for everyone, in Today's Coming up at a
-// company you've saved or applied to (following is parked until outreach and
-// auto-apply; owner, 2026-10-19) or when you asked to be reminded, and gone
+// company you've saved, applied to or follow, or when you asked to be
+// reminded, and gone
 // from the page the day after. Remind me (N19) is a push the day before.
 
 import type { CompanyEvent } from "../shared/company-events";
@@ -106,10 +106,10 @@ export async function getEvent(db: D1Database, eventId: string, userId: string):
 /**
  * Coming up's events, from the start of today through the horizon: the ones
  * at companies the person has saved or applied to (any application, with or
- * without a Pinkslip job), and the ones they asked to be reminded of. That
- * interest is already known, so there's nothing to follow (owner, 2026-10-19).
+ * without a Pinkslip job), the ones they asked to be reminded of and, while
+ * Following is open to them (`following`), the ones at companies they follow.
  */
-export async function comingUpEvents(db: D1Database, userId: string, from: number, until: number): Promise<CompanyEvent[]> {
+export async function comingUpEvents(db: D1Database, userId: string, from: number, until: number, following = false): Promise<CompanyEvent[]> {
   const rows = await db.prepare(
     `SELECT ${EVENT_FIELDS},
             CAST(EXISTS(SELECT 1 FROM event_reminders r WHERE r.user_id = ? AND r.event_id = e.id) AS INTEGER) AS reminded
@@ -118,10 +118,11 @@ export async function comingUpEvents(db: D1Database, userId: string, from: numbe
        AND (EXISTS (
               SELECT 1 FROM applications a LEFT JOIN jobs j ON j.id = a.job_id
               WHERE a.user_id = ? AND (j.company_id = e.company_id OR (a.job_id IS NULL AND lower(a.company_name) = lower(c.name))))
-         OR EXISTS (SELECT 1 FROM event_reminders r WHERE r.user_id = ? AND r.event_id = e.id))
+         OR EXISTS (SELECT 1 FROM event_reminders r WHERE r.user_id = ? AND r.event_id = e.id)
+         OR (? = 1 AND EXISTS (SELECT 1 FROM company_follows cf WHERE cf.user_id = ? AND cf.company_id = e.company_id)))
      ORDER BY e.starts_at ASC
      LIMIT 20`
-  ).bind(userId, new Date(from).toISOString(), new Date(until).toISOString(), userId, userId).all<EventWithCompany>();
+  ).bind(userId, new Date(from).toISOString(), new Date(until).toISOString(), userId, userId, following ? 1 : 0, userId).all<EventWithCompany>();
   return (rows.results ?? []).map(serializeEvent);
 }
 

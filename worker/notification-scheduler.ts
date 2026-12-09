@@ -10,6 +10,7 @@ import {
 } from "./notifications";
 import { remindDueFollowUps } from "./outreach/reminders";
 import { queueDueEventReminders } from "./events";
+import { queueFollowingNews } from "./following";
 import { queueDueReminders } from "./reminders";
 import { remindWaiting, tellHeldWaiting } from "./apply/waiting";
 import { runRequestedTestEmails } from "./email/test-emails";
@@ -36,7 +37,14 @@ export async function runNotificationScheduler(env: Env, now = new Date()): Prom
     + await remindWaiting(env, now).catch((error: unknown) => {
       console.error("Waiting sends' reminder failed:", error instanceof Error ? error.message : String(error));
       return 0;
-    });
+    })
+    // News at followed companies isn't urgent: every five minutes is plenty.
+    + (now.getUTCMinutes() % 5 === 0
+      ? await queueFollowingNews(env, now).catch((error: unknown) => {
+        console.error("Following news failed:", error instanceof Error ? error.message : String(error));
+        return 0;
+      })
+      : 0);
   const digests = await dailyDigestsDue(env.DB, now);
   const digestsSent = digests.length > 0
     ? await deliverPendingNotifications(env.DB, env, 500, { digests, now })

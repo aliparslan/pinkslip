@@ -100,7 +100,7 @@ companies.get("/", async (c) => {
   // A signed-out visitor gets the public directory: no poll state, nothing hidden.
   if (!c.get("userId")) {
     const result = await c.env.DB.prepare(
-      `SELECT c.id, c.name, c.ats_type, c.ats_slug, c.source_type, c.website, c.enabled, 0 AS blocked
+      `SELECT c.id, c.name, c.ats_type, c.ats_slug, c.source_type, c.website, c.enabled, 0 AS blocked, 0 AS following
        FROM companies c ${where}
        ORDER BY c.name ASC`
     ).bind(...bindings).all<CompanyRow>();
@@ -112,11 +112,15 @@ companies.get("/", async (c) => {
        CAST(EXISTS(
          SELECT 1 FROM user_blocked_companies ubc
          WHERE ubc.user_id = ? AND ubc.company_id = c.id
-       ) AS INTEGER) AS blocked
+       ) AS INTEGER) AS blocked,
+       CAST(EXISTS(
+         SELECT 1 FROM company_follows cf
+         WHERE cf.user_id = ? AND cf.company_id = c.id
+       ) AS INTEGER) AS following
      FROM companies c ${where}
      ORDER BY c.name ASC`
   )
-    .bind(c.get("userId"), ...bindings)
+    .bind(c.get("userId"), c.get("userId"), ...bindings)
     .all<CompanyRow>();
 
   return c.json({ companies: (result.results ?? []).map(serializeCompany) });

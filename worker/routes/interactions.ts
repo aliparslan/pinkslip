@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { requireAdmin } from "../auth";
+import { requireFlag } from "../feature-flags";
 import { ensureEligibleJobs } from "../job-scope";
 import { validateFeedbackInput } from "../feedback";
 import { recordProductEvent } from "../product-events";
@@ -102,6 +103,45 @@ interactions.delete("/companies/:id/block", async (c) => {
     entityId: companyId,
   }).catch(() => undefined);
   return c.json({ blocked: false });
+});
+
+// Following (worker/following.ts): 404 while FOLLOWING is closed for the person.
+interactions.post("/companies/:id/follow", requireFlag("FOLLOWING"), async (c) => {
+  const userId = c.get("userId");
+  const companyId = c.req.param("id");
+  const exists = await c.env.DB.prepare(
+    "SELECT id FROM companies WHERE id = ? AND enabled = 1"
+  ).bind(companyId).first<{ id: string }>();
+  if (!exists) return c.json({ error: "Company not found", code: "not_found" }, 404);
+
+  await c.env.DB.prepare(
+    `INSERT OR IGNORE INTO company_follows (user_id, company_id, created_at)
+     VALUES (?, ?, ?)`
+  ).bind(userId, companyId, new Date().toISOString()).run();
+  await recordProductEvent(c.env.DB, {
+    userId,
+    sessionId: c.get("sessionId"),
+    name: "company_followed",
+    entityType: "company",
+    entityId: companyId,
+  }).catch(() => undefined);
+  return c.json({ following: true });
+});
+
+interactions.delete("/companies/:id/follow", requireFlag("FOLLOWING"), async (c) => {
+  const userId = c.get("userId");
+  const companyId = c.req.param("id");
+  await c.env.DB.prepare(
+    "DELETE FROM company_follows WHERE user_id = ? AND company_id = ?"
+  ).bind(userId, companyId).run();
+  await recordProductEvent(c.env.DB, {
+    userId,
+    sessionId: c.get("sessionId"),
+    name: "company_unfollowed",
+    entityType: "company",
+    entityId: companyId,
+  }).catch(() => undefined);
+  return c.json({ following: false });
 });
 
 interactions.post("/reports", async (c) => {

@@ -5,6 +5,7 @@ import {
   SettingsError,
   type SettingsInput,
 } from "../notifications";
+import { flagOpenFor } from "../feature-flags";
 import type { Env, Variables } from "../types";
 
 /**
@@ -14,11 +15,15 @@ import type { Env, Variables } from "../types";
  */
 const notifications = new Hono<{ Bindings: Env; Variables: Variables }>();
 
-notifications.get("/", async (c) => c.json(await loadNotificationSettings(c.env.DB, c.get("userId"))));
+notifications.get("/", async (c) => {
+  const userId = c.get("userId");
+  return c.json(await loadNotificationSettings(c.env.DB, userId, await flagOpenFor(c.env, userId, "FOLLOWING")));
+});
 
 /**
  * Body: `{ time_zone?: "America/Chicago", kinds?: { new_jobs?: { enabled?,
- * mode?: "post" | "daily", daily_time?: "08:00" }, saved_job_closed?: {
+ * mode?: "post" | "daily", daily_time?: "08:00",
+ * following_only?: boolean }, saved_job_closed?: {
  * enabled? }, … } }`. Returns the settings after the change.
  */
 notifications.patch("/", async (c) => {
@@ -28,7 +33,8 @@ notifications.patch("/", async (c) => {
     return c.json({ error: "Invalid settings" }, 400);
   }
   try {
-    return c.json(await saveNotificationSettings(c.env.DB, c.get("userId"), body));
+    const userId = c.get("userId");
+    return c.json(await saveNotificationSettings(c.env.DB, userId, body, new Date(), await flagOpenFor(c.env, userId, "FOLLOWING")));
   } catch (error) {
     if (error instanceof SettingsError) return c.json({ error: error.message }, 400);
     throw error;

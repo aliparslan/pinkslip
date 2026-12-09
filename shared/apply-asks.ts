@@ -11,6 +11,11 @@ export type AutoApplyMode = (typeof AUTO_APPLY_MODES)[number];
 export const WRITTEN_MODES = ["off", "draft", "send"] as const;
 export type WrittenMode = (typeof WRITTEN_MODES)[number];
 
+/** What Apply for me and Ask me look at (owner, 2026-10-16): every strong
+ * match, or only those at companies the person follows. */
+export const AUTO_APPLY_SCOPES = ["all", "following"] as const;
+export type AutoApplyScope = (typeof AUTO_APPLY_SCOPES)[number];
+
 export const AUTO_APPLY_PAUSES = ["day", "week", "until_resumed"] as const;
 export type AutoApplyPause = (typeof AUTO_APPLY_PAUSES)[number];
 
@@ -25,6 +30,9 @@ export interface AutoApplySettings {
   written: WrittenMode;
   /** Written answers are open to this account (the WRITTEN_ANSWERS flag). */
   can_write: boolean;
+  scope: AutoApplyScope;
+  /** Following is open to this account (the FOLLOWING flag). */
+  can_follow: boolean;
 }
 
 /** The push's two buttons: Apply starts the send, Not this one dismisses the job. */

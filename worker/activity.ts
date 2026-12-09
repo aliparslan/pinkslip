@@ -332,8 +332,10 @@ interface ChangedRow extends ActivityRow {
  * follow-up that's due), What changed (steps email tracking filed and saved
  * postings that closed, in the last 3 days; your own moves aren't news) and
  * Coming up (dated steps and planned follow-ups through the next 2 weeks).
+ * `following` is whether Following is open to this person: events at the
+ * companies they follow join Coming up.
  */
-export async function buildToday(db: D1Database, userId: string, now = new Date()): Promise<TodayResponse> {
+export async function buildToday(db: D1Database, userId: string, now = new Date(), following = false): Promise<TodayResponse> {
   const [applications, emails, threads, user] = await Promise.all([
     listApplications(db, userId),
     listInboundEmails(db, userId, "needs_choice"),
@@ -402,7 +404,7 @@ export async function buildToday(db: D1Database, userId: string, now = new Date(
     if (Number.isNaN(at) || at < todayStart || at >= horizon) continue;
     comingUp.push({ kind: "upcoming_step", key: `upcoming-${application.id}`, at: new Date(at).toISOString(), application });
   }
-  for (const event of await comingUpEvents(db, userId, todayStart, horizon)) {
+  for (const event of await comingUpEvents(db, userId, todayStart, horizon, following)) {
     comingUp.push({ kind: "upcoming_event", key: `event-${event.id}`, at: event.starts_at, event });
   }
   comingUp.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));

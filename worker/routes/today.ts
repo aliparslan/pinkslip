@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { buildToday, markTodaySeen } from "../activity";
+import { flagOpenFor } from "../feature-flags";
 import type { Env, Variables } from "../types";
 
 /**
@@ -8,7 +9,10 @@ import type { Env, Variables } from "../types";
  */
 const today = new Hono<{ Bindings: Env; Variables: Variables }>();
 
-today.get("/", async (c) => c.json(await buildToday(c.env.DB, c.get("userId"))));
+today.get("/", async (c) => {
+  const userId = c.get("userId");
+  return c.json(await buildToday(c.env.DB, userId, new Date(), await flagOpenFor(c.env, userId, "FOLLOWING")));
+});
 
 today.post("/seen", async (c) => c.json({ seen_at: await markTodaySeen(c.env.DB, c.get("userId")) }));
 

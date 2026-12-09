@@ -103,6 +103,8 @@ export interface Env {
   AUTO_APPLY_SEND?: string;
   /** Written answers drafted from the resume and the job: "on", "admin", or unset. */
   WRITTEN_ANSWERS?: string;
+  /** Following companies and what it narrows: "on", "admin", or unset. */
+  FOLLOWING?: string;
   /** "hold" stops a send whose form shows something other than what Pinkslip
    * put in it, after one more fill. Anything else only records it. */
   AUTO_APPLY_READBACK?: string;

@@ -4,6 +4,7 @@
 // send today, and only those are offered to the apps.
 
 import { APPLY_ASK_CATEGORY } from "../shared/apply-asks";
+import { companySlug } from "../shared/public-jobs";
 
 export type NotificationKind =
   | "new_jobs"
@@ -22,7 +23,8 @@ export type NotificationKind =
   | "apply_sent"
   | "apply_needs_you"
   | "apply_code"
-  | "apply_ask";
+  | "apply_ask"
+  | "following";
 
 interface KindSpec {
   /** The inventory's number. */
@@ -57,9 +59,11 @@ export const NOTIFICATION_KINDS: Record<NotificationKind, KindSpec> = {
   replied: { n: "N11", live: true, defaultOn: true, timeSensitive: true },
   // By email, not push (Decisions: Notifications #4; worker/email/forwarding.ts).
   forwarding_stopped: { n: "N18", live: true, defaultOn: true, timeSensitive: false },
-  // Remind me on an event: the day before (worker/events.ts). N20 waits for
-  // following, which is parked until outreach and auto-apply.
+  // Remind me on an event: the day before (worker/events.ts).
   event_reminder: { n: "N19", live: true, defaultOn: true, timeSensitive: false },
+  // News at a company the person follows: an event added, a recruiter listed
+  // (worker/following.ts). Listed only while FOLLOWING is open to them.
+  following: { n: "N20", live: true, defaultOn: true, timeSensitive: false },
   // Exists but off by default (Decisions: Notifications #1).
   daily_summary: { n: "N16", live: false, defaultOn: false, timeSensitive: false },
   // Auto-apply's sends (worker/apply/sends.ts): sent for you, one question to
@@ -135,6 +139,9 @@ export const notificationLinks = {
   application: (applicationId: string) => `/applications/${encodeURIComponent(applicationId)}`,
   /** An event's page (Remind me, Sign up). */
   event: (eventId: string) => `/events/${encodeURIComponent(eventId)}`,
+  /** A company's page: the website's /companies/$slug takes the name's slug;
+   * the iPhone reads the id query. */
+  company: (name: string, companyId: string) => `/companies/${companySlug(name)}?id=${encodeURIComponent(companyId)}`,
   /** A send, for now its job's page; the app's send screen comes later. */
   applySend: (jobId: string) => `/jobs/${encodeURIComponent(jobId)}`,
   /** Several stopped sends: Today, with their one sheet open. */

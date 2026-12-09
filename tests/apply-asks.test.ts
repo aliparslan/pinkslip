@@ -289,8 +289,27 @@ describe("Apply for me", () => {
     const { env } = setup();
     await expect(saveAutoApplySettings(env, "owner", { mode: "auto" }, NOW)).rejects.toMatchObject({ code: "pro_only" });
     expect(await loadAutoApplySettings(env, "owner", NOW)).toEqual({
-      mode: "ask", paused_until: null, paused_indefinitely: false, can_automate: false, written: "off", can_write: false,
+      mode: "ask", paused_until: null, paused_indefinitely: false, can_automate: false, written: "off", can_write: false, scope: "all", can_follow: false,
     });
+  });
+
+  it("limits Apply for me's scope to followed companies, while Following is open", async () => {
+    const { env, sqlite } = setup({ FOLLOWING: "admin" });
+    await expect(saveAutoApplySettings({ ...env, FOLLOWING: "" } as Env, "owner", { scope: "following" }, NOW)).rejects.toMatchObject({ code: "not_found" });
+    expect(await saveAutoApplySettings(env, "owner", { scope: "following" }, NOW)).toMatchObject({ scope: "following", can_follow: true });
+    expect(await askForStrongMatches(env, jobs, NOW, fakeQueue())).toBe(0);
+    sqlite.run("INSERT INTO company_follows (user_id, company_id, created_at) VALUES ('owner', 'acme', ?)", [NOW.toISOString()]);
+    const queued: string[] = [];
+    expect(await askForStrongMatches(env, jobs, NOW, fakeQueue(queued))).toBe(1);
+    expect(queued).toEqual(["owner:j1:check"]);
+  });
+
+  it("ignores a saved following scope once the flag closes", async () => {
+    const { env } = setup({ FOLLOWING: "admin" });
+    await saveAutoApplySettings(env, "owner", { scope: "following" }, NOW);
+    const closed = { ...env, FOLLOWING: "" } as Env;
+    expect((await loadAutoApplySettings(closed, "owner", NOW)).scope).toBe("all");
+    expect(await askForStrongMatches(closed, jobs, NOW, fakeQueue())).toBe(1);
   });
 
   it("keeps written answers off while the flag is closed", async () => {
