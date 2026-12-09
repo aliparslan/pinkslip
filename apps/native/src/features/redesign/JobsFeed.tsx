@@ -275,7 +275,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
             : { label: "Refresh", variant: "secondary", icon: "refresh", pending: feed.isRefetching, onPress: () => void refresh() }} />}
     </Animated.View>} />
   </ListMotionProvider>
-  <TopEdgeBlur under={edge.under} />
+  <TopEdgeBlur {...edge} name={tab === "(search)" ? "Search" : "Jobs"} />
   </>;
 }
 
