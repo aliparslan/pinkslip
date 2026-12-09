@@ -7,9 +7,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValu
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { glassChanging } from "../theme/appearance";
-import { useKitTrial } from "./kit-trial";
+import { kitTrial, useKitTrial } from "./kit-trial";
 import { motion, timing } from "./motion";
-import { TAB_NAME_GONE } from "./TabHeader";
+import { TAB_NAME_ABOVE, TAB_NAME_GONE } from "./TabHeader";
 import { Text } from "./Text";
 
 const GLASS = isLiquidGlassAvailable();
@@ -79,19 +79,28 @@ function maskColors(solid: number): string[] {
 }
 
 /** Points scrolled before the blur shows: the room over a tab's name is empty. */
-const UNDER = 8;
+const UNDER = TAB_NAME_ABOVE;
 
 /** How far a tab's list has scrolled: `under` once anything is under the
  * clock, `gone` once the tab's name is, and `y` itself for what follows the
  * finger. Pass it to `useTabBarScroll` (or call `onScrollY` with the list's
- * offset), and spread it onto `TopEdgeBlur`. */
-export function useTopEdge() {
+ * offset), and spread it onto `TopEdgeBlur`.
+ *
+ * A list that insets itself for the status bar (`contentInsetAdjustmentBehavior`)
+ * rests at minus the bar's height, not zero: say so with `adjusted`, or
+ * everything here happens a status bar late. */
+export function useTopEdge({ adjusted = false }: { adjusted?: boolean } = {}) {
   const [at, setAt] = useState({ under: false, gone: false });
   const last = useRef(at);
   const y = useSharedValue(0);
-  const onScrollY = useCallback((offset: number) => {
+  const insets = useSafeAreaInsets();
+  const rest = useRef(0);
+  rest.current = adjusted ? -insets.top : 0;
+  const onScrollY = useCallback((raw: number) => {
+    const offset = raw - rest.current;
     y.value = offset;
-    const next = { under: offset > UNDER, gone: offset > TAB_NAME_GONE };
+    // A name that shrinks is in the bar as soon as it has ridden up to it.
+    const next = { under: offset > UNDER, gone: offset > (kitTrial("pinnedName") === "shrink" ? RIDE : TAB_NAME_GONE) };
     if (next.under === last.current.under && next.gone === last.current.gone) return;
     last.current = next;
     setAt(next);
@@ -103,6 +112,12 @@ export function useTopEdge() {
 const PINNED = 36;
 /** Points of scroll over which the pinned name arrives, once the page's own is gone. */
 const ARRIVE = 24;
+/** A name that shrinks rides up this far with the page before it stops:
+ * from the middle of its own row to the middle of the pinned one. */
+const RIDE = TAB_NAME_ABOVE + (44 - PINNED) / 2;
+/** It goes on shrinking a little past where it stops, to 17 from 28. */
+const SHRINK_OVER = RIDE + 16;
+const SHRUNK = 17 / 28;
 /** How far the page's colour runs past its solid part in the fade: short, so
  * a row is never left half-faded under the bar, and clear of a resting name. */
 const FADE_TAIL = 16;
@@ -122,16 +137,29 @@ const FADE_TAIL = 16;
 export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; gone?: boolean; y?: SharedValue<number>; name?: string }) {
   const insets = useSafeAreaInsets();
   const fade = useKitTrial("topEdge") === "fade" && y !== undefined;
+  const how = useKitTrial("pinnedName");
+  const shrinks = how === "shrink" && y !== undefined && name !== undefined;
   const pinned = name !== undefined && gone;
   const rise = useSharedValue(pinned ? 1 : 0);
   useEffect(() => { rise.value = withTiming(pinned ? 1 : 0, TINT_FADE); }, [rise, pinned]);
   // The fade's name follows the finger; the blur's arrives on the blur's timer.
   const arrived = (at: number) => { "worklet"; return Math.min(1, Math.max(0, (at - TAB_NAME_GONE) / ARRIVE)); };
   const label = useAnimatedStyle(() => {
-    const shown = fade ? arrived(y.value) : rise.value;
+    const shown = shrinks ? 0 : fade ? arrived(y.value) : rise.value;
     return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] };
   });
-  const solid = useAnimatedStyle(() => ({ height: insets.top + (fade && name !== undefined ? PINNED * arrived(y.value) : 0) }));
+  // The bar closes behind a shrinking name once it has stopped, so the
+  // tab's button on the same row isn't cut off on its way up.
+  const solid = useAnimatedStyle(() => {
+    if (!fade || name === undefined) return { height: insets.top };
+    const closed = shrinks ? Math.min(1, Math.max(0, (y.value - RIDE) / 16)) : arrived(y.value);
+    return { height: insets.top + PINNED * closed };
+  });
+  const riding = useAnimatedStyle(() => {
+    const at = y?.value ?? 0;
+    const shrunk = Math.min(1, Math.max(0, at / SHRINK_OVER));
+    return { transform: [{ translateY: -Math.min(at, RIDE) }, { scale: 1 - (1 - SHRUNK) * shrunk }] };
+  });
   return <>
     {fade
       // Always there: over an empty page it can't be seen, so nothing fades in or out.
@@ -149,9 +177,13 @@ export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; 
     {/* The page's own name is the header VoiceOver reads; this is its echo,
         on the page's own margin so the name shrinks in place. */}
     {name === undefined ? null : <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={[styles.pinned, { top: insets.top, height: PINNED }, label]}>
+      style={[styles.pinned, how === "centre" && styles.pinnedCentre, { top: insets.top, height: PINNED }, label]}>
       <Text weight="medium" lines={1}>{name}</Text>
     </Animated.View>}
+    {shrinks ? <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[styles.riding, { top: insets.top + TAB_NAME_ABOVE }, riding]}>
+      <Text role="title1" lines={1}>{name}</Text>
+    </Animated.View> : null}
   </>;
 }
 
@@ -211,4 +243,7 @@ const styles = StyleSheet.create((theme) => ({
   blur: { position: "absolute", top: -BLUR_BLEED, left: -BLUR_BLEED, right: -BLUR_BLEED },
   bottomBlur: { position: "absolute", left: 0, right: 0, bottom: 0 },
   pinned: { position: "absolute", left: theme.ui.size.gutter, right: theme.ui.size.gutter, justifyContent: "center" },
+  pinnedCentre: { alignItems: "center" },
+  // Over the page's own name, on its row; it shrinks toward the margin.
+  riding: { position: "absolute", left: theme.ui.size.gutter, height: theme.ui.size.iconButton, justifyContent: "center", transformOrigin: "left center" },
 }));

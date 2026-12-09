@@ -15,6 +15,14 @@ export const KIT_TRIALS = {
       { id: "fade", label: "Fade", detail: "No material: rows fade into the page's own colour as they go under the clock, and the tab's name arrives with the scroll, not on a timer." },
     ],
   },
+  pinnedName: {
+    title: "A tab's name, once it scrolls",
+    options: [
+      { id: "today", label: "Left", detail: "Today: the big name scrolls away and a small one fades in under the clock, on the page's left margin." },
+      { id: "centre", label: "Centred", detail: "The same, with the small name in the middle of the bar, as an iPhone's own bars have it." },
+      { id: "shrink", label: "Shrinks", detail: "One name: it rides up with the page, stops under the clock and shrinks from 28 to 17 as you scroll." },
+    ],
+  },
 } as const;
 
 export type KitTrial = keyof typeof KIT_TRIALS;

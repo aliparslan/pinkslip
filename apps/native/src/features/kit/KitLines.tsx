@@ -69,12 +69,14 @@ export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
   // For screenshots: `pinkslip://you/kit-lines?open=menu&topEdge=fade` opens
   // a sample sheet and picks how a tab's top is drawn once it scrolls.
-  const { open, topEdge } = useLocalSearchParams<{ open?: string; topEdge?: string }>();
+  const { open, topEdge, pinnedName } = useLocalSearchParams<{ open?: string; topEdge?: string; pinnedName?: string }>();
   const edge = useKitTrial("topEdge");
+  const pinned = useKitTrial("pinnedName");
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
       if (topEdge && KIT_TRIALS.topEdge.options.some((option) => option.id === topEdge)) setKitTrial("topEdge", topEdge as KitTrialPick<"topEdge">);
-  }, [open, topEdge]);
+    if (pinnedName && KIT_TRIALS.pinnedName.options.some((option) => option.id === pinnedName)) setKitTrial("pinnedName", pinnedName as KitTrialPick<"pinnedName">);
+  }, [open, topEdge, pinnedName]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
     <Section title="Being judged: the top of a tab, once it scrolls" flush>
       <View style={kitStyles.body}>
@@ -83,10 +85,17 @@ export function KitLines() {
         <Text role="footnote" tone="ink-3">{KIT_TRIALS.topEdge.options.find((option) => option.id === edge)?.detail ?? ""}</Text>
       </View>
     </Section>
+    <Section title="Being judged: a tab's name, once it scrolls" flush>
+      <View style={kitStyles.body}>
+        <Segmented value={pinned} onChange={(next) => setKitTrial("pinnedName", next as KitTrialPick<"pinnedName">)}
+          segments={KIT_TRIALS.pinnedName.options.map((option) => ({ value: option.id as string, label: option.label }))} />
+        <Text role="footnote" tone="ink-3">{KIT_TRIALS.pinnedName.options.find((option) => option.id === pinned)?.detail ?? ""}</Text>
+      </View>
+    </Section>
     <Section title="A tab's name: 28, on the same line as the tab's button" flush>
       <View style={kitStyles.body}>
-        <TabHeader title="Inbox" />
-        <TabHeader title="Tracker" action={<IconButton icon="stats" label="Stats" onPress={() => undefined} />} />
+        <TabHeader title="Inbox" still />
+        <TabHeader title="Tracker" still action={<IconButton icon="stats" label="Stats" onPress={() => undefined} />} />
       </View>
     </Section>
     <Section title="Section headers: the number and caret follow the words" flush>

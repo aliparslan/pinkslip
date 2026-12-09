@@ -132,7 +132,7 @@ export function PreviewFeed({ jobs, draft, answered, whereAsked, arriving, final
   return <Animated.View style={[styles.root, { paddingTop: insets.top }, slide]} pointerEvents="none">
     <View style={styles.header}>
       {/* Jobs' own header, so nothing jumps when this one goes. */}
-      <TabHeader title="Jobs" />
+      <TabHeader title="Jobs" still />
       <View style={styles.row}>
         <View style={styles.flex}><SearchField value="" onChangeText={() => undefined} placeholder="Search these jobs" /></View>
         <IconButton icon="editSearch" label="Your search" onPress={() => undefined} />
