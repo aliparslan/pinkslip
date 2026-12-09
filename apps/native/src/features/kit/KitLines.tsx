@@ -2,9 +2,8 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, SectionHeader, Segmented, SheetHeader, SheetModal, SheetStep, Text, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, JobRow, ListGroup, ListItem, SectionHeader, SheetHeader, SheetModal, SheetStep, useSheet,
 } from "../../ui";
-import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrialPick } from "../../ui/kit-trial";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
@@ -67,21 +66,13 @@ function OneStep() {
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
   const [sample, setSample] = useState<Sample | null>(null);
-  // For screenshots: `pinkslip://you/kit-lines?open=menu&headerCount=beside`
-  // opens a sample sheet and picks where a header's number sits.
-  const { open, headerCount } = useLocalSearchParams<{ open?: string; headerCount?: string }>();
-  const header = useKitTrial("headerCount");
+  // For screenshots: `pinkslip://you/kit-lines?open=menu` opens a sample sheet.
+  const { open } = useLocalSearchParams<{ open?: string }>();
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
-    if (headerCount && KIT_TRIALS.headerCount.options.some((option) => option.id === headerCount)) setKitTrial("headerCount", headerCount as KitTrialPick<"headerCount">);
-  }, [open, headerCount]);
+  }, [open]);
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
-    <Section title="Being judged: a section header's number" flush>
-      <View style={kitStyles.body}>
-        <Segmented value={header} onChange={(next) => setKitTrial("headerCount", next as KitTrialPick<"headerCount">)}
-          segments={KIT_TRIALS.headerCount.options.map((option) => ({ value: option.id as string, label: option.label }))} />
-        <Text role="footnote" tone="ink-3">{KIT_TRIALS.headerCount.options.find((option) => option.id === header)?.detail ?? ""}</Text>
-      </View>
+    <Section title="Section headers: the number and caret follow the words" flush>
       <SectionHeader title="Saved" count={4} leading={<Icon name="tracker" size={18} />} onPress={() => undefined} first />
       <SectionHeader title="New today" count={23} menu={[{ id: "new", title: "New today", checked: true, onSelect: () => undefined }, { id: "match", title: "Best match", onSelect: () => undefined }]} />
       <SectionHeader title="Fits your search" count={3} />
@@ -92,7 +83,7 @@ export function KitLines() {
         <GroupLabel title="Answered" />
         <ListItem title="Graduation" value="May 2025" />
         <ListItem title="Earliest start" value="Now" accessory="pick" onPress={() => undefined} />
-        <GroupLabel title="Up next" count={9} />
+        <GroupLabel title="Up next" count={7} />
         <ListItem title="Stripe" value="Backend Engineer" />
         <ListItem title="6 more" accessory="chevron" onPress={() => undefined} />
       </View>

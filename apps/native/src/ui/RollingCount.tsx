@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { StyleSheet } from "react-native-unistyles";
 import { scheduleOnRN } from "react-native-worklets";
 import { useMotionTrial } from "./motion-trial";
-import { Text, type TextRole, type TextTone } from "./Text";
+import { Text, type TextProps, type TextRole, type TextTone } from "./Text";
 
 const ROLL = { duration: 260, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
@@ -12,14 +12,14 @@ const ROLL = { duration: 260, easing: Easing.bezier(0.23, 1, 0.32, 1) };
  * A count that rolls only the digits that change, up when it grows and down
  * when it shrinks (Kit: "Counts roll"). Everything else stays put.
  */
-export function RollingCount({ value, role, tone }: { value: string; role: TextRole; tone: TextTone }) {
+export function RollingCount({ value, role, tone, weight }: { value: string; role: TextRole; tone: TextTone; weight?: TextProps["weight"] }) {
   const on = useMotionTrial("countRoll");
   const reduced = useReducedMotion();
   const [change, setChange] = useState({ now: value, before: value, turn: 0 });
   useEffect(() => {
     setChange((last) => (last.now === value ? last : { now: value, before: last.now, turn: last.turn + 1 }));
   }, [value]);
-  if (!on || reduced || change.before === change.now) return <Text role={role} tone={tone}>{value}</Text>;
+  if (!on || reduced || change.before === change.now) return <Text role={role} tone={tone} weight={weight}>{value}</Text>;
   const length = Math.max(change.now.length, change.before.length);
   const now = change.now.padStart(length, " ");
   const before = change.before.padStart(length, " ");
@@ -28,12 +28,12 @@ export function RollingCount({ value, role, tone }: { value: string; role: TextR
   const settle = (turn: number) => setChange((last) => (last.turn === turn ? { ...last, before: last.now } : last));
   return <View style={styles.row} accessible accessibilityLabel={value}>
     {Array.from(now, (char, index) => char === before[index]
-      ? <Text key={index} role={role} tone={tone}>{char}</Text>
-      : <Digit key={`${change.turn}-${index}`} from={before[index]!} to={char} up={up} role={role} tone={tone} onDone={() => settle(change.turn)} />)}
+      ? <Text key={index} role={role} tone={tone} weight={weight}>{char}</Text>
+      : <Digit key={`${change.turn}-${index}`} from={before[index]!} to={char} up={up} role={role} tone={tone} weight={weight} onDone={() => settle(change.turn)} />)}
   </View>;
 }
 
-function Digit({ from, to, up, role, tone, onDone }: { from: string; to: string; up: boolean; role: TextRole; tone: TextTone; onDone: () => void }) {
+function Digit({ from, to, up, role, tone, weight, onDone }: { from: string; to: string; up: boolean; role: TextRole; tone: TextTone; weight?: TextProps["weight"]; onDone: () => void }) {
   const [height, setHeight] = useState(0);
   const progress = useSharedValue(0);
   useEffect(() => {
@@ -46,10 +46,10 @@ function Digit({ from, to, up, role, tone, onDone }: { from: string; to: string;
   return <View style={styles.digit}>
     {/* Holds the new digit's room; the two moving copies sit over it. */}
     <View style={styles.hidden} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
-      <Text role={role} tone={tone}>{to.trim() ? to : "0"}</Text>
+      <Text role={role} tone={tone} weight={weight}>{to.trim() ? to : "0"}</Text>
     </View>
-    <Animated.View style={[styles.layer, leaving]}><Text role={role} tone={tone}>{from}</Text></Animated.View>
-    <Animated.View style={[styles.layer, arriving]}><Text role={role} tone={tone}>{to}</Text></Animated.View>
+    <Animated.View style={[styles.layer, leaving]}><Text role={role} tone={tone} weight={weight}>{from}</Text></Animated.View>
+    <Animated.View style={[styles.layer, arriving]}><Text role={role} tone={tone} weight={weight}>{to}</Text></Animated.View>
   </View>;
 }
 
