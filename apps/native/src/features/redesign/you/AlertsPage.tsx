@@ -69,7 +69,7 @@ export function AlertsView({ newJobs, dailyAt, applicationChanges, followingOnly
           selected={applicationChanges} onToggle={actions.setApplicationChanges} />
         : null}
       {followingNews !== undefined && actions.setFollowingNews
-        ? <ListItem title="Companies you follow" detail="A new event or recruiter" accessory="switch"
+        ? <ListItem title="Events and recruiters" detail="From companies I follow" accessory="switch"
           selected={followingNews} onToggle={actions.setFollowingNews} />
         : null}
       {blocked ? <ListItem title="Open Settings" onPress={() => void openNotificationSettings()} />

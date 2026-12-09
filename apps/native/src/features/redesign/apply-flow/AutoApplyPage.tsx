@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Menu } from "../../../ui";
-import { GroupLabel, Icon, Radio, RowPlaceholders, Text, toast } from "../../../ui";
+import { GroupLabel, Icon, Radio, RowPlaceholders, SwitchRow, Text, toast } from "../../../ui";
 import { YouPage } from "../you/Page";
 import { howManyLabel, pausedLine } from "./auto-apply-facts";
 
@@ -36,10 +36,6 @@ export interface AutoApplyViewProps {
   onScope: (scope: AutoApplyScope) => void;
 }
 
-const SCOPES: { scope: AutoApplyScope; title: string }[] = [
-  { scope: "all", title: "All" },
-  { scope: "following", title: "Ones I follow" },
-];
 
 const MODES: { mode: AutoApplyMode; title: string }[] = [
   { mode: "ask", title: "Ask me" },
@@ -109,15 +105,8 @@ export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHi
     <View style={styles.group}>
       <GroupLabel title="Which jobs" />
       <Card bare>
-        {settings.can_follow ? <View style={styles.row}>
-          <Text flex>Companies</Text>
-          <Menu title="" items={SCOPES.map(({ scope, title }) => ({ id: scope, title, checked: settings.scope === scope, onSelect: () => onScope(scope) }))}>
-            <View style={styles.menuValue} accessibilityRole="button" accessibilityLabel="Companies">
-              <Text tone="ink-3">{SCOPES.find(({ scope }) => scope === settings.scope)?.title ?? "All"}</Text>
-              <Icon name="pick" size={12} tone="ink-4" />
-            </View>
-          </Menu>
-        </View> : null}
+        {settings.can_follow ? <SwitchRow label="Only companies I follow" value={settings.scope === "following"}
+          onChange={(on) => onScope(on ? "following" : "all")} /> : null}
         <View style={styles.row}>
           <Text flex>How many</Text>
           {howMany ? <Text tone="ink-3">{howMany}</Text> : null}

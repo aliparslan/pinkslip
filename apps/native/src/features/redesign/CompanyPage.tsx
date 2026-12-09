@@ -65,7 +65,7 @@ export function CompanyPage({ companyId }: { companyId: string }) {
       </View>
       <View style={styles.buttons}>
         <View style={styles.half}><FollowButton companyId={companyId} following={Boolean(company?.following)}
-          open={Boolean(features?.following_enabled) && Boolean(company)} /></View>
+          open={Boolean(features?.following_enabled)} ready={Boolean(company)} /></View>
         <View style={styles.half}>
           <Button fullWidth disabled={!website} onPress={() => website && void WebBrowser.openBrowserAsync(website, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET, controlsColor: theme.ui.color.accent })}>Careers site</Button>
         </View>
@@ -93,13 +93,15 @@ export function CompanyPage({ companyId }: { companyId: string }) {
 
 /** Follow, then Following with a check; tapping Following unfollows. Says
  * Soon where following isn't open yet. */
-function FollowButton({ companyId, following, open }: { companyId: string; following: boolean; open: boolean }) {
+function FollowButton({ companyId, following, open, ready }: { companyId: string; following: boolean; open: boolean; ready: boolean }) {
   const follow = useSetCompanyFollowed();
   if (!open) return <Button fullWidth icon="add" disabled>Follow · Soon</Button>;
+  if (!ready) return <Button fullWidth icon="add" disabled>Follow</Button>;
   const toggle = () => follow.mutate({ id: companyId, following: !following }, {
     onError: () => toast.error(following ? "Couldn't unfollow. Try again." : "Couldn't follow. Try again."),
   });
-  return <Button fullWidth icon={following ? "done" : "add"} onPress={toggle}>{following ? "Following" : "Follow"}</Button>;
+  return following ? <Button fullWidth icon="done" onPress={toggle}>Following</Button>
+    : <Button fullWidth variant="primary" icon="add" onPress={toggle}>Follow</Button>;
 }
 
 /** A tab whose request failed says so, instead of its empty state: "No open
