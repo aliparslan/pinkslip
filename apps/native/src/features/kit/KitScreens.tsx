@@ -73,6 +73,7 @@ export function KitScreens() {
         <ListItem title="Job emails with sample data" accessory="chevron" onPress={() => router.push({ pathname: "/you/email-history", params: { sample: "on" } })} />
         <ListItem title="You with sample data" accessory="chevron" onPress={() => router.push({ pathname: "/you", params: { sample: "on" } })} />
         <ListItem title="Alerts, every option" accessory="chevron" onPress={() => router.push({ pathname: "/you/alerts", params: { sample: "on" } })} />
+        <ListItem title="Following with sample data" accessory="chevron" onPress={() => router.push({ pathname: "/you/following", params: { sample: "on" } })} />
         <ListItem title="Plan, Free" accessory="chevron" onPress={() => router.push({ pathname: "/you/plan", params: { sample: "free" } })} />
         <ListItem title="Plan, Pro" accessory="chevron" onPress={() => router.push({ pathname: "/you/plan", params: { sample: "pro" } })} />
         <ListItem title="Resume with sample data" accessory="chevron" onPress={() => router.push({ pathname: "/you/resume", params: { sample: "on" } })} />

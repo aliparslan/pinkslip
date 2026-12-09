@@ -1,4 +1,4 @@
-import type { AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/core/api";
+import type { AutoApplyMode, AutoApplyPause, AutoApplyScope, AutoApplySettings, WrittenMode } from "@pinkslip/core/api";
 import { useAutoApplySettings, useCompanies, usePlan, useSaveAutoApplySettings } from "@pinkslip/data";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
@@ -15,7 +15,9 @@ import { howManyLabel, pausedLine } from "./auto-apply-facts";
  * then Which jobs. Ask me, Apply for me (Pro; "Pro" where the radio would be
  * on Free) or Off, and Pause as a row that opens its menu in place, or
  * "Paused until …" with Resume. Which jobs says how many the plan allows and
- * opens the hidden companies. One footnote.
+ * opens the hidden companies. One footnote. Where following is open, Which
+ * jobs also picks the companies: all, or only the ones you follow (owner,
+ * 2026-12-09).
  *
  * Written answers (owner, 2026-12-08), where the account has them: off,
  * drafts the person reads, or drafts Pinkslip sends unread. Turning one on
@@ -31,7 +33,13 @@ export interface AutoApplyViewProps {
   onPause: (pause: AutoApplyPause | null) => void;
   onHidden: () => void;
   onWritten: (written: WrittenMode) => void;
+  onScope: (scope: AutoApplyScope) => void;
 }
+
+const SCOPES: { scope: AutoApplyScope; title: string }[] = [
+  { scope: "all", title: "All" },
+  { scope: "following", title: "Ones I follow" },
+];
 
 const MODES: { mode: AutoApplyMode; title: string }[] = [
   { mode: "ask", title: "Ask me" },
@@ -69,7 +77,7 @@ function chooseWritten(written: WrittenMode, current: WrittenMode, onWritten: (w
   ]);
 }
 
-export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHidden, onWritten }: AutoApplyViewProps) {
+export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHidden, onWritten, onScope }: AutoApplyViewProps) {
   return <YouPage title="Auto-apply">
     <Card>
       {MODES.map(({ mode, title }, index) => {
@@ -101,6 +109,15 @@ export function AutoApplyView({ settings, howMany, hidden, onMode, onPause, onHi
     <View style={styles.group}>
       <GroupLabel title="Which jobs" />
       <Card bare>
+        {settings.can_follow ? <View style={styles.row}>
+          <Text flex>Companies</Text>
+          <Menu title="" items={SCOPES.map(({ scope, title }) => ({ id: scope, title, checked: settings.scope === scope, onSelect: () => onScope(scope) }))}>
+            <View style={styles.menuValue} accessibilityRole="button" accessibilityLabel="Companies">
+              <Text tone="ink-3">{SCOPES.find(({ scope }) => scope === settings.scope)?.title ?? "All"}</Text>
+              <Icon name="pick" size={12} tone="ink-4" />
+            </View>
+          </Menu>
+        </View> : null}
         <View style={styles.row}>
           <Text flex>How many</Text>
           {howMany ? <Text tone="ink-3">{howMany}</Text> : null}
@@ -154,7 +171,8 @@ export function AutoApplyPage() {
     })}
     onPause={(pause) => save.mutate({ pause }, { onError: failed })}
     onHidden={() => router.push("/you/companies" as Href)}
-    onWritten={(written) => save.mutate({ written }, { onError: failed })} />;
+    onWritten={(written) => save.mutate({ written }, { onError: failed })}
+    onScope={(scope) => save.mutate({ scope }, { onError: failed })} />;
 }
 
 /** The kit's copy (Paper S1 to S3); nothing is saved. */
@@ -166,6 +184,8 @@ export function SampleAutoApplyPage({ paused, pro }: { paused?: boolean; pro?: b
     can_automate: Boolean(pro),
     written: "off",
     can_write: true,
+    scope: "all",
+    can_follow: true,
   });
   return <AutoApplyView settings={settings} howMany={pro ? "Up to 10 a day" : "3 a week"} hidden={4}
     onMode={(mode) => setSettings({ ...settings, mode })}
@@ -175,7 +195,8 @@ export function SampleAutoApplyPage({ paused, pro }: { paused?: boolean; pro?: b
       paused_indefinitely: pause === "until_resumed",
     })}
     onHidden={() => router.push("/you/companies?sample=on" as Href)}
-    onWritten={(written) => setSettings({ ...settings, written })} />;
+    onWritten={(written) => setSettings({ ...settings, written })}
+    onScope={(scope) => setSettings({ ...settings, scope })} />;
 }
 
 const styles = StyleSheet.create((theme) => ({

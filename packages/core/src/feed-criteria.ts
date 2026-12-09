@@ -17,6 +17,7 @@ import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, type CareerStage, type Location
  * - `listing=evergreen`: only long-running listings
  * - `saved=1`: only saved jobs
  * - `sends=1`: only jobs whose form Pinkslip can send (the website's chip)
+ * - `following=1`: only jobs at companies you follow (the Following chip)
  */
 export interface FeedSearch {
   q?: string;
@@ -28,6 +29,7 @@ export interface FeedSearch {
   listing?: "evergreen";
   saved?: 1;
   sends?: 1;
+  following?: 1;
   /** Highest pay first. Newest first when it's left out. */
   sort?: "pay";
 }
@@ -67,6 +69,7 @@ export function validateFeedSearch(search: Record<string, unknown>): FeedSearch 
   if (search.listing === "evergreen") result.listing = "evergreen";
   if (search.saved === 1 || search.saved === "1" || search.saved === true) result.saved = 1;
   if (search.sends === 1 || search.sends === "1" || search.sends === true) result.sends = 1;
+  if (search.following === 1 || search.following === "1" || search.following === true) result.following = 1;
   if (search.sort === "pay") result.sort = "pay";
   return result;
 }
@@ -143,6 +146,7 @@ export function feedParams(search: FeedSearch, available: readonly CareerStage[]
   if (search.listing) params.posted = search.listing;
   if (search.saved) params.saved = "true";
   if (search.sends) params.sends = "1";
+  if (search.following) params.following = "1";
   if (search.sort) params.sort = search.sort;
   return params;
 }
@@ -157,6 +161,7 @@ export function filterCount(search: FeedSearch, available: readonly CareerStage[
     search.listing,
     search.saved,
     search.sends,
+    search.following,
   ].filter(Boolean).length;
 }
 

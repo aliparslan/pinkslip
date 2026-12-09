@@ -102,6 +102,9 @@ test("universal links and app links map only supported trusted URLs", () => {
   expect(appPathFor("https://pinkslip.work/auth/email/verify?token=abc")).toBeNull();
   expect(appPathFor("/library?view=applied")).toBe("/library?view=applied");
   expect(appPathFor("/events/ev-1")).toBe("/events/ev-1");
+  // A company push carries the id the app's page needs; a bare website link stays on the web.
+  expect(appPathFor("/companies/stripe?id=co-42")).toBe("/companies/co-42");
+  expect(appPathFor("https://pinkslip.work/companies/stripe")).toBeNull();
   for (const url of ["https://evil.example/jobs/abc", "ftp://pinkslip.work/jobs/abc", "javascript:alert(1)", "/library-evil"]) expect(appPathFor(url)).toBeNull();
 });
 

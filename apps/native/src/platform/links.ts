@@ -24,6 +24,9 @@ export function appPathFor(input: string): string | null {
   if (application) return `/applications/${application[1]}`;
   const event = /^\/events\/([^/]+)\/?$/.exec(path);
   if (event) return `/events/${event[1]}`;
+  // The website's company page is by name; a push adds the id for the app's.
+  const companyId = /^\/companies\/[^/]+\/?$/.test(path) ? url.searchParams.get("id") : null;
+  if (companyId) return `/companies/${encodeURIComponent(companyId)}`;
   if (/^\/library(?:\/(?:saved|applied))?\/?$/.test(path)) return path.includes("applied") || url.searchParams.get("view") === "applied" ? "/library?view=applied" : "/library";
   if (path === "/you" || path.startsWith("/you/")) return path;
   const admin = /^\/admin(\/(?:inbox|runs|sources|jev))?\/?$/.exec(path);
@@ -40,6 +43,7 @@ export function inHomeTab(path: string): string {
   if (path.startsWith("/jobs/")) return `/(tabs)/(jobs)${path}`;
   if (path.startsWith("/applications/")) return `/(tabs)/(library)${path}`;
   if (path.startsWith("/events/")) return `/(tabs)/(today)${path}`;
+  if (path.startsWith("/companies/")) return `/(tabs)/(jobs)${path}`;
   return path;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { availableRoles, chosenRoles, feedParams, filterCount, withoutRefinements } from "../packages/core/src/feed-criteria";
+import { availableRoles, chosenRoles, feedParams, filterCount, validateFeedSearch, withoutRefinements } from "../packages/core/src/feed-criteria";
 
 describe("the Role chip", () => {
   test("offers only the roles in the saved search, in display order", () => {
@@ -37,5 +37,18 @@ describe("the Role chip", () => {
   test("counts as one filter however many are picked, and Clear filters drops it", () => {
     expect(filterCount({ roles: "backend,security" }, [], [])).toBe(1);
     expect(withoutRefinements({ roles: "backend" })).not.toHaveProperty("roles");
+  });
+});
+
+describe("the Following chip", () => {
+  test("asks for followed companies' jobs only and counts as a filter", () => {
+    expect(feedParams({ following: 1 }, [], []).following).toBe("1");
+    expect(feedParams({}, [], []).following).toBeUndefined();
+    expect(filterCount({ following: 1 }, [], [])).toBe(1);
+  });
+
+  test("survives a link and drops anything else", () => {
+    expect(validateFeedSearch({ following: "1" }).following).toBe(1);
+    expect(validateFeedSearch({ following: "yes" }).following).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { chosenRoles, feedParams, locationLabels, selectedStages, type FeedLocation, type FeedSearch } from "@pinkslip/core/feed-criteria";
 import { timeAgo } from "@pinkslip/core/utils";
 import { CAREER_STAGE_OPTIONS, LOCATION_OPTIONS, ROLE_OPTIONS, roleLabel, type RoleId } from "@pinkslip/domain/search-profile";
-import { useFeed, usePrefetchFeed, useStats, useViewedJobs } from "@pinkslip/data";
+import { useFeed, usePrefetchFeed, useSession, useStats, useViewedJobs } from "@pinkslip/data";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { Link, useNavigation, useRoute } from "expo-router";
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
@@ -441,7 +441,7 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
   const levels = stages.length > 1 ? [...stages].sort((a, b) => stageRank(a) - stageRank(b)) : [];
   const roleOptions = roles.length > 1 ? roles : [];
   const rolesFitMenu = roleOptions.length + 1 <= MENU_CHOICES;
-  const plain = !search.loc && search.min === undefined && !search.stage && !search.roles && !search.q;
+  const plain = !search.loc && search.min === undefined && !search.stage && !search.roles && !search.q && !search.following;
   // A list takes the server a moment, so the likely ones are fetched before
   // they're picked, one at a time, from the plain list only.
   useEffect(() => {
@@ -460,7 +460,8 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per list asked for
   }, [ahead, ready, plain, levels.join(), roleOptions.join(), defaults]);
 
-  const update = (key: "stage" | "roles" | "loc" | "min", value: string | number | undefined) => {
+  const followingOpen = Boolean(useSession().data?.me?.features?.following_enabled);
+  const update = (key: "stage" | "roles" | "loc" | "min" | "following", value: string | number | undefined) => {
     const next: FeedSearch = { ...search };
     if (value === undefined) delete next[key];
     else Object.assign(next, { [key]: value });
@@ -480,9 +481,9 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
   const roleChipLabel = pickedRoles.length === 0 ? "Role" : `${roleLabel(pickedRoles[0]!)}${pickedRoles.length > 1 ? ` +${pickedRoles.length - 1}` : ""}`;
   // The drawer's ticks load their list while you choose, so Done lands on it.
   const loadAhead = (next: FeedSearch) => void prefetch(listParams(next, stages, defaults)).catch(() => undefined);
-  const picked = Boolean(level) || pickedRoles.length > 0 || chosen.length > 0 || search.min !== undefined;
+  const picked = Boolean(level) || pickedRoles.length > 0 || chosen.length > 0 || search.min !== undefined || Boolean(search.following);
   const clear = () => {
-    const { stage: _stage, roles: _roles, loc: _loc, min: _min, ...rest } = search;
+    const { stage: _stage, roles: _roles, loc: _loc, min: _min, following: _following, ...rest } = search;
     setFeedSearch(rest);
   };
   const chips: FilterChipSpec[] = [
@@ -518,6 +519,11 @@ function QuickFilters({ search, stages, roles, defaults, ready }: { search: Feed
         ...PAY_FLOORS.map((min) => ({ id: String(min), title: `$${min}K+`, on: search.min === min, onSelect: () => update("min", min) })),
       ],
     },
+    // Last, narrowing to the companies you follow (owner, 2026-12-09).
+    ...(followingOpen ? [{
+      id: "following", label: "Following", selected: Boolean(search.following), toggle: true,
+      onPress: () => update("following", search.following ? undefined : 1),
+    }] : []),
   ];
   return <>
     <FilterChips chips={chips} onClear={picked ? clear : undefined} />

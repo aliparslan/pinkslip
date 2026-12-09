@@ -1,4 +1,4 @@
-import { queryKeys, useApi, useCompanies, useCompanyEvents, useCompanyPeople, useOpenPerson, usePreferences, useSession, useViewedJobs } from "@pinkslip/data";
+import { queryKeys, useApi, useCompanies, useCompanyEvents, useCompanyPeople, useOpenPerson, usePreferences, useSession, useSetCompanyFollowed, useViewedJobs } from "@pinkslip/data";
 import { ApiError, type CompanyEvent } from "@pinkslip/core/api";
 import type { CompanyPerson } from "@pinkslip/domain/outreach";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
@@ -27,7 +27,8 @@ type Segment = "jobs" | "people" | "events";
  * name, Follow and its careers site, then Jobs, People and Events. Jobs
  * comes first, the ones that fit your search on top; rows drop the logo and
  * name, since every row is this company. People says Soon until it opens
- * to you (owner, 2026-11-08), as Follow does.
+ * to you (owner, 2026-11-08), as Follow does until following opens
+ * (FOLLOWING).
  */
 export function CompanyPage({ companyId }: { companyId: string }) {
   const { theme } = useUnistyles();
@@ -63,7 +64,8 @@ export function CompanyPage({ companyId }: { companyId: string }) {
         </View>
       </View>
       <View style={styles.buttons}>
-        <View style={styles.half}><Button fullWidth icon="add" disabled>Follow · Soon</Button></View>
+        <View style={styles.half}><FollowButton companyId={companyId} following={Boolean(company?.following)}
+          open={Boolean(features?.following_enabled) && Boolean(company)} /></View>
         <View style={styles.half}>
           <Button fullWidth disabled={!website} onPress={() => website && void WebBrowser.openBrowserAsync(website, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET, controlsColor: theme.ui.color.accent })}>Careers site</Button>
         </View>
@@ -87,6 +89,17 @@ export function CompanyPage({ companyId }: { companyId: string }) {
   </ScrollView>
   <PageBar />
   </>;
+}
+
+/** Follow, then Following with a check; tapping Following unfollows. Says
+ * Soon where following isn't open yet. */
+function FollowButton({ companyId, following, open }: { companyId: string; following: boolean; open: boolean }) {
+  const follow = useSetCompanyFollowed();
+  if (!open) return <Button fullWidth icon="add" disabled>Follow · Soon</Button>;
+  const toggle = () => follow.mutate({ id: companyId, following: !following }, {
+    onError: () => toast.error(following ? "Couldn't unfollow. Try again." : "Couldn't follow. Try again."),
+  });
+  return <Button fullWidth icon={following ? "done" : "add"} onPress={toggle}>{following ? "Following" : "Follow"}</Button>;
 }
 
 /** A tab whose request failed says so, instead of its empty state: "No open

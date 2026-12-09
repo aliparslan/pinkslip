@@ -34,8 +34,8 @@ import type {
 } from "@pinkslip/domain/recruiter-review";
 import type { SavedApplicationAnswer } from "@pinkslip/domain/application-answers";
 import type { ApplyResumeInfo, ApplySend, WaitingSends } from "@pinkslip/domain/auto-apply";
-import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
-export type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
+import type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplyScope, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
+export type { ApplyAskAction, AutoApplyMode, AutoApplyPause, AutoApplyScope, AutoApplySettings, WrittenMode } from "@pinkslip/domain/apply-asks";
 export { APPLY_ASK_CATEGORY } from "@pinkslip/domain/apply-asks";
 export type { ApplyResumeInfo, ApplySend, ApplySendStatus, SendNeed, SentAnswer, WaitingQuestion, WaitingSends } from "@pinkslip/domain/auto-apply";
 export { SEND_IN_PROGRESS } from "@pinkslip/domain/auto-apply";
@@ -150,10 +150,13 @@ async function fetchApiFor(context: ClientContext, path: string, options?: Reque
 export interface NotificationSettings {
   time_zone: string | null;
   kinds: {
-    new_jobs: { enabled: boolean; mode: "post" | "daily"; daily_time: string };
+    /** `following_only` is listed only where following is open. */
+    new_jobs: { enabled: boolean; mode: "post" | "daily"; daily_time: string; following_only?: boolean };
     saved_job_closed?: { enabled: boolean };
     follow_up?: { enabled: boolean };
     application_moved?: { enabled: boolean };
+    /** N20: an event or a recruiter at a company you follow. */
+    following?: { enabled: boolean };
   };
   passive_per_day: number;
 }
@@ -161,10 +164,11 @@ export interface NotificationSettings {
 export interface NotificationSettingsChange {
   time_zone?: string;
   kinds?: {
-    new_jobs?: { enabled?: boolean; mode?: "post" | "daily"; daily_time?: string };
+    new_jobs?: { enabled?: boolean; mode?: "post" | "daily"; daily_time?: string; following_only?: boolean };
     saved_job_closed?: { enabled?: boolean };
     follow_up?: { enabled?: boolean };
     application_moved?: { enabled?: boolean };
+    following?: { enabled?: boolean };
   };
 }
 
@@ -345,6 +349,8 @@ export interface Company {
    */
   quarantined_at?: string | null;
   blocked?: boolean | number;
+  /** This account follows it (FOLLOWING); 0 for guests. */
+  following?: boolean | number;
 }
 
 /** What Admin's "paste a link" read from an event's page, to check before saving. */
@@ -509,6 +515,8 @@ export interface AppFeatures {
   auto_submit_enabled?: boolean;
   /** Pinkslip's own browser sends applications (admins only for now). */
   auto_apply_send_enabled?: boolean;
+  /** Following companies (FOLLOWING, admins only for now). */
+  following_enabled?: boolean;
   web_apple_sign_in_enabled?: boolean;
   google_sign_in_enabled?: boolean;
   password_sign_in_enabled?: boolean;
@@ -669,6 +677,8 @@ export interface JobsListParams {
   sort?: "pay";
   /** "1": stop counting `matching` at the cap, for a client that can show it. */
   count_cap?: "1";
+  /** "1": only jobs at companies this account follows. */
+  following?: "1";
   /** "1": only jobs whose form Pinkslip's own sends can fill. */
   sends?: "1";
 }
@@ -798,6 +808,10 @@ function createEndpoints(context: ClientContext) {
       request<{ blocked: boolean }>(`/interactions/companies/${id}/block`, { method: "POST" }),
     restore: (id: string) =>
       request<{ blocked: boolean }>(`/interactions/companies/${id}/block`, { method: "DELETE" }),
+    follow: (id: string) =>
+      request<{ following: boolean }>(`/interactions/companies/${encodeURIComponent(id)}/follow`, { method: "POST" }),
+    unfollow: (id: string) =>
+      request<{ following: boolean }>(`/interactions/companies/${encodeURIComponent(id)}/follow`, { method: "DELETE" }),
     /** Its events still on its page, soonest first. */
     events: (id: string) => request<{ events: CompanyEvent[] }>(`/companies/${id}/events`),
   },
@@ -1061,7 +1075,7 @@ function createEndpoints(context: ClientContext) {
     /** How a strong match is handled as it posts: Ask me, Apply for me, or off, and Pause. */
     autoApplySettings: () => request<AutoApplySettings>("/apply/settings"),
     /** `pause: null` resumes. */
-    saveAutoApplySettings: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode }) =>
+    saveAutoApplySettings: (input: { mode?: AutoApplyMode; pause?: AutoApplyPause | null; written?: WrittenMode; scope?: AutoApplyScope }) =>
       request<AutoApplySettings>("/apply/settings", { method: "PUT", body: JSON.stringify(input) }),
     /** The "Apply for you?" push's buttons. */
     answerAsk: (jobId: string, action: ApplyAskAction) =>

@@ -22,6 +22,8 @@ export interface FilterChipSpec {
   keepOpen?: boolean;
   /** Or a tap does this, for lists too long for a menu. */
   onPress?: () => void;
+  /** A tap turns it on or off (Following): no caret, since nothing opens. */
+  toggle?: boolean;
 }
 
 const BORDER = 1;
@@ -96,7 +98,7 @@ export function FilterChips({ chips, onClear }: { chips: readonly FilterChipSpec
     return <HStack spacing={space["1"] + 2} modifiers={[
     // A row wider than the screen scrolls; left alone, iOS squeezes a chip instead.
     fixedSize({ horizontal: true, vertical: false }),
-    padding({ leading: space["4"], trailing: space["3"] }),
+    padding({ leading: space["4"], trailing: chip.toggle ? space["4"] : space["3"] }),
     frame({ height: size.chip - BORDER * 2 }),
     background(selected ? color.ink : color.bg, shapes.capsule()),
     padding({ all: BORDER }),
@@ -105,7 +107,7 @@ export function FilterChips({ chips, onClear }: { chips: readonly FilterChipSpec
   ]}>
     <Text modifiers={[font({ size: type.subhead.size }), foregroundStyle(selected ? color.bg : color.ink), contentTransition("identity")]}>{words.looks[chip.id]?.label ?? chip.label}</Text>
     {/* intentional: a Phosphor caret can't be drawn inside a native menu label without a new build; at this size iOS's chevron matches it. */}
-    <Image systemName="chevron.down" size={CARET} color={selected ? color.bg : color["ink-2"]} modifiers={[accessibilityHidden()]} />
+    {chip.toggle ? null : <Image systemName="chevron.down" size={CARET} color={selected ? color.bg : color["ink-2"]} modifiers={[accessibilityHidden()]} />}
   </HStack>;
   };
 

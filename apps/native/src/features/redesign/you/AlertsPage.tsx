@@ -17,6 +17,10 @@ export interface AlertsViewProps {
   dailyAt?: string;
   /** Application changes; undefined until the server sends alerts by kind. */
   applicationChanges?: boolean;
+  /** New jobs only at companies you follow; undefined where following isn't open. */
+  followingOnly?: boolean;
+  /** N20, events and recruiters at companies you follow; undefined where following isn't open. */
+  followingNews?: boolean;
   /** Pinkslip's notifications are off in the iPhone's Settings. */
   blocked?: boolean;
   actions: {
@@ -24,6 +28,8 @@ export interface AlertsViewProps {
     /** A new time for Once a day ("07:30"), which also picks it. */
     setDailyTime: (time: string) => void;
     setApplicationChanges?: (on: boolean) => void;
+    setFollowingOnly?: (on: boolean) => void;
+    setFollowingNews?: (on: boolean) => void;
     sendTest: () => Promise<void>;
   };
 }
@@ -31,7 +37,7 @@ export interface AlertsViewProps {
 
 /** Alerts (Paper "You · Oct 14", B, owner 2026-10-14): what an alert looks
  * like, then how often new jobs come, then the other kinds and a test. */
-export function AlertsView({ newJobs, dailyAt, applicationChanges, blocked = false, actions }: AlertsViewProps) {
+export function AlertsView({ newJobs, dailyAt, applicationChanges, followingOnly, followingNews, blocked = false, actions }: AlertsViewProps) {
   const { theme } = useUnistyles();
   const [testing, setTesting] = useState(false);
   const test = () => {
@@ -53,11 +59,18 @@ export function AlertsView({ newJobs, dailyAt, applicationChanges, blocked = fal
             onDateChange={(date) => actions.setDailyTime(dailyValue(date))}
             modifiers={[datePickerStyle("compact"), tint(theme.ui.color["accent-fill"])]} />
         </Host>} /> : null}
+      {newJobs !== "off" && followingOnly !== undefined && actions.setFollowingOnly
+        ? <ListItem title="Only companies I follow" accessory="switch" selected={followingOnly} onToggle={actions.setFollowingOnly} />
+        : null}
     </ListGroup>
     <ListGroup surface="fill">
       {applicationChanges !== undefined && actions.setApplicationChanges
         ? <ListItem title="Application changes" detail="When an email moves one to a new stage" accessory="switch"
           selected={applicationChanges} onToggle={actions.setApplicationChanges} />
+        : null}
+      {followingNews !== undefined && actions.setFollowingNews
+        ? <ListItem title="Companies you follow" detail="A new event or recruiter" accessory="switch"
+          selected={followingNews} onToggle={actions.setFollowingNews} />
         : null}
       {blocked ? <ListItem title="Open Settings" onPress={() => void openNotificationSettings()} />
         : <ListItem title="Send a test" onPress={testing ? undefined : test} trailing={testing ? <Spinner /> : undefined} />}
@@ -101,6 +114,8 @@ export function AlertsPage() {
   const [choice, setChoice] = useState<NewJobAlerts | null>(null);
   const [timeChoice, setTimeChoice] = useState<string | null>(null);
   const [changesChoice, setChangesChoice] = useState<boolean | null>(null);
+  const [onlyChoice, setOnlyChoice] = useState<boolean | null>(null);
+  const [newsChoice, setNewsChoice] = useState<boolean | null>(null);
 
   if (settings.isPending) return <YouPage title="Alerts"><GroupPlaceholders groups={[3, 2]} /></YouPage>;
   if (settings.isError) {
@@ -121,6 +136,23 @@ export function AlertsPage() {
     setChangesChoice(on);
     update.mutate({ kinds: { application_moved: { enabled: on } } }, {
       onSettled: () => setChangesChoice(null),
+      onError: () => toast.error("Couldn't update alerts. Try again."),
+    });
+  } : undefined;
+  // Following (N20 and new jobs at followed companies only): listed where it's open.
+  const followingOnly = newJobsSetting.following_only;
+  const setFollowingOnly = followingOnly !== undefined ? (on: boolean) => {
+    setOnlyChoice(on);
+    update.mutate({ kinds: { new_jobs: { following_only: on } } }, {
+      onSettled: () => setOnlyChoice(null),
+      onError: () => toast.error("Couldn't update alerts. Try again."),
+    });
+  } : undefined;
+  const newsSetting = settings.data.kinds.following;
+  const setFollowingNews = newsSetting ? (on: boolean) => {
+    setNewsChoice(on);
+    update.mutate({ kinds: { following: { enabled: on } } }, {
+      onSettled: () => setNewsChoice(null),
       onError: () => toast.error("Couldn't update alerts. Try again."),
     });
   } : undefined;
@@ -165,10 +197,14 @@ export function AlertsPage() {
   };
   return <AlertsView newJobs={newJobs} dailyAt={timeChoice ?? newJobsSetting.daily_time}
     applicationChanges={changesSetting ? changesChoice ?? changesSetting.enabled : undefined}
+    followingOnly={followingOnly === undefined ? undefined : onlyChoice ?? followingOnly}
+    followingNews={newsSetting ? newsChoice ?? newsSetting.enabled : undefined}
     blocked={blocked} actions={{
       setNewJobs: (next) => void setNewJobs(next),
       setDailyTime: (time) => void setNewJobs("daily", time),
       setApplicationChanges,
+      setFollowingOnly,
+      setFollowingNews,
       sendTest: async () => {
         try {
           const result = await api.push.test(0);

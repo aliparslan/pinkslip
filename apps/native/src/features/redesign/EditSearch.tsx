@@ -1,6 +1,6 @@
 import { NO_ROLE_PREFERENCE, roleChips, rolesFromChips, visibleRoles, type Profile } from "@pinkslip/core/profile-fields";
 import { locationLabels } from "@pinkslip/core/feed-criteria";
-import { useApi, useCompanies, usePreferences, usePushSettings, useUpdatePreferences } from "@pinkslip/data";
+import { useApi, useCompanies, usePreferences, usePushSettings, useSession, useUpdatePreferences } from "@pinkslip/data";
 import { normalizeSearchProfile } from "@pinkslip/domain/search-profile";
 import { LOCATION_OPTIONS, MAX_YEARS_EXPERIENCE, type CareerStage, type LocationId } from "@pinkslip/domain/search-profile";
 import { router, type Href } from "expo-router";
@@ -190,6 +190,8 @@ function SearchMenu({ draft, open }: { draft: Profile; open: (step: Choosing) =>
   const push = usePushSettings();
   const companies = useCompanies();
   const hidden = companies.data?.filter((company) => company.blocked).length;
+  const following = companies.data?.filter((company) => company.following).length;
+  const followingOpen = Boolean(useSession().data?.me?.features?.following_enabled);
   const leaveTo = (href: Href) => {
     sheet.close();
     setTimeout(() => router.push(href), 320);
@@ -206,6 +208,7 @@ function SearchMenu({ draft, open }: { draft: Profile; open: (step: Choosing) =>
     </Choices>
     <Choices>
       <ChoiceLink title="Alerts" value={push.data === undefined ? undefined : push.data.enabled ? "On" : "Off"} onPress={() => leaveTo("/you/alerts")} />
+      {followingOpen ? <ChoiceLink title="Following" value={following === undefined ? undefined : String(following)} onPress={() => leaveTo("/you/following")} /> : null}
       <ChoiceLink title="Hidden companies" value={hidden === undefined ? undefined : String(hidden)} onPress={() => leaveTo("/you/companies")} />
     </Choices>
   </View>;

@@ -60,6 +60,23 @@ export function useSetCompanyHidden() {
   });
 }
 
+/** Follow or unfollow a company (FOLLOWING). Optimistic, like hiding; the
+ * Following filter's lists refetch once it lands. */
+export function useSetCompanyFollowed() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, following }: { id: string; following: boolean }) =>
+      following ? api.companies.follow(id) : api.companies.unfollow(id),
+    onMutate: async ({ id, following }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.personal.companies() });
+      return patchCompany(queryClient, id, { following });
+    },
+    onError: (_error, _input, rollback) => rollback?.(),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.personal.jobsRoot }),
+  });
+}
+
 export function useReportCompany() {
   const api = useApi();
   return useMutation({

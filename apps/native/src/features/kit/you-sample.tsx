@@ -9,6 +9,7 @@ import { AccountView } from "../redesign/you/AccountPage";
 import { AnswersView } from "../redesign/you/AnswersPage";
 import { AlertsView, type NewJobAlerts } from "../redesign/you/AlertsPage";
 import { HiddenCompaniesView, type HiddenCompany } from "../redesign/you/HiddenCompaniesPage";
+import { FollowingView } from "../redesign/you/FollowingPage";
 import { PlanFreeView, PlanProView } from "../redesign/you/PlanPage";
 import { SupportSheet } from "../redesign/you/SupportSheet";
 import { WorkdaySignInsView } from "../redesign/you/WorkdaySignInsPage";
@@ -70,13 +71,18 @@ export function SampleWorkdaySignInsPage() {
   }} onUnlock={unlockPasswords} faceId={faceIdReady()} />;
 }
 
-/** Alerts B with everything on: Once a day at a time, and Application
- * changes. Nothing is saved. */
+/** Alerts B with everything on: Once a day at a time, Application
+ * changes, and Following's two. Nothing is saved. */
 export function SampleAlertsPage() {
   const [newJobs, setNewJobs] = useState<NewJobAlerts>("daily");
   const [dailyAt, setDailyAt] = useState("08:00");
   const [changes, setChanges] = useState(true);
-  return <AlertsView newJobs={newJobs} dailyAt={dailyAt} applicationChanges={changes} actions={{
+  const [followingOnly, setFollowingOnly] = useState(false);
+  const [followingNews, setFollowingNews] = useState(true);
+  return <AlertsView newJobs={newJobs} dailyAt={dailyAt} applicationChanges={changes}
+    followingOnly={followingOnly} followingNews={followingNews} actions={{
+    setFollowingOnly,
+    setFollowingNews,
     setNewJobs,
     setDailyTime: (time) => {
       setDailyAt(time);
@@ -130,6 +136,19 @@ export function SampleHiddenCompaniesPage() {
     { id: "revature", name: "Revature", website: "revature.com" },
   ]);
   return <HiddenCompaniesView companies={companies} onShow={async (company) => {
+    await wait(500);
+    setCompanies((current) => current.filter((item) => item.id !== company.id));
+  }} />;
+}
+
+/** Three followed companies; Unfollow takes one off the list here only. */
+export function SampleFollowingPage() {
+  const [companies, setCompanies] = useState<HiddenCompany[]>([
+    { id: "stripe", name: "Stripe", website: "stripe.com" },
+    { id: "figma", name: "Figma", website: "figma.com" },
+    { id: "ramp", name: "Ramp", website: "ramp.com" },
+  ]);
+  return <FollowingView companies={companies} onUnfollow={async (company) => {
     await wait(500);
     setCompanies((current) => current.filter((item) => item.id !== company.id));
   }} />;

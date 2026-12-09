@@ -1,16 +1,8 @@
 import { useCompanies, useSetCompanyHidden } from "@pinkslip/data";
-import { useState } from "react";
-import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import { Button, CompanyLogo, EmptyState, RowPlaceholders, Text, toast } from "../../../ui";
-import { logoUri } from "../../jobs/CompanyLogo";
-import { YouPage } from "./Page";
+import { toast } from "../../../ui";
+import { CompanyListView, type ListedCompany } from "./CompanyList";
 
-export interface HiddenCompany {
-  id: string;
-  name: string;
-  website?: string | null;
-}
+export type HiddenCompany = ListedCompany;
 
 export interface HiddenCompaniesViewProps {
   companies: readonly HiddenCompany[] | undefined;
@@ -21,33 +13,11 @@ export interface HiddenCompaniesViewProps {
 
 /** Hidden companies (Paper "You · Oct 14", owner 2026-10-14), reached from
  * Your search: each with Show, which brings its jobs back. */
-export function HiddenCompaniesView({ companies, failed = false, onRetry, onShow }: HiddenCompaniesViewProps) {
-  const [showing, setShowing] = useState<string | null>(null);
-  const show = (company: HiddenCompany) => {
-    setShowing(company.id);
-    onShow(company).catch(() => toast.error(`Couldn't show ${company.name}. Try again.`)).finally(() => setShowing(null));
-  };
-  if (!companies) {
-    return <YouPage title="Hidden companies">
-      {failed ? <EmptyState title="Hidden companies didn't load" message="Check your connection and try again."
-        action={onRetry ? { label: "Try again", variant: "secondary", onPress: onRetry } : undefined} />
-        : <RowPlaceholders rows={4} lines={1} />}
-    </YouPage>;
-  }
-  return <YouPage title="Hidden companies">
-    {companies.length === 0
-      ? <EmptyState title="None hidden" message="Companies you hide show up here." />
-      : <View style={styles.list}>
-        <View>
-          {companies.map((company) => <View key={company.id} style={styles.row}>
-            <CompanyLogo name={company.name} uri={logoUri(company.website)} />
-            <View style={styles.name}><Text weight="medium" lines={1}>{company.name}</Text></View>
-            <Button size="small" pending={showing === company.id} accessibilityLabel={`Show ${company.name}`} onPress={() => show(company)}>Show</Button>
-          </View>)}
-        </View>
-        <Text role="footnote" tone="ink-3">Their jobs stay out of Jobs, alerts and auto-apply.</Text>
-      </View>}
-  </YouPage>;
+export function HiddenCompaniesView({ companies, failed, onRetry, onShow }: HiddenCompaniesViewProps) {
+  return <CompanyListView title="Hidden companies" companies={companies} failed={failed} onRetry={onRetry}
+    empty={{ title: "None hidden", message: "Companies you hide show up here." }}
+    footnote="Their jobs stay out of Jobs, alerts and auto-apply."
+    action={{ label: "Show", failed: (name) => `Couldn't show ${name}. Try again.`, run: onShow }} />;
 }
 
 /** Hidden companies on the live account. */
@@ -61,10 +31,3 @@ export function HiddenCompaniesPage() {
       toast.success(`${company.name} is back in Jobs`);
     }} />;
 }
-
-const styles = StyleSheet.create((theme) => ({
-  list: { paddingHorizontal: theme.ui.size.gutter, gap: theme.ui.space["6"] },
-  row: { flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"], paddingVertical: theme.ui.space["3"] },
-  name: { flex: 1, minWidth: 0 },
-  // Under the name, past the 40 logo and its 12 gap.
-}));
