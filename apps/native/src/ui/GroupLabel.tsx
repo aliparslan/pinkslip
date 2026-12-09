@@ -15,8 +15,8 @@ export interface GroupLabelProps {
 /** The name above a group of rows on a page that already has a title
  * (Answers' "Answered", Sent's "Proof"): the row's own size in Medium ink,
  * with twice the room above it as below (owner, 2026-12-08, over a 13
- * Medium gray label each screen drew by hand;
- * docs/group-labels-research-2026-12-08.md). */
+ * Medium gray label each screen drew by hand: small like a caption but
+ * dark like a header, which no other app does). */
 export function GroupLabel({ title, count, trailing }: GroupLabelProps) {
   return <View style={styles.row}>
     <View style={styles.words} accessible accessibilityRole="header" accessibilityLabel={count === undefined ? title : `${title}, ${count}`}>
