@@ -116,7 +116,10 @@ export function JobRow({ title, company, facts, age, ageStrong, stage, unread: n
 }
 
 const DOT = 8;
-const LOGO_NUDGE = 2;
+/** How far a logo sits below the top of the row's words, so its top edge
+ * meets the first line's capitals and not the line's box (owner, 2026-12-08:
+ * top-aligned, then "a bit lower still"). */
+export const LOGO_NUDGE = 5;
 
 const styles = StyleSheet.create((theme) => {
   const block = theme.ui.type.subhead.line * 3;

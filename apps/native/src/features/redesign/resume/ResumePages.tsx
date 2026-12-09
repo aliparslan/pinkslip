@@ -12,7 +12,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Menu } from "../../../ui";
 import { clearResumeFile, keepResumeFile, useLocalResumeFile, type LocalResumeFile } from "../../../platform/resume-file";
 import {
-  AddRow, BulletRows, Button, CompanyLogo, DangerRow, EmptyState, face, FieldGroup, Icon, InlineField, ListGroup, ListItem, MonthRow, ProgressBar,
+  AddRow, BulletRows, Button, CompanyLogo, DangerRow, EmptyState, face, FieldGroup, Icon, InlineField, ListGroup, ListItem, LOGO_NUDGE, MonthRow, ProgressBar,
   SheetHeader, SheetModal, SheetStep, SwitchRow, Text, TextField, toast, UNDO_TOAST_DURATION, useSheet,
 } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
@@ -639,7 +639,7 @@ const styles = StyleSheet.create((theme) => ({
   sheetRow: { minHeight: theme.ui.size.openRow, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"] },
   entry: { flexDirection: "row", alignItems: "flex-start" },
   entryPressed: { opacity: 0.6 },
-  entryLogo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: theme.ui.space["3"] + 2 },
+  entryLogo: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: theme.ui.space["3"] + LOGO_NUDGE },
   entryText: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: theme.ui.space["3"],
     paddingVertical: theme.ui.space["3"], paddingRight: theme.ui.size.gutter,

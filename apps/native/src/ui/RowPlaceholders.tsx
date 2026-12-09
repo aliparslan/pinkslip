@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import Animated, { cancelAnimation, Easing, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { LOGO_NUDGE } from "./JobRow";
 
 /** Each row's three bars, in points, so the list doesn't read as a grid. */
 const ROWS = [[84, 214, 160], [70, 182, 140], [84, 232, 176], [96, 196, 128], [62, 220, 150], [84, 168, 164]] as const;
@@ -128,7 +129,7 @@ const styles = StyleSheet.create((theme) => ({
   short: { minHeight: 64 },
   single: { alignItems: "center", paddingTop: 0 },
   bare: { paddingLeft: theme.ui.size.gutter },
-  logoSlot: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter },
+  logoSlot: { width: theme.ui.size.keyline, paddingLeft: theme.ui.size.gutter, paddingTop: LOGO_NUDGE },
   logo: { width: theme.ui.size.logo, height: theme.ui.size.logo, borderRadius: theme.ui.size.logo / 4, borderCurve: "continuous", backgroundColor: theme.ui.color.fill },
   bars: { gap: 10, paddingTop: theme.ui.space["1"] },
   barsSingle: { paddingTop: 0 },
