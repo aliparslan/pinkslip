@@ -75,7 +75,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
   const tabSpace = useTabBarSpace();
   // Tapping the current tab again scrolls back to the top.
   const list = useRef<FlashListRef<Item>>(null);
-  const edge = useTopEdge();
+  const edge = useTopEdge({ adjusted: true });
   const tabBarScroll = useTabBarScroll(list, edge);
   const criteria = useFeedCriteria();
   const { preferences, available, roles, defaults } = criteria;
