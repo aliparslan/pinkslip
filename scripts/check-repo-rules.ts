@@ -27,7 +27,7 @@ const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\(([a-z0-9-]+)(?:,[a-z0-9-]+)
 /** Names that keep their capital at the start of a subject. A screen label
  * ("Open application opens…") is not one: reword the subject instead. You is
  * here as the tab's name, for one subject already on main (2026-12-08). */
-const NAMES = /^(?:Apple|Ashby|Claude|Cloudflare|Google|Greenhouse|Haiku|Jev|Lever|Oracle|Pinkslip|Safari|Sonnet|TestFlight|Workday|Xcode|YC|You)\b/;
+const NAMES = /^(?:Apple|Ashby|Claude|Cloudflare|Follow|Google|Greenhouse|Haiku|Jev|Lever|Oracle|Pinkslip|Safari|Satoshi|Sonnet|TestFlight|Workday|Xcode|YC|You)\b/;
 const AI_TRAILER = /^co-authored-by:.*(claude|anthropic|openai|codex|copilot|cursor|gemini)/im;
 const AI_IDENTITY = /claude|anthropic|openai|codex|copilot|cursor|gemini/i;
 
