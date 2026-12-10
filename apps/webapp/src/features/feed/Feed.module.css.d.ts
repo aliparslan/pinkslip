@@ -2,6 +2,7 @@
 declare const styles: {
   readonly "bar": string;
   readonly "end": string;
+  readonly "endStacked": string;
   readonly "head": string;
   readonly "list": string;
   readonly "more": string;

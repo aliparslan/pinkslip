@@ -73,6 +73,11 @@
   padding: 0 calc(var(--ui-space-0-5) * 8) calc(var(--ui-space-0-5) * 6.5);
 }
 
+/* A row that is only a wide control (no label) keeps a row's top inset. */
+.stack:first-child {
+  padding-block-start: calc(var(--ui-space-0-5) * 6.5);
+}
+
 .error {
   margin: 0;
   padding: 0 calc(var(--ui-space-0-5) * 8) calc(var(--ui-space-0-5) * 6.5);

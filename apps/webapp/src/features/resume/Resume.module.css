@@ -75,5 +75,4 @@
 .fields {
   display: grid;
   gap: var(--ui-space-4);
-  padding-block-start: var(--ui-space-3);
 }

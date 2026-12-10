@@ -189,14 +189,20 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
         : showPersonal && feed.isError && !feed.data ? <PageFailure title="Jobs didn't load" onRetry={() => void feed.refetch()} retrying={feed.isFetching} />
         : jobs.length === 0 ? <EmptyFeed search={search} refinements={refinements} live={reader}
           refreshing={feed.isRefetching} onRefresh={refresh}
-          onClear={() => onSearchChange(withoutRefinements(search))} />
+          onClear={() => onSearchChange(withoutRefinements(search))}
+          onClearOthers={() => onSearchChange({ ...withoutRefinements(search), following: 1 })} />
         : <>
           <JobList jobs={jobs} total={total} viewed={viewed.data} selectedId={selectedId} density={wide ? "two" : undefined}
             onOpen={onOpen} actions={actions} sections={sections} sendMark={sendMark}
             sortMenu={reader && !wide ? sortChoices : undefined} />
           {showPersonal && hasNextPage
             ? <div ref={sentinel} className={styles.more}>{isFetchingNextPage && <><Spinner label="Loading more jobs" /><span>Loading more jobs</span></>}</div>
-            : <p className={styles.end}>{search.following ? "That’s every job from companies you follow." : "You’re all caught up. Go touch grass."}</p>}
+            : search.following
+              ? <p className={`${styles.end} ${styles.endStacked}`}>
+                <span>{refinements > 1 ? "That’s every match from companies you follow." : "That’s every job from companies you follow."}</span>
+                <ButtonLink size="small" render={(props) => <Link to="/settings/preferences" hash="following" {...props} />}>Edit who you follow</ButtonLink>
+              </p>
+              : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}
         </>}
     </div>
 
@@ -260,10 +266,23 @@ interface EmptyFeedProps {
   refreshing: boolean;
   onRefresh: () => void;
   onClear: () => void;
+  /** Clears every filter but Following. */
+  onClearOthers: () => void;
 }
 
-function EmptyFeed({ search, refinements, live, refreshing, onRefresh, onClear }: EmptyFeedProps) {
+function EmptyFeed({ search, refinements, live, refreshing, onRefresh, onClear, onClearOthers }: EmptyFeedProps) {
   const saved = Boolean(search.saved);
+  // Narrowed to companies you follow: one cause, one way out. Other filters
+  // on: clear those and keep Following. Following alone: follow more.
+  if (search.following && !saved) {
+    return refinements > 1
+      ? <EmptyNote icon={Funnel} title="No matches from companies you follow" message="Your other filters hide them.">
+        <UiButton size="small" onClick={onClearOthers}>Clear other filters</UiButton>
+      </EmptyNote>
+      : <EmptyNote icon={Funnel} title="None of the companies you follow are hiring" message="New roles show up here as they’re posted.">
+        <ButtonLink size="small" render={(props) => <Link to="/settings/preferences" hash="following" {...props} />}>Edit who you follow</ButtonLink>
+      </EmptyNote>;
+  }
   const title = refinements > 0
     ? saved ? "No saved jobs match your filters" : "No jobs match your filters"
     : saved ? "No saved jobs yet" : "No jobs right now";
