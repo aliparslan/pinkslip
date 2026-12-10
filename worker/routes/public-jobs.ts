@@ -3,6 +3,7 @@ import type { Env } from "../types";
 import { companySlug, type PublicCompany, type PublicJob, type PublicJobSummary } from "../../shared/public-jobs";
 import { MAX_POSTED_AGE_DAYS } from "../../shared/job-policy";
 import { companyStats, type PublicCompanyStats } from "../../shared/company-stats";
+import { edgeCached, waitUntilOf } from "../edge-cache";
 import { resolveJobId } from "../job-identity";
 import { rowToListing, storedJobFeaturesFromRow, type FeatureJobRow, type StoredJobFeatureColumns } from "../job-features";
 import { evaluateJobForProfile } from "../user-job-matches";
@@ -98,18 +99,18 @@ publicJobs.get("/jobs", async (c) => {
   return c.json({ jobs: results.filter(eligible).slice(0, 30).map(summary) });
 });
 
-publicJobs.get("/jobs/:id", async (c) => {
+publicJobs.get("/jobs/:id", (c) => edgeCached(c.req.url, 600, async () => {
   const id = await resolveJobId(c.env.DB, c.req.param("id"));
   const row = await c.env.DB.prepare(`
     SELECT ${fields} ${fromPublished} AND j.id = ?
   `).bind(id).first<SummaryRow>();
   if (!row || !eligible(row)) return c.json({ error: "Job not found" }, 404);
   return c.json({ ...summary(row), description: row.description } satisfies PublicJob);
-});
+}, waitUntilOf(c)));
 
 async function sitemapRows(db: D1Database): Promise<SummaryRow[]> {
   const { results } = await db.prepare(`
-    SELECT ${fields} ${fromPublished}
+    SELECT ${listFields} ${fromPublished}
     ORDER BY datetime(COALESCE(j.posted_at, j.first_seen_at)) DESC, j.id DESC
     LIMIT ${SITEMAP_SCAN_LIMIT}
   `).all<SummaryRow>();
@@ -176,12 +177,19 @@ publicJobs.get("/companies/:slug", async (c) => {
   } satisfies PublicCompany, 200, { "cache-control": "public, max-age=300" });
 });
 
-/** The web Worker's sitemap. */
-publicJobs.get("/sitemap", async (c) => {
-  const rows = await sitemapRows(c.env.DB);
-  const jobs = rows.map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
-  return c.json({ jobs, companies: publicCompanies(rows) }, 200, { "cache-control": "public, max-age=3600" });
-});
+/** The web Worker's sitemap. The website reaches this through its service
+ * binding, which skips the edge, so a cache-control header alone kept
+ * nothing: each crawl of /sitemap.xml was a full scan. */
+publicJobs.get("/sitemap", (c) => edgeCached(
+  new URL("/api/v2/public/sitemap", c.req.url).toString(),
+  3600,
+  async () => {
+    const rows = await sitemapRows(c.env.DB);
+    const jobs = rows.map((row) => ({ id: row.id, lastmod: row.posted_at ?? row.first_seen_at }));
+    return c.json({ jobs, companies: publicCompanies(rows) });
+  },
+  waitUntilOf(c),
+));
 
 /** How long a Companies table's numbers are kept at the edge, in seconds. */
 const COMPANY_STATS_TTL = 600;
@@ -191,19 +199,15 @@ const COMPANY_STATS_TTL = 600;
  * scan reads every published row, so the answer is kept in the edge cache
  * for ten minutes rather than run for each visit (the D1 overload of
  * December 2026 came from repeated scans). */
-publicJobs.get("/companies", async (c) => {
-  const cache = typeof caches === "undefined" ? null : caches.default;
-  const key = new Request(new URL("/api/v2/public/companies", c.req.url).toString());
-  const kept = await cache?.match(key);
-  if (kept) return kept;
-  const body: PublicCompanyStats = { companies: companyStats(await publishedRowsForStats(c.env.DB)) };
-  const response = c.json(body, 200, { "cache-control": `public, max-age=${COMPANY_STATS_TTL}` });
-  if (cache) {
-    const put = cache.put(key, response.clone());
-    try { c.executionCtx.waitUntil(put); } catch { await put; }
-  }
-  return response;
-});
+publicJobs.get("/companies", (c) => edgeCached(
+  new URL("/api/v2/public/companies", c.req.url).toString(),
+  COMPANY_STATS_TTL,
+  async () => {
+    const body: PublicCompanyStats = { companies: companyStats(await publishedRowsForStats(c.env.DB)) };
+    return c.json(body);
+  },
+  waitUntilOf(c),
+));
 
 // Unknown paths and writes stop here, before the session-creating middleware.
 publicJobs.all("*", (c) => c.json({ error: "Not found" }, 404));

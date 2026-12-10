@@ -472,13 +472,27 @@ export function isPotentialCatalogJobListing(
  * The ingestion gate runs long before a user is in scope, so a globally
  * unrecognized title could never be rescued by a per-user preference — the
  * posting was discarded before scoring ever saw it, which made `custom_titles`
- * a purely cosmetic setting. Loading the union once per poll cycle is cheap at
- * this scale and makes the setting do what the UI claims.
+ * a purely cosmetic setting. Loading the union makes the setting do what the
+ * UI claims. Each source poll asks for it, 47k times a day in December 2026,
+ * so one Worker instance keeps it for ten minutes: a new title reaches
+ * ingestion within that.
  */
-export async function loadCustomTitles(db: D1Database): Promise<string[]> {
+const CUSTOM_TITLES_TTL_MS = 10 * 60_000;
+let customTitlesKept: { at: number; titles: string[] } | null = null;
+
+export async function loadCustomTitles(db: D1Database, now = Date.now()): Promise<string[]> {
+  if (customTitlesKept && now - customTitlesKept.at < CUSTOM_TITLES_TTL_MS) return customTitlesKept.titles;
+  // A failed read isn't kept, so the next poll tries again.
+  const titles = await readCustomTitles(db).catch(() => null);
+  if (!titles) return [];
+  customTitlesKept = { at: now, titles };
+  return titles;
+}
+
+async function readCustomTitles(db: D1Database): Promise<string[]> {
   const rows = await db.prepare(
     "SELECT profile_json FROM user_search_profiles WHERE profile_json IS NOT NULL"
-  ).all<{ profile_json: string }>().catch(() => ({ results: [] as { profile_json: string }[] }));
+  ).all<{ profile_json: string }>();
 
   const titles = new Set<string>();
   for (const row of rows.results ?? []) {

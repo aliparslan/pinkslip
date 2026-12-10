@@ -1,4 +1,5 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { edgeCached, waitUntilOf } from "../edge-cache";
 import type { Env, Variables } from "../types";
 import { ensureEligibleJobs } from "../job-scope";
 import { MATCHER_VERSION } from "../user-job-matches";
@@ -6,7 +7,13 @@ import { MAX_POSTED_AGE_DAYS } from "../../shared/job-policy";
 
 const stats = new Hono<{ Bindings: Env; Variables: Variables }>();
 
-stats.get("/", async (c) => {
+/** A visitor's numbers are the same for everyone, so they are kept at the
+ * edge for a while (the D1 overload of December 10, 2026). */
+stats.get("/", (c) => c.get("sessionState") === "anonymous"
+  ? edgeCached(c.req.url, 120, () => readStats(c), waitUntilOf(c))
+  : readStats(c));
+
+async function readStats(c: Context<{ Bindings: Env; Variables: Variables }>): Promise<Response> {
   const userId = c.get("userId");
   const today = new Date().toISOString().slice(0, 10);
   await ensureEligibleJobs(c.env.DB);
@@ -96,6 +103,6 @@ stats.get("/", async (c) => {
     savedJobs: savedResult?.count ?? 0,
     lastPolled: lastPollResult?.ts ?? null,
   });
-});
+}
 
 export default stats;

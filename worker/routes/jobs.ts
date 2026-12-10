@@ -1,4 +1,5 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
+import { edgeCached, waitUntilOf } from "../edge-cache";
 import { requireAdmin } from "../auth";
 import type { Env, Variables, JobRow, CompanySourceType } from "../types";
 import { getAdapter } from "../ats";
@@ -366,7 +367,16 @@ export function parseSalaryRange(salary: string | null): { min: number; max: num
   };
 }
 
-jobs.get("/", async (c) => {
+/** Seconds a visitor's feed page is kept at the edge. Every visitor reads as
+ * the catalog account, so the answer is the same for each, and a burst of
+ * page loads overloaded D1 on December 10, 2026. */
+const ANONYMOUS_FEED_TTL = 120;
+
+jobs.get("/", (c) => c.get("sessionState") === "anonymous"
+  ? edgeCached(c.req.url, ANONYMOUS_FEED_TTL, () => listFeed(c), waitUntilOf(c))
+  : listFeed(c));
+
+async function listFeed(c: Context<{ Bindings: Env; Variables: Variables }>): Promise<Response> {
   const userId = c.get("userId");
   const {
     company_id,
@@ -638,7 +648,7 @@ jobs.get("/", async (c) => {
       ...(counted && capCount && counted.n >= MATCHING_COUNT_CAP ? { matching_capped: true } : {}),
     },
   });
-});
+}
 
 async function backfillJobContent(
   db: D1Database,
