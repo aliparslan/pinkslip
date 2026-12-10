@@ -1,6 +1,7 @@
 import * as Font from "expo-font";
 import { useSyncExternalStore } from "react";
 import type { TextStyle } from "react-native";
+import { pickedTypeface, typefaceSources } from "./typefaces";
 
 /**
  * The app draws in Untitled Sans the whole way through, as the website does
@@ -25,26 +26,33 @@ export const klim = {
 
 type Face = Pick<TextStyle, "fontFamily" | "fontWeight" | "fontVariant">;
 
-// No weight: each Untitled file is its own weight, and a weight on a named
-// family can send iOS looking for a face that isn't there.
+// A typeface being judged in Kit takes every role (ui/typefaces.ts).
+const trial = pickedTypeface();
+const families: Record<keyof typeof klim, string> = trial
+  ? { display: trial.medium, text: trial.regular, textMedium: trial.medium, stamp: trial.medium, stampDetail: trial.regular }
+  : klim;
+
+// No weight: each file is its own weight, and a weight on a named family
+// can send iOS looking for a face that isn't there.
 export const face = {
-  display: { fontFamily: klim.display, fontWeight: undefined },
-  text: { fontFamily: klim.text, fontWeight: undefined },
-  textMedium: { fontFamily: klim.textMedium, fontWeight: undefined },
-  stamp: { fontFamily: klim.stamp, fontWeight: undefined, fontVariant: ["tabular-nums"] },
-  stampDetail: { fontFamily: klim.stampDetail, fontWeight: undefined, fontVariant: ["tabular-nums"] },
+  display: { fontFamily: families.display, fontWeight: undefined },
+  text: { fontFamily: families.text, fontWeight: undefined },
+  textMedium: { fontFamily: families.textMedium, fontWeight: undefined },
+  stamp: { fontFamily: families.stamp, fontWeight: undefined, fontVariant: ["tabular-nums"] },
+  stampDetail: { fontFamily: families.stampDetail, fontWeight: undefined, fontVariant: ["tabular-nums"] },
 } as const satisfies Record<keyof typeof klim, Face>;
 
 let loaded = false;
 let loading: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 
-/** Loads the two Untitled files once. Text draws in the system font until
- * they land. */
+/** Loads the two Untitled files once, and a typeface being judged with them.
+ * Text draws in the system font until they land. */
 export function loadUiFonts(): Promise<void> {
   loading ??= Font.loadAsync({
     [klim.text]: require("../../assets/fonts/UntitledSans-Regular.otf"),
     [klim.textMedium]: require("../../assets/fonts/UntitledSans-Medium.otf"),
+    ...(trial ? typefaceSources([trial]) : {}),
   }).then(() => {
     loaded = true;
     for (const listener of listeners) listener();

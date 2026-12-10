@@ -62,3 +62,7 @@ sample-pics/
 # build intermediates
 apps/*/dist-artifact/
 apps/*/.tanstack/
+
+# Trial typefaces being judged in Kit: foundry trial cuts, never committed.
+apps/native/assets/fonts/trial/*
+!apps/native/assets/fonts/trial/.gitkeep

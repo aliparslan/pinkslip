@@ -49,6 +49,13 @@ function bindEnd(node: ReactNode): ReactNode {
  * height instead of falling back to body's. */
 const ParentRole = createContext<TextRole | null>(null);
 
+/** A typeface for the text inside, in place of the app's: Kit's list of
+ * typefaces draws each one's row in itself. */
+const FaceScope = createContext<{ regular: string; medium: string } | null>(null);
+export function TypefaceScope({ regular, medium, children }: { regular: string; medium: string; children: ReactNode }) {
+  return <FaceScope.Provider value={{ regular, medium }}>{children}</FaceScope.Provider>;
+}
+
 /** `ink-4` is missing on purpose: it's for strokes and disabled marks, never text. */
 export type TextTone = "ink" | "ink-2" | "ink-3" | "accent" | "accent-ink" | "good" | "bad" | "bg";
 export type TextWeight = "regular" | "medium";
@@ -76,9 +83,11 @@ export function Text({ role: own, tone = "ink", weight = "regular", lines, align
   // reading the theme re-rendered every text in the app on a change.
   const type = ui.type[role];
   const display = type.face === "display";
+  const scoped = useContext(FaceScope);
   // Each role's face (ui/fonts.ts); tab labels are always the system font.
   const { fontFamily: family, fontWeight } = type.face === "system"
     ? { fontFamily: undefined, fontWeight: weight === "medium" ? "500" as const : "400" as const }
+    : scoped ? { fontFamily: display || weight === "medium" ? scoped.medium : scoped.regular, fontWeight: undefined }
     : display ? face.display : weight === "medium" ? face.textMedium : face.text;
   const set = setChildren(lines === 1 ? children : bindEnd(children));
   return <RNText {...rest} numberOfLines={lines} maxFontSizeMultiplier={display ? 1.5 : 2} lineBreakStrategyIOS="standard"

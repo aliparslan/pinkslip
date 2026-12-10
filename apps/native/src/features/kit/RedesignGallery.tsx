@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button, ListGroup, ListItem, SectionHeader } from "../../ui";
 import { setWorkdayPages, useWorkdayPages } from "../apply/workday-pages";
 import { setHaikuAnswers, useAnswerer } from "../apply/answer-model";
+import { pickedTypeface } from "../../ui/typefaces";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 import { EarlierTrials, JudgedTrials } from "./MotionTrials";
@@ -47,6 +48,7 @@ export function RedesignGallery() {
 
     <Section title="More" flush>
       <ListGroup>
+        <ListItem title="Typeface" value={pickedTypeface()?.name ?? "Untitled Sans"} accessory="chevron" onPress={() => router.push("/you/kit-typeface")} />
         <ListItem title="Sample screens" accessory="chevron" onPress={() => router.push("/you/kit-screens")} />
         <ListItem title="Parts" accessory="chevron" onPress={() => router.push("/you/kit-parts")} />
         <ListItem title="Lists and menus" accessory="chevron" onPress={() => router.push("/you/kit-lines")} />
