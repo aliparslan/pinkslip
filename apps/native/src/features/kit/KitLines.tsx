@@ -2,8 +2,10 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import {
-  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, IconButton, JobRow, ListGroup, ListItem, SectionHeader, SheetHeader, SheetModal, SheetStep, TabHeader, useSheet,
+  Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, IconButton, JobRow, ListGroup, ListItem, SectionHeader, Segmented, SheetHeader, SheetModal, SheetStep, TabHeader, Text, useSheet,
 } from "../../ui";
+import { KIT_TRIALS, setKitTrial, useKitTrial, type KitTrial } from "../../ui/kit-trial";
+import { useKitTrialLinks } from "./kit-trial-links";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
 
@@ -62,6 +64,21 @@ function OneStep() {
   </SheetStep>;
 }
 
+const TRIALS = Object.keys(KIT_TRIALS) as KitTrial[];
+
+/** One part being judged: its options side by side and what the picked one does. */
+function Trial({ id }: { id: KitTrial }) {
+  const picked = useKitTrial(id);
+  const options: readonly { id: string; label: string; detail: string }[] = KIT_TRIALS[id].options;
+  return <Section title={`Being judged: ${KIT_TRIALS[id].title}`} flush>
+    <View style={kitStyles.body}>
+      <Segmented value={picked as string} onChange={(next) => setKitTrial(id, next as never)}
+        segments={options.map((option) => ({ value: option.id, label: option.label }))} />
+      <Text role="footnote" tone="ink-3">{options.find((option) => option.id === picked)?.detail ?? ""}</Text>
+    </View>
+  </Section>;
+}
+
 /** Dev-only: rows with no card round them and no lines between them, on a
  * page, in a sheet and in a feed, with the marks and the letter tile. */
 export function KitLines() {
@@ -71,7 +88,9 @@ export function KitLines() {
   useEffect(() => {
     if (open !== undefined) setSample(open === "menu" || open === "filter" || open === "one" ? open : null);
   }, [open]);
+  useKitTrialLinks();
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
+    {TRIALS.map((id) => <Trial key={id} id={id} />)}
     <Section title="A tab's name: 28, on the same line as the tab's button" flush>
       <View style={kitStyles.body}>
         <TabHeader title="Inbox" />

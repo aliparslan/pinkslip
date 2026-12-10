@@ -7,6 +7,7 @@ import Animated, { useAnimatedRef, useAnimatedStyle, useDerivedValue, useScrollO
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { glassChanging } from "../theme/appearance";
+import { useKitTrial } from "./kit-trial";
 import { TAB_NAME_ABOVE, TAB_NAME_GONE } from "./TabHeader";
 import { Text } from "./Text";
 
@@ -106,6 +107,21 @@ const FADE_TAIL = 32;
  * or touches the button's edge on its way out. */
 const FADE_FLOOR = (PINNED + 44) / 2 + 6;
 
+// Being judged (ui/kit-trial.ts; owner, 2026-12-10: on the dark page the
+// fade reads abrupt, because half-covered light text still reads and is
+// then cut): where the fade starts, how far it runs and where along it the
+// covering happens.
+const FADE_FLOORS = { high: PINNED, today: FADE_FLOOR, low: FADE_FLOOR + 10 } as const;
+const FADE_TAILS = { "16": 16, "24": 24, today: FADE_TAIL, "48": 48, "64": 64 } as const;
+/** How much of the page's colour covers a row, 0 to 1, when `left` of the
+ * fade is still above it (1 at the solid edge, 0 where the fade ends). */
+const FADE_CURVES = {
+  today: (left: number) => left * left,
+  even: (left: number) => left,
+  smooth: (left: number) => left * left * (3 - 2 * left),
+  early: (left: number) => 1 - (1 - left) * (1 - left),
+} as const;
+
 /** How much of the pinned bar is there, 0 to 1, at this much scroll. */
 function arrived(at: number) {
   "worklet";
@@ -130,12 +146,15 @@ export function TopEdge({ y, name, action }: {
   action?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const floor = FADE_FLOORS[useKitTrial("fadeSolid")];
+  const length = FADE_TAILS[useKitTrial("fadeLength")];
+  const covered = FADE_CURVES[useKitTrial("fadeCurve")];
   const label = useAnimatedStyle(() => {
     const shown = arrived(y.value);
     return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] };
   });
-  const solid = useAnimatedStyle(() => ({ height: insets.top + FADE_FLOOR * arrived(y.value) }));
-  const tail = useAnimatedStyle(() => ({ transform: [{ scaleY: (FADE_TAIL_REST + (FADE_TAIL - FADE_TAIL_REST) * arrived(y.value)) / FADE_TAIL }] }));
+  const solid = useAnimatedStyle(() => ({ height: insets.top + floor * arrived(y.value) }));
+  const tail = useAnimatedStyle(() => ({ transform: [{ scaleY: (FADE_TAIL_REST + (length - FADE_TAIL_REST) * arrived(y.value)) / length }] }));
   // The button rides up with the page as far as the pinned row and stays
   // there, as a bar's controls do on iOS.
   const kept = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.min(y.value, RIDE) }] }));
@@ -144,10 +163,8 @@ export function TopEdge({ y, name, action }: {
     <View pointerEvents="none" style={styles.fade}>
       <Animated.View style={[styles.page, solid]} />
       <Animated.View style={[styles.tail, tail]}>
-        {FADE_STEPS.map((step) => {
-          const left = 1 - (step + 0.5) / FADE_STEPS.length;
-          return <View key={step} style={[styles.page, { height: FADE_TAIL / FADE_STEPS.length, opacity: left * left }]} />;
-        })}
+        {FADE_STEPS.map((step) => <View key={step}
+          style={[styles.page, { height: length / FADE_STEPS.length, opacity: covered(1 - (step + 0.5) / FADE_STEPS.length) }]} />)}
       </Animated.View>
     </View>
     {/* The page's own name is the header VoiceOver reads; this is its echo. */}
