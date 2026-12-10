@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { usePullToRefresh } from "../../ui";
-import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, RowPlaceholders, SectionHeader, SwipeRow, TabHeader, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
+import { DateTile, EMPTY_TOP, EmptyState, goToTab, Icon, JobRow, RowPlaceholders, SectionHeader, SwipeRow, TabHeader, Text, toast, TopEdge, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
 import { logoUri } from "../jobs/CompanyLogo";
@@ -110,7 +110,7 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
   const tabSpace = useTabBarSpace();
   const edge = useTopEdge<ScrollView>({ adjusted: true });
   const list = edge.list;
-  const tabBarScroll = useTabBarScroll(undefined, edge);
+  const tabBarScroll = useTabBarScroll();
   const { plan, today } = useTodayPlan(sample);
   const markSeen = useMarkTodaySeen();
   const newToday = useNewToday();
@@ -203,7 +203,7 @@ export function TodayScreen({ sample }: { sample?: TodaySample } = {}) {
       </View>
       {body}
     </ScrollView>
-    <TopEdgeBlur {...edge} name="Inbox" />
+    <TopEdge y={edge.y} name="Inbox" />
     <WhichApplicationSheet email={asking} onClosed={() => setAsking(null)} actions={sample ? {
       assign: async () => { toast.success("Filed"); },
       dismiss: async () => undefined,

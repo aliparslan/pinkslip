@@ -882,15 +882,14 @@ part isn't there yet, draw it from the kit's values and add it to that page.
   show through the pill's glass. A soft edge was tried the same day and
   taken out ("I like how translucent the bottom bar is, let's keep that,
   for now").
-- **A tab's top** (owner, 2026-10-19, Paper "Consistency · Oct 19", C7b):
-  rows scrolled up go soft under a blur behind the clock (`TopEdgeBlur`:
-  iOS's thin material, solid through the status bar, gone 32 under it), as
-  iOS 26 does at a scroll edge. A flat band of the page colour was harsh.
-  Like iOS's, it shows only once the list has scrolled past 8 (the mostly
-  empty nav row), fading in over `uiMotion.topEdge` (200ms), so a tab at
-  rest has nothing behind the clock; the material reaches 24 past the
-  screen's edges, where it would otherwise lighten. A tab root makes it
-  with `useTopEdge()`, passed to `useTabBarScroll`. Nothing at the bottom;
+- **A tab's top** (`ui/Floating.tsx` `TopEdge`; owner, 2026-12-10, "copy
+  Apple"): rows dissolve into the page's own colour as they go under the
+  clock, with no material (iOS's thin material lifted to gray on the dark
+  page). Once the tab's name has scrolled away a small one takes its place,
+  centred under the clock, and the tab's button stays beside it; under that
+  bar the page colour is solid to 6 under the button, then eases out over
+  32. All of it follows the finger. A tab root makes `useTopEdge()`, gives
+  its `list` to the list and its `y` to `TopEdge`. Nothing at the bottom;
   the tab bar floats on its own.
 - **A pushed page's top** (`ui/PageBar.tsx`; owner, 2026-10-19, option A in
   `consistency-audit-2026-10-19.md`): Back on the left and the page's

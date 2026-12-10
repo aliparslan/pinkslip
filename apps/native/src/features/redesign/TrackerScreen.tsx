@@ -15,7 +15,7 @@ import { usePullToRefresh } from "../../ui";
 import { haptics } from "../../platform/haptics";
 import {
   changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, goToTab, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
-  TabHeader, TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
+  TabHeader, TopEdge, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
 import { useSampleEmailTracking } from "../kit/email-sample";
 import { logoUri } from "../jobs/CompanyLogo";
 import { trackingState } from "./email/email-facts";
@@ -83,7 +83,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   const tabSpace = useTabBarSpace();
   const edge = useTopEdge<FlashListRef<Item>>({ adjusted: true });
   const list = edge.list;
-  const tabBarScroll = useTabBarScroll(list, edge);
+  const tabBarScroll = useTabBarScroll(list);
   const chips = useRef<ScrollView>(null);
   const chipX = useRef(new Map<TrackerView, number>());
   const [view, setView] = useState<TrackerView>(initialView);
@@ -200,7 +200,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
             action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }} />}
       </View>} />
     </ListMotionProvider>
-    <TopEdgeBlur {...edge} name="Tracker" action={statsButton} />
+    <TopEdge y={edge.y} name="Tracker" action={statsButton} />
     {sample
       ? <EmailSetupSheet open={setup} onClosed={() => setSetup(false)} inbox={sampleTracking.inbox} prefs={sampleTracking.prefs} actions={sampleTracking.actions} />
       : <LiveEmailSetupSheet open={setup} onClosed={() => setSetup(false)} />}

@@ -506,9 +506,6 @@ export const uiMotion = {
      * Apply's sheet), it goes in this, on the same curve. */
     handOff: { duration: 200, curve: [0.32, 0.72, 0, 1] },
   },
-  /** The blur behind the clock on a tab (`TopEdgeBlur`, owner 2026-10-19)
-   * fades in once a list scrolls under it, and out at the top. */
-  topEdge: { duration: 200 },
   tab: {
     glide: { response: 0.4, damping: 1 },
   },

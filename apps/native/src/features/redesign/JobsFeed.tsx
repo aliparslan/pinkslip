@@ -10,7 +10,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Menu, usePullToRefresh, type MenuItem } from "../../ui";
 import {
-  changedKeys, closeOpenSwipeRow, EmptyState, FilterChips, GlyphMenu, glyphMenuAction, Icon, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdgeBlur, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge,
+  changedKeys, closeOpenSwipeRow, EmptyState, FilterChips, GlyphMenu, glyphMenuAction, Icon, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SwipeRow, Text, toast, TopEdge, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge,
   type FilterChipSpec, type GlyphMenuItem, type MenuGlyph, type SwipeAction } from "../../ui";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { useFeedCriteria } from "../feed/Feed";
@@ -76,7 +76,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
   // Tapping the current tab again scrolls back to the top.
   const edge = useTopEdge<FlashListRef<Item>>({ adjusted: true });
   const list = edge.list;
-  const tabBarScroll = useTabBarScroll(list, edge);
+  const tabBarScroll = useTabBarScroll(list);
   const criteria = useFeedCriteria();
   const { preferences, available, roles, defaults } = criteria;
   const searching = query !== undefined;
@@ -275,7 +275,7 @@ export function JobsFeed({ query, tab = "(jobs)", onClearQuery, top, chips, afte
             : { label: "Refresh", variant: "secondary", icon: "refresh", pending: feed.isRefetching, onPress: () => void refresh() }} />}
     </Animated.View>} />
   </ListMotionProvider>
-  <TopEdgeBlur {...edge} name={tab === "(search)" ? "Search" : "Jobs"} />
+  <TopEdge y={edge.y} name={tab === "(search)" ? "Search" : "Jobs"} />
   </>;
 }
 

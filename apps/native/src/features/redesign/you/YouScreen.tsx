@@ -11,7 +11,7 @@ import { Menu } from "../../../ui";
 import { deviceRegion } from "../../../platform/region";
 import { useLocalResumeFile } from "../../../platform/resume-file";
 import { setAppearancePreference, useAppearancePreference, type AppearancePreference } from "../../../theme/appearance";
-import { face, Icon, ListGroup, ListItem, TabHeader, Text, toast, TopEdgeBlur, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
+import { face, Icon, ListGroup, ListItem, TabHeader, Text, toast, TopEdge, useTabBarScroll, useTabBarSpace, useTopEdge } from "../../../ui";
 import { openSignIn } from "../../account/sign-in-request";
 import { useDevicePush } from "../../alerts/device-push";
 import { autoApplyValue } from "../apply-flow/auto-apply-facts";
@@ -62,7 +62,7 @@ const ICON = 22;
 export function YouView({ person, values, appearance, onAppearance, show, open }: YouViewProps) {
   const insets = useSafeAreaInsets();
   const edge = useTopEdge<ScrollView>();
-  const tabBarScroll = useTabBarScroll(undefined, edge);
+  const tabBarScroll = useTabBarScroll();
   const tabSpace = useTabBarSpace();
   return <>
   <ScrollView ref={edge.list} {...tabBarScroll} style={styles.fill} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: tabSpace }]}>
@@ -117,7 +117,7 @@ export function YouView({ person, values, appearance, onAppearance, show, open }
     </ListGroup>
     <View style={styles.version}><Text role="footnote" tone="ink-3" align="center" selectable>{appVersionLine()}</Text></View>
   </ScrollView>
-  <TopEdgeBlur {...edge} name="You" />
+  <TopEdge y={edge.y} name="You" />
   </>;
 }
 

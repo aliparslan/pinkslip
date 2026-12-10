@@ -343,9 +343,6 @@ export const ui = {
         curve: [0.32, 0.72, 0, 1],
       },
     },
-    topEdge: {
-      duration: 200,
-    },
     tab: {
       glide: {
         response: 0.4,
