@@ -162,8 +162,8 @@ AUTO_APPLY_SEND = "admin"
 WRITTEN_ANSWERS = "admin"
 # Following (worker/following.ts): follow companies, then narrow the feed,
 # new-job alerts and Apply for me to them, with a push for news at one.
-# Admins and the people granted it until the owner has used it.
-FOLLOWING = "admin"
+# On for everyone since 2026-12-10, after the owner's phone run.
+FOLLOWING = "on"
 # Reading every filled answer back before Submit (worker/apply/read-back.ts).
 # Empty: a send records what the form showed in place of its answer, and goes
 # on as before. "hold" fills those once more and stops the send if the form
