@@ -16,6 +16,8 @@ const GRILLI = "Grilli Type";
 const KNOWN: { id: string; name: string; detail: string; asked?: boolean }[] = [
   { id: "GTStandard", name: "GT Standard", detail: `${GRILLI}, Standard M`, asked: true },
   { id: "GTAmerica", name: "GT America", detail: `${GRILLI}, Standard`, asked: true },
+  { id: "Satoshi", name: "Satoshi", detail: "Indian Type Foundry", asked: true },
+  { id: "MessinaSans", name: "Messina Sans", detail: "Luzi Type, SemiBold for Medium", asked: true },
   { id: "DieGroteskA", name: "Die Grotesk A", detail: "Klim", asked: true },
   { id: "DieGroteskB", name: "Die Grotesk B", detail: "Klim", asked: true },
   { id: "DieGroteskC", name: "Die Grotesk C", detail: "Klim", asked: true },
