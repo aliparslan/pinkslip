@@ -162,10 +162,11 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   const nudge = viewShown === "all" && (data?.length ?? 0) > 0 && (sample
     ? sampleNudge
     : inbox.data !== undefined && trackingState(inbox.data, prefs.started) === "off" && !prefs.nudgeDismissed);
+  // Stats once there's something to count.
+  const statsButton = (data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} /> : undefined;
   const header = <View>
     <View style={styles.header}>
-      {/* Stats once there's something to count. */}
-      <TabHeader title="Tracker" action={(data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} /> : undefined} />
+      <TabHeader title="Tracker" action={statsButton} actionKept />
     </View>
     {present.length > 0 ? <Animated.View entering={entering}><ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
       {(["all", ...present] as TrackerView[]).map((option) =>
@@ -199,7 +200,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
             action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }} />}
       </View>} />
     </ListMotionProvider>
-    <TopEdgeBlur {...edge} name="Tracker" />
+    <TopEdgeBlur {...edge} name="Tracker" action={statsButton} />
     {sample
       ? <EmailSetupSheet open={setup} onClosed={() => setSetup(false)} inbox={sampleTracking.inbox} prefs={sampleTracking.prefs} actions={sampleTracking.actions} />
       : <LiveEmailSetupSheet open={setup} onClosed={() => setSetup(false)} />}

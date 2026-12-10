@@ -126,9 +126,15 @@ const RIDE = TAB_NAME_ABOVE + (44 - PINNED) / 2;
 /** It goes on shrinking a little past where it stops, to 17 from 28. */
 const SHRINK_OVER = RIDE + 16;
 const SHRUNK = 17 / 28;
-/** How far the page's colour runs past its solid part in the fade: short, so
- * a row is never left half-faded under the bar, and clear of a resting name. */
-const FADE_TAIL = 16;
+/** How far the page's colour runs past its solid part in the fade. At rest
+ * it is short, clear of the tab's name below it. Once the name is pinned it
+ * is long and starts inside the name's row, as iOS's own bars dissolve: 16
+ * under a solid row read as a hard band (owner, 2026-12-10). */
+const FADE_TAIL_REST = 16;
+const FADE_TAIL = 48;
+/** How much of the pinned row stays solid: the name's own height and a
+ * little, so a row under it never shows through the letters. */
+const FADE_SOLID = 0.85;
 
 /** What scrolls up under the clock on a tab goes soft instead of running
  * under it: iOS's own blur (a SwiftUI material, so it follows light and
@@ -142,7 +148,15 @@ const FADE_TAIL = 16;
  * Given the tab's `name`, it stays under the clock in a thin bar once the
  * page's own has scrolled away (owner, 2026-12-09: the dock has no words,
  * so nothing else said which tab this is). */
-export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; gone?: boolean; y?: DerivedValue<number>; name?: string }) {
+export function TopEdgeBlur({ under, gone = false, y, name, action }: {
+  under: boolean;
+  gone?: boolean;
+  y?: DerivedValue<number>;
+  name?: string;
+  /** The tab's button, kept in the pinned bar. Give the same one to
+   * `TabHeader` with `actionKept`, which leaves its place empty. */
+  action?: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
   const fade = useKitTrial("topEdge") === "fade" && y !== undefined;
   const how = useKitTrial("pinnedName");
@@ -161,8 +175,15 @@ export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; 
   const solid = useAnimatedStyle(() => {
     if (!fade || name === undefined) return { height: insets.top };
     const closed = shrinks ? Math.min(1, Math.max(0, (y.value - RIDE) / 16)) : arrived(y.value);
-    return { height: insets.top + PINNED * closed };
+    return { height: insets.top + PINNED * FADE_SOLID * closed };
   });
+  const tail = useAnimatedStyle(() => {
+    const closed = !fade || name === undefined ? 0 : shrinks ? Math.min(1, Math.max(0, (y.value - RIDE) / 16)) : arrived(y.value);
+    return { transform: [{ scaleY: (FADE_TAIL_REST + (FADE_TAIL - FADE_TAIL_REST) * closed) / FADE_TAIL }] };
+  });
+  // The tab's button rides up with the page as far as the pinned row and
+  // stays there, as a bar's controls do on iOS.
+  const kept = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.min(y?.value ?? 0, RIDE) }] }));
   const riding = useAnimatedStyle(() => {
     const at = y?.value ?? 0;
     const shrunk = Math.min(1, Math.max(0, at / SHRINK_OVER));
@@ -173,10 +194,12 @@ export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; 
       // Always there: over an empty page it can't be seen, so nothing fades in or out.
       ? <View pointerEvents="none" style={styles.fade}>
         <Animated.View style={[styles.page, solid]} />
-        {FADE_STEPS.map((step) => {
-          const left = 1 - (step + 0.5) / FADE_STEPS.length;
-          return <View key={step} style={[styles.page, { height: FADE_TAIL / FADE_STEPS.length, opacity: left * left * (3 - 2 * left) }]} />;
-        })}
+        <Animated.View style={[styles.tail, tail]}>
+          {FADE_STEPS.map((step) => {
+            const left = 1 - (step + 0.5) / FADE_STEPS.length;
+            return <View key={step} style={[styles.page, { height: FADE_TAIL / FADE_STEPS.length, opacity: left * left * (3 - 2 * left) }]} />;
+          })}
+        </Animated.View>
       </View>
       : <>
         <EdgeBlur shown={under} solid={insets.top} />
@@ -192,6 +215,7 @@ export function TopEdgeBlur({ under, gone = false, y, name }: { under: boolean; 
       style={[styles.riding, { top: insets.top + TAB_NAME_ABOVE }, riding]}>
       <Text role="title1" lines={1}>{name}</Text>
     </Animated.View> : null}
+    {action ? <Animated.View pointerEvents="box-none" style={[styles.kept, { top: insets.top + TAB_NAME_ABOVE }, kept]}>{action}</Animated.View> : null}
   </>;
 }
 
@@ -252,6 +276,8 @@ const styles = StyleSheet.create((theme) => ({
   bottomBlur: { position: "absolute", left: 0, right: 0, bottom: 0 },
   pinned: { position: "absolute", left: theme.ui.size.gutter, right: theme.ui.size.gutter, justifyContent: "center" },
   pinnedCentre: { alignItems: "center" },
+  tail: { transformOrigin: "top" },
+  kept: { position: "absolute", right: theme.ui.size.gutter, height: theme.ui.size.iconButton, justifyContent: "center" },
   // Over the page's own name, on its row; it shrinks toward the margin.
   riding: { position: "absolute", left: theme.ui.size.gutter, height: theme.ui.size.iconButton, justifyContent: "center", transformOrigin: "left center" },
 }));
