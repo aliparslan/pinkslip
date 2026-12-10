@@ -33,8 +33,8 @@ export function GlassThemeCover() {
   </Animated.View>;
 }
 
-/** Fine enough to read as a gradient over the bar's short tail. */
-const FADE_STEPS = Array.from({ length: 24 }, (_, step) => step);
+/** Fine enough to read as a gradient over the longest fade. */
+const FADE_STEPS = Array.from({ length: 48 }, (_, step) => step);
 
 /** The page's own colour fading out over the top `height` points, under a
  * floating bar: what scrolls up there fades away instead of running under
@@ -95,26 +95,23 @@ const ARRIVE = 24;
 /** The tab's button rides up this far with the page before it stops: from
  * the middle of its own row to the middle of the pinned one. */
 const RIDE = TAB_NAME_ABOVE + (44 - PINNED) / 2;
-/** How far the page's colour runs past its solid part. At rest it is short,
- * clear of the tab's name below it. Under a pinned name it is twice that
- * and eased, steepest at the top: 16 after a flat start read as a hard band
- * (owner, 2026-12-10), and a row's length left a whole row looking switched
- * off. One line of a row is dimmed at a time. */
+/** How far the page's colour runs at rest, clear of the tab's name below it. */
 const FADE_TAIL_REST = 16;
-const FADE_TAIL = 32;
-/** The pinned bar's floor: solid to a little under the bottom edge of the
- * tab's button, so nothing readable passes behind the name or the button,
- * or touches the button's edge on its way out. */
-const FADE_FLOOR = (PINNED + 44) / 2 + 6;
 
-// Being judged (ui/kit-trial.ts; owner, 2026-12-10: on the dark page the
-// fade reads abrupt, because half-covered light text still reads and is
-// then cut): where the fade starts, how far it runs and where along it the
-// covering happens.
-const FADE_FLOORS = { high: PINNED, today: FADE_FLOOR, low: FADE_FLOOR + 10 } as const;
-const FADE_TAILS = { "16": 16, "24": 24, today: FADE_TAIL, "48": 48, "64": 64 } as const;
+// Being judged (ui/kit-trial.ts; owner, 2026-12-10: the fade reads abrupt
+// and should start earlier and run more gradually). Measured on Settings in
+// iOS 26: rows begin to dim 46 points under the bar and the dimming runs 84
+// points on an S-curve. It stops at about 70% and is never solid, because a
+// blur makes what is left unreadable; the only blur this build has is the
+// thin material, which lifts the dark page to gray. So ours ends solid
+// under the name, and what can change is how soon and how slowly it gets
+// there: it was solid 10 points under the bar after a 32-point run.
+/** Where a row begins to dim, in points under the pinned row. */
+const FADE_BEGINS = { today: 42, "60": 60, "80": 80, "100": 100 } as const;
+/** How far up from there the dimming runs before it is at its most. */
+const FADE_LENGTHS = { today: 32, "64": 64, "84": 84, "110": 110, "140": 140 } as const;
 /** How much of the page's colour covers a row, 0 to 1, when `left` of the
- * fade is still above it (1 at the solid edge, 0 where the fade ends). */
+ * fade is still above it (1 where it is at its most, 0 where it begins). */
 const FADE_CURVES = {
   today: (left: number) => left * left,
   even: (left: number) => left,
@@ -146,14 +143,20 @@ export function TopEdge({ y, name, action }: {
   action?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const floor = FADE_FLOORS[useKitTrial("fadeSolid")];
-  const length = FADE_TAILS[useKitTrial("fadeLength")];
+  const begin = FADE_BEGINS[useKitTrial("fadeBegin")];
+  const length = FADE_LENGTHS[useKitTrial("fadeLength")];
   const covered = FADE_CURVES[useKitTrial("fadeCurve")];
+  // Where the colour is at its most, under the clock: above the screen's
+  // top when the fade is longer than the bar is tall.
+  const floor = PINNED + begin - length;
   const label = useAnimatedStyle(() => {
     const shown = arrived(y.value);
     return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] };
   });
-  const solid = useAnimatedStyle(() => ({ height: insets.top + floor * arrived(y.value) }));
+  const solid = useAnimatedStyle(() => {
+    const height = insets.top + floor * arrived(y.value);
+    return { height: Math.max(0, height), marginTop: Math.min(0, height) };
+  });
   const tail = useAnimatedStyle(() => ({ transform: [{ scaleY: (FADE_TAIL_REST + (length - FADE_TAIL_REST) * arrived(y.value)) / length }] }));
   // The button rides up with the page as far as the pinned row and stays
   // there, as a bar's controls do on iOS.
