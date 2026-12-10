@@ -75,9 +75,9 @@ function maskColors(solid: number): string[] {
  * A list that insets itself for the status bar (`contentInsetAdjustmentBehavior`)
  * rests at minus the bar's height, not zero: say so with `adjusted`, or
  * everything here happens a status bar late. */
-export function useTopEdge<T = unknown>({ adjusted = false }: { adjusted?: boolean } = {}) {
+export function useTopEdge<T = unknown>({ adjusted = false, bar = 0 }: { adjusted?: boolean; /** The height of an iOS bar over the list, which the list also rests under. */ bar?: number } = {}) {
   const insets = useSafeAreaInsets();
-  const restAt = adjusted ? -insets.top : 0;
+  const restAt = adjusted ? -insets.top - bar : 0;
   const animated = useAnimatedRef();
   const offset = useSharedValue(restAt);
   // The list is at rest when the status bar's height is first known.
@@ -123,6 +123,30 @@ const FADE_CURVES = {
 function arrived(at: number) {
   "worklet";
   return Math.min(1, Math.max(0, (at - TAB_NAME_GONE) / ARRIVE));
+}
+
+/** An iOS 26 bar over a list: its height, and how far under its top the
+ * middle of its buttons is (measured, iPhone 17 Pro). */
+export const SYSTEM_BAR = 54;
+const SYSTEM_BAR_MIDDLE = 20;
+/** A margin that lifts a `TabHeader` onto an iOS bar's own row, beside the
+ * bar's button. */
+export const TAB_HEADER_IN_BAR = -SYSTEM_BAR - TAB_NAME_ABOVE + SYSTEM_BAR_MIDDLE - 44 / 2;
+
+/** The kit's pinned name over the middle of an iOS bar, arriving as
+ * `TopEdge`'s does. The bar's own title stays, unseen: iOS shapes its blur
+ * around the bar's real labels and buttons, and has none behind a name
+ * drawn here. */
+export function TopEdgeBarName({ y, name }: { y: DerivedValue<number>; name: string }) {
+  const insets = useSafeAreaInsets();
+  const label = useAnimatedStyle(() => {
+    const shown = arrived(y.value);
+    return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] };
+  });
+  return <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    style={[styles.pinned, { top: insets.top, height: SYSTEM_BAR_MIDDLE * 2 }, label]}>
+    <Text weight="medium" lines={1}>{name}</Text>
+  </Animated.View>;
 }
 
 /** The top of a tab, as an iPhone's own bars have it (owner, 2026-12-10,

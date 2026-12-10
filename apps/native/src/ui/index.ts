@@ -13,7 +13,7 @@ export { face, klim, loadUiFonts, useUiFontsLoaded } from "./fonts";
 export { Icon, type IconName, type IconProps } from "./Icon";
 export { IconTile, type IconTileProps, type TileMeaning } from "./IconTile";
 export { IconButton, type IconButtonProps } from "./IconButton";
-export { Floating, TopEdge, TopEdgeFade, useTopEdge } from "./Floating";
+export { Floating, SYSTEM_BAR, TAB_HEADER_IN_BAR, TopEdge, TopEdgeBarName, TopEdgeFade, useTopEdge } from "./Floating";
 export { PAGE_BAR, PageBar, PageBarButton, PageBarNote, PageBarSlot } from "./PageBar";
 export { GroupLabel, type GroupLabelProps } from "./GroupLabel";
 export { TabHeader, type TabHeaderProps } from "./TabHeader";

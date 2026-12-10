@@ -9,6 +9,13 @@ import { storage } from "../platform/storage";
  * becomes the part's own look and its entry here goes.
  */
 export const KIT_TRIALS = {
+  tabTop: {
+    title: "the top of a tab (Tracker only, to try it)",
+    options: [
+      { id: "today", label: "Ours", detail: "Today: the page's colour fades over the rows, set by the fade settings under this." },
+      { id: "system", label: "iOS's bar", detail: "The iPhone's own bar over the list: its blur and dimming, as Settings has them, and its glass button. The name, its size and its place stay the kit's." },
+    ],
+  },
   fadeBegin: {
     title: "where a row begins to dim under a pinned name",
     options: [
@@ -45,9 +52,12 @@ export const FADE_STARTS = [
   { id: "long", label: "Long", picks: { fadeBegin: "80", fadeLength: "84", fadeCurve: "smooth" } },
   { id: "longer", label: "Longer", picks: { fadeBegin: "80", fadeLength: "110", fadeCurve: "smooth" } },
   { id: "longest", label: "Longest", picks: { fadeBegin: "100", fadeLength: "140", fadeCurve: "smooth" } },
-] as const satisfies readonly { id: string; label: string; picks: { [T in KitTrial]: KitTrialPick<T> } }[];
+] as const satisfies readonly { id: string; label: string; picks: { [T in FadeTrial]: KitTrialPick<T> } }[];
 
 export type KitTrial = keyof typeof KIT_TRIALS;
+/** The fade's own settings, which a whole fade sets together. */
+export type FadeTrial = "fadeBegin" | "fadeLength" | "fadeCurve";
+export const FADE_TRIALS: readonly FadeTrial[] = ["fadeBegin", "fadeLength", "fadeCurve"];
 export type KitTrialPick<T extends KitTrial> = (typeof KIT_TRIALS)[T]["options"][number]["id"];
 
 const key = (id: KitTrial) => `kit-point-${id}`;

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import {
   Button, Choice, ChoiceLink, Choices, ChoiceSwitch, CompanyLogo, GroupLabel, Icon, IconButton, JobRow, ListGroup, ListItem, SectionHeader, Segmented, SheetHeader, SheetModal, SheetStep, TabHeader, Text, useSheet,
 } from "../../ui";
-import { FADE_STARTS, KIT_TRIALS, setKitTrial, useKitTrial, type KitTrial } from "../../ui/kit-trial";
+import { FADE_STARTS, FADE_TRIALS, KIT_TRIALS, setKitTrial, useKitTrial, type KitTrial } from "../../ui/kit-trial";
 import { useKitTrialLinks } from "./kit-trial-links";
 import { KitPage } from "./KitPage";
 import { KitSection as Section, kitStyles } from "./KitSection";
@@ -69,13 +69,13 @@ const TRIALS = Object.keys(KIT_TRIALS) as KitTrial[];
 /** Whole fades to start from: each sets every fade setting below it at once. */
 function FadeStarts() {
   const picks = { fadeBegin: useKitTrial("fadeBegin"), fadeLength: useKitTrial("fadeLength"), fadeCurve: useKitTrial("fadeCurve") };
-  const on = FADE_STARTS.find((start) => TRIALS.every((id) => start.picks[id] === picks[id]))?.id ?? "";
+  const on = FADE_STARTS.find((start) => FADE_TRIALS.every((id) => start.picks[id] === picks[id]))?.id ?? "";
   return <Section title="Being judged: the fade under a pinned name" flush>
     <View style={kitStyles.body}>
       <Segmented value={on} segments={FADE_STARTS.map((start) => ({ value: start.id, label: start.label }))}
         onChange={(next) => {
           const start = FADE_STARTS.find((each) => each.id === next);
-          if (start) for (const id of TRIALS) setKitTrial(id, start.picks[id] as never);
+          if (start) for (const id of FADE_TRIALS) setKitTrial(id, start.picks[id] as never);
         }} />
       <Text role="footnote" tone="ink-3">A whole fade to start from. Each sets the three settings under it; scroll Jobs or Tracker to see it.</Text>
     </View>
@@ -106,8 +106,9 @@ export function KitLines() {
   }, [open]);
   useKitTrialLinks();
   return <KitPage title="Lists and menus" style={kitStyles.screen} contentStyle={kitStyles.content}>
+    <Trial id="tabTop" />
     <FadeStarts />
-    {TRIALS.map((id) => <Trial key={id} id={id} />)}
+    {FADE_TRIALS.map((id) => <Trial key={id} id={id} />)}
     <Section title="A tab's name: 28, on the same line as the tab's button" flush>
       <View style={kitStyles.body}>
         <TabHeader title="Inbox" />

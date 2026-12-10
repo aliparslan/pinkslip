@@ -15,13 +15,14 @@ import { usePullToRefresh } from "../../ui";
 import { haptics } from "../../platform/haptics";
 import {
   changedKeys, Chip, EMPTY_TOP, EmptyState, glyphMenuAction, goToTab, IconButton, JobRow, ListMotionCell, ListMotionProvider, RowPlaceholders, SectionHeader, SheetHeader, SheetModal, SheetStep, StageMark, Text, toast,
-  TabHeader, TopEdge, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
+  SYSTEM_BAR, TAB_HEADER_IN_BAR, TabHeader, TopEdge, TopEdgeBarName, useListMotion, useRowsSwap, useTabBarScroll, useTabBarSpace, useTopEdge, type StageGroup } from "../../ui";
 import { useSampleEmailTracking } from "../kit/email-sample";
 import { logoUri } from "../jobs/CompanyLogo";
 import { trackingState } from "./email/email-facts";
 import { dismissNudge, useEmailTrackingPrefs } from "./email/email-prefs";
 import { EmailSetupSheet, LiveEmailSetupSheet } from "./email/SetupSheet";
 import { TrackerNudge } from "./email/TrackerNudge";
+import { useKitTrial } from "../../ui/kit-trial";
 import { useMotionTrial } from "../../ui/motion-trial";
 import { rowZoomId } from "../../platform/links";
 import { Zoomed, zoomParams } from "./RowZoom";
@@ -81,7 +82,11 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
-  const edge = useTopEdge<FlashListRef<Item>>({ adjusted: true });
+  // Being judged (ui/kit-trial.ts; owner, 2026-12-10: "make it exactly like
+  // settings"): the iPhone's own bar over the list, for its blur and
+  // dimming, with the kit's name and button in it.
+  const systemBar = useKitTrial("tabTop") === "system";
+  const edge = useTopEdge<FlashListRef<Item>>({ adjusted: true, bar: systemBar ? SYSTEM_BAR : 0 });
   const list = edge.list;
   const tabBarScroll = useTabBarScroll(list);
   const chips = useRef<ScrollView>(null);
@@ -165,7 +170,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   // Stats once there's something to count.
   const statsButton = (data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} /> : undefined;
   const header = <View>
-    <View style={styles.header}>
+    <View style={[styles.header, systemBar && styles.underBar]}>
       <TabHeader title="Tracker" action={statsButton} actionKept />
     </View>
     {present.length > 0 ? <Animated.View entering={entering}><ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -179,7 +184,12 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   </View>;
 
   return <>
-    <Stack.Screen options={{ headerShown: false }} />
+    {/* The bar's own title is there, unseen, for the shape of iOS's blur. A
+        pushed copy (Kit's sample) has no Back in it: swipe from the edge. */}
+    <Stack.Screen options={systemBar
+      ? { headerShown: true, headerBackVisible: false, title: "Tracker", headerTitleStyle: { color: "transparent" }, headerRight: () => statsButton ?? null,
+        scrollEdgeEffects: { top: "soft", bottom: "automatic", left: "automatic", right: "automatic" } }
+      : { headerShown: false }} />
     <ListMotionProvider value={listMotion.value} fade={rowsFade}>
     <FlashList ref={list} {...tabBarScroll} data={items} keyExtractor={(item) => item.key} getItemType={(item) => item.kind}
       CellRendererComponent={ListMotionCell}
@@ -200,7 +210,9 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
             action={{ label: "Browse jobs", onPress: () => goToTab("(jobs)") }} />}
       </View>} />
     </ListMotionProvider>
-    <TopEdge y={edge.y} name="Tracker" action={statsButton} />
+    {systemBar
+      ? <TopEdgeBarName y={edge.y} name="Tracker" />
+      : <TopEdge y={edge.y} name="Tracker" action={statsButton} />}
     {sample
       ? <EmailSetupSheet open={setup} onClosed={() => setSetup(false)} inbox={sampleTracking.inbox} prefs={sampleTracking.prefs} actions={sampleTracking.actions} />
       : <LiveEmailSetupSheet open={setup} onClosed={() => setSetup(false)} />}
@@ -282,6 +294,8 @@ const styles = StyleSheet.create((theme) => ({
   // the tab's page color is right behind it.
   fill: { flex: 1 },
   header: { paddingHorizontal: theme.ui.size.gutter },
+  // On the bar's own row, beside its button.
+  underBar: { marginTop: TAB_HEADER_IN_BAR },
   chips: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["3"], paddingBottom: theme.ui.space["2"] },
   // Set from the top at Today's height, so the picture stays put between tabs.
   empty: {},
