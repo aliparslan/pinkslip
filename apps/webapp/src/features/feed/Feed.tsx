@@ -196,7 +196,7 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
             sortMenu={reader && !wide ? sortChoices : undefined} />
           {showPersonal && hasNextPage
             ? <div ref={sentinel} className={styles.more}>{isFetchingNextPage && <><Spinner label="Loading more jobs" /><span>Loading more jobs</span></>}</div>
-            : <p className={styles.end}>You’re all caught up. Go touch grass.</p>}
+            : <p className={styles.end}>{search.following ? "That’s every job from companies you follow." : "You’re all caught up. Go touch grass."}</p>}
         </>}
     </div>
 

@@ -89,17 +89,21 @@ export function Alerts() {
   const canEnable = registrationFailed || status === "promptable" || status === "disabled";
 
   return <SettingsPage title="Alerts">
-    <SettingsGroup note={status === "requires-install" ? "Add Pinkslip to your Home Screen: on iPhone, tap Share, then Add to Home Screen. Open Pinkslip from there to turn on alerts."
-      : status === "denied" ? "Notifications are blocked for this site. Allow them in your browser’s site settings, then come back." : undefined}>
+    <SettingsGroup>
       <SettingsRow label="Job alerts">
         <Switch label="Job alerts" checked={alertsOn} onCheckedChange={setAlerts} />
       </SettingsRow>
       {alertsOn && followingOnly !== undefined && <SettingsRow label="Only companies I follow">
         <Switch label="Only companies I follow" checked={onlyChoice ?? followingOnly} onCheckedChange={(value) => setFollowing("only", value)} />
       </SettingsRow>}
-      {followingNews !== undefined && <SettingsRow label="Events and recruiters" detail="From companies I follow">
+    </SettingsGroup>
+    {followingNews !== undefined && <SettingsGroup>
+      <SettingsRow label="Events and recruiters" detail="From companies I follow">
         <Switch label="Events and recruiters" checked={newsChoice ?? followingNews} onCheckedChange={(value) => setFollowing("news", value)} />
-      </SettingsRow>}
+      </SettingsRow>
+    </SettingsGroup>}
+    <SettingsGroup note={status === "requires-install" ? "Add Pinkslip to your Home Screen: on iPhone, tap Share, then Add to Home Screen. Open Pinkslip from there to turn on alerts."
+      : status === "denied" ? "Notifications are blocked for this site. Allow them in your browser’s site settings, then come back." : undefined}>
       <SettingsRow label="This device" detail={device?.text}>
         {canEnable && <Button size="small" icon={Bell} disabled={enabling} onClick={() => void enableDevice()}>
           {registrationFailed ? "Retry" : "Turn on"}

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { companySlug } from "@pinkslip/domain/public-jobs";
 import type { Company } from "@pinkslip/core/api";
 import { useCompanies, useSession, useSetCompanyFollowed } from "@pinkslip/data";
-import { Button, CompanyLogo, SettingsGroup, SettingsRow, toast } from "../../ui";
+import { Button, CompanyLogo, SettingsGroup, SettingsRow, toast, UNDO_TOAST_DURATION } from "../../ui";
 
 interface Followed {
   name: string;
@@ -36,9 +36,14 @@ export function FollowingGroup() {
   if (!open || !companies.data) return null;
   const followed = followedCompanies(companies.data);
 
-  const unfollow = (company: Followed) => {
-    void Promise.allSettled(company.ids.map((id) => setFollowed.mutateAsync({ id, following: false }))).then((results) => {
-      if (results.some((result) => result.status === "rejected")) toast.error(`Couldn't unfollow ${company.name}. Try again.`);
+  const setAll = (company: Followed, following: boolean) => {
+    void Promise.allSettled(company.ids.map((id) => setFollowed.mutateAsync({ id, following }))).then((results) => {
+      if (results.some((result) => result.status === "rejected")) {
+        toast.error(following ? `Couldn't follow ${company.name}. Try again.` : `Couldn't unfollow ${company.name}. Try again.`);
+      } else if (!following) toast.show({
+        message: `Unfollowed ${company.name}`, duration: UNDO_TOAST_DURATION,
+        action: { label: "Undo", run: () => setAll(company, true) },
+      });
     });
   };
 
@@ -48,7 +53,7 @@ export function FollowingGroup() {
       : followed.map((company) => <SettingsRow key={company.slug}
         label={<Link to="/companies/$slug" params={{ slug: company.slug }}>{company.name}</Link>}
         leading={<CompanyLogo name={company.name} domain={company.website} />}>
-        <Button size="small" onClick={() => unfollow(company)}>Unfollow</Button>
+        <Button size="small" variant="plain" onClick={() => setAll(company, false)}>Unfollow</Button>
       </SettingsRow>)}
   </SettingsGroup>;
 }

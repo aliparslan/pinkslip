@@ -1,5 +1,5 @@
 import { CaretDown } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Menu } from "./Menu";
 import styles from "./FilterChip.module.css";
 
@@ -24,9 +24,22 @@ export function FilterChip({ label, selected, children }: FilterChipProps) {
   </button>}>{children}</Menu>;
 }
 
-/** The row of chips, and Clear at its end once something is picked. */
+/** The row of chips, and Clear at its end once something is picked. A
+ * picked chip past the row's edge is scrolled into view, so a narrowed list
+ * always shows what narrowed it. */
 export function FilterChips({ onClear, children }: { onClear?: () => void; children: ReactNode }) {
-  return <div className={styles.row} role="group" aria-label="Filters">
+  const row = useRef<HTMLDivElement>(null);
+  const picked = Boolean(onClear);
+  useEffect(() => {
+    const element = row.current;
+    const chips = element?.querySelectorAll<HTMLElement>("[data-selected]");
+    const last = chips?.[chips.length - 1];
+    if (!element || !last) return;
+    const past = last.getBoundingClientRect().right - element.getBoundingClientRect().right;
+    // Past the edge: scroll it in, with Clear beside it.
+    if (past > 0) element.scrollLeft += past + 64;
+  }, [picked]);
+  return <div ref={row} className={styles.row} role="group" aria-label="Filters">
     {children}
     {onClear && <button type="button" className={styles.clear} onClick={onClear}>Clear</button>}
   </div>;

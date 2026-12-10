@@ -17,10 +17,13 @@ export interface FollowButtonProps {
  * account, so a visitor or guest is sent to sign in.
  */
 export function FollowButton({ ids, name, following }: FollowButtonProps) {
-  const open = Boolean(useSession().data?.me?.features?.following_enabled);
+  const session = useSession();
+  const open = Boolean(session.data?.me?.features?.following_enabled);
   const { state } = useSessionAccess();
   const setFollowed = useSetCompanyFollowed();
 
+  // Until the session is known, a plain Follow, not "Soon" or a sign-in link.
+  if (session.isPending || state === undefined) return <Button size="small" icon={Plus} disabled>Follow</Button>;
   if (state !== "authenticated") {
     return <ButtonLink size="small" icon={Plus} render={(props) => <Link to="/settings/account" {...props} />}>Follow</ButtonLink>;
   }
