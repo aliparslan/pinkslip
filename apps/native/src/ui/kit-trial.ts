@@ -12,7 +12,7 @@ export const KIT_TRIALS = {
     title: "The top of a tab, once it scrolls",
     options: [
       { id: "today", label: "Blur", detail: "Today: iOS's thin material behind the clock, fading in on a timer once anything is under it. It lifts to gray on the dark page." },
-      { id: "fade", label: "Fade", detail: "No material: rows dissolve into the page's own colour over a long tail as they go under the clock, and the tab's name arrives with the scroll, not on a timer." },
+      { id: "fade", label: "Fade", detail: "No material: rows dissolve into the page's own colour as they go under the clock, and the tab's name arrives with the scroll, not on a timer." },
     ],
   },
   pinnedName: {
