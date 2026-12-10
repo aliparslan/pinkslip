@@ -10,7 +10,7 @@ import { storage } from "../platform/storage";
  */
 export const KIT_TRIALS = {
   fadeSolid: {
-    title: "The fade under a pinned name: where it starts",
+    title: "where the fade starts under a pinned name",
     options: [
       { id: "high", label: "36", detail: "Solid only behind the name's own row. Rows begin to show beside the lower edge of the tab's button." },
       { id: "today", label: "46", detail: "Today: solid to 6 points under the tab's button, so nothing readable touches it." },
@@ -18,7 +18,7 @@ export const KIT_TRIALS = {
     ],
   },
   fadeLength: {
-    title: "The fade: how far it runs",
+    title: "how far the fade runs",
     options: [
       { id: "16", label: "16", detail: "Under one line of text: a row is cut quickly." },
       { id: "24", label: "24", detail: "About one line of text." },
@@ -28,7 +28,7 @@ export const KIT_TRIALS = {
     ],
   },
   fadeCurve: {
-    title: "The fade: where it does its covering",
+    title: "where along the fade the covering happens",
     options: [
       { id: "today", label: "Late", detail: "Today: text stays readable through most of the fade and is covered quickly at the top." },
       { id: "even", label: "Even", detail: "Covered at a steady rate from bottom to top." },
