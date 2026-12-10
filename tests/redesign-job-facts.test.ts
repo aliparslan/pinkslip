@@ -54,6 +54,15 @@ describe("level and experience", () => {
 });
 
 describe("the ticket", () => {
+  test("reads a stored range the server kept as it was posted", () => {
+    const stored = (min: number, max: number) => [{ label: null, places: [], min, max, currency: "USD", period: "year" as const }];
+    // Hourly pay posted without the word used to print "$0k".
+    expect(ticketRows(job({ salary: "$0k", pay_ranges: stored(40, 57) }))[2][0].value).toBe("$40–$57/hr");
+    // A placeholder range is no pay at all.
+    expect(ticketRows(job({ salary: "$0k", pay_ranges: stored(0, 0) }))[2][0].value).toBe("Not listed");
+    expect(ticketRows(job({ salary: "$1 – $2", pay_ranges: stored(1, 2) }))[2][0].value).toBe("Not listed");
+  });
+
   test("keeps the same grid and says Not listed for missing facts", () => {
     const rows = ticketRows(job({ salary: null, sponsorship_available: null }));
     expect(rows.map((row) => row.map((fact) => fact.label))).toEqual([["Level", "Experience"], ["Location"], ["Pay", "Visa sponsorship"]]);

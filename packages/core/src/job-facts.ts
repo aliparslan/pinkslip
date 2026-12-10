@@ -4,7 +4,7 @@ import { decodeEntities } from "@pinkslip/core/job-description";
 import { formatCompactSalaryText, formatRowLocation, formatRowSalary, jobLocationParts, placesAbroadLast } from "@pinkslip/core/job-format";
 import { compactJobAge } from "@pinkslip/core/job-timing";
 import { companySourceLabel, isCompanySourceType } from "@pinkslip/domain/company-sources";
-import { formatPayRange, paySpread, rangeForPlace, rangesNamePlaces } from "@pinkslip/domain/pay-ranges";
+import { formatPayRange, paySpread, rangeForPlace, rangesNamePlaces, soundPayRanges } from "@pinkslip/domain/pay-ranges";
 import { LOCATION_OPTIONS, ROLE_OPTIONS, type SearchProfile } from "@pinkslip/domain/search-profile";
 
 /** What the app's and the website's job screens read from a job (a feed row or the full posting). */
@@ -146,7 +146,7 @@ export function ticketRows(job: FactsJob, profile?: SearchProfile): TicketFactVa
  * place on its Location line when the posting says; the whole spread when it
  * names only zones; otherwise the one range it gave. */
 function ticketPay(job: FactsJob, place: string | undefined): string | null {
-  const ranges = job.pay_ranges ?? [];
+  const ranges = soundPayRanges(job.pay_ranges);
   if (ranges.length > 1) {
     const range = place && rangesNamePlaces(ranges) ? rangeForPlace(place, ranges) : null;
     const pay = range ? formatPayRange(range) : paySpread(ranges);
@@ -168,7 +168,7 @@ export interface PlacesByPay {
  * their pay when the ranges name them (P2); when they name only zones, the
  * places as they are and the zones with their pay beside them (P1). */
 export function placesByPay(job: FactsJob, places: { place: string; matched: boolean }[]): PlacesByPay {
-  const ranges = job.pay_ranges ?? [];
+  const ranges = soundPayRanges(job.pay_ranges);
   if (ranges.length < 2) return { groups: [{ pay: null, places }], zones: [] };
   if (!rangesNamePlaces(ranges)) {
     return { groups: [{ pay: null, places }], zones: ranges.map((range, index) => ({ label: range.label ?? `Range ${index + 1}`, pay: formatPayRange(range) })) };

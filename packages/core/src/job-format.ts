@@ -1,7 +1,7 @@
 /* Display formatting for job fields, shared by the web and iOS apps. Pure
    string work only: no DOM, so it runs in a Worker or under React Native. */
 
-import { plausiblePay } from "@pinkslip/domain/pay-ranges";
+import { plausiblePay, readPayAmount } from "@pinkslip/domain/pay-ranges";
 import { US_STATES } from "./resume-fields";
 
 export function normalizeText(value: string): string {
@@ -175,7 +175,28 @@ export function formatCompactSalaryText(salary: string | null | undefined): stri
     return `${currency ?? ""}${thousands}k`;
   });
   const displayed = payDisplay(compact);
-  return implausibleDisplay(displayed) ? null : displayed;
+  return implausibleDisplay(displayed) ? null : soundDisplay(displayed, salary ?? "");
+}
+
+const SAYS_HOUR = /\b(?:hour|hourly|hr)\b|\/\s?hr?\b/i;
+const SAYS_YEAR = /\b(?:year|yearly|yr|annual|annually|annum)\b/i;
+const SAYS_OTHER_PERIOD = /(?:\bper|\ba|\/)\s?(?:day|week|month)\b|\b(?:daily|weekly|biweekly|monthly)\b/i;
+const MILLIONS = /\d\s?(?:MM?\b|million\b)/;
+
+/** Pay text as `readPayAmount` reads it: nothing for a placeholder ("$0k",
+ * "$1–$2"); "/hr" on hourly pay that doesn't say so; nothing for a week's or
+ * a month's pay the row would print as a year's. "$120–$180" with no period
+ * stays: it's thousands written short as often as anything. */
+function soundDisplay(pay: string, source: string): string | null {
+  const amounts = displayAmounts(pay);
+  if (amounts.length === 0) return pay;
+  const top = Math.max(...amounts);
+  const reading = readPayAmount(top, SAYS_HOUR.test(source) ? "hour" : "year");
+  if (reading === "placeholder" || MILLIONS.test(source)) return null;
+  if (SAYS_OTHER_PERIOD.test(source)) return SAYS_OTHER_PERIOD.test(pay) ? pay : null;
+  if (reading === "hour") return SAYS_HOUR.test(pay) ? pay : `${pay}/hr`;
+  if (reading === "neither") return top < 1_000 || SAYS_YEAR.test(source) ? pay : null;
+  return pay;
 }
 
 /** The amounts in a display string, with a trailing k meaning thousands. */
@@ -202,7 +223,9 @@ function payDisplay(pay: string): string {
     // "$120–150k" → "$120k–150k": the k a feed wrote once goes on both ends.
     .replace(/^([$£€¥]?)(\d+(?:\.\d+)?)–([$£€¥]?)(\d+(?:\.\d+)?)k\b/, "$1$2k–$3$4k")
     // "$120k–150k" → "$120k–$150k".
-    .replace(/^([$£€¥])(\d+(?:\.\d+)?k?)–(\d)/, "$1$2–$1$3");
+    .replace(/^([$£€¥])(\d+(?:\.\d+)?k?)–(\d)/, "$1$2–$1$3")
+    // "$85–$85" → "$85": one amount is not a range.
+    .replace(/^([$£€¥]?\d+(?:\.\d+)?k?)–\1(?![\d.k])/, "$1");
 }
 
 /* Cities a reader knows without a state. Rows drop the state for these to

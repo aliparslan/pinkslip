@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { extractSalaryFromHtml, formatGreenhouseSalary, formatLeverSalary } from "@worker/adapters/salary";
+import { extractSalaryFromHtml, formatGreenhouseSalary, formatLeverSalary, greenhousePayRanges } from "@worker/adapters/salary";
 
 describe("salary helpers", () => {
   it("extracts plain-text compensation ranges from ATS HTML", () => {
@@ -44,6 +44,26 @@ describe("salary helpers", () => {
         title: "Annual base salary range",
       })
     ).toBeNull();
+  });
+
+  it("reads a small structured range as pay by the hour, whatever its title", () => {
+    // Robinhood's and Vast's hourly ranges say "Zone 1" or "California", never "hourly".
+    expect(formatGreenhouseSalary({ min_cents: 4000, max_cents: 5700, currency_type: "USD", title: "California" })).toBe("$40–$57/hr");
+    expect(formatGreenhouseSalary({ min_cents: 4500, max_cents: 4500, currency_type: "USD", title: "Zone 1" })).toBe("$45/hr");
+    expect(greenhousePayRanges([{ min_cents: 4000, max_cents: 5700, currency_type: "USD", title: "California" }]))
+      .toEqual([{ label: "California", places: ["California"], min: 40, max: 57, currency: "USD", period: "hour" }]);
+  });
+
+  it("drops a placeholder range instead of printing $0k", () => {
+    // MongoDB posts $0 to $0; others post $1 to $2.
+    expect(formatGreenhouseSalary({ min_cents: 0, max_cents: 40, currency_type: "USD", title: "Base salary" })).toBeNull();
+    expect(formatGreenhouseSalary({ min_cents: 100, max_cents: 200, currency_type: "USD", title: "" })).toBeNull();
+    expect(greenhousePayRanges([{ min_cents: 100, max_cents: 200, currency_type: "USD", title: "" }])).toEqual([]);
+    expect(formatLeverSalary({ min: 0, max: 0, currency: "USD", interval: "per-year-salary" })).toBeNull();
+  });
+
+  it("drops a week's pay that would read as a year's", () => {
+    expect(formatGreenhouseSalary({ min_cents: 137_500, max_cents: 182_500, currency_type: "USD", title: "The weekly for this role is" })).toBeNull();
   });
 
   it("formats lever structured ranges the way every screen writes pay", () => {

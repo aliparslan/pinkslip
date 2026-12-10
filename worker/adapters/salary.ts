@@ -1,4 +1,4 @@
-import { formatPayRange, plausiblePay, readRangeTitle, type PayRange } from "../../shared/pay-ranges";
+import { formatPayRange, plausiblePay, readRangeTitle, soundPay, type PayRange } from "../../shared/pay-ranges";
 
 export { extractSalaryFromHtml } from "../../shared/salary-text";
 
@@ -20,39 +20,34 @@ function payPeriod(text: string): "hour" | "year" {
   return /\b(?:hour|hourly|hr)\b/i.test(text) ? "hour" : "year";
 }
 
+/** A structured range as the posting means it: null for a typo, a
+ * placeholder, or pay that is neither by the hour nor by the year. */
+function readRange(min: number, max: number, currency: string, says: string) {
+  if (!plausiblePay(min, max)) return null;
+  return soundPay({ min: Math.round(min), max: Math.round(max), currency: currency || "USD", period: payPeriod(says) });
+}
+
+const readGreenhouse = (range: GreenhousePayRange) =>
+  readRange(range.min_cents / 100, range.max_cents / 100, range.currency_type, range.title ?? "");
+
 /** The posting's structured range, written the same way as every other pay
- * string (`formatPayRange`). Null when the range is missing or a typo. */
+ * string (`formatPayRange`). Null when the range is missing or unsound. */
 export function formatGreenhouseSalary(range: GreenhousePayRange | undefined): string | null {
-  if (!range || !plausiblePay(range.min_cents, range.max_cents)) return null;
-  return formatPayRange({
-    min: Math.round(range.min_cents / 100),
-    max: Math.round(range.max_cents / 100),
-    currency: range.currency_type || "USD",
-    period: payPeriod(range.title ?? ""),
-  });
+  const read = range ? readGreenhouse(range) : null;
+  return read ? formatPayRange(read) : null;
 }
 
 /** Every range Greenhouse lists, each with the zone or places its title
  * names (pay by place, owner 2026-10-19). Null when it lists none. */
 export function greenhousePayRanges(ranges: GreenhousePayRange[] | undefined): PayRange[] | null {
   if (!ranges?.length) return null;
-  return ranges
-    .filter((range) => plausiblePay(range.min_cents, range.max_cents))
-    .map((range) => ({
-      ...readRangeTitle(range.title),
-      min: Math.round(range.min_cents / 100),
-      max: Math.round(range.max_cents / 100),
-      currency: range.currency_type || "USD",
-      period: payPeriod(range.title ?? ""),
-    }));
+  return ranges.flatMap((range) => {
+    const read = readGreenhouse(range);
+    return read ? [{ ...readRangeTitle(range.title), ...read }] : [];
+  });
 }
 
 export function formatLeverSalary(range: LeverSalaryRange | undefined): string | null {
-  if (!range || !plausiblePay(range.min, range.max)) return null;
-  return formatPayRange({
-    min: range.min,
-    max: range.max,
-    currency: range.currency || "USD",
-    period: payPeriod(range.interval),
-  });
+  const read = range ? readRange(range.min, range.max, range.currency, range.interval) : null;
+  return read ? formatPayRange(read) : null;
 }

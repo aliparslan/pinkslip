@@ -47,6 +47,38 @@ export function plausiblePay(min: number, max: number): boolean {
   return min <= 0 || max <= min * 10;
 }
 
+/** Under this a range is a form's placeholder ($0 to $0, $1 to $2), not pay. */
+const PLACEHOLDER_UNDER = 10;
+/** Under this, pay that names no period is by the hour: the hourly ranges
+ * postings give without the word run from $20 to $85. */
+const HOURLY_UNDER = 100;
+/** The least a year pays. From `HOURLY_UNDER` to here is a week's or a
+ * month's pay, or thousands written short, which a range can't tell apart. */
+const YEARLY_LEAST = 10_000;
+
+export type PayReading = "placeholder" | "hour" | "year" | "neither";
+
+/** What an amount is, given what the posting called it. Postings give hourly
+ * pay without the word (Robinhood's interns, $45 to $45), and a "yearly" $45
+ * printed as "$0k" (owner, 2026-12-10). */
+export function readPayAmount(max: number, period: PayRange["period"]): PayReading {
+  if (!(max >= PLACEHOLDER_UNDER)) return "placeholder";
+  if (period === "hour" || max < HOURLY_UNDER) return "hour";
+  return max < YEARLY_LEAST ? "neither" : "year";
+}
+
+/** A range as `readPayAmount` reads it; null when it is neither by the hour
+ * nor by the year. */
+export function soundPay<T extends Pick<PayRange, "min" | "max" | "period">>(range: T): T | null {
+  const reading = readPayAmount(range.max, range.period);
+  return reading === "hour" || reading === "year" ? { ...range, period: reading } : null;
+}
+
+/** A job's stored ranges, each as `soundPay` reads it. */
+export function soundPayRanges(ranges: readonly PayRange[] | null | undefined): PayRange[] {
+  return (ranges ?? []).flatMap((range) => soundPay(range) ?? []);
+}
+
 const SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥" };
 
 /** "$166k–$195k" (owner, 2026-12-04); by the hour "$45–$60/hr"; other

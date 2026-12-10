@@ -64,4 +64,31 @@ describe("salary feed quirks", () => {
   it("drops a range whose top is a typo instead of showing it", () => {
     expect(formatCompactSalaryText("$152,405 – $179,300,152")).toBeNull();
   });
+
+  it("shows nothing for a placeholder", () => {
+    expect(formatCompactSalaryText("$0k")).toBeNull();
+    expect(formatCompactSalaryText("$0 – $0")).toBeNull();
+    expect(formatCompactSalaryText("$1 – $2")).toBeNull();
+  });
+
+  it("says by the hour when a small amount doesn't", () => {
+    expect(formatCompactSalaryText("$29 – $44")).toBe("$29–$44/hr");
+    expect(formatCompactSalaryText("$25 – $38/per-hour-wage")).toBe("$25–$38/hr");
+    expect(formatCompactSalaryText("$45–$60/hr")).toBe("$45–$60/hr");
+  });
+
+  it("writes one amount once", () => {
+    expect(formatCompactSalaryText("$85 – $85")).toBe("$85/hr");
+    expect(formatCompactSalaryText("$200,000 – $200,000")).toBe("$200k");
+  });
+
+  it("keeps thousands written short", () => {
+    expect(formatCompactSalaryText("$120 - $180")).toBe("$120–$180");
+  });
+
+  it("shows nothing for a week's or a month's pay it would print as a year's", () => {
+    expect(formatCompactSalaryText("$5.2K - $7K / monthly")).toBeNull();
+    expect(formatCompactSalaryText("$1,375 – $1,825")).toBeNull();
+    expect(formatCompactSalaryText("$3,000/yr")).toBe("$3k/yr");
+  });
 });
