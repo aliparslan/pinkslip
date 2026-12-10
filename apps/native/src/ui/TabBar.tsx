@@ -86,7 +86,7 @@ const transitions = new Map<string, Transition>();
  * launched by a notification while the app moved to Today left the bar
  * following the wrong tab, and hidden: owner, Nov 8). */
 const TabName = createContext<string | null>(null);
-const stackLayouts = new Map<string, (props: { route: { key: string }; options: { presentation?: string }; children: React.ReactElement }) => React.ReactElement>();
+const stackLayouts = new Map<string, (props: { route: { key: string }; options: { presentation?: string; scrollEdgeEffects?: object }; children: React.ReactElement }) => React.ReactElement>();
 
 /** A tab's `screenLayout` for its stack: the screen, told which tab it's
  * in, and a note of its transition for the bar. */
@@ -97,7 +97,13 @@ export function tabStackScreenLayout(tab: string) {
       const screen = <TabName.Provider value={tab}>{children}<TransitionSource routeKey={route.key} /></TabName.Provider>;
       // The page's color, from the sheet: the stack's own `contentStyle` waits
       // for a redraw, so a theme change left it behind. A sheet stays clear.
-      return options.presentation && options.presentation !== "card" ? screen : <View style={styles.page}>{screen}</View>;
+      // A screen that asks for a scroll edge effect has its list found by
+      // the screens library down the first child of each view. React Native
+      // draws a view that only has a colour beside its children, not around
+      // them, so the search met an empty view and no effect was ever set
+      // (owner's phone, 2026-12-10: iOS 27's hard edge under Tracker's bar).
+      return options.presentation && options.presentation !== "card" ? screen
+        : <View collapsable={options.scrollEdgeEffects ? false : undefined} style={styles.page}>{screen}</View>;
     };
     stackLayouts.set(tab, layout);
   }

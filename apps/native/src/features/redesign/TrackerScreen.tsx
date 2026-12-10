@@ -9,7 +9,6 @@ import { Link, router, Stack } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { usePullToRefresh } from "../../ui";
 import { haptics } from "../../platform/haptics";
@@ -80,7 +79,6 @@ function trackerItems(groups: Map<StageGroup, Application[]>, view: TrackerView,
 export function TrackerScreen({ initialView = "all", sample }: { initialView?: TrackerView; sample?: Application[] }) {
   const { theme } = useUnistyles();
   const { height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   // Being judged (ui/kit-trial.ts; owner, 2026-12-10: "make it exactly like
   // settings"): the iPhone's own bar over the list, for its blur and
@@ -132,15 +130,15 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
   // The chip lights now; the rows change behind a fade.
   const { rows: items, list: viewShown, fade: rowsFade } = useRowsSwap(latestItems, view);
   const nudgeFade = useAnimatedStyle(() => ({ opacity: rowsFade.value }));
-  // A new view starts at the top. The list's top sits under the status bar's
-  // inset, so the top is that far above zero. The first view is already
-  // there: iOS sets that inset itself.
+  // A new view starts at the top, which is above zero: the list sits under
+  // the status bar's inset. The first view is already there: iOS sets that
+  // inset itself.
   const listShown = useRef(viewShown);
   useEffect(() => {
     if (listShown.current === viewShown) return;
     listShown.current = viewShown;
-    list.current?.scrollToOffset({ offset: -insets.top, animated: false });
-  }, [viewShown, insets.top]);
+    list.current?.scrollToOffset({ offset: edge.restAt, animated: false });
+  }, [viewShown, edge.restAt]);
   const keys = useMemo(() => items.map((item) => item.key), [items]);
   const listMotion = useListMotion(keys);
   const queryClient = useQueryClient();
@@ -173,7 +171,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
     <View style={[styles.header, systemBar && styles.underBar]}>
       <TabHeader title="Tracker" action={statsButton} actionKept />
     </View>
-    {present.length > 0 ? <Animated.View entering={entering}><ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+    {present.length > 0 ? <Animated.View entering={entering}><ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, systemBar && styles.chipsUnderBar]}>
       {(["all", ...present] as TrackerView[]).map((option) =>
         <View key={option} onLayout={(event) => chipX.current.set(option, event.nativeEvent.layout.x)}>
           <Chip label={option === "all" ? "All" : stageGroupLabels[option]} count={option === "all" ? undefined : groups.get(option)?.length}
@@ -294,8 +292,10 @@ const styles = StyleSheet.create((theme) => ({
   // the tab's page color is right behind it.
   fill: { flex: 1 },
   header: { paddingHorizontal: theme.ui.size.gutter },
-  // On the bar's own row, beside its button.
-  underBar: { marginTop: TAB_HEADER_IN_BAR },
+  // On the bar's own row, beside its button; the chips start at the bar's
+  // lower edge.
+  underBar: { position: "absolute", top: TAB_HEADER_IN_BAR, left: 0, right: 0 },
+  chipsUnderBar: { paddingTop: 0 },
   chips: { gap: theme.ui.space["2"], paddingHorizontal: theme.ui.size.gutter, paddingTop: theme.ui.space["3"], paddingBottom: theme.ui.space["2"] },
   // Set from the top at Today's height, so the picture stays put between tabs.
   empty: {},

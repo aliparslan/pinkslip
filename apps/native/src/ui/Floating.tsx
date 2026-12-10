@@ -85,7 +85,9 @@ export function useTopEdge<T = unknown>({ adjusted = false, bar = 0 }: { adjuste
   useScrollOffset(animated, offset);
   const y = useDerivedValue(() => offset.value - restAt);
   // An animated ref is a function React calls; lists only need it to be a ref.
-  return { y, list: animated as unknown as RefObject<T | null> };
+  return { y, list: animated as unknown as RefObject<T | null>,
+    /** The offset the list is at when at its top. */
+    restAt };
 }
 
 /** The pinned name's row, under the clock. */
@@ -129,8 +131,12 @@ function arrived(at: number) {
  * middle of its buttons is (measured, iPhone 17 Pro). */
 export const SYSTEM_BAR = 54;
 const SYSTEM_BAR_MIDDLE = 20;
-/** A margin that lifts a `TabHeader` onto an iOS bar's own row, beside the
- * bar's button. */
+/** Where a `TabHeader` goes in a list under an iOS bar, to be on the bar's
+ * own row beside its button: above the list's first point, which iOS puts
+ * under the bar. Place it there (`position: "absolute"`, this as `top`);
+ * what follows it starts at the bar's lower edge. A negative margin instead
+ * makes the header shorter than what it draws, and the list then starts its
+ * rows over the header's last line (owner's phone, 2026-12-10). */
 export const TAB_HEADER_IN_BAR = -SYSTEM_BAR - TAB_NAME_ABOVE + SYSTEM_BAR_MIDDLE - 44 / 2;
 
 /** The kit's pinned name over the middle of an iOS bar, arriving as
