@@ -187,7 +187,7 @@ export function TrackerScreen({ initialView = "all", sample }: { initialView?: T
     {/* The bar's own title is there, unseen, for the shape of iOS's blur. A
         pushed copy (Kit's sample) has no Back in it: swipe from the edge. */}
     <Stack.Screen options={systemBar
-      ? { headerShown: true, headerBackVisible: false, title: "Tracker", headerTitleStyle: { color: "transparent" }, headerRight: () => statsButton ?? null,
+      ? { headerShown: true, headerBackVisible: false, title: "Tracker", headerTitleStyle: { color: "transparent" }, headerRight: () => (data?.length ?? 0) > 0 ? <IconButton icon="stats" label="Stats" onPress={() => setStats(true)} inBar /> : null,
         scrollEdgeEffects: { top: "soft", bottom: "automatic", left: "automatic", right: "automatic" } }
       : { headerShown: false }} />
     <ListMotionProvider value={listMotion.value} fade={rowsFade}>
