@@ -128,13 +128,15 @@ const SHRINK_OVER = RIDE + 16;
 const SHRUNK = 17 / 28;
 /** How far the page's colour runs past its solid part in the fade. At rest
  * it is short, clear of the tab's name below it. Once the name is pinned it
- * is long and starts inside the name's row, as iOS's own bars dissolve: 16
+ * is as long as a row and starts inside the name's row, as iOS's own bars dissolve: 16
  * under a solid row read as a hard band (owner, 2026-12-10). */
 const FADE_TAIL_REST = 16;
-const FADE_TAIL = 48;
-/** How much of the pinned row stays solid: the name's own height and a
- * little, so a row under it never shows through the letters. */
-const FADE_SOLID = 0.85;
+const FADE_TAIL = 72;
+/** How much of the pinned row stays solid. The tail's first points are
+ * nearly solid too, so a row never shows through the name's letters, and
+ * is all but gone where it reaches the tab's button. A shorter tail under
+ * a fuller row caught one line of a row half-faded with the next one whole. */
+const FADE_SOLID = 0.6;
 
 /** What scrolls up under the clock on a tab goes soft instead of running
  * under it: iOS's own blur (a SwiftUI material, so it follows light and
