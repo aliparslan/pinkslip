@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Bell } from "@phosphor-icons/react";
-import { useApi, usePreferences, usePushSettings, useUpdatePreferences, useUpdatePushSettings } from "@pinkslip/data";
+import {
+  useApi, useNotificationSettings, usePreferences, usePushSettings, useUpdateNotificationSettings, useUpdatePreferences, useUpdatePushSettings,
+} from "@pinkslip/data";
 import { Button, SettingsGroup, SettingsPage, SettingsRow, Switch, toast } from "../../ui";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import { enablePush, usePushStatus, type PushStatus } from "./push";
@@ -26,6 +28,10 @@ export function Alerts() {
   const [testing, setTesting] = useState<number | null>(null);
   const [on, setOn] = useState<boolean | null>(null);
   const alertsOn = on ?? settings.data?.enabled ?? false;
+  const kinds = useNotificationSettings().data?.kinds;
+  const updateKinds = useUpdateNotificationSettings();
+  const [onlyChoice, setOnlyChoice] = useState<boolean | null>(null);
+  const [newsChoice, setNewsChoice] = useState<boolean | null>(null);
 
   if (settings.isPending) return <PageLoading label="Loading alerts" />;
   if (settings.isError) return <PageFailure title="Alerts didn't load" onRetry={() => void settings.refetch()} retrying={settings.isFetching} />;
@@ -67,6 +73,18 @@ export function Alerts() {
     ).finally(() => setTesting(null));
   };
 
+  // Following (the app's Alerts): each is listed only where following is open.
+  const followingOnly = kinds?.new_jobs.following_only;
+  const followingNews = kinds?.following?.enabled;
+  const setFollowing = (change: "only" | "news", value: boolean) => {
+    const choose = change === "only" ? setOnlyChoice : setNewsChoice;
+    choose(value);
+    updateKinds.mutate({ kinds: change === "only" ? { new_jobs: { following_only: value } } : { following: { enabled: value } } }, {
+      onSettled: () => choose(null),
+      onError: () => toast.error("Couldn't update alerts. Try again."),
+    });
+  };
+
   const device = registrationFailed ? { text: "Needs setup" } : status ? statusLabel[status] : null;
   const canEnable = registrationFailed || status === "promptable" || status === "disabled";
 
@@ -76,6 +94,12 @@ export function Alerts() {
       <SettingsRow label="Job alerts">
         <Switch label="Job alerts" checked={alertsOn} onCheckedChange={setAlerts} />
       </SettingsRow>
+      {alertsOn && followingOnly !== undefined && <SettingsRow label="Only companies I follow">
+        <Switch label="Only companies I follow" checked={onlyChoice ?? followingOnly} onCheckedChange={(value) => setFollowing("only", value)} />
+      </SettingsRow>}
+      {followingNews !== undefined && <SettingsRow label="Events and recruiters" detail="From companies I follow">
+        <Switch label="Events and recruiters" checked={newsChoice ?? followingNews} onCheckedChange={(value) => setFollowing("news", value)} />
+      </SettingsRow>}
       <SettingsRow label="This device" detail={device?.text}>
         {canEnable && <Button size="small" icon={Bell} disabled={enabling} onClick={() => void enableDevice()}>
           {registrationFailed ? "Retry" : "Turn on"}

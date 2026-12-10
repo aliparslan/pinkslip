@@ -3,6 +3,7 @@ import { normalizeSearchProfile } from "@pinkslip/domain/search-profile";
 import { useApi, usePreferences, useUpdatePreferences } from "@pinkslip/data";
 import { SaveStatus, SettingsGroup, SettingsPage, SettingsRow } from "../../ui";
 import { useAutosave } from "../settings/useAutosave";
+import { FollowingGroup } from "../following/FollowingGroup";
 import { PageFailure, PageLoading } from "../states/LoadStates";
 import {
   ExperienceFields, MetroField, OtherLocations, RoleField, StageField, TitleFields, WorkFields,
@@ -50,6 +51,7 @@ function PreferencesForm({ initial }: { initial: Profile }) {
         <OtherLocations profile={profile} onChange={change} />
       </SettingsGroup>
     </Fragment>
+    <FollowingGroup />
     <SettingsGroup>
       <SettingsRow label="Reset to defaults" tone="plain" onClick={() => {
         setProfile(resetProfile(profile));

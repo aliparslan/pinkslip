@@ -19,6 +19,8 @@
     "VAPID_PUBLIC_KEY": "",
     "VAPID_SUBJECT": "mailto:dev@localhost",
     "APPLE_APP_ID": "dev.alip.pinkslip",
-    "APPLE_TEAM_ID": "KV876H8952"
+    "APPLE_TEAM_ID": "KV876H8952",
+    // As in production (wrangler.toml).
+    "FOLLOWING": "on"
   }
 }

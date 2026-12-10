@@ -13,9 +13,12 @@ export interface QuickFiltersProps {
   roles: readonly RoleId[];
   defaults: readonly FeedLocation[];
   sends?: boolean;
+  /** Following is open for this person: the last chip narrows to the
+   * companies they follow (the app's Following chip, 2026-12-09). */
+  following?: boolean;
 }
 
-type Change = Partial<Record<"stage" | "roles" | "loc" | "min" | "sends", FeedSearch[keyof FeedSearch] | undefined>>;
+type Change = Partial<Record<"stage" | "roles" | "loc" | "min" | "sends" | "following", FeedSearch[keyof FeedSearch] | undefined>>;
 
 /**
  * The app's chips under Jobs' search (apps/native/src/features/redesign/
@@ -24,9 +27,10 @@ type Change = Partial<Record<"stage" | "roles" | "loc" | "min" | "sends", FeedSe
  * only offer what's in it. Level and Pay pick one; Role and Location pick
  * several, and their menus stay open. On the website a fifth chip, "Pinkslip
  * can send", shows only the jobs Pinkslip can send itself (owner,
- * 2026-11-13). Clear resets them all.
+ * 2026-11-13), and Following the companies you follow. Clear resets them
+ * all.
  */
-export function QuickFilters({ search, onSearchChange, stages, roles, defaults, sends }: QuickFiltersProps) {
+export function QuickFilters({ search, onSearchChange, stages, roles, defaults, sends, following }: QuickFiltersProps) {
   const update = (changes: Change) => {
     const next = { ...search, ...changes } as Record<string, unknown>;
     for (const [key, value] of Object.entries(changes)) if (value === undefined) Reflect.deleteProperty(next, key);
@@ -40,9 +44,9 @@ export function QuickFilters({ search, onSearchChange, stages, roles, defaults, 
   const chooseRoles = (next: readonly RoleId[]) => update({ roles: next.length > 0 ? next.join(",") : undefined });
   const toggle = <T,>(list: readonly T[], item: T) => (list.includes(item) ? list.filter((entry) => entry !== item) : [...list, item]);
   const several = (names: string[], fallback: string) => (names.length === 0 ? fallback : `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}`);
-  const picked = Boolean(level) || pickedRoles.length > 0 || chosen.length > 0 || search.min !== undefined || Boolean(search.sends);
+  const picked = Boolean(level) || pickedRoles.length > 0 || chosen.length > 0 || search.min !== undefined || Boolean(search.sends) || Boolean(search.following);
 
-  return <FilterChips onClear={picked ? () => update({ stage: undefined, roles: undefined, loc: undefined, min: undefined, sends: undefined }) : undefined}>
+  return <FilterChips onClear={picked ? () => update({ stage: undefined, roles: undefined, loc: undefined, min: undefined, sends: undefined, following: undefined }) : undefined}>
     {stages.length > 1 && <FilterChip label={level ? stageLabel(level) : "Level"} selected={Boolean(level)}>
       <MenuChoice on={!level} onSelect={() => update({ stage: undefined })}>Any</MenuChoice>
       {stages.map((stage) => <MenuChoice key={stage} on={level === stage} onSelect={() => update({ stage })}>{stageLabel(stage)}</MenuChoice>)}
@@ -62,6 +66,10 @@ export function QuickFilters({ search, onSearchChange, stages, roles, defaults, 
     {sends && <FilterChip label="Pinkslip can send" selected={Boolean(search.sends)}>
       <MenuChoice on={!search.sends} onSelect={() => update({ sends: undefined })}>Every job</MenuChoice>
       <MenuChoice on={Boolean(search.sends)} onSelect={() => update({ sends: 1 })}>Only ones Pinkslip can send</MenuChoice>
+    </FilterChip>}
+    {following && <FilterChip label="Following" selected={Boolean(search.following)}>
+      <MenuChoice on={!search.following} onSelect={() => update({ following: undefined })}>Every company</MenuChoice>
+      <MenuChoice on={Boolean(search.following)} onSelect={() => update({ following: 1 })}>Only companies I follow</MenuChoice>
     </FilterChip>}
   </FilterChips>;
 }

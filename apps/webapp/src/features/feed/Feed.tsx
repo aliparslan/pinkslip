@@ -169,7 +169,8 @@ export function Feed({ search, onSearchChange, selectedId, onOrderChange }: Feed
     <div className={styles.head}>
       {/* The app's chips (owner, 2026-11-29: the website takes the app's filters). */}
       {reader && <QuickFilters search={search} onSearchChange={onSearchChange} stages={available}
-        roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark} />}
+        roles={availableRoles(profile?.roles)} defaults={defaults} sends={sendMark}
+        following={Boolean(features?.following_enabled)} />}
 
       {/* Until the person picks a search, or after setup changes underneath them. */}
       {reader && profile && (profile.onboarding_completed_at ? profile.onboarding_version < ONBOARDING_VERSION : !searchChosen(profile)) && <SetupPrompt />}
